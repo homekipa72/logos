@@ -23,12 +23,16 @@ const files = new Map([
   ['/js/data.js', ['js/data.js', 'application/javascript; charset=utf-8']],
   ['/js/extract-verses.js', ['js/extract-verses.js', 'application/javascript; charset=utf-8']],
   ['/js/badges.js', ['js/badges.js', 'application/javascript; charset=utf-8']],
+  ['/js/missa.js', ['js/missa.js', 'application/javascript; charset=utf-8']],
+  ['/js/backup.js', ['js/backup.js', 'application/javascript; charset=utf-8']],
+  ['/js/notes.js', ['js/notes.js', 'application/javascript; charset=utf-8']],
+  ['/js/cards.js', ['js/cards.js', 'application/javascript; charset=utf-8']],
   ['/js/app.js', ['js/app.js', 'application/javascript; charset=utf-8']],
   ['/js/vendor/chart.umd.min.js', ['js/vendor/chart.umd.min.js', 'application/javascript; charset=utf-8']],
 ]);
-// 인라인 onclick 핸들러가 있어 script-src에 'unsafe-inline'이 필요합니다. 우선 Report-Only로 운영하고,
-// 브라우저 콘솔에 위반 보고가 없는 것을 확인한 뒤 Content-Security-Policy로 승격하세요.
-const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+// CSP 강제 적용. 인라인 이벤트 핸들러는 data-action 위임으로 제거되어 script-src에서 'unsafe-inline'을 제거했습니다.
+// style-src의 'unsafe-inline'은 HTML style 속성 때문에 유지합니다.
+const CSP = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 const iconTypes = { '.svg': 'image/svg+xml', '.png': 'image/png' };
 
 function apiResponse(res) {
@@ -46,7 +50,7 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Content-Security-Policy-Report-Only', CSP);
+  res.setHeader('Content-Security-Policy', CSP);
   const url = new URL(req.url, 'http://localhost');
 
   if (url.pathname === '/health') {
@@ -119,11 +123,11 @@ const server = http.createServer(async (req, res) => {
     res.end(req.method === 'HEAD' ? undefined : content);
   } catch (error) {
     console.error('Static file error:', error);
-    res.writeHead(error.code === 'ENOENT' ? 404 : 500);
-    res.end();
+    res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Internal Server Error');
   }
 });
 
-server.listen(port, '0.0.0.0', () => {
-  console.log(`로고스 listening on port ${port}`);
+server.listen(port, () => {
+  console.log('Logos server listening on http://localhost:' + port);
 });

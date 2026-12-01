@@ -7,6 +7,8 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+const notesJs = fs.readFileSync(path.join(root, 'js/notes.js'), 'utf8');
+const appSource = app + '\n' + notesJs;
 
 // The notes screen has the requested three-part order.
 const notesSection = html.slice(html.indexOf('<section id="notes"'), html.indexOf('</section>', html.indexOf('<section id="notes"')));
@@ -30,7 +32,7 @@ assert.ok(html.includes('id="noteVersePreview"'), 'today meditation has selected
 assert.ok(html.includes('id="verseMeditationList"'), 'verse meditation has its own list');
 
 // Existing one-line entries remain classified as verse meditations after the rename.
-const fn = app.match(/function isVerseMeditation\(n\)\s*\{[\s\S]*?\n\}/);
+const fn = appSource.match(/function isVerseMeditation\(n\)\s*\{[\s\S]*?\n\}/);
 assert.ok(fn, 'verse meditation classifier exists');
 const isVerseMeditation = vm.runInNewContext(`(${fn[0]})`);
 assert.equal(isVerseMeditation({ kind: 'verse' }), true);
@@ -38,7 +40,7 @@ assert.equal(isVerseMeditation({ kind: 'line' }), true);
 assert.equal(isVerseMeditation({ kind: 'note', reflection: '묵상' }), false);
 
 // Saved-note renderer includes scripture reference, scripture text, meditation and resolution.
-const viewFn = app.match(/function noteViewHtml\(n\)\s*\{[\s\S]*?\n\}/);
+const viewFn = appSource.match(/function noteViewHtml\(n\)\s*\{[\s\S]*?\n\}/);
 assert.ok(viewFn, 'saved note renderer exists');
 const context = {
   safe: value => String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),

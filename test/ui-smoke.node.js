@@ -1,0 +1,84 @@
+'use strict';
+/**
+ * Node-level smoke (Playwright 대체): 서버 기동, 정적 자산, CSP, data-action 마크업을 검사합니다.
+ * 브라우저 클릭 경로는 test/ui-smoke.spec.js 에서 Playwright로 검증합니다.
+ */
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+
+const root = path.join(__dirname, '..');
+const PORT = 3099;
+const BASE = `http://127.0.0.1:${PORT}`;
+
+function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+async function fetchText(url) {
+  const res = await fetch(url);
+  const text = await res.text();
+  return { res, text };
+}
+
+async function main() {
+  const child = spawn(process.execPath, ['server.js'], {
+    cwd: root,
+    env: { ...process.env, PORT: String(PORT) },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  let boot = '';
+  child.stdout.on('data', d => { boot += d; });
+  child.stderr.on('data', d => { boot += d; });
+
+  try {
+    for (let i = 0; i < 30; i++) {
+      try {
+        const r = await fetch(`${BASE}/health`);
+        if (r.ok) break;
+      } catch (_) {}
+      await wait(100);
+    }
+
+    const health = await fetch(`${BASE}/health`);
+    assert.equal(health.status, 200, 'health');
+
+    for (const asset of [
+      '/js/app.js', '/js/notes.js', '/js/cards.js', '/js/missa.js', '/js/backup.js',
+      '/js/storage.js', '/css/app.css', '/'
+    ]) {
+      const r = await fetch(`${BASE}${asset}`);
+      assert.equal(r.status, 200, asset + ' status');
+    }
+
+    const home = await fetch(BASE + '/');
+    const csp = home.headers.get('content-security-policy') || '';
+    assert.match(csp, /script-src 'self'/);
+    assert.doesNotMatch(csp, /script-src[^;]*'unsafe-inline'/);
+    assert.match(csp, /style-src[^;]*'unsafe-inline'/);
+
+    const html = await home.text();
+    assert.doesNotMatch(html, /\sonclick=/);
+    assert.doesNotMatch(html, /\sonchange=/);
+    assert.doesNotMatch(html, /\soninput=/);
+    assert.match(html, /data-action=/);
+    assert.match(html, /\/js\/notes\.js/);
+    assert.match(html, /\/js\/cards\.js/);
+    assert.match(html, /\/js\/missa\.js/);
+    assert.match(html, /\/js\/backup\.js/);
+
+    const app = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+    assert.doesNotMatch(app, /onclick="/);
+    assert.doesNotMatch(app, /onchange="/);
+
+    console.log('ui-smoke.node: OK (server, CSP, modules, no inline handlers)');
+  } finally {
+    child.kill('SIGTERM');
+    await wait(200);
+  }
+}
+
+main().catch(err => {
+  console.error(err);
+  process.exit(1);
+});

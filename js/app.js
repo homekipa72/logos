@@ -273,50 +273,10 @@ backfillCumulative();
 // 새로고침 직전에 통독 완료 처리가 발생해 setTimeout이 실행되지 못한 경우,
 // 저장된 진도를 기준으로 완료 계획을 복구합니다. archiveIfComplete는 중복 이력도 방지합니다.
 recoverCompletedPlans();
+try{ if(typeof normalizeNotes==='function') normalizeNotes(); }catch(e){}
 $('today').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
 $('days').value=days;$('start').value=start;$('ndate').value=new Date().toISOString().slice(0,10);
 try{ refreshReadBookSelect(); }catch(e){ $('verseBook').innerHTML=books.map((b,n)=>'<option value="'+n+'">'+b[0]+'</option>').join(''); }
-let missaItems=[],currentMissaDate='',missaLoaded=false,missaRequestSeq=0;
-function setMissaStatus(message,isError=false){const el=$('missaStatus');el.textContent=message;el.classList.toggle('error',isError);$('missaRetry').classList.toggle('hidden',!isError)}
-function renderMissaNavigation(){
-  const select=$('missaDate');select.replaceChildren();
-  for(const item of missaItems){const option=document.createElement('option');option.value=item.date;option.textContent=(item.dateLabel||item.date)+' · '+item.title;select.appendChild(option)}
-  if(currentMissaDate)select.value=currentMissaDate;
-  const index=missaItems.findIndex(item=>item.date===currentMissaDate);
-  $('missaPrev').disabled=index<=0;$('missaNext').disabled=index<0||index>=missaItems.length-1;
-}
-function moveMissaDate(delta){const index=missaItems.findIndex(item=>item.date===currentMissaDate);const next=missaItems[index+delta];if(next)loadMissa(next.date)}
-async function loadMissa(date){
-  const request=++missaRequestSeq;const today=!date;
-  setMissaStatus('매일미사를 불러오는 중…');$('missaContent').classList.add('hidden');
-  try{
-    const url=today?'/api/missa?today=1':'/api/missa?date='+encodeURIComponent(date);
-    const response=await fetch(url,{headers:{Accept:'application/json'}});
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||'매일미사 응답 오류');
-    if(request!==missaRequestSeq)return;
-    missaItems=Array.isArray(data.items)?data.items:[];
-    currentMissaDate=data.mass.date;renderMissaNavigation();
-    $('missaDateLabel').textContent=data.mass.dateLabel||data.mass.date;
-    $('missaHeading').textContent=data.mass.heading||data.mass.title;
-    const list=$('missaReadings');list.replaceChildren();
-    for(const section of data.mass.sections||[]){
-      const card=document.createElement('article');card.className='card missa-reading';
-      const heading=document.createElement('h3');heading.textContent=section.title;
-      const text=document.createElement('p');text.className='textpage';text.textContent=section.text;
-      card.append(heading,text);list.appendChild(card);
-    }
-    $('missaContent').classList.remove('hidden');missaLoaded=true;
-    setMissaStatus('한국어 매일미사를 원문에서 불러왔습니다.');
-  }catch(error){
-    if(request!==missaRequestSeq)return;
-    missaLoaded=false;setMissaStatus('매일미사를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.',true);
-  }
-}
-
-/* 배지: /js/badges.js */
-
-
 function appDialog({title, message, confirmLabel, cancelLabel, danger}){
   return new Promise(resolve=>{
     const m=$('appDialog'); if(!m){ resolve(window.confirm(message)); return; }
@@ -347,6 +307,7 @@ function finishOnboard(target){
   if(target&&target!=='home') view(target);
 }
 
+
 function view(id,planId){
   if(id==='admin'&&!(window.cloudAccount&&window.cloudAccount.isAdmin)){ try{toast('관리자 권한이 필요합니다.')}catch(e){} id='home'; }
   if(id==='verseShelf') id='notes';
@@ -371,7 +332,188 @@ function view(id,planId){
   if(id==='read'){refreshReadBookSelect(true);refreshReadChapterSelect(selectedChapter);loadChapter(false);renderReadPlanPreview();updateMarkButtons();}
   window.scrollTo(0,0);
 }
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+/* 하단 네비: data-v 기반 (인라인 onclick 제거됨) */
+document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').forEach(function(b){
+  b.addEventListener('click', function(){ view(b.dataset.v); });
+});
+
+/* data-action 이벤트 위임 — 인라인 onclick 점진적 제거용
+ * 사용법: <button data-action="view" data-arg="home"> 또는 data-action="markChapter"
+ * 동적 HTML에도 data-action을 쓰면 추가 바인딩 없이 동작합니다.
+ */
+(function setupDataActionDelegation(){
+  const ACTIONS = {
+    view: function(el){ view(el.dataset.arg || el.dataset.v || 'home'); },
+    markChapter: function(){ markChapter(); },
+    moveChapter: function(el){ moveChapter(Number(el.dataset.arg || 0)); },
+    exitReading: function(el){ exitReading(el.dataset.arg || 'home'); },
+    loadMissa: function(el){ loadMissa(el.dataset.arg || undefined); },
+    moveMissaDate: function(el){ moveMissaDate(Number(el.dataset.arg || 0)); },
+    toggleFocusMode: function(el){
+      if(el.dataset.arg === 'false') toggleFocusMode(false);
+      else toggleFocusMode();
+    },
+    toggleSelectMode: function(){ toggleSelectMode(); },
+    closeCard: function(){ closeCard(); },
+    closeVerseNote: function(){ closeVerseNote(); },
+    saveVerseNote: function(){ saveVerseNote(); },
+    closeBadgeModal: function(){ closeBadgeModal(); },
+    shareBadge: function(){ shareBadge(); },
+    openAccount: function(){ if(window.cloudAccount) cloudAccount.openAccount(); },
+    closeAccount: function(){ if(window.cloudAccount) cloudAccount.closeAccount(); },
+    finishOnboard: function(el){ finishOnboard(el.dataset.arg || 'home'); },
+    saveCard: function(){ saveCard(); },
+    editSavedPlan: function(el){ editSavedPlan(el.dataset.planId || el.dataset.arg); },
+    deleteSavedPlan: function(el){ deleteSavedPlan(Number(el.dataset.arg)); },
+    selectAllVerses: function(){ selectAllVerses(); },
+    nudgeFont: function(el){ nudgeFont(Number(el.dataset.arg || 0)); },
+    prefetchBook: function(){ prefetchBook(); },
+    jumpToFirstUnread: function(){ jumpToFirstUnread(); },
+    loadChapter: function(){ loadChapter(true); },
+    selectAllCustomBooks: function(el){
+      const a = el.dataset.arg;
+      if(a === 'true') selectAllCustomBooks(true);
+      else if(a === 'false') selectAllCustomBooks(false);
+      else selectAllCustomBooks(a);
+    },
+    toggleSundaySkip: function(){ toggleSundaySkip(); },
+    setNoteFilter: function(el){ setNoteFilter(el.dataset.arg || 'all'); },
+    setBadgeTab: function(el){ setBadgeTab(el.dataset.arg || 'range'); },
+    doCopyVerses: function(){ doCopyVerses(); },
+    openSelectedVerseCard: function(){ openSelectedVerseCard(); },
+    openSelectedVerseNote: function(){ openSelectedVerseNote(); },
+    clearSelectMode: function(){ clearSelectMode(); },
+    renderPlanCardPreview: function(){ renderPlanCardPreview(); },
+    onPlanTypeChange: function(){ onPlanTypeChange(); },
+    syncPeriodFromAuto: function(){ syncPeriodFromAuto(); },
+    preview: function(){ preview(); },
+    syncAndPreview: function(){ syncPeriodFromAuto(); preview(); },
+    onAutoModeChange: function(){ onAutoModeChange(); },
+    autoPlanPreset: function(el){ autoPlanPreset(el.dataset.arg); },
+    savePlan: function(){ savePlan(); },
+    cancelPlanEdit: function(){ cancelPlanEdit(); },
+    exportPlanIcs: function(){ exportPlanIcs(); },
+    chooseVerseForNote: function(){ chooseVerseForNote(); },
+    saveNote: function(){ saveNote(); },
+    renderNotes: function(){ renderNotes(); },
+    setThemePref: function(el){ setThemePref(el.value || el.dataset.arg); },
+    toggleNotes: function(){ toggleNotes(); },
+    exportData: function(){ exportData(); },
+    copySyncCode: function(){ copySyncCode(); },
+    applySyncCode: function(){ applySyncCode(); },
+    downloadRecovery: function(){
+      if(downloadRecoverySnapshot()){
+        if($('syncStatus')) $('syncStatus').textContent='복구 백업 파일을 다운로드했습니다.';
+      }else{
+        if($('syncStatus')) $('syncStatus').textContent='보관된 복구 백업이 없습니다.';
+      }
+    },
+    applyTextStyle: function(){ applyTextStyle(); },
+    // cloud account
+    signInWithPassword: function(){ if(window.cloudAccount) cloudAccount.signInWithPassword(); },
+    signInWithKakao: function(){ if(window.cloudAccount) cloudAccount.signInWithKakao(); },
+    sendMagicLink: function(){ if(window.cloudAccount) cloudAccount.sendMagicLink(); },
+    sendPasswordReset: function(){ if(window.cloudAccount) cloudAccount.sendPasswordReset(); },
+    syncNow: function(){ if(window.cloudAccount) cloudAccount.syncNow(); },
+    signOut: function(){ if(window.cloudAccount) cloudAccount.signOut(); },
+    deleteAccount: function(){ if(window.cloudAccount) cloudAccount.deleteAccount(); },
+    saveAccountPassword: function(){ if(window.cloudAccount) cloudAccount.saveAccountPassword(); },
+    renderAdmin: function(){ if(window.cloudAccount) cloudAccount.renderAdmin(true); },
+    closeAccountAndAdmin: function(){ if(window.cloudAccount) cloudAccount.closeAccount(); view('admin'); },
+    viewAndCloseBadge: function(){ view('badges'); closeBadgeModal(); },
+    // dynamic plan/read
+    openPlanReading: function(el){ openPlanReading(el.dataset.planId || el.dataset.arg, el.dataset.mode || 'today'); },
+    openReading: function(el){
+      const bi = Number(el.dataset.book);
+      const ch = Number(el.dataset.chapter);
+      const pid = el.dataset.planId;
+      if(pid) openReading(bi, ch, pid);
+      else openReading(bi, ch);
+    },
+    openChapterDetail: function(el){ openChapterDetail(Number(el.dataset.chapter || el.dataset.arg)); },
+    readBacklog: function(el){ readBacklog(el.dataset.planId || el.dataset.arg); },
+    setCatchUp: function(el){ setCatchUp(el.dataset.planId || el.dataset.arg, el.dataset.mode || 'follow'); },
+    skipBacklog: function(el){ skipBacklog(el.dataset.planId || el.dataset.arg); },
+    unskipPlan: function(el){ unskipPlan(el.dataset.planId || el.dataset.arg); },
+    rebalanceRemainingPlan: function(el){ rebalanceRemainingPlan(el.dataset.planId || el.dataset.arg); },
+    deleteCompletedPlan: function(el){ deleteCompletedPlan(el.dataset.planId || el.dataset.arg); },
+    openCard: function(el){
+      const t = el.dataset.cardType || 'progress';
+      if(t === 'note') openCard({type:'note', id: el.dataset.arg});
+      else if(t === 'progress') openCard({type:'progress', planId: el.dataset.planId || el.dataset.arg});
+      else openCard({type: t, id: el.dataset.arg, planId: el.dataset.planId});
+    },
+    startEditNote: function(el){ startEditNote(el.dataset.arg); },
+    deleteNote: function(el){ deleteNote(el.dataset.arg); },
+    saveEditNote: function(el){ saveEditNote(el.dataset.arg); },
+    cancelEditNote: function(){ cancelEditNote(); },
+    deleteShelfRecord: function(el){ deleteShelfRecord(el.dataset.arg); },
+    setCardTheme: function(el){ setCardTheme(el.dataset.arg); },
+    selectBookChapter: function(el){
+      selectBook(Number(el.dataset.book));
+      selectChapter(Number(el.dataset.chapter));
+      renderReadPlanPreview();
+    }
+  };
+  document.addEventListener('click', function(e){
+    // backdrop close (modal dim area)
+    const backdrop = e.target.closest('[data-backdrop-close]');
+    if(backdrop && e.target === backdrop){
+      const name = backdrop.getAttribute('data-backdrop-close');
+      const fn = ACTIONS[name];
+      if(typeof fn === 'function'){ try{ fn(backdrop); }catch(err){ console.warn('backdrop', name, err); } }
+      return;
+    }
+    const el = e.target.closest('[data-action]');
+    if(!el) return;
+    const name = el.getAttribute('data-action');
+    const fn = ACTIONS[name];
+    if(typeof fn === 'function'){
+      e.preventDefault();
+      try{ fn(el); }catch(err){ console.warn('data-action', name, err); }
+    }
+  });
+
+  document.addEventListener('change', function(e){
+    const el = e.target;
+    if(!el || !el.getAttribute) return;
+    const name = el.getAttribute('data-change');
+    if(!name) return;
+    try{
+      if(name === 'loadMissa') loadMissa(el.value);
+      else if(name === 'selectBook') selectBook(+el.value);
+      else if(name === 'selectChapter') selectChapter(+el.value);
+      else if(name === 'onPlanTypeChange') onPlanTypeChange();
+      else if(name === 'onAutoModeChange') onAutoModeChange();
+      else if(name === 'setThemePref') setThemePref(el.value);
+      else if(name === 'syncPeriodFromAuto') syncPeriodFromAuto();
+      else if(name === 'syncAndPreview'){ syncPeriodFromAuto(); preview(); }
+      else if(name === 'applyTextStyle') applyTextStyle();
+      else if(name === 'preview') preview();
+      else if(name === 'importData') importData(e);
+      else if(name === 'renderNotes') renderNotes();
+      else if(name === 'toggleNotes') toggleNotes();
+      else if(name === 'weeklyPlan'){ store.weeklyPlanId=el.value; renderWeeklySummary(); }
+      else if(name === 'toggleCustomPeriod') toggleCustomPeriod(el.dataset.arg, el.checked);
+      else if(name === 'toggleCustomBook') toggleCustomBook(Number(el.dataset.arg), el.checked);
+      else if(ACTIONS[name]) ACTIONS[name](el);
+    }catch(err){ console.warn('data-change', name, err); }
+  });
+
+  document.addEventListener('input', function(e){
+    const el = e.target;
+    if(!el || !el.getAttribute) return;
+    const name = el.getAttribute('data-input');
+    if(!name) return;
+    try{
+      if(name === 'updateVerseNoteCount') updateVerseNoteCount();
+      else if(name === 'renderPlanCardPreview') renderPlanCardPreview();
+      else if(name === 'renderNotes') renderNotes();
+      else if(ACTIONS[name]) ACTIONS[name](el);
+    }catch(err){ console.warn('data-input', name, err); }
+  });
+})();
+
 function db(){return new Promise((ok,no)=>{let r=indexedDB.open('logos-bible',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('chapters'))r.result.createObjectStore('chapters')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function cacheGet(key){try{let d=await db();return await new Promise((ok,no)=>{let r=d.transaction('chapters').objectStore('chapters').get(key);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}catch(e){return null}}
 async function cachePut(key,value){try{let d=await db();return await new Promise((ok,no)=>{let t=d.transaction('chapters','readwrite');t.objectStore('chapters').put(value,key);t.oncomplete=ok;t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}catch(e){return null}}
@@ -565,7 +707,7 @@ function renderChapterGrid(){
     const state=st==='done'?'완료':(st==='part'?'일부 읽음':'미완료');
     const sel=(+c===+selectedChapter)?' selected':'';
     return '<button type="button" class="ch-btn '+st+sel+'" data-ch="'+c+'"'+
-      ' onclick="event.preventDefault();event.stopPropagation();openChapterDetail('+c+')"'+
+      ' data-action="openChapterDetail" data-chapter="'+c+'"'+
       ' aria-label="'+c+unit(selectedBook)+' · '+state+(+c===+selectedChapter?' · 선택됨':'')+'"'+
       ' title="'+c+unit(selectedBook)+' · '+state+' · 클릭하여 본문 보기">'+c+'</button>';
   }).join('');
@@ -668,7 +810,7 @@ function toggleNotes(){store.hideNotes=$('hideNotes').checked?'1':'0';renderChap
 async function prefetchBook(){let bi=selectedBook,b=books[bi],btn=$('prefetchBtn'),fail=0;btn.disabled=true;for(let c=1;c<=b[2];c++){$('chapterStatus').textContent=b[0]+' 내려받는 중… '+c+' / '+b[2]+unit(selectedBook);let key=b[3]+'/'+c;try{let v=await cacheGet(key);if(!v){let r=await fetch('/api/bible?book='+encodeURIComponent(b[3])+'&chapter='+c);if(!r.ok)throw new Error(r.status);v=extractVerses(await r.text(),bi,c);await cachePut(key,v);await new Promise(o=>setTimeout(o,300))}verseTotal[verseKey(bi,c)]=v.length}catch(e){fail++}}saveTotals();btn.disabled=false;$('chapterStatus').textContent=b[0]+' 내려받기 완료'+(fail?' · 실패 '+fail+unit(selectedBook)+' (다시 누르면 이어서 받습니다)':' · 오프라인에서도 읽을 수 있습니다.');renderChapter()}
 function addVerseShelf(type,nums,text=''){const now=new Date().toISOString(),ref=verseRefLabel(selectedBook,selectedChapter,nums);const existing=verseShelf.find(x=>x.type===type&&x.book===books[selectedBook][3]&&x.chapter===selectedChapter&&JSON.stringify(x.verses)===JSON.stringify(nums));if(existing){existing.updatedAt=now;if(text)existing.text=text}else verseShelf.unshift({id:'v'+Date.now()+Math.random().toString(36).slice(2,7),type,book:books[selectedBook][3],bookIndex:selectedBook,chapter:selectedChapter,verses:[...nums],reference:ref,text,createdAt:now,updatedAt:now});persistVerseShelf();renderVerseShelf();toast(type==='bookmark'?'책갈피를 저장했습니다.':type==='highlight'?'밑줄을 저장했습니다.':'메모를 저장했습니다.')}
 function saveSelectedShelf(type){const nums=[...selectSel].sort((a,b)=>a-b);if(!nums.length){toast('먼저 절을 선택해 주세요.');return}let text='';if(type==='note'){text=prompt('이 구절에 남길 메모를 입력하세요.')||'';if(!text)return}addVerseShelf(type,nums,text);clearSelectMode()}
-function renderVerseShelf(){const host=$('verseShelfList');if(!host)return;const q=($('verseShelfSearch')?.value||'').trim().toLowerCase(),type=$('verseShelfFilter')?.value||'all';const rows=verseShelf.filter(x=>(type==='all'||x.type===type)&&(!q||[x.reference,x.text,x.book].join(' ').toLowerCase().includes(q)));host.innerHTML=rows.length?rows.map(x=>'<article class="card"><b>'+safe(x.reference)+'</b><span class="small muted"> · '+({bookmark:'책갈피',highlight:'밑줄',note:'메모'}[x.type]||'기록')+'</span><p class="small">'+safe(x.text||'')+'</p><div class="row"><button type="button" class="alt" onclick="openReading('+x.bookIndex+','+x.chapter+')">본문 열기</button><button type="button" class="alt" onclick="deleteShelfRecord(&quot;'+safe(x.id)+'&quot;)">삭제</button></div></article>').join(''):'<p class="small muted">검색 결과가 없습니다. 구절을 선택해 책갈피·밑줄·메모를 남겨 보세요.</p>'}
+function renderVerseShelf(){const host=$('verseShelfList');if(!host)return;const q=($('verseShelfSearch')?.value||'').trim().toLowerCase(),type=$('verseShelfFilter')?.value||'all';const rows=verseShelf.filter(x=>(type==='all'||x.type===type)&&(!q||[x.reference,x.text,x.book].join(' ').toLowerCase().includes(q)));host.innerHTML=rows.length?rows.map(x=>'<article class="card"><b>'+safe(x.reference)+'</b><span class="small muted"> · '+({bookmark:'책갈피',highlight:'밑줄',note:'메모'}[x.type]||'기록')+'</span><p class="small">'+safe(x.text||'')+'</p><div class="row"><button type="button" class="alt" data-action="openReading" data-book="'+x.bookIndex+'" data-chapter="'+x.chapter+'">본문 열기</button><button type="button" class="alt" data-action="deleteShelfRecord" data-arg="'+safe(x.id)+'">삭제</button></div></article>').join(''):'<p class="small muted">검색 결과가 없습니다. 구절을 선택해 책갈피·밑줄·메모를 남겨 보세요.</p>'}
 function deleteShelfRecord(id){verseShelf=verseShelf.filter(x=>x.id!==id);persistVerseShelf();renderVerseShelf()}
 function clearSelectMode(){selectSel.clear();selectMode=false;if($('selectBar'))$('selectBar').classList.add('hidden');if($('selectHint'))$('selectHint').classList.add('hidden');document.body.classList.remove('verse-select-mode');if($('selectModeBtn'))$('selectModeBtn').classList.remove('on');renderChapter()}
 function toggleSelectMode(force){
@@ -684,7 +826,7 @@ function toggleSelectVerse(n){if(selectSel.has(n))selectSel.delete(n);else selec
 function updateSelectBar(){if($('selectCount'))$('selectCount').textContent=selectSel.size+'절 선택';}
 function archivePlan(planId){const p=savedPlans.find(x=>x.id===planId);if(!p)return;const pr=planProgress(p);if(pr.total&&pr.done>=pr.total){if(!completedPlans.some(x=>x.id===p.id)){completedPlans.push({...p,completedAt:new Date().toISOString()});persistCompletedPlans()}savedPlans=savedPlans.filter(x=>x.id!==p.id);persistPlans();dashboard();renderCompletedPlans()}}
 async function deleteCompletedPlan(id){if(!(await appConfirm('완료 기록을 영구 삭제할까요?','완료 기록 삭제')))return;completedPlans=completedPlans.filter(x=>x.id!==id);persistCompletedPlans();renderCompletedPlans()}
-function renderCompletedPlans(){const el=$('completedPlansList');if(!el)return;el.innerHTML=completedPlans.length?completedPlans.slice().reverse().map(p=>{const pr=planProgress({...p,id:p.id});return '<article class="card"><b>'+safe(p.name)+'</b><div class="small muted">완료 '+new Date(p.completedAt).toLocaleDateString('ko-KR')+' · '+(p.start||'')+' · '+pr.done+'/'+pr.total+' ('+pr.pct+'%)</div><div class="row"><button class="alt" onclick="deleteCompletedPlan(&quot;'+safe(p.id)+'&quot;)">기록 삭제</button></div></article>'}).join(''):'<p class="small muted">완료한 통독 계획이 여기에 보관됩니다.</p>'}
+function renderCompletedPlans(){const el=$('completedPlansList');if(!el)return;el.innerHTML=completedPlans.length?completedPlans.slice().reverse().map(p=>{const pr=planProgress({...p,id:p.id});return '<article class="card"><b>'+safe(p.name)+'</b><div class="small muted">완료 '+new Date(p.completedAt).toLocaleDateString('ko-KR')+' · '+(p.start||'')+' · '+pr.done+'/'+pr.total+' ('+pr.pct+'%)</div><div class="row"><button class="alt" data-action="deleteCompletedPlan" data-plan-id="'+safe(p.id)+'">기록 삭제</button></div></article>'}).join(''):'<p class="small muted">완료한 통독 계획이 여기에 보관됩니다.</p>'}
 function toggleVerse(v){const key=verseKey(selectedBook,selectedChapter);if(activeReadPlanId)togglePlanVerse(activeReadPlanId,key,v);else{const arr=verseRead[key]||[];verseRead[key]=arr.includes(v)?arr.filter(x=>x!==v):[...arr,v].sort((a,b)=>a-b);if(currentVerses.length&&verseRead[key].length===currentVerses.length)chapterRead[key]=true;else if(verseRead[key].length<currentVerses.length)chapterRead[key]=false;saveVerseData()}renderChapter()}
 
 let verseNoteTrigger=null, verseNotePreviousOverflow='', verseNoteText='';
@@ -887,7 +1029,7 @@ function renderTodayList(){
       html+=items.map(it=>{
         const bg=it.done?'var(--ok-bg)':'var(--card)';
         const border=it.done?'var(--ok-border)':'var(--line)';
-        return '<button type="button" data-plan-id="'+safe(it.planId)+'" onclick="openReading('+it.book+','+it.chapter+',this.dataset.planId)" style="text-align:left;width:100%;margin:4px 0;padding:10px 12px;border-radius:8px;border:1px solid '+border+';background:'+bg+';cursor:pointer;display:flex;justify-content:space-between;align-items:center"><span><b>'+it.label+'</b></span><span class="small" style="color:'+(it.done?'var(--ok-text)':'var(--muted)')+'">'+(it.done?'완료':'미완료')+'</span></button>';
+        return '<button type="button" data-plan-id="'+safe(it.planId)+'" data-action="openReading" data-book="'+it.book+'" data-chapter="'+it.chapter+'" style="text-align:left;width:100%;margin:4px 0;padding:10px 12px;border-radius:8px;border:1px solid '+border+';background:'+bg+';cursor:pointer;display:flex;justify-content:space-between;align-items:center"><span><b>'+it.label+'</b></span><span class="small" style="color:'+(it.done?'var(--ok-text)':'var(--muted)')+'">'+(it.done?'완료':'미완료')+'</span></button>';
       }).join('');
     }
     html+='</div>';
@@ -902,7 +1044,7 @@ function renderHomePlans(){
       '<div class="card home-plan-empty">'+
         '<p class="muted" style="margin:0 0 6px">진행 중인 통독 계획이 없습니다.</p>'+
         '<p class="small muted" style="margin:0 0 12px">통독 계획 만들기로 범위·기간을 정해 보세요. (최대 4개)</p>'+
-        '<button type="button" onclick="view(\'plan\')">통독 계획 만들기</button>'+
+        '<button type="button" data-action="view" data-arg="plan">통독 계획 만들기</button>'+
       '</div>';
     return;
   }
@@ -928,9 +1070,9 @@ function renderHomePlans(){
       '<div class="small muted" style="margin-top:8px">구약 '+otnt.otD+'/'+otnt.otT+' ('+otnt.otP+'%) · 신약 '+otnt.ntD+'/'+otnt.ntT+' ('+otnt.ntP+'%)</div>'+
       catchUpHtml(p,pr)+
       '<div class="row home-plan-actions">'+
-        '<button type="button" class="home-plan-btn" onclick="openPlanReading(\''+p.id+'\',\'today\')" aria-label="'+safe(p.name)+' 성경 읽기">성경 읽기</button>'+
-        '<button type="button" class="alt home-plan-btn" onclick="openCard({type:\'progress\',planId:\''+p.id+'\'})">진도 카드</button>'+
-        '<button type="button" class="alt home-plan-btn home-plan-delete" onclick="deleteSavedPlan('+idx+')" aria-label="'+safe(p.name)+' 계획 삭제">삭제</button>'+
+        '<button type="button" class="home-plan-btn" data-action="openPlanReading" data-plan-id="'+p.id+'" data-mode="today" aria-label="'+safe(p.name)+' 성경 읽기">성경 읽기</button>'+
+        '<button type="button" class="alt home-plan-btn" data-action="openCard" data-card-type="progress" data-plan-id="'+p.id+'">진도 카드</button>'+
+        '<button type="button" class="alt home-plan-btn home-plan-delete" data-action="deleteSavedPlan" data-arg="'+idx+'" aria-label="'+safe(p.name)+' 계획 삭제">삭제</button>'+
       '</div>'+
     '</article>';
   }).join('');
@@ -946,7 +1088,7 @@ function renderHomeTodayCta(){
           '<div class="home-cta-label">오늘 시작할 통독</div>'+
           '<p class="small muted" style="margin:6px 0 0">아직 저장된 계획이 없습니다. 범위와 기간을 정해 통독을 시작해 보세요.</p>'+
         '</div>'+
-        '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="alt" onclick="view(\'notes\')">오늘의 묵상 작성</button><button type="button" class="home-cta-btn" onclick="view(\'plan\')" aria-label="통독 계획 만들기">통독 계획 만들기</button></div>'+
+        '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="alt" data-action="view" data-arg="notes">오늘의 묵상 작성</button><button type="button" class="home-cta-btn" data-action="view" data-arg="plan" aria-label="통독 계획 만들기">통독 계획 만들기</button></div>'+
       '</div>';
     return;
   }
@@ -969,7 +1111,7 @@ function renderHomeTodayCta(){
           (allDone?' <span class="muted">· 오늘 분량을 모두 읽었습니다</span>':' <span class="muted">· 오늘 배정 없음</span>')+
           '</p>'+
         '</div>'+
-        '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="alt" onclick="view(\'notes\')">오늘의 묵상 작성</button><button type="button" class="home-cta-btn" onclick="openPlanReading(\''+safe(pick.id)+'\',\'today\')" aria-label="성경 읽기">성경 읽기</button></div>'+
+        '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="alt" data-action="view" data-arg="notes">오늘의 묵상 작성</button><button type="button" class="home-cta-btn" data-action="openPlanReading" data-plan-id="'+safe(pick.id)+'" data-mode="today" aria-label="성경 읽기">성경 읽기</button></div>'+
       '</div>';
     return;
   }
@@ -984,7 +1126,7 @@ function renderHomeTodayCta(){
         (items.length>1?' · 외 '+(items.length-1)+'개':'')+
         '</span></p>'+
       '</div>'+
-      '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="alt" onclick="view(\'notes\')">오늘의 묵상 작성</button><button type="button" class="home-cta-btn" data-plan-id="'+safe(pick.id)+'" onclick="openPlanReading(this.dataset.planId,\'today\')" aria-label="지금 읽기">지금 읽기</button></div>'+
+      '<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="alt" data-action="view" data-arg="notes">오늘의 묵상 작성</button><button type="button" class="home-cta-btn" data-plan-id="'+safe(pick.id)+'" data-action="openPlanReading" data-mode="today" aria-label="지금 읽기">지금 읽기</button></div>'+
     '</div>';
 }
 
@@ -995,7 +1137,7 @@ function dashboard(){
   try{ renderHomeTodayCta(); }catch(e){}
   const picker=$('homeActivePlan');if(picker){picker.innerHTML=savedPlans.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+'</option>').join('');picker.value=(getActivePlan()?.id||'');picker.disabled=!savedPlans.length}
   const resume=$('homeResumeRead');if(resume)resume.disabled=!getActivePlan()||!lastReadByPlan[getActivePlan().id];
-  const mass=$('homeMassSummary');if(mass){mass.innerHTML='<div class="row" style="justify-content:space-between;gap:10px"><div><b>오늘의 매일미사</b><p class="small muted" style="margin:4px 0">온라인에서 매일미사 본문을 확인합니다. 성경 통독 계획과 별도로 제공됩니다.</p></div><button type="button" class="alt" onclick="view(\'missa\')">매일미사 열기</button></div><p class="small muted" id="homeMassStatus">'+(missaLoaded?'매일미사 정보를 불러왔습니다.':'열기를 누르면 온라인에서 불러옵니다.')+'</p>'}
+  const mass=$('homeMassSummary');if(mass){mass.innerHTML='<div class="row" style="justify-content:space-between;gap:10px"><div><b>오늘의 매일미사</b><p class="small muted" style="margin:4px 0">온라인에서 매일미사 본문을 확인합니다. 성경 통독 계획과 별도로 제공됩니다.</p></div><button type="button" class="alt" data-action="view" data-arg="missa">매일미사 열기</button></div><p class="small muted" id="homeMassStatus">'+(missaLoaded?'매일미사 정보를 불러왔습니다.':'열기를 누르면 온라인에서 불러옵니다.')+'</p>'}
   renderHomePlans();
   // 와이어: 계획 0개면 ②·목록 안내는 숨기고 Primary CTA만
   const has=!!(savedPlans&&savedPlans.length);
@@ -1088,7 +1230,7 @@ function renderReadPlanPreview(){
   html+='<div class="small" style="margin:0 0 6px;font-weight:600;color:var(--navy)">오늘 분량'+(today.length?' · '+today.filter(x=>x.done).length+'/'+today.length:'')+'</div>';
   if(today.length){
     html+='<div class="read-today-list">'+today.map(it=>
-      '<button type="button" class="alt'+(it.done?' is-done':'')+'" style="margin:3px 4px 3px 0" onclick="selectBook('+it.book+');selectChapter('+it.chapter+');renderReadPlanPreview()">'+
+      '<button type="button" class="alt'+(it.done?' is-done':'')+'" style="margin:3px 4px 3px 0" data-action="selectBookChapter" data-book="'+it.book+'" data-chapter="'+it.chapter+'">'+
       safe(it.label)+(it.done?' ✓':'')+'</button>'
     ).join('')+'</div>';
   } else {
@@ -1102,14 +1244,14 @@ function renderReadPlanPreview(){
     html+='<summary class="small" style="cursor:pointer;font-weight:600;color:#9a5b00">밀린 분량 '+pr.backlog.length+'개 · 자세히</summary>';
     html+='<div class="read-backlog-list" style="margin-top:8px">';
     html+=pr.backlog.map(it=>
-      '<button type="button" class="alt" style="margin:3px 4px 3px 0;border:1px solid #e0b77a" onclick="selectBook('+it.book+');selectChapter('+it.chapter+');renderReadPlanPreview()">'+
+      '<button type="button" class="alt" style="margin:3px 4px 3px 0;border:1px solid #e0b77a" data-action="selectBookChapter" data-book="'+it.book+'" data-chapter="'+it.chapter+'">'+
       safe(it.label)+'</button>'
     ).join('');
     html+='</div>';
     html+='<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">';
-    html+='<button type="button" class="alt" style="padding:7px 10px;font-size:13px" onclick="readBacklog(\''+p.id+'\')">밀린 분량부터 읽기</button>';
-    html+='<button type="button" class="alt" style="padding:7px 10px;font-size:13px" onclick="setCatchUp(\''+p.id+'\',\'follow\')">남은 기간에 다시 배분</button>';
-    html+='<button type="button" class="alt" style="padding:7px 10px;font-size:13px" onclick="skipBacklog(\''+p.id+'\')">건너뛰기</button>';
+    html+='<button type="button" class="alt" style="padding:7px 10px;font-size:13px" data-action="readBacklog" data-plan-id="'+p.id+'">밀린 분량부터 읽기</button>';
+    html+='<button type="button" class="alt" style="padding:7px 10px;font-size:13px" data-action="setCatchUp" data-plan-id="'+p.id+'" data-mode="follow">남은 기간에 다시 배분</button>';
+    html+='<button type="button" class="alt" style="padding:7px 10px;font-size:13px" data-action="skipBacklog" data-plan-id="'+p.id+'">건너뛰기</button>';
     html+='</div></details>';
   }
 
@@ -1284,7 +1426,7 @@ function renderSavedPlans(){
     let done=0;
     for(const it of seq) if(planChapterDone(p.id,verseKey(it.book,it.chapter))) done++;
     const pct=seq.length?Math.round(done/seq.length*100):0;
-    return '<div style="padding:12px;margin:8px 0;border-radius:10px;border:1px solid var(--line);background:var(--soft)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b>'+safe(p.name)+'</b><div class="small muted">'+p.start+' 시작 · '+p.days+'일 · '+done+'/'+seq.length+' ('+pct+'%)</div><div class="progress" style="margin-top:6px"><span style="width:'+pct+'%"></span></div></div><div class="row" style="gap:6px"><button type="button" class="alt" style="padding:6px 10px;font-size:12px" data-plan-id="'+safe(p.id)+'" onclick="editSavedPlan(this.dataset.planId)">편집</button><button type="button" class="alt" style="padding:6px 10px;font-size:12px" onclick="deleteSavedPlan('+idx+')">삭제</button></div></div></div>';
+    return '<div style="padding:12px;margin:8px 0;border-radius:10px;border:1px solid var(--line);background:var(--soft)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b>'+safe(p.name)+'</b><div class="small muted">'+p.start+' 시작 · '+p.days+'일 · '+done+'/'+seq.length+' ('+pct+'%)</div><div class="progress" style="margin-top:6px"><span style="width:'+pct+'%"></span></div></div><div class="row" style="gap:6px"><button type="button" class="alt" style="padding:6px 10px;font-size:12px" data-action="editSavedPlan" data-plan-id="'+safe(p.id)+'">편집</button><button type="button" class="alt" style="padding:6px 10px;font-size:12px" data-action="deleteSavedPlan" data-arg="'+idx+'">삭제</button></div></div></div>';
   }).join('');
 }
 async function editSavedPlan(planId){
@@ -1368,7 +1510,7 @@ function renderPeriodChecks(){
   $('periodChecks').innerHTML=periods.map(p=>{
     const on=customPeriodSet.includes(p.id);
     const booksLabel=(p.desc?p.desc+' · ':'')+(periodBookLabels[p.id]||'');
-    return '<label style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--line)"><input type="checkbox" style="margin-top:3px" data-pid="'+p.id+'" '+(on?'checked':'')+' onchange="toggleCustomPeriod('+p.id+',this.checked)"><span style="flex:1"><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:'+p.color+';border:'+(p.id===12?'1px solid #cbd5e1':'none')+';flex-shrink:0"></span><b>'+p.name+'</b></span><span class="small muted" style="display:block;margin-top:4px;line-height:1.45">'+booksLabel+'</span></span></label>';
+    return '<label style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--line)"><input type="checkbox" style="margin-top:3px" data-pid="'+p.id+'" '+(on?'checked':'')+' data-change="toggleCustomPeriod" data-arg="'+p.id+'"><span style="flex:1"><span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:'+p.color+';border:'+(p.id===12?'1px solid #cbd5e1':'none')+';flex-shrink:0"></span><b>'+p.name+'</b></span><span class="small muted" style="display:block;margin-top:4px;line-height:1.45">'+booksLabel+'</span></span></label>';
   }).join('');
 }
 function toggleCustomPeriod(pid, on){
@@ -1384,7 +1526,7 @@ function renderBookChecks(){
   const set=new Set(customBookSet.map(Number));
   $('bookChecks').innerHTML=books.map((b,bi)=>{
     const on=set.has(bi);
-    return '<label style="display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;background:var(--soft);font-size:13px"><input type="checkbox" '+(on?'checked':'')+' onchange="toggleCustomBook('+bi+',this.checked)"><span>'+b[0]+'</span></label>';
+    return '<label style="display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;background:var(--soft);font-size:13px"><input type="checkbox" '+(on?'checked':'')+' data-change="toggleCustomBook" data-arg="'+bi+'"><span>'+b[0]+'</span></label>';
   }).join('');
 }
 function toggleCustomBook(bi, on){
@@ -2048,7 +2190,7 @@ function renderPlanItemProgress(){
       '<div class="stats-empty">'+
         '<p class="muted" style="margin:0 0 8px">저장된 통독 계획이 없습니다.</p>'+
         '<p class="small muted" style="margin:0 0 12px">오늘의 통독에서 계획을 만들면 여기에 계획별 진도가 표시됩니다.</p>'+
-        '<button type="button" onclick="view(\'home\')">오늘의 통독으로</button>'+
+        '<button type="button" data-action="view" data-arg="home">오늘의 통독으로</button>'+
       '</div>';
     return;
   }
@@ -2104,7 +2246,7 @@ function renderPlanItemProgress(){
         (pr.skipped?'<span>건너뜀 <b>'+pr.skipped+'</b></span>':'')+
       '</div>'+
       '<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap">'+
-        '<button type="button" data-plan-id="'+safe(p.id)+'" onclick="openPlanReading(this.dataset.planId,\'today\')" aria-label="'+safe(p.name)+' 성경 읽기">성경 읽기</button>'+
+        '<button type="button" data-plan-id="'+safe(p.id)+'" data-action="openPlanReading" data-mode="today" aria-label="'+safe(p.name)+' 성경 읽기">성경 읽기</button>'+
       '</div>'+
       (bookRows
         ? '<details style="margin-top:10px"><summary class="small" style="cursor:pointer">책별 진도 · 오늘 목록</summary>'+
@@ -2125,53 +2267,9 @@ function renderWeeklySummary(){
   let weekTotal=0,weekDone=0;for(let d=new Date(monday);d<=sunday;d.setDate(d.getDate()+1)){const items=map.get(ymdLocal(d))||[];weekTotal+=items.length;weekDone+=items.filter(it=>planChapterDone(p.id,verseKey(it.book,it.chapter))).length;}
   let streak=0;const byDate=new Map(map);for(let i=0;i<366;i++){const d=new Date(today);d.setDate(today.getDate()-i);const items=byDate.get(ymdLocal(d))||[];if(!items.length)continue;if(items.every(it=>planChapterDone(p.id,verseKey(it.book,it.chapter))))streak++;else break;}
   const needs=weekTotal>weekDone;
-  el.innerHTML='<label>계획 <select onchange="store.weeklyPlanId=this.value;renderWeeklySummary()">'+savedPlans.map(x=>'<option value="'+safe(x.id)+'" '+(x.id===p.id?'selected':'')+'>'+safe(x.name)+'</option>').join('')+'</select></label><div class="grid" style="margin-top:10px"><div class="card soft-card">이번 주 완료<div class="metric">'+weekDone+' / '+weekTotal+'</div></div><div class="card soft-card">연속 달성 읽기일<div class="metric">'+streak+'일</div></div></div><div class="progress"><span style="width:'+(weekTotal?Math.round(weekDone/weekTotal*100):0)+'%"></span></div><p class="small muted">이번 주 일정 기준으로 계산합니다. '+(planPaceMode(p)==='flexible'?'여유 모드 종료일 조정과는 별도 표기입니다.':'')+'</p>'+(needs&&p.catchUp!=='follow'?'<button type="button" class="alt" data-plan-id="'+safe(p.id)+'" onclick="rebalanceRemainingPlan(this.dataset.planId)">남은 기간에 부족분 자동 재배분</button>':p.catchUp==='follow'?'<div class="small" style="color:var(--ok-text)">남은 분량을 자동 재배분 중입니다.</div>':'');
+  el.innerHTML='<label>계획 <select data-change="weeklyPlan">'+savedPlans.map(x=>'<option value="'+safe(x.id)+'" '+(x.id===p.id?'selected':'')+'>'+safe(x.name)+'</option>').join('')+'</select></label><div class="grid" style="margin-top:10px"><div class="card soft-card">이번 주 완료<div class="metric">'+weekDone+' / '+weekTotal+'</div></div><div class="card soft-card">연속 달성 읽기일<div class="metric">'+streak+'일</div></div></div><div class="progress"><span style="width:'+(weekTotal?Math.round(weekDone/weekTotal*100):0)+'%"></span></div><p class="small muted">이번 주 일정 기준으로 계산합니다. '+(planPaceMode(p)==='flexible'?'여유 모드 종료일 조정과는 별도 표기입니다.':'')+'</p>'+(needs&&p.catchUp!=='follow'?'<button type="button" class="alt" data-plan-id="'+safe(p.id)+'" data-action="rebalanceRemainingPlan">남은 기간에 부족분 자동 재배분</button>':p.catchUp==='follow'?'<div class="small" style="color:var(--ok-text)">남은 분량을 자동 재배분 중입니다.</div>':'');
 }
 function rebalanceRemainingPlan(planId){const p=savedPlans.find(x=>x.id===planId);if(!p)return;p.catchUp='follow';p.snap=null;persistPlans();dashboard();stats();}
-
-function renderBackupReminder(){
-  const el = $('backupReminder');
-  if (!el) return;
-
-  const last = store.lastBackupAt
-    ? new Date(store.lastBackupAt)
-    : null;
-
-  if (!last || isNaN(last.getTime())) {
-    el.innerHTML =
-      'JSON 백업을 아직 내보내지 않았습니다. ' +
-      '<b>첫 백업을 권장합니다.</b><br>' +
-      '기기 변경이나 브라우저 데이터 삭제에 대비해 ' +
-      '통독 기록 화면에서 JSON 내보내기를 실행하고, ' +
-      '다운로드한 파일을 별도 장소에도 보관해 주세요.' +
-      '<br><span class="muted">계정 동기화는 별도 JSON 파일 백업을 대체하지 않습니다.</span>';
-    return;
-  }
-
-  const age = Math.max(
-    0,
-    Math.floor((Date.now() - last.getTime()) / 86400000)
-  );
-
-  let message = '';
-
-  if (age >= 30) {
-    message =
-      ' · <b>한 달 이상 지났습니다. 최신 백업이 필요합니다.</b>';
-  } else if (age >= 7) {
-    message =
-      ' · <b>일주일 이상 지났습니다. 최신 백업을 권장합니다.</b>';
-  } else {
-    message = ' · 최근 백업이 완료되었습니다.';
-  }
-
-  el.innerHTML =
-    '마지막 JSON 백업: ' +
-    safe(last.toLocaleDateString('ko-KR')) +
-    ' (' + age + '일 전)' +
-    message +
-    '<br><span class="muted">중요한 기록은 JSON 파일로 내려받아 별도 장소에도 보관하세요. 계정 동기화와 파일 백업은 별개입니다.</span>';
-}
 
 function stats(){
   renderBackupReminder();
@@ -2258,224 +2356,6 @@ function stats(){
   }
 }
 
-function pushRecoveryBackup(snapshot){
-  let list=[];
-  try{ list=JSON.parse(store.recoveryBackupList_v1||'[]'); if(!Array.isArray(list)) list=[]; }catch(e){ list=[]; }
-  list.unshift({ at:new Date().toISOString(), data:snapshot });
-  list=list.slice(0,3);
-  store.recoveryBackupList_v1=JSON.stringify(list);
-  // keep legacy single key for old UI
-  store.recoveryBackup_v1=JSON.stringify(snapshot);
-  return list.length;
-}
-function listRecoveryBackups(){
-  try{ const list=JSON.parse(store.recoveryBackupList_v1||'[]'); return Array.isArray(list)?list:[]; }catch(e){ return []; }
-}
-function downloadRecoverySnapshot(){
-  const list=listRecoveryBackups();
-  let data=null;
-  if(list.length) data=list[0].data;
-  else {
-    try{ data=JSON.parse(store.recoveryBackup_v1||'null'); }catch(e){ data=null; }
-  }
-  if(!data) return false;
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='logos-recovery-'+new Date().toISOString().slice(0,10)+'.json';
-  a.click();
-  URL.revokeObjectURL(a.href);
-  return true;
-}
-
-function gatherBackup(){
-  return {
-    v:2,
-    exportedAt:new Date().toISOString(),
-    lastBackupAt:store.lastBackupAt||'',
-    days, start, planType, customPeriods:customPeriodSet, customBooks:customBookSet,
-    savedPlans, completedPlans, verseShelf, activePlanId, lastReadByPlan, planReadingState, cumulativeReading,
-    chapterRead, verseRead, verseTotal, notes, badgeAwards, badgeCompleteSnap,
-    hideNotes: store.hideNotes||'0',
-    reading:{
-      fontFamily: store.fontFamily||'',
-      fontSize: store.fontSize||'',
-      lineHeight: store.lineHeight||''
-    }
-  };
-}
-/** 백업 객체 형태가 복원에 쓸 수 있는지 검사 (v1/v2 모두 허용) */
-function isValidBackup(data){
-  if(!data||typeof data!=='object'||Array.isArray(data)) return false;
-  const hasReading=isPlainObj(data.chapterRead)||isPlainObj(data.verseRead)||isPlainObj(data.planReadingState)||isPlainObj(data.cumulativeReading)||Array.isArray(data.verseShelf)||Array.isArray(data.completedPlans);
-  const hasPlans=Array.isArray(data.savedPlans);
-  const hasNotes=Array.isArray(data.notes);
-  const hasMeta=data.days!=null||data.start!=null||data.planType!=null||data.v!=null;
-  if(!(hasReading||hasPlans||hasNotes||hasMeta)) return false;
-  if(data.savedPlans!=null&&!Array.isArray(data.savedPlans)) return false;
-  if(data.notes!=null&&!Array.isArray(data.notes)) return false;
-  if(data.verseShelf!=null&&!Array.isArray(data.verseShelf)) return false;
-  if(data.completedPlans!=null&&!Array.isArray(data.completedPlans)) return false;
-  if(data.chapterRead!=null&&!isPlainObj(data.chapterRead)) return false;
-  if(data.verseRead!=null&&!isPlainObj(data.verseRead)) return false;
-  if(data.planReadingState!=null&&!isPlainObj(data.planReadingState)) return false;
-  if(data.cumulativeReading!=null&&!isPlainObj(data.cumulativeReading)) return false;
-  return true;
-}
-/** 가져오기 직전 현재 데이터를 복구용으로 저장 (실패해도 복원은 진행) */
-function snapshotCurrentForRecovery(){
-  try{
-    const snap=gatherBackup();
-    snap._recoveryAt=new Date().toISOString();
-    store.recoveryBackup_v1=JSON.stringify(snap);
-    return true;
-  }catch(e){
-    return false;
-  }
-}
-
-function exportData(){
-  const data=gatherBackup();
-  data.completedPlans=completedPlans; data.verseShelf=verseShelf;
-  data.lastBackupAt=new Date().toISOString();
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='logos-backup-'+new Date().toISOString().slice(0,10)+'.json';
-  a.click();
-  URL.revokeObjectURL(a.href);
-  store.lastBackupAt=new Date().toISOString();
-  renderBackupReminder();
-  if($('syncStatus')) $('syncStatus').textContent='JSON 파일을 다운로드했습니다. 다른 기기에서 JSON 가져오기로 불러오세요.';
-}
-async function importData(ev){
-  const f=ev.target.files&&ev.target.files[0];
-  if(!f)return;
-  const reader=new FileReader();
-  reader.onload=async ()=>{
-    try{
-      let data;
-      try{ data=JSON.parse(reader.result); }catch(e){ throw new Error('JSON 형식이 아닙니다.'); }
-      if(!isValidBackup(data)) throw new Error('로고스 백업 파일이 아니거나 내용이 비어 있습니다.');
-      const planCount=Array.isArray(data.savedPlans)?data.savedPlans.length:0;
-      const noteCount=Array.isArray(data.notes)?data.notes.length:0;
-      const exported=data.exportedAt?('\n내보낸 시각: '+String(data.exportedAt).slice(0,19).replace('T',' ')):'';
-      if(!(await appConfirm('현재 기기의 진도·노트·계획을 이 백업으로 덮어쓸까요?\n\n· 계획 '+planCount+'개 · 노트 '+noteCount+'개'+exported+'\n\n가져오기 전에 현재 데이터를 자동으로 백업해 둡니다.','백업 가져오기'))){
-        if($('syncStatus')) $('syncStatus').textContent='가져오기를 취소했습니다.';
-        return;
-      }
-      const snapped=snapshotCurrentForRecovery();
-      await applyBackup(data,{skipConfirm:true});
-      if($('syncStatus')) $('syncStatus').textContent='가져오기 완료 · '+f.name+(snapped?' · 이전 데이터는 복구 백업으로 보관됨':'');
-      try{ toast('가져오기 완료'+(snapped?' (이전 데이터 보관됨)':'')); }catch(e){}
-    }catch(e){
-      if($('syncStatus')) $('syncStatus').textContent='가져오기 실패: '+(e&&e.message?e.message:'올바른 백업 파일인지 확인해 주세요.');
-    }
-  };
-  reader.readAsText(f);
-  ev.target.value='';
-}
-async function applyBackup(data,opts){
-  try{ if(!opts||!opts.skipRecovery){ pushRecoveryBackup(gatherBackup()); } }catch(e){}
-
-  opts=opts||{};
-  if(!data||typeof data!=='object') throw new Error('invalid');
-  if(!isValidBackup(data)) throw new Error('invalid backup shape');
-  if(!opts.skipConfirm){
-    const planCount=Array.isArray(data.savedPlans)?data.savedPlans.length:0;
-    const noteCount=Array.isArray(data.notes)?data.notes.length:0;
-    if(!(await appConfirm('현재 기기의 진도·노트·계획을 이 데이터로 덮어쓸까요?\n\n· 계획 '+planCount+'개 · 노트 '+noteCount+'개\n\n적용 전에 현재 데이터를 자동으로 백업해 둡니다.','데이터 적용'))){
-      throw new Error('cancelled');
-    }
-    snapshotCurrentForRecovery();
-  }
-  if(data.chapterRead) chapterRead=data.chapterRead;
-  if(data.verseRead) verseRead=data.verseRead;
-  if(data.verseTotal) verseTotal=data.verseTotal;
-  if(Array.isArray(data.notes)){ notes=data.notes; normalizeNotes(); }
-  if(data.badgeAwards&&typeof data.badgeAwards==="object") badgeAwards=data.badgeAwards;
-  if(data.badgeCompleteSnap&&typeof data.badgeCompleteSnap==="object") badgeCompleteSnap=data.badgeCompleteSnap;
-  if(data.badgeAwards||data.badgeCompleteSnap){ try{saveBadgeState()}catch(e){} }
-  if(data.days) days=+data.days;
-  if(data.start) start=data.start;
-  if(data.planType) planType=data.planType;
-  if(data.customPeriods) customPeriodSet=data.customPeriods;
-  if(data.customBooks) customBookSet=data.customBooks;
-  if(data.hideNotes!=null) store.hideNotes=data.hideNotes;
-  if(typeof data.lastBackupAt==='string'&&data.lastBackupAt)store.lastBackupAt=data.lastBackupAt;
-  // v2 백업: 저장된 통독 계획 · 활성 계획 · 계획별 마지막 읽은 위치 · 읽기 설정
-  // (v1 백업에는 없으므로, 없을 때는 현재 기기의 값을 그대로 둡니다)
-  if(Array.isArray(data.savedPlans)){ savedPlans=data.savedPlans.slice(0,4); persistPlans(); }
-  completedPlans=Array.isArray(data.completedPlans)?data.completedPlans:[];persistCompletedPlans();
-  verseShelf=Array.isArray(data.verseShelf)?data.verseShelf:[];persistVerseShelf();
-  if(data.activePlanId!=null) setActivePlan(data.activePlanId);
-  if(data.lastReadByPlan&&typeof data.lastReadByPlan==='object'){ lastReadByPlan=data.lastReadByPlan; persistLastRead(); }
-  if(data.cumulativeReading&&typeof data.cumulativeReading==='object'){cumulativeReading=data.cumulativeReading;persistCumulativeReading()}
-  if(data.planReadingState&&typeof data.planReadingState==='object'){planReadingState=data.planReadingState;savePlanReadingState();backfillCumulative()}else if(data.chapterRead&&savedPlans.length&&Object.keys(data.chapterRead).length){const legacyPlan=savedPlans.find(p=>p.id===activePlanId)||savedPlans[0];planReadingState[legacyPlan.id]={chapters:{...data.chapterRead},verses:{...(data.verseRead||{})}};savePlanReadingState()}
-  store.planReadingMigrated_v1='1';
-  if(data.reading&&typeof data.reading==='object'){
-    const setSel=(id,v)=>{ const el=$(id); if(!el||!v) return; if([...el.options].some(o=>o.value===String(v))) el.value=String(v); };
-    setSel('fontFamily',data.reading.fontFamily);
-    setSel('fontSize',data.reading.fontSize);
-    setSel('lineHeight',data.reading.lineHeight);
-    applyTextStyle();
-  }
-  store.days=days; store.start=start; store.planType=planType;
-  store.customPeriods=JSON.stringify(customPeriodSet);
-  store.customBooks=JSON.stringify(customBookSet);
-  store.notes=JSON.stringify(notes);
-  saveVerseData();
-  rebuildPlanSeq();
-  if($('planType')) $('planType').value=planType;
-  if($('days')){
-    if([90,180,365,730].includes(days)) $('days').value=String(days);
-    else {$('days').value='customDays'; if($('customDays')) $('customDays').value=days; if($('customDaysWrap')) $('customDaysWrap').classList.remove('hidden');}
-  }
-  if($('start')) $('start').value=start;
-  try{ renderSavedPlans(); }catch(e){}
-  try{ renderReadPlanPreview(); }catch(e){}
-  dashboard(); stats(); preview();
-}
-function copySyncCode(){
-  if($('syncStatus')) $('syncStatus').textContent='동기화 코드 생성 중… (Web Worker)';
-  const data=gatherBackup();
-  const json=JSON.stringify(data);
-  const bytes=new TextEncoder().encode(json);
-  const buf=bytes.buffer.slice(0);
-  workerCall('encode', buf, { transfer:[buf] }).then(code=>{
-    return navigator.clipboard.writeText(code).then(()=>{
-      if($('syncStatus')) $('syncStatus').textContent='동기화 코드를 클립보드에 복사했습니다. ('+Math.round(code.length/1024)+'KB)';
-    }).catch(()=>{
-      if($('syncCodeIn')) $('syncCodeIn').value=code;
-      if($('syncStatus')) $('syncStatus').textContent='자동 복사가 막혀 입력칸에 코드를 넣었습니다. 직접 복사해 주세요.';
-    });
-  }).catch(e=>{
-    if($('syncStatus')) $('syncStatus').textContent='코드 생성 실패: '+e.message;
-  });
-}
-async function applySyncCode(){
-  const code=($('syncCodeIn')&&$('syncCodeIn').value||'').trim();
-  if(!code){if($('syncStatus')) $('syncStatus').textContent='코드를 붙여 넣어 주세요.';return;}
-  if($('syncStatus')) $('syncStatus').textContent='복원 중… (Web Worker)';
-  workerCall('decode', code).then(async data=>{
-    if(!isValidBackup(data)) throw new Error('invalid backup shape');
-    const planCount=Array.isArray(data.savedPlans)?data.savedPlans.length:0;
-    const noteCount=Array.isArray(data.notes)?data.notes.length:0;
-    if(!(await appConfirm('현재 기기의 진도·노트·계획을 이 동기화 코드로 덮어쓸까요?\n\n· 계획 '+planCount+'개 · 노트 '+noteCount+'개\n\n복원 전에 현재 데이터를 자동으로 백업해 둡니다.','동기화 복원'))){
-      if($('syncStatus')) $('syncStatus').textContent='복원을 취소했습니다.';
-      return;
-    }
-    const snapped=snapshotCurrentForRecovery();
-    applyBackup(data,{skipConfirm:true});
-    if($('syncStatus')) $('syncStatus').textContent='동기화 코드로 복원했습니다.'+(snapped?' · 이전 데이터는 복구 백업으로 보관됨':'');
-    if($('syncCodeIn')) $('syncCodeIn').value='';
-    try{ toast('복원 완료'+(snapped?' (이전 데이터 보관됨)':'')); }catch(e){}
-  }).catch(e=>{
-    if(e&&e.message==='cancelled') return;
-    if($('syncStatus')) $('syncStatus').textContent='복원 실패: 코드가 손상되었거나 형식이 다릅니다.';
-  });
-}
-
 
 // ===== [확장 1] 밀린 분량 처리 =====
 function ymdLocal(d){ const z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
@@ -2532,17 +2412,17 @@ function catchUpHtml(p,pr){
     h+='<div class="notice" style="margin-top:12px;border-left-color:#e0a050;background:var(--card)6e8">'+
       '<b>밀린 분량 '+pr.backlog.length+'개</b> · '+safe(pr.backlog[0].label)+(pr.backlog.length>1?' 외':'')+
       '<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">'+
-      '<button type="button" style="padding:7px 10px;font-size:13px" onclick="readBacklog(\''+p.id+'\')">밀린 분량 읽기</button>'+
-      '<button type="button" class="alt" style="padding:7px 10px;font-size:13px" onclick="setCatchUp(\''+p.id+'\',\'follow\')">남은 기간에 다시 배분</button>'+
-      '<button type="button" class="alt" style="padding:7px 10px;font-size:13px" onclick="skipBacklog(\''+p.id+'\')">건너뛰기</button>'+
+      '<button type="button" style="padding:7px 10px;font-size:13px" data-action="readBacklog" data-plan-id="'+p.id+'">밀린 분량 읽기</button>'+
+      '<button type="button" class="alt" style="padding:7px 10px;font-size:13px" data-action="setCatchUp" data-plan-id="'+p.id+'" data-mode="follow">남은 기간에 다시 배분</button>'+
+      '<button type="button" class="alt" style="padding:7px 10px;font-size:13px" data-action="skipBacklog" data-plan-id="'+p.id+'">건너뛰기</button>'+
       '</div></div>';
   }
   if(follow){
     h+='<div class="small" style="margin-top:10px;color:#2d7650">자동 재배분 중 · 못 읽은 장은 남은 기간에 나눠 담깁니다.</div>';
   }
   const tools=[];
-  tools.push('<button type="button" class="alt" style="padding:5px 9px;font-size:12px" onclick="setCatchUp(\''+p.id+'\',\''+(follow?'date':'follow')+'\')">'+(follow?'날짜대로 읽기로 돌아가기':'밀리면 자동 재배분 켜기')+'</button>');
-  if(pr.skipped>0) tools.push('<button type="button" class="alt" style="padding:5px 9px;font-size:12px" onclick="unskipPlan(\''+p.id+'\')">건너뛴 '+pr.skipped+'개 되돌리기</button>');
+  tools.push('<button type="button" class="alt" style="padding:5px 9px;font-size:12px" data-action="setCatchUp" data-plan-id="'+p.id+'" data-mode="'+(follow?'date':'follow')+'">'+(follow?'날짜대로 읽기로 돌아가기':'밀리면 자동 재배분 켜기')+'</button>');
+  if(pr.skipped>0) tools.push('<button type="button" class="alt" style="padding:5px 9px;font-size:12px" data-action="unskipPlan" data-plan-id="'+p.id+'">건너뛴 '+pr.skipped+'개 되돌리기</button>');
   h+='<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">'+tools.join('')+'</div>';
   return h;
 }
@@ -2572,217 +2452,6 @@ function setCatchUp(planId,mode){
   p.catchUp=(mode==='follow')?'follow':'date';
   p.snap=null; persistPlans(); dashboard(); renderReadPlanPreview();
 }
-
-
-// ===== 구절 선택 및 복사 =====
-const copySel=new Set();
-let selectMode=false;const selectSel=new Set();
-function toast(msg,ms){
-  let el=$('toast');
-  if(!el){ el=document.createElement('div'); el.id='toast'; el.className='toast'; document.body.appendChild(el); }
-  el.textContent=msg; el.classList.add('show');
-  clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),ms||2200);
-}
-function selectAllVerses(){
-  if(selectSel.size===currentVerses.length) selectSel.clear();
-  else currentVerses.forEach(v=>selectSel.add(v.n));
-  copySel.clear();selectSel.forEach(n=>copySel.add(n));updateSelectBar();renderChapter();
-}
-/** [1,2,3,5] -> "1-3.5" */
-function verseRuns(nums){
-  const a=[...nums].sort((x,y)=>x-y), out=[];
-  let s0=a[0], p0=a[0];
-  for(let i=1;i<=a.length;i++){
-    if(a[i]===p0+1){ p0=a[i]; continue; }
-    out.push(s0===p0?String(s0):s0+'-'+p0);
-    s0=a[i]; p0=a[i];
-  }
-  return out.join('.');
-}
-function verseRefLabel(bi,ch,nums){
-  return books[bi][0]+' '+ch+(nums&&nums.length?','+verseRuns(nums):'');
-}
-function stripFootnotes(t){
-  return String(t||'').replace(/(\d{1,3})\)/g,(m,d,off,str)=>{
-    const p=str[off-1];
-    if(!p||/[\s(\d]/.test(p)) return m;
-    return '';
-  }).replace(/\s{2,}/g,' ').trim();
-}
-function selectedVerseList(){
-  const chosen=selectMode?selectSel:copySel;return currentVerses.filter(v=>chosen.has(v.n));
-}
-function buildVerseCopyText(withNums){
-  const list=selectedVerseList();
-  if(!list.length) return '';
-  const nums=list.map(v=>v.n);
-  const lines=list.map(v=>(withNums?v.n+' ':'')+stripFootnotes(v.text));
-  return verseRefLabel(selectedBook,selectedChapter,nums)+'\n'+
-    (withNums?lines.join('\n'):lines.join(' '))+'\n(한국천주교주교회의 성경)';
-}
-async function copyText(text){
-  try{
-    if(navigator.clipboard&&window.isSecureContext){ await navigator.clipboard.writeText(text); return true; }
-  }catch(e){}
-  try{
-    const ta=document.createElement('textarea');
-    ta.value=text; ta.style.cssText='position:fixed;left:-9999px;top:0';
-    document.body.appendChild(ta); ta.select();
-    const ok=document.execCommand('copy'); ta.remove(); return ok;
-  }catch(e){ return false; }
-}
-async function doCopyVerses(){
-  copySel.clear();selectSel.forEach(n=>copySel.add(n));
-  if(!selectSel.size){ toast('복사할 절을 먼저 선택해 주세요.'); return; }
-  const withNums=!$('copyNums')||$('copyNums').checked;
-  const text=buildVerseCopyText(withNums);
-  const ok=await copyText(text);
-  toast(ok?(selectSel.size+'절을 복사했습니다.'):'복사에 실패했습니다. 브라우저 설정을 확인해 주세요.');
-}
-
-
-// ===== [확장 3] 한 줄 기록 · 묵상 노트 편집/검색/정렬 =====
-function newNoteId(){ return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
-function persistNotes(){ store.notes=JSON.stringify(notes); }
-function normalizeNotes(){
-  let changed=false;
-  const used=new Set();
-  notes.forEach((n,i)=>{
-    if(!n||typeof n!=='object') return;
-    if(!n.id||used.has(n.id)){ n.id=newNoteId()+i.toString(36); changed=true; }
-    used.add(n.id);
-    if(!n.created){ n.created=(n.date||ymdLocal(new Date()))+'T00:00:00'; changed=true; }
-    if(!n.updated){ n.updated=n.created; changed=true; }
-  });
-  if(changed) persistNotes();
-}
-function addNote(o){
-  const nowIso=new Date().toISOString();
-  const kind=(o.kind==='line'?'verse':(o.kind || (o.resolution ? 'note' : 'verse')));
-  const n={
-    id:newNoteId(), date:o.date||ymdLocal(new Date()), verse:o.verse||'',
-    verseText:o.verseText||'',
-    reflection:o.reflection||'', resolution:o.resolution||'',
-    kind:kind,
-    created:nowIso, updated:nowIso
-  };
-  notes.unshift(n); persistNotes();
-  try{ renderVerseMeditations(); }catch(e){}
-  try{renderCompletedPlans()}catch(e){}
-  return n;
-}
-function isVerseMeditation(n){
-  if(n&&(n.kind==='line'||n.kind==='verse')) return true; // 기존 line 기록도 구절 묵상으로 표시
-  if(n&&n.kind==='note') return false;
-  return !n.resolution && String(n.reflection||'').length<=140 && !/\n/.test(n.reflection||'');
-}
-function fmtDay(ds){
-  const d=new Date((ds||'')+'T00:00:00');
-  if(isNaN(d.getTime())) return '날짜 없음';
-  return d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+' ('+'일월화수목금토'[d.getDay()]+')';
-}
-function lastReadLabel(){
-  const p=getActivePlan();
-  const lr=p&&lastReadByPlan[p.id];
-  return lr?chLabel(lr.book,lr.chapter):'';
-}
-function noteStreak(){
-  const days=new Set(notes.map(n=>n.date).filter(Boolean));
-  const d=new Date(); d.setHours(0,0,0,0);
-  if(!days.has(ymdLocal(d))) d.setDate(d.getDate()-1);
-  let count=0;
-  while(days.has(ymdLocal(d))){ count++; d.setDate(d.getDate()-1); }
-  return count;
-}
-function renderVerseMeditations(){
-  const box=$('verseMeditationList'); if(!box) return;
-  const entries=notes.filter(isVerseMeditation).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.created||'').localeCompare(String(a.created||''))).slice(0,8);
-  if(!entries.length){
-    box.innerHTML='<p class="small muted" style="margin:0">아직 구절 묵상이 없습니다. 성경 읽기에서 구절을 선택하고 「구절 묵상」을 남겨 보세요.</p>';
-    return;
-  }
-  box.innerHTML=entries.map(n=>'<article class="one-line-item" style="padding:10px 0;border-top:1px solid var(--line)">'+
-    (n.verse?'<b class="one-line-ref">'+safe(n.verse)+'</b>':'')+
-    (n.verseText&&n.verseText!==n.verse?'<div class="small" style="white-space:pre-wrap;margin-top:5px">'+safe(n.verseText)+'</div>':'')+
-    '<div class="small muted" style="margin-top:7px">메모</div><div class="one-line-body" style="white-space:pre-wrap">'+safe(n.reflection||'')+'</div>'+
-    '<div class="small muted" style="margin-top:5px">'+safe(n.date||'')+'</div></article>').join('');
-}
-let noteFilter='all', noteEditId=null;
-function setNoteFilter(f){
-  noteFilter=f;
-  document.querySelectorAll('#noteChips .chip').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
-  renderNotes();
-}
-function noteViewHtml(n){
-  return '<div class="card" style="margin:0 0 8px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div style="flex:1;min-width:0">'+
-    (n.verse?'<b>'+safe(n.verse)+'</b>':'<span class="muted small">구절 없음</span>')+
-    (n.verseText&&n.verseText!==n.verse?'<div class="notice small" style="white-space:pre-wrap;margin-top:6px"><b>성경 본문</b><div style="margin-top:4px">'+safe(n.verseText)+'</div></div>':'')+
-    '<div class="small muted" style="margin-top:7px">'+(isVerseMeditation(n)?'메모 · 구절 묵상':'묵상')+'</div><p style="white-space:pre-wrap;margin:4px 0 6px">'+safe(n.reflection)+'</p>'+
-    (n.resolution?'<div class="small" style="white-space:pre-wrap;color:#5b6570"><b>실천 다짐</b><div style="margin-top:3px">'+safe(n.resolution)+'</div></div>':'')+
-    '</div><div class="note-actions" style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">'+
-    '<button type="button" class="alt note-btn" onclick="startEditNote(\''+n.id+'\')">수정</button>'+
-    '<button type="button" class="alt note-btn" onclick="openCard({type:\'note\',id:\''+n.id+'\'})">카드</button>'+
-    '<button type="button" class="alt note-btn note-btn-danger" onclick="deleteNote(\''+n.id+'\')">삭제</button>'+
-    '</div></div></div>';
-}
-function noteEditHtml(n){
-  return '<div class="card" style="margin:0 0 8px;border-color:var(--gold)">'+
-    '<label class="small">날짜 <input type="date" id="ne_date" value="'+safe(n.date)+'"></label>'+
-    '<p style="margin:8px 0"><input id="ne_verse" value="'+safe(n.verse)+'" placeholder="성경 구절" style="width:100%"></p>'+
-    '<textarea id="ne_ref" placeholder="말씀과 묵상">'+safe(n.reflection)+'</textarea>'+
-    '<textarea id="ne_res" placeholder="실천 다짐" style="margin-top:8px">'+safe(n.resolution)+'</textarea>'+
-    '<div class="row" style="margin-top:8px"><button type="button" onclick="saveEditNote(\''+n.id+'\')">저장</button><button type="button" class="alt" onclick="cancelEditNote()">취소</button></div></div>';
-}
-function renderNotes(){
-  const host=$('noteList'); if(!host) return;
-  const q=(($('noteSearch')&&$('noteSearch').value)||'').trim().toLowerCase();
-  const sort=$('noteSort')?$('noteSort').value:'new';
-  let list=notes.filter(n=>{
-    if(noteFilter==='verse'&&!isVerseMeditation(n)) return false;
-    if(noteFilter==='note'&&isVerseMeditation(n)) return false;
-    if(!q) return true;
-    return [n.verse,n.verseText,n.reflection,n.resolution,n.date].join(' ').toLowerCase().includes(q);
-  });
-  const byDate=(a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.created||'').localeCompare(String(a.created||''));
-  if(sort==='upd') list.sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||'')));
-  else if(sort==='old') list.sort((a,b)=>-byDate(a,b));
-  else list.sort(byDate);
-  const shelfMatches=noteFilter==='all'?verseShelf.filter(x=>!q||[x.reference,x.text,x.book].join(' ').toLowerCase().includes(q)):[];
-  if($('noteCount')) $('noteCount').textContent='('+(list.length+shelfMatches.length)+')';
-  if(!notes.length&&!shelfMatches.length){ host.innerHTML='<p class="muted">저장된 기록이 없습니다.</p>'; return; }
-  if(!list.length&&!shelfMatches.length){ host.innerHTML='<p class="muted">조건에 맞는 기록이 없습니다.</p>'; return; }
-  let html='', lastDay=null;
-  for(const n of list){
-    if(sort!=='upd'&&n.date!==lastDay){ html+='<div class="noteday">'+safe(fmtDay(n.date))+'</div>'; lastDay=n.date; }
-    html+=(noteEditId===n.id)?noteEditHtml(n):noteViewHtml(n);
-  }
-  if(noteFilter==='all'&&shelfMatches.length){
-    html+='<div class="noteday">이전 구절 보관함에서 가져온 기록</div>';
-    html+=shelfMatches.map(x=>'<article class="card" style="margin:0 0 8px"><b>'+safe(x.reference)+'</b><span class="small muted"> · '+safe(({bookmark:'책갈피',highlight:'밑줄',note:'메모'}[x.type]||'구절 기록'))+'</span>'+(x.text?'<p style="white-space:pre-wrap;margin:6px 0">'+safe(x.text)+'</p>':'')+'<div class="row"><button type="button" class="alt" onclick="openReading('+Number(x.bookIndex)+','+Number(x.chapter)+')">본문 열기</button><button type="button" class="alt" onclick="deleteShelfRecord(&quot;'+safe(x.id)+'&quot;)">삭제</button></div></article>').join('');
-  }
-  host.innerHTML=html;
-}
-function startEditNote(id){ noteEditId=id; renderNotes(); }
-function cancelEditNote(){ noteEditId=null; renderNotes(); }
-function saveEditNote(id){
-  const n=notes.find(x=>x.id===id); if(!n) return;
-  const refl=$('ne_ref').value.trim(), res=$('ne_res').value.trim();
-  if(!refl&&!res){ toast('내용을 입력해 주세요.'); return; }
-  n.date=$('ne_date').value||n.date; n.verse=$('ne_verse').value.trim();
-  n.reflection=refl; n.resolution=res; n.updated=new Date().toISOString();
-  noteEditId=null; persistNotes(); renderNotes(); renderVerseMeditations();
-  toast('수정했습니다.');
-}
-async function deleteNote(id){
-  const i=notes.findIndex(x=>x.id===id);
-  if(i<0) return;
-  const n=notes[i];
-  if(!(await appConfirm((n.date||'')+' 묵상을 삭제할까요?','묵상 삭제'))) return;
-  notes.splice(i,1);
-  persistNotes(); renderNotes(); renderVerseMeditations();
-  if(typeof stats==='function') try{stats()}catch(e){}
-}
-normalizeNotes();
 
 
 // ===== [확장 4] 말씀 알림: 캘린더(.ics) 내보내기 =====
@@ -2911,202 +2580,6 @@ async function exportPlanIcs(){
 }
 
 
-// ===== [확장 6] 공유 카드 (말씀 · 묵상 · 진도) =====
-const CARD_W=1080, CARD_H=1350;
-const CARD_FONT='"Noto Serif KR","Nanum Myeongjo","AppleMyungjo","Apple SD Gothic Neo","Malgun Gothic",serif';
-const CARD_THEMES={
-  navy:{name:'남색',bg:'#172b43',fg:'#f4efe3',accent:'#e6d3a7',sub:'#aebbc8'},
-  ivory:{name:'아이보리',bg:'#f7f4ed',fg:'#283342',accent:'#a98543',sub:'#78818a'},
-  sage:{name:'초록',bg:'#2f4a3c',fg:'#f3f1e6',accent:'#dcc78c',sub:'#b5c4b8'}
-};
-let cardSpec=null, cardTheme=(store.cardTheme&&CARD_THEMES[store.cardTheme])?store.cardTheme:'navy';
-
-function openCard(spec){
-  if(spec.type==='verse'){
-    const list=selectedVerseList();
-    if(!list.length){ toast('카드에 넣을 절을 먼저 선택해 주세요.'); return; }
-    spec={type:'verse',book:selectedBook,chapter:selectedChapter,nums:list.map(v=>v.n),
-          text:list.map(v=>stripFootnotes(v.text)).join(' ')};
-  } else if(spec.type==='note'){
-    const n=notes.find(x=>x.id===spec.id); if(!n) return;
-    spec={type:'note',note:Object.assign({},n)};
-  } else if(spec.type==='progress'){
-    const p=savedPlans.find(x=>x.id===spec.planId); if(!p) return;
-    spec={type:'progress',planId:p.id};
-  }
-  cardSpec=spec;
-  const box=$('cardThemes');
-  box.innerHTML=Object.keys(CARD_THEMES).map(k=>'<button type="button" class="alt chip'+(k===cardTheme?' on':'')+'" onclick="setCardTheme(\''+k+'\')">'+CARD_THEMES[k].name+'</button>').join('');
-  $('cardHint').textContent=spec.type==='verse'?'본문이 길면 줄여서 표시됩니다. 출처가 카드에 함께 들어갑니다.':(spec.type==='note'?'구절 참조·성경 본문·묵상이 함께 들어갑니다.':'');
-  $('cardModal').classList.remove('hidden');
-  drawCard();
-}
-function closeCard(){ $('cardModal').classList.add('hidden'); }
-function setCardTheme(k){
-  cardTheme=k; store.cardTheme=k;
-  document.querySelectorAll('#cardThemes .chip').forEach(b=>b.classList.toggle('on',b.textContent===CARD_THEMES[k].name));
-  drawCard();
-}
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('cardModal')&&!$('cardModal').classList.contains('hidden')) closeCard(); });
-
-/** 단어 단위로 줄바꿈, 너무 긴 단어는 글자 단위로 */
-function wrapLines(ctx,text,maxW){
-  const lines=[];
-  for(const para of String(text).split('\n')){
-    let cur='';
-    for(const word of para.split(' ')){
-      const trial=cur?cur+' '+word:word;
-      if(ctx.measureText(trial).width<=maxW){ cur=trial; continue; }
-      if(cur){ lines.push(cur); cur=''; }
-      if(ctx.measureText(word).width<=maxW){ cur=word; continue; }
-      for(const ch of word){
-        if(ctx.measureText(cur+ch).width>maxW&&cur){ lines.push(cur); cur=ch; } else cur+=ch;
-      }
-    }
-    lines.push(cur);
-  }
-  return lines;
-}
-function fitText(ctx,text,maxW,maxH,o){
-  o=o||{}; const max=o.max||60, min=o.min||32, lh=o.lh||1.6, wt=o.weight||'400';
-  for(let size=max;size>=min;size-=2){
-    ctx.font=wt+' '+size+'px '+CARD_FONT;
-    const lines=wrapLines(ctx,text,maxW);
-    if(lines.length*size*lh<=maxH) return {size,lines,lh};
-  }
-  ctx.font=wt+' '+min+'px '+CARD_FONT;
-  let lines=wrapLines(ctx,text,maxW);
-  const maxLines=Math.max(1,Math.floor(maxH/(min*lh)));
-  if(lines.length>maxLines){
-    lines=lines.slice(0,maxLines);
-    let last=lines[maxLines-1];
-    while(last.length&&ctx.measureText(last+'…').width>maxW) last=last.slice(0,-1);
-    lines[maxLines-1]=last+'…';
-  }
-  return {size:min,lines,lh};
-}
-function drawLines(ctx,fit,x,y,align){
-  ctx.textAlign=align||'left'; ctx.textBaseline='top';
-  fit.lines.forEach((ln,i)=>ctx.fillText(ln,x,y+i*fit.size*fit.lh));
-}
-function drawCross(ctx,cx,cy,h,th,color){
-  ctx.strokeStyle=color; ctx.lineWidth=h*0.16; ctx.lineCap='round';
-  ctx.beginPath(); ctx.moveTo(cx,cy-h/2); ctx.lineTo(cx,cy+h/2); ctx.moveTo(cx-h*0.28,cy-h*0.2); ctx.lineTo(cx+h*0.28,cy-h*0.2); ctx.stroke();
-}
-function drawCardBase(ctx,th,footerNote){
-  ctx.fillStyle=th.bg; ctx.fillRect(0,0,CARD_W,CARD_H);
-  ctx.strokeStyle=th.accent; ctx.globalAlpha=.5; ctx.lineWidth=3;
-  ctx.strokeRect(40,40,CARD_W-80,CARD_H-80); ctx.globalAlpha=1;
-  drawCross(ctx,CARD_W/2,150,92,th,th.accent);
-  ctx.textBaseline='alphabetic'; ctx.textAlign='center';
-  ctx.fillStyle=th.accent; ctx.font='600 40px '+CARD_FONT;
-  ctx.fillText('로고스',CARD_W/2,CARD_H-110);
-  if(footerNote){ ctx.fillStyle=th.sub; ctx.font='400 26px '+CARD_FONT; ctx.fillText(footerNote,CARD_W/2,CARD_H-66); }
-}
-function drawCard(){
-  if(!cardSpec) return;
-  const cv=$('cardCanvas'), ctx=cv.getContext('2d'), th=CARD_THEMES[cardTheme];
-  const padX=120, textW=CARD_W-padX*2;
-  if(cardSpec.type==='verse'){
-    drawCardBase(ctx,th,'한국천주교주교회의 성경');
-    ctx.fillStyle=th.accent; ctx.font='600 46px '+CARD_FONT; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-    ctx.fillText(verseRefLabel(cardSpec.book,cardSpec.chapter,cardSpec.nums),CARD_W/2,330);
-    const fit=fitText(ctx,cardSpec.text,textW,640,{max:58,min:32,lh:1.7});
-    const h=fit.lines.length*fit.size*fit.lh;
-    ctx.fillStyle=th.fg; ctx.font='400 '+fit.size+'px '+CARD_FONT;
-    drawLines(ctx,fit,CARD_W/2,400+(640-h)/2,'center');
-  } else if(cardSpec.type==='note'){
-    const n=cardSpec.note;
-    drawCardBase(ctx,th,fmtDay(n.date));
-    let y=280;
-    // 구절 참조
-    if(n.verse){
-      ctx.fillStyle=th.accent; ctx.font='600 40px '+CARD_FONT; ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-      ctx.fillText(n.verse,CARD_W/2,y+36); y+=70;
-    }
-    // 성경 본문 (있으면 함께 표시)
-    const scripture = (n.verseText && String(n.verseText).trim() && n.verseText !== n.verse)
-      ? String(n.verseText).trim() : '';
-    if(scripture){
-      const maxScriptureH = n.resolution ? 220 : 280;
-      const sf = fitText(ctx, scripture, textW, maxScriptureH, {max:40, min:26, lh:1.55});
-      const sh = sf.lines.length * sf.size * sf.lh;
-      ctx.fillStyle = th.fg;
-      ctx.font = '400 ' + sf.size + 'px ' + CARD_FONT;
-      drawLines(ctx, sf, CARD_W/2, y + 10, 'center');
-      y += sh + 36;
-      // 구분선
-      ctx.strokeStyle = th.accent; ctx.globalAlpha = .35; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(CARD_W/2 - 80, y); ctx.lineTo(CARD_W/2 + 80, y); ctx.stroke();
-      ctx.globalAlpha = 1;
-      y += 28;
-    }
-    // 묵상
-    const hasRes = !!n.resolution;
-    const remainH = Math.max(160, (hasRes ? 980 : 1100) - y);
-    const fit = fitText(ctx, n.reflection || '', textW, remainH - (hasRes ? 120 : 0), {max:48, min:28, lh:1.65});
-    const h = fit.lines.length * fit.size * fit.lh;
-    ctx.fillStyle = th.fg;
-    ctx.font = '400 ' + fit.size + 'px ' + CARD_FONT;
-    drawLines(ctx, fit, CARD_W/2, y + 8, 'center');
-    y += h + 24;
-    if(hasRes){
-      ctx.strokeStyle = th.accent; ctx.globalAlpha = .5; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(CARD_W/2 - 90, y); ctx.lineTo(CARD_W/2 + 90, y); ctx.stroke();
-      ctx.globalAlpha = 1;
-      const f2 = fitText(ctx, '다짐 · ' + n.resolution, textW, 140, {max:34, min:24, lh:1.5});
-      ctx.fillStyle = th.sub;
-      ctx.font = '400 ' + f2.size + 'px ' + CARD_FONT;
-      drawLines(ctx, f2, CARD_W/2, y + 28, 'center');
-    }
-  } else if(cardSpec.type==='progress'){
-    const p=savedPlans.find(x=>x.id===cardSpec.planId); if(!p) return;
-    const pr=planProgress(p);
-    const today=todayItemsForPlan(p);
-    drawCardBase(ctx,th,ymdLocal(new Date()).replace(/-/g,'.'));
-    ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-    const nf=fitText(ctx,p.name,textW,130,{max:56,min:34,lh:1.3,weight:'600'});
-    ctx.fillStyle=th.fg; ctx.font='600 '+nf.size+'px '+CARD_FONT; drawLines(ctx,nf,CARD_W/2,270,'center');
-    // 진도 링
-    const cx=CARD_W/2, cy=620, r=215;
-    ctx.lineWidth=36; ctx.lineCap='round';
-    ctx.strokeStyle=th.sub; ctx.globalAlpha=.3; ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke(); ctx.globalAlpha=1;
-    if(pr.pct>0){
-      ctx.strokeStyle=th.accent; ctx.beginPath(); ctx.arc(cx,cy,r,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,pr.pct/100)); ctx.stroke();
-    }
-    ctx.fillStyle=th.fg; ctx.font='700 150px '+CARD_FONT; ctx.textBaseline='middle'; ctx.fillText(pr.pct+'%',cx,cy-16);
-    ctx.fillStyle=th.sub; ctx.font='400 38px '+CARD_FONT; ctx.fillText(pr.done+' / '+pr.total+' 완료',cx,cy+100);
-    // 하단 정보
-    ctx.textBaseline='alphabetic';
-    const lines=[];
-    lines.push(Math.min(pr.day,p.days)+'일차 / 총 '+p.days+'일');
-    if(today.length) lines.push('오늘의 통독 · '+portionLabel(today));
-    const st=noteStreak(); if(st>0) lines.push('연속 '+st+'일 기록');
-    let y=930;
-    lines.forEach((t,i)=>{
-      const f=fitText(ctx,t,textW,60,{max:i===0?42:36,min:26,lh:1.3});
-      ctx.fillStyle=i===0?th.fg:th.sub; ctx.font='400 '+f.size+'px '+CARD_FONT; drawLines(ctx,f,CARD_W/2,y,'center'); y+=f.lines.length*f.size*f.lh+22;
-    });
-  }
-}
-function saveCard(){
-  const cv=$('cardCanvas');
-  cv.toBlob(async blob=>{
-    if(!blob){ toast('이미지를 만들지 못했습니다.'); return; }
-    const r=await saveBlobFile(blob,'logos-card-'+ymdLocal(new Date())+'.png','로고스');
-    if(r==='downloaded') toast('이미지를 저장했습니다.');
-  },'image/png');
-}
-
-/*__EXT_END__*/
-$('hideNotes').checked=store.hideNotes==='1';
-if($('planType'))$('planType').value=planType;
-if([90,180,365,730].includes(days)){if($('days'))$('days').value=String(days)}
-else if($('days')){$('days').value='customDays';if($('customDays'))$('customDays').value=days;if($('customDaysWrap'))$('customDaysWrap').classList.add('hidden')}
-if(planType==='custom'){if($('customPeriods'))$('customPeriods').classList.remove('hidden');renderPeriodChecks()}
-if(planType==='customBooks'){if($('customBooksPanel'))$('customBooksPanel').classList.remove('hidden');renderBookChecks()}
-selectBook(0);renderSavedPlans();renderRangePreview();dashboard();preview();
-
 try{ applyTheme(store.themePref||'light'); }catch(e){}
 try{
   if(window.matchMedia){
@@ -3122,6 +2595,15 @@ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostn
     navigator.serviceWorker.register('/sw.js').catch(e=>console.warn('SW 등록 실패',e));
   });
 }
+
+/* init form values & first paint */
+$('hideNotes').checked=store.hideNotes==='1';
+if($('planType'))$('planType').value=planType;
+if([90,180,365,730].includes(days)){if($('days'))$('days').value=String(days)}
+else if($('days')){$('days').value='customDays';if($('customDays'))$('customDays').value=days;if($('customDaysWrap'))$('customDaysWrap').classList.add('hidden')}
+if(planType==='custom'){if($('customPeriods'))$('customPeriods').classList.remove('hidden');renderPeriodChecks()}
+if(planType==='customBooks'){if($('customBooksPanel'))$('customBooksPanel').classList.remove('hidden');renderBookChecks()}
+selectBook(0);renderSavedPlans();renderRangePreview();dashboard();preview();
 
 document.addEventListener('click',function(e){ const m=$('badgeModal'); if(m&&!m.classList.contains('hidden')&&e.target===m) closeBadgeModal(); });
 

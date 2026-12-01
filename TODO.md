@@ -36,6 +36,13 @@
 - [x] 회원 탈퇴 API를 Node 서버에 연결, 매일미사 오늘 날짜 확인 실패 시에도 조회 유지
 - [x] 절 추출 공통 모듈화(`js/extract-verses.js`), 책 이름 정규식 이스케이프
 - [x] API 메모리 캐시·요청 제한, CSP(Report-Only)·X-Frame-Options, 캐시 버전 점검, CI, Playwright 설정
-- [ ] CSP를 Report-Only에서 강제로 승격 (콘솔 보고 확인 후)
-- [ ] `js/app.js` 기능별 분리 — 브라우저 E2E를 CI에서 먼저 통과시킨 뒤 진행
-- [ ] 인라인 `onclick` 제거 후 CSP에서 `'unsafe-inline'` 제거
+- [x] CSP를 Report-Only에서 강제로 승격 (server.js · vercel.json)
+- [x] 인라인 `onclick`/`onchange`/`oninput` 제거 — data-action·data-change·data-input 이벤트 위임으로 전환, script-src에서 `'unsafe-inline'` 제거
+- [~] `js/app.js` 기능별 분리 — `js/missa.js`, `js/backup.js` 추출 완료. 읽기/계획/노트 등 추가 분리는 E2E 통과 후 계속
+
+## 2026-12-01 권장 작업 진행
+- [x] Node 스모크 테스트 (`test/ui-smoke.node.js`) — 서버·CSP·모듈·인라인 핸들러 부재 검증, `npm test`에 포함
+- [x] Playwright 스펙 추가 (`test/ui-smoke.spec.js`) — 브라우저 클릭·네비 검증 (로컬에서 `npm run test:e2e`)
+- [x] `js/app.js` 추가 분리: `notes.js`(구절 선택·묵상), `cards.js`(공유 카드), 기존 `missa.js`·`backup.js`
+- [ ] `style-src 'unsafe-inline'` 제거 — HTML/동적 `style` 속성이 많아 클래스 이관 후 별도 작업
+- [ ] `app.js` 읽기·계획 로직 추가 분리 (E2E 통과 후)
