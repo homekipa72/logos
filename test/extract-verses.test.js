@@ -38,3 +38,14 @@ assert.throws(() => extractVersesFromHtml('<div id="bibleContents"></div>', { bo
 
 console.log('extractVerses tests: OK (' + verses.length + ' structured, ' + verses2.length + ' plain, ' + verses3.length + ' variant)');
 
+
+// 공통 함수: 정규식 특수문자가 들어간 책 이름도 안전하게 처리
+{
+  const { parseVersesFromText, findHeading } = require('../js/extract-verses');
+  const text = 'X(Y) 3장\n1\n처음 말씀\n2 둘째 절\n이어지는 줄\n성경\n구약';
+  const v = parseVersesFromText(text, 'X(Y)', 3);
+  assert.equal(v.length, 2);
+  assert.equal(v[1].text, '둘째 절 이어지는 줄');
+  assert.throws(() => findHeading('없음', '창세기', 1), /본문 제목/);
+}
+console.log('shared verse parser tests: OK');

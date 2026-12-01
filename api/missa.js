@@ -1,10 +1,16 @@
 'use strict';
 
+const { createCache, createRateLimiter } = require('./_cache');
+
 const LIST_URL = 'https://maria.catholic.or.kr/mobile/missa/missa_list.asp';
 const VIEW_URL = 'https://maria.catholic.or.kr/mobile/missa/missa_view.asp';
 const SOURCE_URL = 'https://maria.catholic.or.kr/mobile/missa/missa_list.asp';
 const USER_AGENT = 'LogosDailyMassReader/1.0';
 const FETCH_TIMEOUT_MS = 12000;
+// 목록·오늘 날짜는 5분, 날짜별 본문은 1시간 보관해 원문 사이트 호출을 줄입니다.
+const shortCache = createCache({ ttlMs: 5 * 60 * 1000, max: 8 });
+const massCache = createCache({ ttlMs: 60 * 60 * 1000, max: 120 });
+const allowRequest = createRateLimiter({ limit: 120, windowMs: 60 * 1000 });
 const SECTION_LABELS = new Set([
   '오늘 전례', '입당송', '본기도', '제1독서', '제2독서', '화답송',
   '복음 환호송', '복음', '예물기도', '영성체송', '영성체 후 묵상',
@@ -105,6 +111,8 @@ function parseSections(html) {
 }
 
 async function fetchList() {
+  const cachedList = shortCache.get('list');
+  if (cachedList) return cachedList;
   const response = await fetch(LIST_URL, {
     headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/xhtml+xml' },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
@@ -113,6 +121,7 @@ async function fetchList() {
   const html = await response.text();
   const items = parseMassItems(html);
   if (!items.length) throw new Error('매일미사 날짜 목록을 읽지 못했습니다.');
+  shortCache.set('list', items);
   return items;
 }
 
@@ -125,6 +134,8 @@ function seoulDate() {
 }
 
 async function findToday(items) {
+  const cachedDate = shortCache.get('todayDate');
+  if (cachedDate) return items.find(item => item.date === cachedDate);
   const response = await fetch(VIEW_URL + '?today=on', {
     headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/xhtml+xml' },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
@@ -135,10 +146,13 @@ async function findToday(items) {
   const dateText = htmlText(dateMatch ? dateMatch[1] : '');
   const parts = dateText.match(/(\d{4})\s*\/\s*(\d{1,2})\s*[./]\s*(\d{1,2})/);
   const date = parts ? parts[1] + '-' + parts[2].padStart(2, '0') + '-' + parts[3].padStart(2, '0') : seoulDate();
+  shortCache.set('todayDate', date);
   return items.find(item => item.date === date);
 }
 
 async function fetchMass(item) {
+  const cachedMass = massCache.get(item.date);
+  if (cachedMass) return cachedMass;
   const body = new URLSearchParams(item.fields);
   const response = await fetch(VIEW_URL, {
     method: 'POST',
@@ -154,7 +168,7 @@ async function fetchMass(item) {
   if (!response.ok) throw new Error('선택한 날짜의 매일미사 응답 오류 (' + response.status + ')');
   const html = await response.text();
   const sections = parseSections(html);
-  return {
+  const result = {
     date: item.date,
     dateLabel: item.dateLabel,
     title: item.title,
@@ -163,6 +177,8 @@ async function fetchMass(item) {
     sections,
     sourceUrl: SOURCE_URL
   };
+  massCache.set(item.date, result);
+  return result;
 }
 
 function allowOrigin(req, res) {
@@ -190,10 +206,24 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed.' });
   }
 
+  const gate = allowRequest(req);
+  if (!gate.ok) {
+    res.setHeader('Retry-After', String(gate.retryAfter));
+    return res.status(429).json({ error: '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.' });
+  }
+
   try {
     const query = req.query || {};
     const items = await fetchList();
-    const active = await findToday(items);
+    // '오늘' 판별은 부가 정보이므로 실패해도 목록·날짜별 본문 조회는 계속 제공한다.
+    let active = null;
+    try { active = await findToday(items); }
+    catch (error) {
+      console.warn('Daily Mass today lookup failed:', error && error.message);
+      if (query.today === '1') throw error;
+      const fallback = seoulDate();
+      active = items.find(item => item.date === fallback) || null;
+    }
     if (query.list === '1') {
       // 목록: CDN/엣지 5분 캐시
       res.setHeader('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');

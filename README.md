@@ -31,12 +31,24 @@ logos/
 ├── index.html              # 프론트엔드 셸 (마크업)
 ├── css/app.css             # 스타일
 ├── js/app.js               # 앱 로직
+├── js/storage.js           # localStorage 안전 래퍼·테마
+├── js/data.js              # 성경 책 목록·연대기 데이터
+├── js/badges.js            # 순례의 증표(배지)
+├── js/cloud-account.js     # 선택적 Supabase 계정·동기화
+├── js/extract-verses.js    # 절 추출 공통 로직(브라우저·Node 공용, 테스트 대상)
 ├── sw.js                   # 서비스 워커 (오프라인 앱 화면 캐시)
 ├── manifest.webmanifest    # PWA 설치 정보
 ├── icons/                  # 앱 아이콘 (svg, 192/512/maskable, apple-touch)
 ├── api/
 │   ├── bible.js            # Vercel Serverless — 성경 HTML 프록시
-│   └── missa.js            # Vercel Serverless — 매일미사 목록/본문
+│   ├── missa.js            # Vercel Serverless — 매일미사 목록/본문
+│   ├── _cache.js           # 메모리 캐시·요청 제한(경로로 노출되지 않음)
+│   ├── config.js           # Supabase 공개 설정(URL·anon key)
+│   └── account-delete.js   # 회원 탈퇴(서비스 롤 키 필요, 서버 전용)
+├── supabase-schema.sql     # Supabase 테이블·RLS 스키마
+├── scripts/check-cache.js  # 앱 파일 변경 시 CACHE_VERSION 인상 여부 점검
+├── playwright.config.js    # 브라우저(E2E) 테스트 설정
+├── .github/workflows/ci.yml# 단위·E2E 테스트 자동 실행
 ├── server.js               # Node 실행 시 정적 앱과 API 제공
 ├── Dockerfile              # Node 서버 기반 컨테이너 배포
 ├── package.json
@@ -85,7 +97,7 @@ vercel --prod # 프로덕션
 
 API(`/api/bible`, `/api/missa`)가 필요하므로 `index.html`만 열면 본문·매일미사 불러오기가 동작하지 않습니다.
 
-Node.js 18 이상에서는 별도 패키지 설치 없이 실행할 수 있습니다.
+Node.js 22 이상(`package.json`의 `engines` 기준)에서 별도 패키지 설치 없이 실행할 수 있습니다.
 
 ```bash
 npm start
@@ -102,7 +114,7 @@ Vercel CLI 환경을 사용하려면 `vercel dev` 또는 `npm run dev:vercel`을
 
 ### 앱 파일을 수정한 뒤 배포할 때
 
-`sw.js` 맨 위의 `CACHE_VERSION`(`'v1'` → `'v2'` …)을 올리면 이전 캐시가 정리되고 새 파일이 반영됩니다. 올리지 않아도 화면 이동 시 네트워크 우선으로 가져오지만, 아이콘·정적 파일은 한 번 더 열어야 갱신될 수 있습니다. 현재 버전은 `v31`입니다.
+`sw.js` 맨 위의 `CACHE_VERSION`(`'v1'` → `'v2'` …)을 올리면 이전 캐시가 정리되고 새 파일이 반영됩니다. 올리지 않아도 화면 이동 시 네트워크 우선으로 가져오지만, 아이콘·정적 파일은 한 번 더 열어야 갱신될 수 있습니다. 현재 버전은 `sw.js` 맨 위의 `CACHE_VERSION` 값을 확인하세요(`npm run check:cache`로도 출력됩니다).
 
 ## 말씀 알림 (캘린더)
 
@@ -181,3 +193,19 @@ npm run check:cache   # sw.js CACHE_VERSION 출력
 ## 선택적 계정 및 관리자 기능
 
 자세한 Supabase 설정은 `README-ACCOUNT-SETUP.md`를 참고하세요. Supabase 환경변수가 없으면 기존 게스트 기능이 그대로 동작합니다. 로그인한 사용자의 통독 진도와 묵상 기록은 개인 계정에 동기화되며, 관리자 화면에는 가입·접속·활동 집계만 표시하고 묵상 본문은 노출하지 않습니다.
+
+## 테스트와 배포 점검
+
+```bash
+npm test            # Node 단위 테스트
+npm run test:e2e    # Playwright 브라우저 테스트 (npm install 후 npx playwright install chromium)
+npm run check:cache # 앱 파일이 바뀌었는데 CACHE_VERSION이 그대로면 실패
+```
+
+- `npm run deploy`는 단위 테스트와 캐시 버전 점검을 통과해야 진행됩니다. 점검 기준은 `.shell-hash.json`에 기록되므로 함께 커밋하세요.
+- GitHub Actions(`.github/workflows/ci.yml`)가 push·PR마다 단위 테스트와 E2E를 실행합니다.
+
+## 보안 헤더와 요청 제한
+
+- `Content-Security-Policy-Report-Only`와 `X-Frame-Options: DENY`를 적용합니다. CSP는 아직 **보고 전용**입니다. 인라인 `onclick`이 많아 `script-src`에 `'unsafe-inline'`이 필요하고, Supabase 주소가 커스텀 도메인이면 `connect-src`에 추가해야 합니다. 브라우저 콘솔에 위반 보고가 없는 것을 확인한 뒤 `Content-Security-Policy`로 바꾸세요(`vercel.json`, `server.js`).
+- `/api/bible`은 장 본문을 24시간, `/api/missa`는 목록 5분·본문 1시간 메모리에 보관하고 IP당 분당 요청 수를 제한합니다(초과 시 429).

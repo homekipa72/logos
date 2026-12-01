@@ -16,11 +16,23 @@ function extractVersesFromHtml(html, meta) {
 
   // 2) 텍스트 폴백
   const text = htmlToPlainText(html).replace(/\r/g, '').replace(/\u00a0/g, ' ');
-  const headingRe = new RegExp(escapeReg(bookName) + '\\s*' + chapter + '\\s*(?:장|편)');
-  const headingMatch = text.match(headingRe);
-  if (!headingMatch) throw new Error('본문 제목을 찾을 수 없습니다. 공식 사이트의 페이지 구성이 변경되었을 수 있습니다.');
+  findHeading(text, bookName, chapter);
+  return parseVersesFromText(text, bookName, chapter);
+}
 
-  let body = text.slice(headingMatch.index + headingMatch[0].length);
+/** 본문 텍스트에서 "창세기 1장" / "시편 23편" 제목을 찾습니다. 없으면 오류. */
+function findHeading(text, bookName, chapter) {
+  const headingRe = new RegExp(escapeReg(bookName) + '\\s*' + chapter + '\\s*(?:장|편)');
+  const headingMatch = String(text).match(headingRe);
+  if (!headingMatch) throw new Error('본문 제목을 찾을 수 없습니다. 공식 사이트의 페이지 구성이 변경되었을 수 있습니다.');
+  return headingMatch;
+}
+
+/** 줄 단위 텍스트에서 절 번호와 내용을 추출합니다. (브라우저·Node 공용) */
+function parseVersesFromText(text, bookName, chapter) {
+  const clean = String(text).replace(/\r/g, '').replace(/\u00a0/g, ' ');
+  const headingMatch = findHeading(clean, bookName, chapter);
+  let body = clean.slice(headingMatch.index + headingMatch[0].length);
   const end = body.search(/\n성경\s*\n(?:구약|신약)/);
   if (end >= 0) body = body.slice(0, end);
   const lines = body.split('\n').map((x) => x.trim()).filter(Boolean);
@@ -100,8 +112,12 @@ function escapeReg(s) {
   return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-module.exports = {
+const api = {
   extractVersesFromHtml,
   extractFromBibleContents,
+  findHeading,
+  parseVersesFromText,
   htmlToPlainText
 };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+if (typeof window !== 'undefined') window.LogosVerses = api;

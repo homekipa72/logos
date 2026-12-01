@@ -518,9 +518,7 @@ function htmlToText(root){let out='';const blocks=new Set(['ADDRESS','ARTICLE','
 function extractVerses(html,bi=selectedBook,ch=selectedChapter){
   const doc=new DOMParser().parseFromString(html,'text/html');
   const text=htmlToText(doc.body).replace(/\r/g,'').replace(/\u00a0/g,' ');
-  const headingRe=new RegExp(books[bi][0]+'\\s*'+ch+'\\s*'+'(?:장|편)');
-  const headingMatch=text.match(headingRe);
-  if(!headingMatch)throw new Error('본문 제목을 찾을 수 없습니다. 공식 사이트의 페이지 구성이 변경되었을 수 있습니다.');
+  const headingMatch=LogosVerses.findHeading(text,books[bi][0],ch);
   // 본문 영역에서 절 번호와 절 내용을 함께 읽어 메뉴나 소제목이 섞이지 않도록 합니다.
   const content=doc.querySelector('#bibleContents');
   if(content){
@@ -534,20 +532,8 @@ function extractVerses(html,bi=selectedBook,ch=selectedChapter){
     }).filter(Boolean);
     if(parsed.length)return parsed;
   }
-  // 이전 구조의 공식 페이지를 위한 기존 텍스트 추출 방식입니다.
-  let body=text.slice(headingMatch.index+headingMatch[0].length);
-  const end=body.search(/\n성경\s*\n(?:구약|신약)/);
-  if(end>=0)body=body.slice(0,end);
-  let lines=body.split('\n').map(x=>x.trim()).filter(Boolean),verses=[],started=false;
-  for(let line of lines){
-    if(/^\d{1,3}$/.test(line)){verses.push({n:+line,text:''});started=true;continue}
-    let inline=line.match(/^(\d{1,3})\s+(.+)$/);
-    if(inline){verses.push({n:+inline[1],text:inline[2]});started=true;continue}
-    if(started){if(/^(함께보기|장 바로가기|성경|구약|신약)$/.test(line))break;verses[verses.length-1].text+=(verses[verses.length-1].text?' ':'')+line}
-  }
-  verses=verses.filter(v=>v.n>0&&v.text);
-  if(!verses.length)throw new Error('본문 절을 구분하지 못했습니다.');
-  return verses;
+  // 이전 구조의 공식 페이지: 공통 모듈(js/extract-verses.js)의 텍스트 폴백을 사용합니다.
+  return LogosVerses.parseVersesFromText(text,books[bi][0],ch);
 }
 async function loadChapter(force){copySel.clear();selectSel.clear();updateSelectBar();const b=books[selectedBook],key=b[3]+'/'+selectedChapter;$('verseBook').value=String(selectedBook);$('verseChapter').value=String(selectedChapter);$('chapterHeading').textContent=chLabel(selectedBook,selectedChapter);$('readerTitle').textContent=chLabel(selectedBook,selectedChapter);$('chapterStatus').textContent='본문 확인 중…';renderChapterGrid();try{let verses=!force?await cacheGet(key):null;if(!verses){const r=await fetch('/api/bible?book='+encodeURIComponent(b[3])+'&chapter='+selectedChapter);if(!r.ok)throw new Error('성경 본문 서버 응답 오류 ('+r.status+')');const html=await r.text();verses=extractVerses(html);await cachePut(key,verses)}currentVerses=verses;renderChapter();$('chapterStatus').textContent='본문 '+verses.length+'절 · '+(force?'공식 사이트에서 새로 가져와 저장했습니다.':'기기 저장본을 사용했습니다.')}catch(e){$('chapterStatus').textContent='본문을 불러오지 못했습니다: '+e.message;let cached=await cacheGet(key).catch(()=>null);if(cached){currentVerses=cached;renderChapter();$('chapterStatus').textContent='온라인 연결 실패 · 기기에 저장된 본문 '+cached.length+'절을 표시합니다.'}}}
 function renderChapter(){ try{updateMarkButtons()}catch(e){} let key=verseKey(selectedBook,selectedChapter),marked=activeReadPlanId?(planChapterDone(activeReadPlanId,key)?currentVerses.map(v=>v.n):planVerseMarks(activeReadPlanId,key)):(verseRead[key]||[]);let host=$('bibleText');host.innerHTML='';currentVerses.forEach(v=>{let row=document.createElement('div');row.className='bible-verse'+(marked.includes(v.n)?' read':'')+(selectMode&&selectSel.has(v.n)?' sel':'');row.title=selectMode?'본문을 눌러 구절을 선택/해제':'본문을 누르면 읽음 표시가 바뀝니다';let num=document.createElement('span');num.className='num';num.textContent=v.n;let words=document.createElement('span');words.className='words';words.innerHTML=fmtVerse(v.text);row.append(num,words);row.onclick=()=>selectMode?toggleSelectVerse(v.n):toggleVerse(v.n);host.appendChild(row)});let chapterDone=activeReadPlanId?planChapterDone(activeReadPlanId,key):!!chapterRead[key];$('chapterProgress').textContent=chLabel(selectedBook,selectedChapter)+' · '+marked.length+'/'+currentVerses.length+'절 읽음'+(chapterDone?' · 완료':'');if(currentVerses.length&&verseTotal[key]!==currentVerses.length){verseTotal[key]=currentVerses.length;saveTotals()}renderChapterGrid();applyTextStyle();dashboard();
