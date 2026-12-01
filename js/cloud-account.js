@@ -66,6 +66,31 @@ const SYNC_RETRY_DELAYS = [5000, 15000, 60000];
     if (signedOut) signedOut.classList.toggle('hidden', !!currentUser);
     if (signedIn) signedIn.classList.toggle('hidden', !currentUser);
     if ($('accountUserEmail')) $('accountUserEmail').textContent = currentUser ? (currentUser.email || '연결된 계정') : '';
+    const metadata = currentUser && currentUser.user_metadata
+  ? currentUser.user_metadata : {};
+
+const kakaoProfile = metadata.kakao_account &&
+  metadata.kakao_account.profile
+  ? metadata.kakao_account.profile : {};
+
+const displayName =
+  metadata.nickname ||
+  metadata.name ||
+  metadata.full_name ||
+  metadata.preferred_username ||
+  metadata.user_name ||
+  metadata.display_name ||
+  kakaoProfile.nickname ||
+  '';
+
+const nameEl = $('accountUserName');
+
+if (nameEl) {
+  nameEl.textContent = displayName
+    ? '닉네임: ' + displayName
+    : '닉네임 정보가 전달되지 않았습니다.';
+  nameEl.classList.toggle('muted', !displayName);
+}
     const lastSyncAt = window.localStorage.getItem(LAST_SYNC_KEY);
 if ($('accountSyncStatus')) {
   $('accountSyncStatus').textContent = syncMessage +
