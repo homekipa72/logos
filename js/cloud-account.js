@@ -578,7 +578,31 @@ scheduleSyncRetry();
       if (button) button.disabled = false;
     }
   }
+async function signInWithKakao() {
+  if (!client) {
+    setMessage('계정 서버에 연결되지 않았습니다.', true);
+    return;
+  }
 
+  const button = $('accountKakaoLogin');
+  if (button) button.disabled = true;
+  setMessage('카카오 로그인으로 이동합니다…');
+
+  try {
+    const { error } = await client.auth.signInWithOAuth({
+      provider: 'kakao',
+      options: {
+        redirectTo: window.location.origin
+      }
+    });
+
+    if (error) throw error;
+  } catch (error) {
+    setMessage(error.message || '카카오 로그인을 시작하지 못했습니다.', true);
+    await recordClientError('login', error);
+    if (button) button.disabled = false;
+  }
+}
   async function saveAccountPassword() {
     if (!client || !currentUser) return setMessage('먼저 로그인해 주세요.', true);
     const password = $('accountNewPassword') && $('accountNewPassword').value || '';
