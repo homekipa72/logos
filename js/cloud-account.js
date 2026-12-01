@@ -979,14 +979,15 @@ client.auth.onAuthStateChange((event, session) => {
   }
 
 window.cloudAccount = {
-    openAccount, closeAccount, sendMagicLink, signInWithPassword,
-    saveAccountPassword, sendPasswordReset,
-    signOut, deleteAccount, syncNow, renderAdmin,
-    trackEvent,
-    get user() { return currentUser; },
-    get isAdmin() { return isAdmin; },
-    get configured() { return !!client; }
-  };
+  openAccount, closeAccount, sendMagicLink, signInWithPassword,
+  signInWithKakao,
+  saveAccountPassword, sendPasswordReset,
+  signOut, deleteAccount, syncNow, renderAdmin,
+  trackEvent,
+  get user() { return currentUser; },
+  get isAdmin() { return isAdmin; },
+  get configured() { return !!client; }
+};
 window.addEventListener('online', () => {
   if (!client || !currentUser) return;
 
