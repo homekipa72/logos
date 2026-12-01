@@ -619,8 +619,15 @@
 </div>
 
     <div id="accountSignedIn" class="hidden">
-      <div class="notice" style="margin:12px 0"><b id="accountUserEmail"></b><p class="small" id="accountSyncStatus" style="margin:5px 0 0">로그인되어 있습니다.</p></div>
-      
+      <div class="notice" style="margin:12px 0">
+  <p class="small" id="accountUserName" style="margin:0 0 4px">
+    닉네임을 확인하고 있습니다.
+  </p>
+  <b id="accountUserEmail"></b>
+  <p class="small" id="accountSyncStatus" style="margin:5px 0 0">
+    로그인되어 있습니다.
+  </p>
+</div>
             <div class="row" style="flex-wrap:wrap">
         <button type="button" onclick="cloudAccount.syncNow()">지금 동기화</button>
         <button type="button" class="alt hidden" id="adminAccountShortcut" onclick="cloudAccount.closeAccount();view('admin')">관리자 화면</button>
