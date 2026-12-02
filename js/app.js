@@ -264,6 +264,11 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
     renderAdmin: function(){ if(window.cloudAccount) cloudAccount.renderAdmin(true); },
     closeAccountAndAdmin: function(){ if(window.cloudAccount) cloudAccount.closeAccount(); view('admin'); },
     viewAndCloseBadge: function(){ view('badges'); closeBadgeModal(); },
+    downloadBadgeCertificate: function(){ downloadBadgeCertificate(); },
+    updateBadgeCertificateIdentity: function(){ updateBadgeCertificateIdentity(); },
+    setRecognitionTab: function(el){ setRecognitionTab(el.dataset.arg || 'badges'); },
+    openCertificateRecord: function(el){ openCertificateRecord(el.dataset.arg || ''); },
+    viewCertificateVault: function(){ view('badges'); setRecognitionTab('certificates'); closeBadgeModal(); },
     // dynamic plan/read
     openPlanReading: function(el){ openPlanReading(el.dataset.planId || el.dataset.arg, el.dataset.mode || 'today'); },
     openReading: function(el){
