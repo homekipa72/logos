@@ -1446,5 +1446,20 @@ body.focus-read .exit-focus-btn:not(.hidden){ display: inline-flex; align-items:
 
 .period-check-label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
 .chapter-cell{font-size:12px}
-
 .not-italic{font-style:normal}
+
+/* 읽기 진도 요약은 '성경 본문 선택' 제목(H3)과 같은 크기로 표시 */
+.read-plan-meta,
+.read-progress-label{
+  font-size:1.17em;
+  line-height:1.45;
+  font-weight:700;
+  color:var(--navy);
+}
+.read-progress-label{cursor:pointer;list-style:none}
+.read-progress-label::-webkit-details-marker{display:none}
+.read-progress-label::after{content:'＋';float:right;color:var(--gold);font-size:.9em}
+details[open]>.read-progress-label::after{content:'−'}
+.read-today-details,
+.read-backlog-details,
+.read-books-details{padding:2px 0}

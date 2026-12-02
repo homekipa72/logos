@@ -7,7 +7,9 @@ const { test, expect } = require('@playwright/test');
 test.describe('UI smoke after modularization', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
-      localStorage.setItem('onboardDone_v1', '1');
+      if (!localStorage.getItem('__testOnboardOverride')) {
+        localStorage.setItem('onboardHideUntil_v1', String(Date.now() + 24 * 60 * 60 * 1000));
+      }
     });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
   });
@@ -80,5 +82,67 @@ test.describe('UI smoke after modularization', () => {
       await page.evaluate(() => { if (typeof view === 'function') view('plan'); });
     }
     await expect(page.locator('#plan')).toBeVisible({ timeout: 5000 });
+  });
+
+  test('시작 안내는 새로고침할 때마다 다시 표시된다', async ({ page }) => {
+    await page.evaluate(() => {
+      localStorage.setItem('__testOnboardOverride', '1');
+      localStorage.removeItem('onboardHideUntil_v1');
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#onboardModal')).toBeVisible();
+    await page.locator('#onboardModal [data-action="finishOnboard"][data-arg="home"]').click();
+    await expect(page.locator('#onboardModal')).toBeHidden();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#onboardModal')).toBeVisible();
+  });
+
+  test('하루 동안 보지 않기를 선택하면 24시간 숨기고 만료 후 다시 표시된다', async ({ page }) => {
+    await page.evaluate(() => {
+      localStorage.setItem('__testOnboardOverride', '1');
+      localStorage.removeItem('onboardHideUntil_v1');
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#onboardModal')).toBeVisible();
+    await page.locator('#onboardModal [data-action="hideOnboardForDay"]').click();
+    await expect(page.locator('#onboardModal')).toBeHidden();
+    const hideUntil = await page.evaluate(() => Number(localStorage.getItem('onboardHideUntil_v1')));
+    expect(hideUntil).toBeGreaterThan(Date.now() + 23 * 60 * 60 * 1000);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#onboardModal')).toBeHidden();
+    await page.evaluate(() => localStorage.setItem('onboardHideUntil_v1', String(Date.now() - 1000)));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#onboardModal')).toBeVisible();
+  });
+
+  test('오늘 분량은 접기/펼치기이며 진도 라벨이 본문 선택 제목 크기다', async ({ page }) => {
+    const plan = {
+      id: 'pw-read-plan-preview', name: '오늘 분량 검사', planType: 'customBooks',
+      customBookSet: [71], customPeriodSet: [],
+      start: await page.evaluate(() => {
+        const d = new Date();
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 10);
+      }),
+      days: 1, skipSundays: false, paceMode: 'fixed', catchUp: 'fixed'
+    };
+    await page.evaluate((fixture) => {
+      localStorage.setItem('savedPlans', JSON.stringify([fixture]));
+      localStorage.setItem('activePlanId', fixture.id);
+      localStorage.setItem('planReadingState_v1', JSON.stringify({}));
+    }, plan);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => view('read'));
+    const today = page.locator('#readPlanPreview details.read-today-details');
+    await expect(today).toHaveCount(1);
+    await expect(today.locator('summary')).toContainText('오늘 분량');
+    await expect(today).not.toHaveAttribute('open', '');
+    const sizes = await page.evaluate(() => ({
+      progress: getComputedStyle(document.querySelector('#readPlanMeta')).fontSize,
+      heading: getComputedStyle(document.querySelector('#readSelectCard h3')).fontSize
+    }));
+    expect(sizes.progress).toBe(sizes.heading);
+    await today.locator('summary').click();
+    await expect(today).toHaveAttribute('open', '');
   });
 });

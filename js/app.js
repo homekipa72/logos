@@ -27,15 +27,36 @@ function appDialog({title, message, confirmLabel, cancelLabel, danger}){
 function appAlert(message, title){ return appDialog({title:title||'알림', message, confirmLabel:'확인'}); }
 function appConfirm(message, title){ return appDialog({title:title||'확인', message, confirmLabel:'확인', cancelLabel:'취소'}); }
 
-
+const ONBOARD_HIDE_KEY='onboardHideUntil_v1';
+let onboardHideTimer=null;
+function scheduleOnboardShow(delay){
+  if(onboardHideTimer) clearTimeout(onboardHideTimer);
+  onboardHideTimer=setTimeout(function(){
+    onboardHideTimer=null;
+    store.removeItem(ONBOARD_HIDE_KEY);
+    maybeShowOnboard();
+  },Math.max(0,delay));
+}
 function maybeShowOnboard(){
-  if(store.onboardDone_v1==='1') return;
-  const m=$('onboardModal'); if(m) m.classList.remove('hidden');
+  const m=$('onboardModal'); if(!m) return;
+  const hideUntil=Number(store.getItem(ONBOARD_HIDE_KEY)||0);
+  const remaining=hideUntil-Date.now();
+  if(remaining>0){ scheduleOnboardShow(remaining); return; }
+  if(onboardHideTimer){ clearTimeout(onboardHideTimer); onboardHideTimer=null; }
+  if(hideUntil) store.removeItem(ONBOARD_HIDE_KEY);
+  // 구버전의 영구 dismiss 플래그는 더 이상 사용하지 않습니다.
+  store.removeItem('onboardDone_v1');
+  m.classList.remove('hidden');
 }
 function finishOnboard(target){
-  store.onboardDone_v1='1';
   const m=$('onboardModal'); if(m) m.classList.add('hidden');
   if(target&&target!=='home') view(target);
+}
+function hideOnboardForDay(){
+  const hideUntil=Date.now()+24*60*60*1000;
+  store.setItem(ONBOARD_HIDE_KEY,String(hideUntil));
+  const m=$('onboardModal'); if(m) m.classList.add('hidden');
+  scheduleOnboardShow(hideUntil-Date.now());
 }
 
 
@@ -123,6 +144,7 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
     openAccount: function(){ if(window.cloudAccount) cloudAccount.openAccount(); },
     closeAccount: function(){ if(window.cloudAccount) cloudAccount.closeAccount(); },
     finishOnboard: function(el){ finishOnboard(el.dataset.arg || 'home'); },
+    hideOnboardForDay: function(){ hideOnboardForDay(); },
     saveCard: function(){ saveCard(); },
     editSavedPlan: function(el){ editSavedPlan(el.dataset.planId || el.dataset.arg); },
     deleteSavedPlan: function(el){ deleteSavedPlan(Number(el.dataset.arg)); },
@@ -437,10 +459,11 @@ function renderReadPlanPreview(){
     html+='<div class="notice mb-10">남은 <b>'+Math.max(0,left)+'</b>개를 남은 기간에 자동으로 나눕니다. 오늘 분량은 하루 동안 고정됩니다.</div>';
   }
 
-  // 오늘 분량 — 예전 일정 미리보기 자리
+  // 오늘 분량 — 밀린 분량과 같은 접기/펼치기 상세
   const today=todayItemsForPlan(p);
-  html+='<div class="read-today-block">';
-  html+='<div class="small m-0-0-6 label-strong">오늘 분량'+(today.length?' · '+today.filter(x=>x.done).length+'/'+today.length:'')+'</div>';
+  html+='<details class="read-today-details">';
+  html+='<summary class="read-progress-label">오늘 분량'+(today.length?' · '+today.filter(x=>x.done).length+'/'+today.length:' · 배정 없음')+' · 자세히</summary>';
+  html+='<div class="read-today-block mt-8">';
   if(today.length){
     html+='<div class="read-today-list">'+today.map(it=>
       '<button type="button" class="alt'+(it.done?' is-done':'')+' chip-margin" data-action="selectBookChapter" data-book="'+it.book+'" data-chapter="'+it.chapter+'">'+
@@ -449,12 +472,12 @@ function renderReadPlanPreview(){
   } else {
     html+='<p class="small muted m-0">오늘 배정된 분량이 없습니다.</p>';
   }
-  html+='</div>';
+  html+='</div></details>';
 
   // 밀린 분량 — 클릭(접기/펼치기)으로 상세
   if(pr.backlog && pr.backlog.length){
     html+='<details class="read-backlog-details mt-12">';
-    html+='<summary class="small cursor-strong-amber">밀린 분량 '+pr.backlog.length+'개 · 자세히</summary>';
+    html+='<summary class="read-progress-label">밀린 분량 '+pr.backlog.length+'개 · 자세히</summary>';
     html+='<div class="read-backlog-list mt-8">';
     html+=pr.backlog.map(it=>
       '<button type="button" class="alt chip-margin-gold" data-action="selectBookChapter" data-book="'+it.book+'" data-chapter="'+it.chapter+'">'+
@@ -477,7 +500,7 @@ function renderReadPlanPreview(){
     if(planChapterDone(p.id,verseKey(it.book,it.chapter))) o.done++;
   }
   if(byBook.size){
-    html+='<details class="mt-10"><summary class="small cursor-strong">책별 진도</summary>';
+    html+='<details class="read-books-details mt-10"><summary class="read-progress-label">책별 진도</summary>';
     html+='<div class="chapter-grid">';
     for(const [bi,o] of [...byBook.entries()].sort((a,b)=>a[0]-b[0])){
       const done=o.done>=o.total;
