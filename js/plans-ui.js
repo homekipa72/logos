@@ -70,7 +70,7 @@ function renderHomeTodayCta(){
     el.innerHTML=
       '<div class="row home-cta-row">'+
         '<div class="home-cta-copy">'+
-          '<div class="home-cta-label">오늘의 통독</div>'+
+          '<div class="home-cta-label">말씀의 길</div>'+
           '<p class="small mt-6"><b>'+safe(pick.name)+'</b>'+
           (allDone?' <span class="muted">· 오늘 분량을 모두 읽었습니다</span>':' <span class="muted">· 오늘 배정 없음</span>')+
           '</p>'+
@@ -84,7 +84,7 @@ function renderHomeTodayCta(){
     '<div class="row home-cta-row">'+
       '<div class="home-cta-copy">'+
         '<div class="home-cta-label">오늘 할 일</div>'+
-        '<p class="small muted m-4-0-0">오늘의 통독을 마친 뒤 「오늘의 묵상 작성」에서 성경 구절과 묵상, 실천 다짐을 기록해 보세요.</p>'+
+        '<p class="small muted m-4-0-0">말씀의 길을 마친 뒤 「오늘의 묵상 작성」에서 성경 구절과 묵상, 실천 다짐을 기록해 보세요.</p>'+
         '<p class="small mt-6"><b>'+safe(first.label)+'</b>'+
         ' <span class="muted">· '+safe(pick.name)+
         (items.length>1?' · 외 '+(items.length-1)+'개':'')+
@@ -197,9 +197,9 @@ function renderPlanCardPreview(){
   }catch(err){}
   const periodText=startStr+(endStr?' ~ '+endStr:'')+' · 총 '+calendarDays+'일'+(planSkipSundays?' (읽기 '+nDays+'일, 주일 제외)':'');
   const status='시작 가능';
-  // 오늘의 통독 홈 카드와 동일한 레이아웃
+  // 말씀의 길 홈 카드와 동일한 레이아웃
   box.innerHTML=
-    '<p class="small muted mb-8">저장 후 오늘의 통독에 표시될 카드 미리보기</p>'+
+    '<p class="small muted mb-8">저장 후 말씀의 길에 표시될 카드 미리보기</p>'+
     '<div class="card border-gold">'+
       '<div class="row-between-start">'+
         '<div><div class="eyebrow">READING PLAN</div><h2 class="font-title-navy">'+safe(name)+'</h2>'+
@@ -489,14 +489,14 @@ function renderPlanItemProgress(){
   const box=$('planItemProgress');
   const label=$('planProgressLabel');
   if(!box) return;
-  if(label) label.textContent='진행 중인 계획별 통계와, 지금까지의 전체 누적 통독 통계를 확인합니다.';
+  if(label) label.textContent='진행 중인 계획별 통계와, 지금까지의 전체 누적 말씀의 길 통계를 확인합니다.';
 
   if(!savedPlans.length){
     box.innerHTML=
       '<div class="stats-empty">'+
         '<p class="muted m-0-0-8">저장된 통독 계획이 없습니다.</p>'+
-        '<p class="small muted m-0-0-12">오늘의 통독에서 계획을 만들면 여기에 계획별 진도가 표시됩니다.</p>'+
-        '<button type="button" data-action="view" data-arg="home">오늘의 통독으로</button>'+
+        '<p class="small muted m-0-0-12">말씀의 길에서 계획을 만들면 여기에 계획별 진도가 표시됩니다.</p>'+
+        '<button type="button" data-action="view" data-arg="home">말씀의 길으로</button>'+
       '</div>';
     return;
   }

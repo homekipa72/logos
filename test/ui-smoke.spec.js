@@ -233,7 +233,7 @@ test.describe('UI smoke after modularization', () => {
       await page.locator('.bottom-nav button[data-v="guide"]').click();
       await expect(page.locator('#guideContent .guide-topic-card')).toHaveCount(8);
       await page.locator('[data-action="openGuideTopic"][data-arg="meditation"]').click();
-      await expect(page.locator('#guideContent .guide-heading')).toHaveText('묵상 노트');
+      await expect(page.locator('#guideContent .guide-heading')).toHaveText('말씀의 길 노트');
     } finally {
       await page.context().setOffline(false);
     }

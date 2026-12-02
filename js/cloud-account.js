@@ -26,6 +26,28 @@
   let lastEventAt = Object.create(null);
   let syncMessage = '이 기기에 기록을 저장하고 있습니다.';
   const LAST_SYNC_KEY = 'logos_last_sync_at_v1';
+
+  function safeStorageGet(key) {
+    try {
+      if (window.store && typeof store.getItem === 'function') return store.getItem(key);
+    } catch (_) {}
+    try { return window.localStorage.getItem(key); } catch (_) { return null; }
+  }
+  function safeStorageSet(key, value) {
+    try {
+      if (window.store && typeof store.setItem === 'function') return store.setItem(key, value);
+    } catch (_) {}
+    try { window.localStorage.setItem(key, value); return true; } catch (_) { return false; }
+  }
+  function safeStorageRemove(key) {
+    try {
+      if (window.store && typeof store.removeItem === 'function') store.removeItem(key);
+    } catch (_) {}
+    try { window.localStorage.removeItem(key); } catch (_) {}
+  }
+
+
+
   const LAST_USER_KEY = 'logos_last_user_id_v1';
 
   const $ = (id) => document.getElementById(id);
@@ -144,7 +166,7 @@
       }
     }
 
-    const lastSyncAt = window.localStorage.getItem(LAST_SYNC_KEY);
+    const lastSyncAt = safeStorageGet(LAST_SYNC_KEY);
 
     if ($('accountSyncStatus')) {
       $('accountSyncStatus').textContent = syncMessage +
@@ -200,7 +222,7 @@
 
     SYNC_KEYS.forEach((key) => {
       try {
-        let raw = window.localStorage.getItem(key);
+        let raw = safeStorageGet(key);
         if (raw == null && window.store && typeof store.getItem === 'function') {
           raw = store.getItem(key);
         }
@@ -246,7 +268,7 @@
       } catch (_) {}
 
       try {
-        window.localStorage.removeItem(key);
+        safeStorageRemove(key);
       } catch (_) {}
     });
 
@@ -255,15 +277,19 @@
         const extra = [];
 
         try {
-          for (let i = 0; i < window.localStorage.length; i++) {
-            const k = window.localStorage.key(i);
-            if (k && !shouldKeep(k)) extra.push(k);
+          const ls = window.localStorage;
+          if (ls && typeof ls.length === 'number') {
+            for (let i = 0; i < ls.length; i++) {
+              let k = null;
+              try { k = ls.key(i); } catch (_) { k = null; }
+              if (k && !shouldKeep(k)) extra.push(k);
+            }
           }
         } catch (_) {}
 
         extra.forEach((k) => {
           try { store.removeItem(k); } catch (_) {}
-          try { window.localStorage.removeItem(k); } catch (_) {}
+          try { safeStorageRemove(k); } catch (_) {}
         });
       }
     } catch (_) {}
@@ -285,8 +311,8 @@
       applyPayload(cloudPayload);
 
       try {
-        window.localStorage.setItem(SYNC_BASE_KEY, JSON.stringify(cloudPayload));
-        window.localStorage.setItem(LAST_SYNC_KEY, new Date().toISOString());
+        safeStorageSet(SYNC_BASE_KEY, JSON.stringify(cloudPayload));
+        safeStorageSet(LAST_SYNC_KEY, new Date().toISOString());
       } catch (_) {}
 
       syncMessage = '계정 기록을 불러왔습니다.';
@@ -367,7 +393,7 @@
 
   function readSyncBase() {
     try {
-      return JSON.parse(window.localStorage.getItem(SYNC_BASE_KEY) || '{}');
+      return JSON.parse(safeStorageGet(SYNC_BASE_KEY) || '{}');
     } catch (_) {
       return {};
     }
@@ -409,7 +435,7 @@
           } catch (_) {}
 
           try {
-            window.localStorage.removeItem(key);
+            safeStorageRemove(key);
           } catch (_) {}
         }
       });
@@ -419,10 +445,10 @@
 
         try {
           if (window.store && store.setItem) store.setItem(key, value);
-          else window.localStorage.setItem(key, value);
+          else safeStorageSet(key, value);
         } catch (_) {
           try {
-            window.localStorage.setItem(key, value);
+            safeStorageSet(key, value);
           } catch (__) {}
         }
       });
@@ -522,8 +548,8 @@
       if (writeError) throw writeError;
 
       try {
-        window.localStorage.setItem(SYNC_BASE_KEY, JSON.stringify(merged));
-        window.localStorage.setItem(LAST_SYNC_KEY, new Date().toISOString());
+        safeStorageSet(SYNC_BASE_KEY, JSON.stringify(merged));
+        safeStorageSet(LAST_SYNC_KEY, new Date().toISOString());
       } catch (_) {}
 
       if (retryTimer) clearTimeout(retryTimer);
@@ -611,7 +637,7 @@
   async function onSessionChanged(user) {
     const prevUserId = (() => {
       try {
-        return window.localStorage.getItem(LAST_USER_KEY) || '';
+        return safeStorageGet(LAST_USER_KEY) || '';
       } catch (_) {
         return '';
       }
@@ -629,7 +655,7 @@
         clearLocalSyncData();
 
         try {
-          window.localStorage.setItem(LAST_USER_KEY, currentUser.id);
+          safeStorageSet(LAST_USER_KEY, currentUser.id);
         } catch (_) {}
 
         await refreshRole();
@@ -649,7 +675,7 @@
       }
 
       try {
-        window.localStorage.setItem(LAST_USER_KEY, currentUser.id);
+        safeStorageSet(LAST_USER_KEY, currentUser.id);
       } catch (_) {}
 
       await refreshRole();
@@ -876,7 +902,7 @@
 
     if (currentUser && currentUser.id) {
       try {
-        window.localStorage.setItem(LAST_USER_KEY, currentUser.id);
+        safeStorageSet(LAST_USER_KEY, currentUser.id);
       } catch (_) {}
     }
 
@@ -1077,7 +1103,7 @@
 
   async function renderAdmin(force) {
     if (!isAdmin || !client) {
-      if (typeof window.toast === 'function') window.toast('관리자 권한이 필요합니다.');
+      if (typeof window.toast === 'function') window.toast('관리자 화면 권한이 필요합니다.');
       if (typeof window.view === 'function') window.view('home');
       return;
     }
@@ -1173,7 +1199,11 @@
           persistSession: true,
           autoRefreshToken: true,
           detectSessionInUrl: true,
-          storage: window.localStorage,
+          storage: {
+          getItem: (key) => safeStorageGet(key),
+          setItem: (key, value) => { safeStorageSet(key, value); },
+          removeItem: (key) => { safeStorageRemove(key); }
+        },
           storageKey: 'logos-auth-v1',
           flowType: 'pkce'
         }

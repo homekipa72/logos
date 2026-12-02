@@ -2,7 +2,7 @@
 'use strict';
 function badgeSafe(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function safe(s){ return (typeof window!=='undefined'&&typeof window.safe==='function')?window.safe(s):badgeSafe(s); }
-/* ===== 통독 인증 배지 ===== */
+/* ===== 말씀의 길 인증 배지 ===== */
 
 const BADGE_SVG={
   all:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 28h24v16H20z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M24 28v-4c0-4 16-4 16 0v4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M32 22v6M29 18h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',

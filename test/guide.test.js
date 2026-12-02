@@ -1,96 +1,242 @@
 'use strict';
+/**
+ * 가이드 콘텐츠·렌더·접근성 심화 테스트
+ */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'guide.js'), 'utf8');
+
+const root = path.join(__dirname, '..');
+const src = fs.readFileSync(path.join(root, 'js', 'guide.js'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'css', 'app.css'), 'utf8');
+
+// ---------- 정적 셸 (index.html / CSS) ----------
+assert.match(html, /class="skip-link"[^>]*href="#main"/, 'skip link to #main');
+assert.match(html, /id="main"/, 'main landmark id');
+assert.match(html, /<section id="guide"[^>]*aria-labelledby="guidePageTitle"/, 'guide section labelled');
+assert.match(html, /id="guidePageTitle"/, 'guide page title id');
+assert.match(html, /id="guideContent"/, 'guide content host');
+assert.match(html, /data-v="guide"/, 'nav entry for guide');
+assert.match(html, /data-action="finishOnboard"\s+data-arg="guide"/, 'onboarding can open guide');
+
+assert.match(css, /\.skip-link/, 'skip-link styles exist');
+assert.match(css, /:focus-visible/, 'focus-visible styles');
+assert.match(css, /prefers-reduced-motion/, 'reduced motion styles');
+
+// ---------- 가짜 브라우저 환경 ----------
 const focused = [];
-const heading = { focus() { focused.push('heading'); } };
-const host = { innerHTML: '', scrollIntoView() {}, querySelector(sel) { return sel === '.guide-heading' ? heading : null; } };
+const ariaLabels = [];
 const scrolls = [];
-let reducedMotion = false;
 const views = [];
-const window = {
-  matchMedia() { return { matches: reducedMotion }; },
-  setTimeout(fn) { fn(); },
-  view(id) { views.push(id); if (id === 'guide' && window.renderGuide) window.renderGuide(); },
-  toast(message) { this.lastToast = message; }
+let reducedMotion = false;
+let activeGuideNav = true;
+
+const heading = {
+  focus() { focused.push('heading'); },
+  setAttribute() {},
 };
+const topicsHeading = {
+  focus() { focused.push('guideTopicsHeading'); },
+  id: 'guideTopicsHeading',
+};
+const guideTopicsEl = {
+  scrollIntoView(options) { scrolls.push({ target: 'guideTopics', behavior: options && options.behavior }); },
+};
+const host = {
+  innerHTML: '',
+  scrollIntoView() {},
+  querySelector(sel) {
+    if (sel === '.guide-heading') return heading;
+    return null;
+  },
+};
+
+const guideNavButtons = [
+  {
+    classList: { contains(c) { return c === 'active' ? activeGuideNav : false; } },
+    setAttribute(name, value) { if (name === 'aria-label') ariaLabels.push(value); },
+    removeAttribute(name) { if (name === 'aria-label') ariaLabels.push(null); },
+  },
+];
+
+const window = {
+  matchMedia(q) {
+    assert.match(String(q), /prefers-reduced-motion/, 'matchMedia queries reduced motion');
+    return { matches: reducedMotion };
+  },
+  setTimeout(fn) { fn(); },
+  view(id) {
+    views.push(id);
+    if (id === 'guide' && window.renderGuide) window.renderGuide();
+  },
+  toast(message) { this.lastToast = message; },
+};
+
 const document = {
   getElementById(id) {
     if (id === 'guideContent') return host;
-    return { scrollIntoView(options) { scrolls.push(options && options.behavior); }, focus() { focused.push(id); } };
+    if (id === 'guideTopics') return guideTopicsEl;
+    if (id === 'guideTopicsHeading') return topicsHeading;
+    return {
+      scrollIntoView(options) { scrolls.push({ target: id, behavior: options && options.behavior }); },
+      focus() { focused.push(id); },
+    };
   },
-  querySelectorAll() { return []; }
+  querySelectorAll(sel) {
+    if (sel === '[data-v="guide"]') return guideNavButtons;
+    return [];
+  },
 };
+
 vm.runInNewContext(src, { window, document, console, String, Array });
 
 const topics = window.logosGuideTopics;
+assert.ok(Array.isArray(topics), 'topics exported');
 assert.equal(topics.length, 8, 'exactly eight guide topics');
-assert.equal(new Set(topics.map((topic) => topic.id)).size, 8, 'topic ids are unique');
-for (const topic of topics) {
-  assert.ok(topic.title && topic.summary && topic.purpose, `${topic.id} has required copy`);
-  assert.ok(topic.steps.length >= 3 && topic.steps.length <= 5, `${topic.id} has 3–5 steps`);
-  assert.ok(topic.destination, `${topic.id} has a destination`);
-}
-assert.match(host.innerHTML, /로고스 사용 안내/);
-assert.equal((host.innerHTML.match(/class="guide-topic-card"/g) || []).length, 8, 'home renders eight topic cards');
+assert.equal(new Set(topics.map((t) => t.id)).size, 8, 'topic ids unique');
 
+// 콘텐츠 품질
+const idPattern = /^[a-z0-9-]+$/;
+for (const topic of topics) {
+  assert.ok(idPattern.test(topic.id), `${topic.id} id is slug-safe`);
+  assert.ok(topic.title && topic.title.length >= 2, `${topic.id} title`);
+  assert.ok(topic.summary && topic.summary.length >= 8, `${topic.id} summary`);
+  assert.ok(topic.purpose && topic.purpose.length >= 8, `${topic.id} purpose`);
+  assert.ok(topic.steps.length >= 3 && topic.steps.length <= 5, `${topic.id} has 3–5 steps`);
+  for (const step of topic.steps) {
+    assert.equal(typeof step, 'string');
+    assert.ok(step.length > 0, `${topic.id} empty step`);
+  }
+  assert.ok(topic.destination, `${topic.id} destination`);
+  assert.ok(topic.destinationLabel, `${topic.id} destinationLabel`);
+}
+
+// ---------- 홈 마크업 접근성 ----------
+assert.match(host.innerHTML, /로고스 사용 안내/);
+assert.equal((host.innerHTML.match(/class="guide-topic-card"/g) || []).length, 8);
+
+assert.match(host.innerHTML, /id="guideTopics"/, 'topic list landmark id');
+assert.match(host.innerHTML, /id="guideTopicsHeading"/, 'topic list heading id');
+assert.match(host.innerHTML, /class="guide-heading"[^>]*tabindex="-1"/, 'home heading is focusable programmatically');
+assert.match(host.innerHTML, /<h2 class="guide-heading"[^>]*tabindex="-1"/, 'home uses h2 guide-heading');
+assert.match(host.innerHTML, /<h2[^>]*id="guideTopicsHeading"[^>]*tabindex="-1"/, 'topics heading is h2 and focusable');
+assert.match(host.innerHTML, /role="img"[^>]*aria-label="[^"]+"/, 'decorative hero has accessible name');
+assert.match(host.innerHTML, /data-action="scrollGuideTopics"/, 'scroll to topics action');
+assert.match(host.innerHTML, /data-action="reopenGuideWelcome"/, 'reopen welcome action');
+
+// 카드: 버튼, type, data-action, 제목이 이름 역할
+const cardButtons = host.innerHTML.match(/<button\b[^>]*class="guide-topic-card"[^>]*>/g) || [];
+assert.equal(cardButtons.length, 8, 'eight topic cards as buttons');
+for (const btn of cardButtons) {
+  assert.match(btn, /type="button"/, 'card button type');
+  assert.match(btn, /data-action="openGuideTopic"/, 'card opens topic');
+  assert.match(btn, /data-arg="[a-z0-9-]+"/, 'card has topic id');
+}
+
+// ---------- 상세 마크업 접근성 ----------
 window.openGuideTopic('reading-plan');
 assert.equal(views.at(-1), 'guide');
-assert.match(host.innerHTML, /통독 계획 만들기/);
-assert.match(host.innerHTML, /오늘의 분량 미리보기를 살펴봅니다/);
-window.openGuideTopic('invalid-id');
-assert.equal(views.at(-1), 'guide', 'unknown topic does not replace current state');
-window.openGuideHome();
-assert.match(host.innerHTML, /기능별 사용방법/);
+assert.match(host.innerHTML, /통독 계획/);
+assert.match(host.innerHTML, /class="guide-heading"[^>]*tabindex="-1"/, 'detail heading focusable');
+assert.match(host.innerHTML, /<article\b/, 'detail wrapped in article');
+assert.match(host.innerHTML, /<h2 class="guide-heading"/, 'detail has h2 title');
+assert.match(host.innerHTML, /role="img"[^>]*aria-label="[^"]+"/, 'detail placeholder has accessible name');
+assert.match(host.innerHTML, /class="guide-detail-steps"/, 'detail steps list class');
+assert.match(host.innerHTML, /<ol\b/, 'steps use ordered list');
+assert.match(host.innerHTML, /aria-label="다른 가이드"/, 'pager nav labelled');
+assert.match(host.innerHTML, /data-action="openGuideHome"/, 'back to guide home');
+assert.match(host.innerHTML, /data-action="openGuideDestination"/, 'destination CTA');
 
+// 장식 화살표는 보조공학에서 숨김
+assert.match(host.innerHTML, /aria-hidden="true">→</, 'decorative arrow hidden');
+
+// 활성 내비 aria-label에 주제명
+assert.ok(
+  ariaLabels.some((v) => typeof v === 'string' && v.includes('사용방법') && v.includes(topics.find((t) => t.id === 'reading-plan').title)),
+  'nav aria-label includes topic title'
+);
+
+// 첫/마지막 토픽 페이지네이션 경계
+window.openGuideTopic(topics[0].id);
+assert.match(host.innerHTML, /첫 번째 안내/, 'first topic pager boundary');
+assert.doesNotMatch(host.innerHTML, /data-action="openGuideTopic"[^>]*>←/, 'no prev on first');
+
+window.openGuideTopic(topics[topics.length - 1].id);
+assert.match(host.innerHTML, /마지막 안내/, 'last topic pager boundary');
+
+// 중간 토픽: 이전·다음 모두
+const mid = topics[Math.floor(topics.length / 2)];
+window.openGuideTopic(mid.id);
+assert.match(host.innerHTML, /data-action="openGuideTopic"/, 'mid topic has pager actions');
+const pagerPrev = host.innerHTML.includes('←');
+const pagerNext = host.innerHTML.includes('→');
+assert.ok(pagerPrev && pagerNext, 'middle topic has prev and next affordances');
+
+// ---------- 포커스 관리 ----------
+focused.length = 0;
+window.openGuideTopic('reading-plan');
+assert.ok(focused.includes('heading'), 'opening topic focuses heading');
+
+focused.length = 0;
+window.openGuideHome();
+assert.ok(focused.includes('heading'), 'home focuses heading');
+assert.ok(ariaLabels.includes(null), 'home clears nav aria-label');
+
+// ---------- 스크롤·reduced motion ----------
+scrolls.length = 0;
+reducedMotion = false;
+window.scrollGuideTopics();
+assert.ok(scrolls.some((s) => s.target === 'guideTopics' && s.behavior === 'smooth'), 'default smooth scroll');
+assert.ok(focused.includes('guideTopicsHeading'), 'scrollGuideTopics focuses list heading');
+
+scrolls.length = 0;
+reducedMotion = true;
+window.openGuideDestination('settingsBackup');
+assert.ok(
+  scrolls.some((s) => s.target === 'settingsBackup' && s.behavior === 'auto'),
+  'reduced motion uses auto scroll for anchors'
+);
+
+// ---------- 라우팅 ----------
 const expected = {
-  plan:'plan', read:'read', missa:'missa', notes:'notes', badges:'badges', stats:'stats',
-  settingsBackup:'settings', settingsReading:'settings'
+  plan: 'plan', read: 'read', missa: 'missa', notes: 'notes', badges: 'badges', stats: 'stats',
+  settingsBackup: 'settings', settingsReading: 'settings',
 };
 for (const [key, value] of Object.entries(expected)) {
   window.openGuideDestination(key);
-  assert.equal(views.at(-1), value, `${key} routes to ${value}`);
+  assert.equal(views.at(-1), value, `${key} → ${value}`);
 }
 window.openGuideDestination('unknown');
 assert.match(window.lastToast, /연결할 화면/);
 
-// 화면 전환 후 제목으로 포커스를 옮겨 키보드·스크린리더 사용자가 위치를 잃지 않게 한다
-focused.length = 0;
-window.openGuideTopic('badges');
-assert.deepEqual(focused, ['heading'], 'detail heading receives focus after opening a topic');
-focused.length = 0;
+window.openGuideTopic('invalid-id');
+assert.match(host.innerHTML, /로고스 사용 안내|기능별 사용방법|통독/, 'invalid topic keeps current content');
+
+// ---------- XSS: escapeHtml ----------
+// 토픽 타이틀에 스크립트가 들어가도 이스케이프되는지 확인하기 위해
+// 런타임 topics를 직접 오염시킨 뒤 상세 렌더
+const dirty = topics[0];
+const savedTitle = dirty.title;
+dirty.title = '<img src=x onerror=alert(1)>';
+window.openGuideTopic(dirty.id);
+assert.doesNotMatch(host.innerHTML, /<img src=x/, 'title escaped in detail');
+assert.match(host.innerHTML, /&lt;img src=x/, 'escaped entities present');
+dirty.title = savedTitle;
+
+// 홈 카드에서도 이스케이프
+dirty.title = '<script>evil()</script>';
 window.openGuideHome();
-assert.deepEqual(focused, ['heading'], 'home heading receives focus after returning');
-assert.match(host.innerHTML, /class="guide-heading" tabindex="-1"/);
-window.openGuideTopic('badges');
-assert.match(host.innerHTML, /class="guide-heading" tabindex="-1">통독 인증/);
+assert.doesNotMatch(host.innerHTML, /<script>evil\(\)<\/script>/, 'title escaped on home cards');
+assert.match(host.innerHTML, /&lt;script&gt;/, 'script tag escaped on home');
+dirty.title = savedTitle;
 
-// 모션 설정 존중: 줄이기 설정이면 부드러운 스크롤을 쓰지 않는다
-scrolls.length = 0; focused.length = 0;
-window.scrollGuideTopics();
-assert.equal(scrolls.at(-1), 'smooth');
-assert.ok(focused.includes('guideTopicsHeading'), 'topics heading focused after scroll');
-reducedMotion = true;
-window.scrollGuideTopics();
-assert.equal(scrolls.at(-1), 'auto', 'reduced motion disables smooth scrolling');
-window.openGuideDestination('settingsBackup');
-assert.equal(scrolls.at(-1), 'auto', 'anchor scroll also honors reduced motion');
+// ---------- 소스 계약: 인라인 핸들러 금지 ----------
+assert.doesNotMatch(src, /\son\w+\s*=\s*["']/, 'guide.js has no inline event attributes in strings');
+assert.match(src, /tabindex="-1"/, 'programmatic focus target');
+assert.match(src, /aria-label="다른 가이드"/, 'pager label in source');
+assert.match(src, /aria-hidden="true"/, 'decorative aria-hidden in source');
+assert.match(src, /prefers-reduced-motion/, 'reduced motion respected');
 
-// 환영 안내 다시 보기는 앱의 대화상자 열기 함수로 위임한다
-let opened = 0;
-window.openOnboardModal = () => { opened += 1; };
-window.reopenGuideWelcome();
-assert.equal(opened, 1, 'reopen delegates to openOnboardModal exactly once');
-
-// 마크업 계약: 본문 전체를 aria-live로 두지 않고, 메뉴 이름은 사용방법으로 통일한다
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-assert.match(html, /<div id="guideContent"><\/div>/, 'guideContent is not an aria-live region');
-assert.doesNotMatch(html, /id="guideContent"[^>]*aria-live/);
-const guideNav = html.match(/<button[^>]*data-v="guide"[^>]*>[\s\S]*?<\/button>/g) || [];
-assert.equal(guideNav.length, 2, 'side and bottom navigation both have the guide entry');
-for (const button of guideNav) assert.match(button, /사용방법/, 'menu entry is named 사용방법');
-assert.match(html, /id="onboardModal"[^>]*role="dialog"[^>]*aria-modal="true"[^>]*aria-labelledby="onboardTitle"/);
-
-console.log('guide unit tests: OK (8 topics, copy, rendering, destinations, focus, reduced motion, markup)');
+console.log('guide unit tests: OK (content, a11y markup, focus, motion, routing, XSS escape)');

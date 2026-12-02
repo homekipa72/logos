@@ -331,7 +331,7 @@ function cycleLineHeight(){
   if(typeof toast==='function') toast('줄 간격: '+sel.selectedOptions[0].textContent);
 }
 function afterChapterMarked(done){
-  // 장 완료 시 본문 사이 안내 창(구절 묵상·오늘의 통독·닫기 등)은 표시하지 않고 토스트만 사용
+  // 장 완료 시 본문 사이 안내 창(구절 묵상·말씀의 길·닫기 등)은 표시하지 않고 토스트만 사용
   const bar=$('chapterCompleteBar');
   if(bar){
     bar.classList.add('hidden');

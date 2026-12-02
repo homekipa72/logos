@@ -169,7 +169,7 @@ function drawCard(){
     ctx.textBaseline='alphabetic';
     const lines=[];
     lines.push(Math.min(pr.day,p.days)+'일차 / 총 '+p.days+'일');
-    if(today.length) lines.push('오늘의 통독 · '+portionLabel(today));
+    if(today.length) lines.push('말씀의 길 · '+portionLabel(today));
     const st=noteStreak(); if(st>0) lines.push('연속 '+st+'일 기록');
     let y=930;
     lines.forEach((t,i)=>{

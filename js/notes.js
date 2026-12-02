@@ -1,4 +1,4 @@
-/* notes.js — 구절 선택·복사 · 묵상 노트 */
+/* notes.js — 구절 선택·복사 · 말씀의 길 노트 */
 'use strict';
 // ===== 구절 선택 및 복사 =====
 const copySel=new Set();
@@ -67,7 +67,7 @@ async function doCopyVerses(){
 }
 
 
-// ===== [확장 3] 한 줄 기록 · 묵상 노트 편집/검색/정렬 =====
+// ===== [확장 3] 한 줄 기록 · 말씀의 길 노트 편집/검색/정렬 =====
 function newNoteId(){ return 'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function persistNotes(){ store.notes=JSON.stringify(notes); }
 function normalizeNotes(){

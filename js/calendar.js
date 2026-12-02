@@ -91,9 +91,9 @@ function buildPlanIcs(p,entries,hh,mm,alarmMin){
       'DTSTART:'+icsLocal(e.date,hh,mm),
       'DTEND:'+icsLocal(e.date,eh,em),
       'SUMMARY:'+icsEsc('로고스 · '+label),
-      'DESCRIPTION:'+icsEsc(p.name+' '+e.day+'/'+p.days+'일차\n오늘의 통독: '+label+(origin?'\n'+origin:'')));
+      'DESCRIPTION:'+icsEsc(p.name+' '+e.day+'/'+p.days+'일차\n말씀의 길: '+label+(origin?'\n'+origin:'')));
     if(origin) L.push('URL:'+origin);
-    L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('오늘의 통독: '+label),'TRIGGER:-PT'+alarmMin+'M','END:VALARM','END:VEVENT');
+    L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('말씀의 길: '+label),'TRIGGER:-PT'+alarmMin+'M','END:VALARM','END:VEVENT');
   }
   L.push('END:VCALENDAR');
   return L.map(icsFold).join('\r\n')+'\r\n';
