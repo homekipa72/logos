@@ -348,22 +348,6 @@ html:not([data-theme="light"]) .parchment-card{
   font-family:Georgia,"Times New Roman",serif;font-style:italic;
 }
 .badge-modal-box{position:relative;overflow:hidden;text-align:center;max-width:420px}
-.badge-certificate-preview{
-  display:block;width:min(100%,330px);max-height:42vh;object-fit:contain;margin:8px auto 12px;
-  border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));border-radius:8px;
-  box-shadow:0 12px 30px #00000020;background:#f6f0e4;
-}
-.badge-certificate-preview:not([src]){display:none}
-.badge-certificate-identity{
-  display:grid;grid-template-columns:minmax(0,1fr);gap:5px;text-align:left;max-width:330px;margin:0 auto 12px;
-}
-.badge-certificate-identity input{
-  width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;
-  background:var(--card);color:var(--ink);font:inherit;font-size:16px;
-}
-.recognition-tabs{gap:8px;flex-wrap:wrap;margin:14px 0}
-.certificate-vault-desc{margin:5px 0 0}
-.badge-share-actions button{flex:1 1 120px}
 .badge-seal{
   width:84px;height:84px;margin:4px auto 0;border-radius:50%;
   display:grid;place-items:center;font-size:36px;
