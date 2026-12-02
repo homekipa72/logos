@@ -335,4 +335,98 @@ test.describe('UI smoke after modularization', () => {
     await today.locator('summary').click();
     await expect(today).toHaveAttribute('open', '');
   });
+
+  // ===== 접근성·반응형 회귀 테스트 =====
+  const hOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+  test('A11Y-01 768px 이하 폭에서 통계 화면이 가로로 넘치지 않는다', async ({ page }) => {
+    for (const width of [768, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => view('stats'));
+      await expect(page.locator('#stats')).toBeVisible();
+      expect(await hOverflow(page), `${width}px 문서 가로 오버플로`).toBeLessThanOrEqual(0);
+      const escaped = await page.evaluate(() => {
+        const limit = document.documentElement.clientWidth + 1;
+        return [...document.querySelectorAll('#stats .stats-metrics > *, #stats .chart-box, #stats .chart-box-220, #stats .chart-box-260, #stats canvas')]
+          .filter((el) => el.getClientRects().length && el.getBoundingClientRect().right > limit)
+          .map((el) => el.className || el.tagName);
+      });
+      expect(escaped, `${width}px에서 화면 밖으로 나간 요소`).toEqual([]);
+    }
+  });
+
+  test('A11Y-02 320px 폭에서 읽기 화면이 넘치지 않고 select가 화면 안에 들어온다', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.evaluate(() => view('read'));
+    await expect(page.locator('#read')).toBeVisible();
+    expect(await hOverflow(page)).toBeLessThanOrEqual(0);
+    const wide = await page.evaluate(() => {
+      const limit = document.documentElement.clientWidth + 1;
+      return [...document.querySelectorAll('#read select, #read input, #read button')]
+        .filter((el) => el.getClientRects().length && el.getBoundingClientRect().right > limit)
+        .map((el) => el.id || el.className || el.tagName);
+    });
+    expect(wide).toEqual([]);
+    await page.evaluate(() => view('missa'));
+    expect(await hOverflow(page)).toBeLessThanOrEqual(0);
+  });
+
+  test('A11Y-03 화면마다 h1이 하나이고, 전환하면 제목으로 초점·문서 제목이 바뀐다', async ({ page }) => {
+    await expect(page.locator('main#main')).toHaveAttribute('tabindex', '-1');
+    const screens = [
+      ['missa', '오늘의 말씀'], ['home', '말씀의 길'], ['plan', '나만의 말씀의 길'], ['read', '성경 읽기'],
+      ['notes', '말씀의 길 노트'], ['badges', '말씀의 길 인증'], ['stats', '말씀의 길 통계'],
+      ['guide', '사용 안내'], ['settings', '환경 설정']
+    ];
+    for (const [id, title] of screens) {
+      await page.evaluate((v) => view(v), id);
+      await expect(page.locator('main h1:visible'), `${id}: 보이는 h1은 정확히 하나`).toHaveCount(1);
+      await expect(page.locator(`#${id} h1`)).toHaveText(title);
+      await expect(page.locator(`#${id} h1`)).toBeFocused();
+      await expect(page).toHaveTitle(new RegExp(title));
+    }
+  });
+
+  test('A11Y-04 axe: 라이트·다크 모두 critical 위반과 색 대비 위반이 없다', async ({ page }) => {
+    let AxeBuilder = null;
+    try { const mod = require('@axe-core/playwright'); AxeBuilder = mod.default || mod.AxeBuilder; } catch (_) { /* 미설치 */ }
+    test.skip(!AxeBuilder, '@axe-core/playwright가 설치되지 않았습니다: npm i -D @axe-core/playwright');
+    for (const theme of ['light', 'dark']) {
+      await page.evaluate((t) => { document.documentElement.setAttribute('data-theme', t); }, theme);
+      for (const id of ['home', 'missa', 'plan', 'read', 'notes', 'badges', 'stats', 'guide', 'settings']) {
+        await page.evaluate((v) => view(v), id);
+        const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+        const bad = result.violations.filter((v) => v.impact === 'critical' || v.id === 'color-contrast' || v.id === 'label' || v.id === 'select-name');
+        expect(bad.map((v) => `${theme}/${id}: ${v.id} (${v.nodes.length})`), `${theme}/${id}`).toEqual([]);
+      }
+    }
+  });
+
+  test('A11Y-05 절 번호 체크를 끄면 번호 없이, 켜면 번호를 붙여 복사한다', async ({ page }) => {
+    await page.evaluate(() => {
+      document.getElementById('read').classList.remove('hidden');
+      currentVerses = [
+        { n: 1, text: '태초에 하나님이 천지를 창조하셨다.' },
+        { n: 2, text: '땅은 아직 꼴을 갖추지 못하고 비어 있었다.' }
+      ];
+      selectedBook = 0; selectedChapter = 1;
+      window.__copied = null;
+      window.copyText = async (t) => { window.__copied = t; return true; };
+      toggleSelectMode(true); toggleSelectVerse(1); toggleSelectVerse(2);
+    });
+    const checkbox = page.locator('#copyNums');
+    await expect(checkbox).toBeVisible();
+    await expect(checkbox).toBeChecked();
+    await page.locator('#selectBar [data-action="doCopyVerses"]').click();
+    const withNums = await page.evaluate(() => window.__copied);
+    expect(withNums).toContain('\n1 태초에 하나님이 천지를 창조하셨다.');
+    expect(withNums).toContain('\n2 땅은 아직 꼴을 갖추지 못하고 비어 있었다.');
+
+    await checkbox.uncheck();
+    await page.locator('#selectBar [data-action="doCopyVerses"]').click();
+    const noNums = await page.evaluate(() => window.__copied);
+    expect(noNums).toContain('태초에 하나님이 천지를 창조하셨다. 땅은 아직 꼴을 갖추지 못하고 비어 있었다.');
+    expect(noNums).not.toContain('\n1 태초에');
+    expect(noNums).not.toContain('\n2 땅은');
+  });
 });

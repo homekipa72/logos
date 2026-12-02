@@ -57,6 +57,13 @@ async function main() {
     assert.doesNotMatch(csp, /script-src[^;]*'unsafe-inline'/);
     assert.match(csp, /style-src 'self'/);
     assert.doesNotMatch(csp, /style-src[^;]*'unsafe-inline'/);
+    assert.doesNotMatch(csp, /cdn\.jsdelivr\.net/, 'CSP에 외부 CDN을 허용하지 않는다');
+    assert.doesNotMatch(csp, /(script|connect)-src[^;]*https:\/\/(?!\*\.supabase\.co)[^\s;]*cdn/, 'script/connect-src에 CDN 없음');
+
+    const head = await fetch(BASE + '/', { method: 'HEAD' });
+    assert.equal(head.status, 200, 'HEAD / 는 200');
+    assert.equal(await head.text(), '', 'HEAD 응답은 본문이 없다');
+    assert.match(head.headers.get('content-type') || '', /text\/html/, 'HEAD도 content-type을 돌려준다');
 
     const html = await home.text();
     assert.doesNotMatch(html, /\sonclick=/);

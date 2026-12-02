@@ -154,9 +154,9 @@ function noteViewHtml(n){
 function noteEditHtml(n){
   return '<div class="card border-gold-mb-8">'+
     '<label class="small">날짜 <input type="date" id="ne_date" value="'+safe(n.date)+'"></label>'+
-    '<p class="mt-8"><input id="ne_verse" value="'+safe(n.verse)+'" placeholder="성경 구절" class="w-full"></p>'+
-    '<textarea id="ne_ref" placeholder="말씀과 묵상">'+safe(n.reflection)+'</textarea>'+
-    '<textarea id="ne_res" placeholder="실천 다짐" class="mt-8">'+safe(n.resolution)+'</textarea>'+
+    '<p class="mt-8"><input id="ne_verse" aria-label="성경 구절" value="'+safe(n.verse)+'" placeholder="성경 구절" class="w-full"></p>'+
+    '<textarea id="ne_ref" aria-label="말씀과 묵상" placeholder="말씀과 묵상">'+safe(n.reflection)+'</textarea>'+
+    '<textarea id="ne_res" aria-label="실천 다짐" placeholder="실천 다짐" class="mt-8">'+safe(n.resolution)+'</textarea>'+
     '<div class="row mt-8"><button type="button" data-action="saveEditNote" data-arg="'+n.id+'">저장</button><button type="button" class="alt" data-action="cancelEditNote">취소</button></div></div>';
 }
 function renderNotes(){

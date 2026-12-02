@@ -200,7 +200,7 @@
 
     return new Promise((resolve) => {
       const script = document.createElement('script');
-      script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';
+      script.src = '/js/vendor/supabase.umd.js';
       script.async = true;
       script.onload = () => resolve(!!(window.supabase && window.supabase.createClient));
       script.onerror = () => resolve(false);

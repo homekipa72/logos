@@ -123,7 +123,7 @@ logos/
 | `js/cloud-account.js` | Supabase 계정(선택) |
 | `js/app.js` | 화면 전환·초기화·이벤트 위임 |
 
-로드 순서는 `index.html`의 `<script defer>` 순서를 따릅니다. Chart.js는 `js/vendor/chart.umd.min.js`에 로컬 포함됩니다.
+로드 순서는 `index.html`의 `<script defer>` 순서를 따릅니다. Chart.js는 `js/vendor/chart.umd.min.js`에, 로그인·동기화에 쓰는 supabase-js는 `js/vendor/supabase.umd.js`에 로컬로 둡니다. CSP는 외부 CDN을 허용하지 않으므로 `supabase.umd.js`가 없으면 로그인·동기화가 동작하지 않습니다. 만드는 법은 `README-ACCOUNT-SETUP.md`의 **로컬 테스트** 절을 참고하세요.
 
 문서 인덱스는 `docs/README.md`에 있습니다. 사용방법은 기존 `data-v` 화면 전환과 `data-action` 위임을 재사용합니다. 이 기능은 자체 서버 API를 추가하지 않고 기존 화면에 연결하며, 온보딩은 접속할 때마다 표시하고, 오늘 하루 창 닫기를 선택한 경우에만 `onboardHideUntil_v1`에 자정 시각을 기록해 당일 숨김을 유지합니다. 자세한 범위·컴포넌트·테스트 조건은 `docs/LOGOS_GUIDE_IMPLEMENTATION.md`와 `docs/LOGOS_GUIDE_FRONTEND_API_TESTS.md`를 참고하세요.
 
@@ -261,17 +261,18 @@ Vercel CLI 환경을 사용하려면 `vercel dev` 또는 `npm run dev:vercel`을
 ```bash
 npm ci                # lockfile 기준 개발 의존성 설치
 npx playwright install chromium # 첫 브라우저 테스트 전에 설치
-npm test              # Node 단위·서버 스모크 테스트
+npm test              # Node 단위·서버 스모크·접근성 마크업·색 대비 테스트
 npm run lint          # 클라이언트 JavaScript ESLint
 npm run test:e2e      # Playwright 브라우저 테스트
 npm run check:cache   # 정적 자산 변경 시 CACHE_VERSION 무결성 검사
+npm run vendor:supabase # supabase-js 번들을 js/vendor/에 복사 (아래 참고)
 ```
 
 배포 전 `npm run predeploy`가 단위 테스트와 캐시 버전 확인을 실행합니다. 앱 화면·CSS·JS를 수정했다면 `sw.js`의 `CACHE_VERSION`을 올리고 커밋하세요.
 
 ### 가이드 테스트 현황
 
-가이드 통합 점검 결과입니다. 2026-12-02 기준 `npm test`의 Node 단위·서버 스모크 테스트가 모두 통과했고, `npm run lint`는 경고 0이었습니다. Playwright Chromium E2E는 22개 모두 통과했습니다. E2E-12는 아직 스펙에 없으므로, 22개 통과는 12개 설계 시나리오 전체의 통과를 뜻하지 않습니다.
+가이드 통합 점검 결과입니다. 접근성·반응형 수정(2026-12-02) 이후 `npm test`의 Node 테스트는 `test/vendor-supabase.test.js`를 제외하고 모두 통과했습니다. 이 테스트는 `js/vendor/supabase.umd.js`가 있어야 통과하므로, 파일을 만들기 전에는 일부러 실패합니다. 접근성 수정 이후에는 `npm run lint`와 `npm run test:e2e`를 아직 실행하지 않았습니다(브라우저·의존성이 없는 환경에서 수정). 직전 기준 Playwright Chromium E2E는 22개 통과였고, 이후 `A11Y-01`~`A11Y-05` 5개를 추가했습니다. `A11Y-04`(axe)는 `@axe-core/playwright`가 설치되어 있어야 실행되고, 없으면 건너뜁니다. E2E-12는 아직 스펙에 없으므로, 통과 수가 12개 설계 시나리오 전체의 통과를 뜻하지 않습니다.
 
 명세(`docs/LOGOS_GUIDE_FRONTEND_API_TESTS.md` §6) E2E 시나리오와 구현 현황:
 

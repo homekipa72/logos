@@ -8,12 +8,23 @@
 
 - [ ] 구절 기록 방식 결정: 현재는 읽기 화면에서 여러 절을 선택한 뒤 **구절 묵상** 모달로 기록합니다. 절마다 빠른 기록 버튼을 둘지, 선택 방식만 유지할지 결정합니다.
 - [ ] E2E-12 기능 미지원 안내: 동기화가 비활성일 때 버튼 대신 대체 문안을 보여 주는 브라우저 시나리오가 아직 없습니다.
-- [ ] 제목 구조 정리: 앱 전체에 `h1`이 없고 가이드 머리글 구조가 중복됩니다. 화면별 `h1`과 섹션 제목 수준을 정리합니다.
+- [ ] `js/vendor/supabase.umd.js` 생성·커밋: CSP에서 CDN을 뺐으므로 `npm install --no-save @supabase/supabase-js@2 && npm run vendor:supabase`로 번들을 만들어야 로그인·동기화가 동작합니다. 만든 뒤 `sw.js`의 `CACHE_VERSION`을 올리고 `npm run check:cache`를 실행합니다.
+- [ ] 접근성 수정 검증: 이 환경에는 브라우저와 의존성이 없어 `npm run lint`, `npm run test:e2e`, axe(`@axe-core/playwright`)를 실행하지 못했습니다. 설치 후 실행해 새 스펙 `A11Y-01`~`A11Y-05`와 axe 결과를 확인합니다.
 - [ ] 사용방법 메뉴·목차의 전체 키보드 탐색: 환영 안내 모달의 초점 이동·Tab 순환·ESC는 구현되어 있으나, 메뉴와 목차 전체의 키보드 탐색은 별도 점검이 필요합니다.
 - [ ] 홈 빠른 기록 검토: 현재 홈의 **오늘의 묵상 작성**은 노트 화면으로 이동합니다. 홈 안에서 바로 입력하는 방식이 필요한지 제품 결정이 필요합니다.
 - [ ] Supabase 운영 점검: Preview 환경에서 두 기기 로그인·로그아웃·데이터 병합·회원 탈퇴를 실제 키로 검증합니다. `SUPABASE_SERVICE_ROLE_KEY`가 없으면 탈퇴가 500으로 실패합니다.
 
 ## 완료 이력
+
+### 2026-12-02 접근성·반응형 수정
+
+- [x] 디자인 토큰 대비를 고쳤습니다. `--muted`를 어둡게 하고 텍스트용 `--gold-text`·금색 위 글자색 `--on-gold`를 추가했으며, 사이드바(진한 배경) 라벨과 12시대 글자색(라이트·다크)도 AA 기준으로 맞췄습니다.
+- [x] 이름 없는 폼 컨트롤 11곳에 `label for` 또는 `aria-label`을 달았습니다. 말씀과 묵상·실천 다짐 라벨은 textarea와 연결했습니다.
+- [x] 그리드 열을 `minmax(0,1fr)`로 바꾸고 canvas·select·입력창에 `max-width:100%`를 적용해 태블릿·소형 폰 넘침을 막았습니다.
+- [x] 모든 화면 제목을 `h1`로 바꾸고 `#main`에 `tabindex="-1"`을 달았습니다. 화면을 바꾸면 `view()`가 문서 제목을 갱신하고 해당 `h1`로 초점을 옮깁니다.
+- [x] HTML에 없는 요소를 찾던 죽은 코드(`homeActivePlan`·`homeResumeRead`·`homeMassSummary`·`todayList`, `renderTodayList`)를 지웠습니다. `copyNums` 체크박스는 선택 바에 있고 README 설명과 일치합니다.
+- [x] CSP와 `cloud-account.js`에서 `cdn.jsdelivr.net` 의존을 제거했습니다(로컬 번들 준비는 현재 작업 참고). 서버는 `HEAD`를 허용하며, 중복 `theme-color` 메타를 하나로 줄였습니다.
+- [x] 회귀 테스트를 추가했습니다. Node: `a11y-markup.test.js`, `contrast.test.js`, `vendor-supabase.test.js`, CSP·HEAD 가드. Playwright: `A11Y-01`~`A11Y-05`(768px 통계 오버플로, 320px 읽기, 화면별 h1·초점, axe, 복사 옵션).
 
 ### 2026-12-02 보관함·시작 안내
 
@@ -59,11 +70,11 @@
 
 ## 검증 기록
 
-2026-12-02 기준입니다.
+2026-12-02 접근성·반응형 수정 이후 기준입니다.
 
-- `npm test`: 전체 통과
-- `npm run lint`: 경고 0
-- `npm run test:e2e`: Playwright Chromium 22개 통과
-- `npm run check:cache`: `CACHE_VERSION=v74-logos2`
+- `npm test`: `test/vendor-supabase.test.js`를 제외한 전체 통과. 이 테스트는 `js/vendor/supabase.umd.js`가 없어서 실패합니다(위 현재 작업 참고).
+- `npm run lint`: 실행하지 않음(의존성 없음). `eslint.globals.json`은 `npm run lint:globals`로 다시 만들었습니다.
+- `npm run test:e2e`: 실행하지 않음(브라우저 없음). 직전 기준 22개 통과였고 `A11Y-01`~`A11Y-05` 5개를 추가했습니다.
+- `npm run check:cache`: `CACHE_VERSION=v75-logos2`
 
-브라우저 E2E 22개에는 E2E-12가 포함되지 않습니다. 설계 시나리오 12개 전체의 통과를 뜻하지 않습니다.
+브라우저 E2E에는 E2E-12가 포함되지 않습니다. 설계 시나리오 12개 전체의 통과를 뜻하지 않습니다.

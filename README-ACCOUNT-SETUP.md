@@ -59,7 +59,19 @@ npm run check:cache
 npm start
 ```
 
-브라우저 테스트까지 확인하려면 `npx playwright install chromium` 후 `npm run test:e2e`를 실행합니다.
+브라우저 테스트까지 확인하려면 `npx playwright install chromium` 후 `npm run test:e2e`를 실행합니다. 접근성 자동 검사(`A11Y-04`)까지 돌리려면 `npm i -D @axe-core/playwright`를 추가로 설치합니다.
+
+### supabase-js 번들 준비
+
+CSP에서 외부 CDN(`cdn.jsdelivr.net`)을 제거했기 때문에, 로그인·동기화에 쓰는 supabase-js는 저장소 안의 `js/vendor/supabase.umd.js`에서 불러옵니다. 이 파일은 한 번 만들어 커밋해 두어야 합니다.
+
+```bash
+npm install --no-save @supabase/supabase-js@2
+npm run vendor:supabase
+npm run check:cache   # sw.js의 CACHE_VERSION을 올린 뒤 실행
+```
+
+파일이 없으면 `npm test`의 `test/vendor-supabase.test.js`가 실패해 배포(`predeploy`)를 막습니다. 버전을 올릴 때도 같은 순서로 다시 만들면 됩니다.
 
 환경변수가 없는 상태에서도 성경 읽기·말씀의 길·묵상은 기존처럼 게스트 모드로 사용할 수 있습니다. 로그인과 클라우드 동기화만 비활성화됩니다.
 

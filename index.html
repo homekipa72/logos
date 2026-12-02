@@ -7,7 +7,6 @@
 <meta property="og:title" content="Logos — 가톨릭 성경 통독">
 <meta property="og:description" content="말씀의 길, 순례의 증표, 매일미사, 말씀의 길 노트">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#172b43">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -41,8 +40,8 @@
 <button type="button" data-v="admin" id="adminNavButton" class="hidden">관리자 화면</button>
 </nav>
 </aside>
-<main id="main">
-<section id="missa" class="hidden"><div class="eyebrow">매일미사</div><div class="h1">오늘의 말씀</div>
+<main id="main" tabindex="-1">
+<section id="missa" class="hidden"><div class="eyebrow">매일미사</div><h1 class="h1" tabindex="-1">오늘의 말씀</h1>
 <p class="muted">가톨릭인터넷 굿뉴스의 한국어 매일미사를 날짜별로 읽을 수 있습니다.</p>
 <div class="card">
   <div class="missa-toolbar">
@@ -62,7 +61,7 @@
 </section>
 <section id="home">
 <div class="eyebrow">DAILY SCRIPTURE JOURNEY</div>
-<div class="h1">말씀의 길</div>
+<h1 class="h1" tabindex="-1">말씀의 길</h1>
 <p class="muted" id="today"></p>
 
 <!-- ① 오늘 할 일 (Primary CTA) -->
@@ -93,7 +92,7 @@
 <div class="read-header">
   <div>
     <div class="eyebrow">BIBLE READER</div>
-    <div class="h1 mb-6" >성경 읽기</div>
+    <h1 class="h1 mb-6" tabindex="-1">성경 읽기</h1>
     <p class="muted m-0" id="readerTitle">한국천주교주교회의 성경 본문</p>
   </div>
   <div class="read-header-actions">
@@ -162,7 +161,7 @@
 <div class="card"><div class="row row-between-center" ><h3 id="chapterHeading" class="m-0">성경 본문</h3></div><div id="selectHint" class="notice hidden m-10-0" >본문의 구절을 눌러 선택한 뒤 전체 선택, 복사, 공유 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><label class="copy-nums small"><input type="checkbox" id="copyNums" checked> 절 번호</label><button type="button" class="alt" data-action="selectAllVerses">전체</button><button type="button" data-action="doCopyVerses">복사</button><button type="button" class="alt" data-action="openSelectedVerseCard">카드</button><button type="button" class="alt" data-action="saveSelectedShelf" data-arg="bookmark">책갈피</button><button type="button" class="alt" data-action="saveSelectedShelf" data-arg="highlight">밑줄</button><button type="button" class="alt" data-action="saveSelectedShelf" data-arg="note">메모</button><button type="button" class="alt" data-action="openSelectedVerseNote">구절 묵상</button><button type="button" class="alt" data-action="clearSelectMode">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
 <div id="bibleText" class="bible-text bible-verses"><p class="muted">성경의 책과 장을 선택하면 본문이 표시됩니다.</p></div><p class="small">절을 누르면 읽음 표시가 저장됩니다. 다시 누르면 표시가 해제됩니다. 본문은 장별로 이 기기의 브라우저에 보관됩니다.</p></div>
 <p class="small">성경 본문 출처: <a href="https://bible.cbck.or.kr/Knb" target="_blank" rel="noopener">한국천주교주교회의 성경</a>. 앱 내 본문 저장 및 이용은 승인된 사용 범위에 따라 운영합니다.</p></section>
-<section id="plan" class="hidden"><div class="eyebrow">READING PLAN</div><div class="h1">나만의 말씀의 길</div>
+<section id="plan" class="hidden"><div class="eyebrow">READING PLAN</div><h1 class="h1" tabindex="-1">나만의 말씀의 길</h1>
 
 <div class="card">
 <p class="muted">① 통독 이름 설정 → ② 통독 범위 → ③ 통독 시작일 → ④ 통독 기간 설정 순서로 진행한 뒤 계획을 저장합니다. 계획은 최대 4개까지 저장할 수 있습니다.</p>
@@ -291,19 +290,19 @@
 </section>
 <section id="notes" class="hidden">
 <div class="eyebrow">LECTIO DIVINA</div>
-<div class="h1">말씀의 길 노트</div>
+<h1 class="h1" tabindex="-1">말씀의 길 노트</h1>
 <p class="muted">오늘의 묵상과 성경 구절 묵상을 기록하고, 저장된 기록을 한곳에서 관리합니다.</p>
 
 <div class="card notes-meditation-card">
   <b class="color-navy block mb-8">오늘의 묵상</b>
   <p class="small muted mb-10">날짜·구절·묵상·실천 다짐을 남깁니다.</p>
   <label>날짜 <input type="date" id="ndate"></label>
-  <p class="mt-8"><input id="verse" placeholder="성경 구절 예: 창세기 1,1" class="w-full" readonly></p>
+  <p class="mt-8"><input id="verse" aria-label="성경 구절" placeholder="성경 구절 예: 창세기 1,1" class="w-full" readonly></p>
   <button type="button" class="alt" data-action="chooseVerseForNote">성경 구절 선택</button>
   <div id="noteVersePreview" class="notice small mt-8" >아직 선택한 성경 구절이 없습니다.</div>
-  <label>말씀과 묵상</label>
+  <label for="reflection">말씀과 묵상</label>
   <textarea id="reflection"></textarea>
-  <p><label>실천 다짐</label></p>
+  <p><label for="resolution">실천 다짐</label></p>
   <textarea id="resolution"></textarea>
   <p class="mt-10"><button type="button" data-action="saveNote">묵상 저장</button></p>
 </div>
@@ -323,8 +322,8 @@
   </div>
   <p class="small muted m-6-0-0">성경 읽기에서 선택한 구절을 책갈피·밑줄·메모로 보관합니다.</p>
   <div class="row mt-10">
-    <input id="verseShelfSearch" type="search" placeholder="구절·메모 검색" data-input="renderVerseShelf" class="min-w-200">
-    <select id="verseShelfFilter" data-change="renderVerseShelf">
+    <input id="verseShelfSearch" aria-label="구절 보관함 검색" type="search" placeholder="구절·메모 검색" data-input="renderVerseShelf" class="min-w-200">
+    <select id="verseShelfFilter" aria-label="구절 보관함 종류 필터" data-change="renderVerseShelf">
       <option value="all">전체</option>
       <option value="bookmark">책갈피</option>
       <option value="highlight">밑줄</option>
@@ -337,8 +336,8 @@
 <div class="card">
   <h3 class="m-0">저장한 기록 <span class="small muted" id="noteCount"></span></h3>
   <div class="row mt-10" >
-    <input id="noteSearch" type="search" placeholder="구절·내용 검색" data-input="renderNotes" class="min-w-200">
-    <select id="noteSort" data-change="renderNotes">
+    <input id="noteSearch" aria-label="묵상 노트 검색" type="search" placeholder="구절·내용 검색" data-input="renderNotes" class="min-w-200">
+    <select id="noteSort" aria-label="묵상 노트 정렬" data-change="renderNotes">
       <option value="new">최신순</option>
       <option value="upd">수정일순</option>
       <option value="old">오래된순</option>
@@ -356,7 +355,7 @@
 
 <section id="badges" class="hidden">
   <div class="eyebrow">SIGNS ALONG THE WAY</div>
-  <div class="h1">말씀의 길 인증</div>
+  <h1 class="h1" tabindex="-1">말씀의 길 인증</h1>
   <p class="muted">각 범위를 모두 읽으면 <b>말씀의 흔적</b>이 남습니다. 같은 길을 다시 걸으면 순례 횟수가 쌓입니다.</p>
   <div class="card parchment-card">
     <div class="row row-between-base">
@@ -380,7 +379,7 @@
   </div>
 </section>
 
-<section id="stats" class="hidden"><div class="eyebrow">YOUR JOURNEY</div><div class="h1">말씀의 길 통계</div>
+<section id="stats" class="hidden"><div class="eyebrow">YOUR JOURNEY</div><h1 class="h1" tabindex="-1">말씀의 길 통계</h1>
 <p class="muted" id="planProgressLabel">진행 중인 계획별 통계와, 지금까지의 전체 누적 말씀의 길 통계를 나란히 확인합니다.</p>
 
 <div class="card stats-section">
@@ -463,14 +462,14 @@
 
 <section id="guide" class="hidden" aria-labelledby="guidePageTitle">
   <div class="eyebrow">LOGOS GUIDE</div>
-  <div class="h1" id="guidePageTitle"> 사용 안내</div>
+  <h1 class="h1" tabindex="-1" id="guidePageTitle">사용 안내</h1>
   <div id="guideContent"></div>
 </section>
 
 
 <section id="settings" class="hidden">
   <div class="eyebrow">PREFERENCES</div>
-  <div class="h1">환경 설정</div>
+  <h1 class="h1" tabindex="-1">환경 설정</h1>
   <p class="muted">성경 본문 표시, 데이터 백업·기기 동기화를 한곳에서 관리합니다.</p>
 
 
@@ -544,7 +543,7 @@
 <button class="alt" data-action="copySyncCode">동기화 코드 복사</button>
 </div>
 <div class="row mt-10" >
-<input type="text" id="syncCodeIn" placeholder="다른 기기에서 복사한 동기화 코드 붙여넣기" class="min-w-200">
+<input type="text" id="syncCodeIn" aria-label="동기화 코드" placeholder="다른 기기에서 복사한 동기화 코드 붙여넣기" class="min-w-200">
 <button data-action="applySyncCode">코드로 복원</button>
 </div>
 <p id="syncStatus" class="small mt-8" ></p>
@@ -554,7 +553,7 @@
 
 <section id="admin" class="hidden">
   <div class="eyebrow">ADMINISTRATION</div>
-  <div class="h1">관리자 화면</div>
+  <h1 class="h1" tabindex="-1">관리자 화면</h1>
   <p class="muted">계정 가입, 권한, 이메일 인증 및 앱 이용 현황을 확인합니다. 개인 묵상 내용은 관리자에게 표시하지 않습니다.</p>
 
   <div class="row row justify-end-mb-10">

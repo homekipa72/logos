@@ -123,6 +123,17 @@ function applyDataStyles(root){
   });
 }
 
+/** 화면 전환 후 문서 제목을 갱신하고, 스크린리더·키보드 사용자가 새 화면을 알 수 있게 해당 화면의 h1로 초점을 옮깁니다. */
+function announceView(id){
+  try{
+    const sec=$(id), h=sec&&sec.querySelector?sec.querySelector('h1'):null;
+    document.title=(h&&h.textContent?h.textContent.trim()+' · ':'')+'Logos';
+    const target=h||$('main');
+    if(!target||typeof target.focus!=='function') return;
+    if(typeof target.hasAttribute==='function'&&!target.hasAttribute('tabindex')) target.setAttribute('tabindex','-1');
+    try{ target.focus({preventScroll:true}); }catch(e){ target.focus(); }
+  }catch(e){}
+}
 function view(id,planId){
   if(id==='admin'&&!(window.cloudAccount&&window.cloudAccount.isAdmin)){ try{toast('관리자 화면 권한이 필요합니다.')}catch(e){} id='home'; }
   if(id==='verseShelf') id='notes';
@@ -146,6 +157,7 @@ function view(id,planId){
   if(id==='settings'){ try{ applyTextStyle(); }catch(e){} }
   if(id==='guide'&&window.renderGuide) window.renderGuide();
   if(id==='read'){refreshReadBookSelect(true);refreshReadChapterSelect(selectedChapter);loadChapter(false);renderReadPlanPreview();updateMarkButtons();}
+  announceView(id);
   window.scrollTo(0,0);
 }
 /* 하단 네비: data-v 기반 (인라인 onclick 제거됨) */
@@ -441,41 +453,10 @@ function startItemsForPlan(p){
   }
   return [...backlog,...today.filter(t=>!backlog.some(b=>b.key===t.key))];
 }
-function renderTodayList(){
-  const el=$('todayList');
-  if(!el) return;
-  if(!savedPlans.length){
-    el.innerHTML='<p class="muted small">저장된 말씀의 길이 없습니다. 아래에서 「계획 작성·편집」으로 이름·범위·시작일·기간을 설정한 뒤 저장해 주세요.</p>';
-    return;
-  }
-  let html='';
-  for(const p of savedPlans){
-    const items=todayItemsForPlan(p);
-    const doneN=items.filter(x=>x.done).length;
-    html+='<div class="plan-card-block mb-14">';
-    html+='<div class="row-between-center mb-8"><b>'+safe(p.name)+'</b><span class="small muted">'+doneN+'/'+items.length+' · '+p.days+'일 중 '+dayIndexForPlan(p)+'일차</span></div>';
-    if(!items.length){
-      html+='<p class="small muted">오늘 배정 분량이 없습니다.</p>';
-    } else {
-      html+=items.map(it=>{
-        const bg=it.done?'var(--ok-bg)':'var(--card)';
-        const border=it.done?'var(--ok-border)':'var(--line)';
-        return '<button type="button" data-plan-id="'+safe(it.planId)+'" data-action="openReading" data-book="'+it.book+'" data-chapter="'+it.chapter+'" class="today-item-btn" data-border="1px solid '+border+'" data-bg="'+bg+'"><span><b>'+it.label+'</b></span><span class="small" data-color="'+(it.done?'var(--ok-text)':'var(--muted)')+'">'+(it.done?'완료':'미완료')+'</span></button>';
-      }).join('');
-    }
-    html+='</div>';
-  }
-  el.innerHTML=html;
-}
-
-
 function dashboard(){
   const t=$('today');
   if(t) t.textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
   try{ renderHomeTodayCta(); }catch(e){}
-  const picker=$('homeActivePlan');if(picker){picker.innerHTML=savedPlans.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+'</option>').join('');picker.value=(getActivePlan()?.id||'');picker.disabled=!savedPlans.length}
-  const resume=$('homeResumeRead');if(resume)resume.disabled=!getActivePlan()||!lastReadByPlan[getActivePlan().id];
-  const mass=$('homeMassSummary');if(mass){mass.innerHTML='<div class="row row-between-gap10"><div><b>오늘의 매일미사</b><p class="small muted m-4-0-0">온라인에서 매일미사 본문을 확인합니다. 말씀의 길과 별도로 제공됩니다.</p></div><button type="button" class="alt" data-action="view" data-arg="missa">매일미사 열기</button></div><p class="small muted" id="homeMassStatus">'+(missaLoaded?'매일미사 정보를 불러왔습니다.':'열기를 누르면 온라인에서 불러옵니다.')+'</p>'}
   renderHomePlans();
   // 와이어: 계획 0개면 ②·목록 안내는 숨기고 Primary CTA만
   const has=!!(savedPlans&&savedPlans.length);
