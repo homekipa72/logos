@@ -30,7 +30,13 @@
 logos/
 ├── index.html              # 프론트엔드 셸 (마크업)
 ├── css/app.css             # 스타일
-├── js/app.js               # 앱 로직
+├── js/app.js               # 화면 전환·이벤트 위임·초기화
+├── js/plans-domain.js      # 통독 일정·진도 계산
+├── js/plans-storage.js     # 계획 상태·저장·아카이브
+├── js/plans-ui.js          # 계획 화면 UI
+├── js/reader.js            # 성경 본문 읽기
+├── js/worker.js / stats.js # 진도 Worker · 통계 차트
+├── js/notes.js / cards.js / calendar.js / missa.js / backup.js
 ├── js/storage.js           # localStorage 안전 래퍼·테마
 ├── js/data.js              # 성경 책 목록·연대기 데이터
 ├── js/badges.js            # 순례의 증표(배지)
@@ -59,6 +65,31 @@ logos/
 ```
 
 > `bible.js`, `missa.js`는 반드시 `api/` 폴더 안에 있어야 `/api/bible`, `/api/missa`로 동작합니다.
+
+
+## 클라이언트 JS 구성
+
+| 파일 | 역할 |
+|------|------|
+| `js/storage.js` | localStorage 래퍼 |
+| `js/data.js` | 책·연대 등 정적 데이터 |
+| `js/extract-verses.js` | 절 추출 (브라우저·Node 공용) |
+| `js/plans-domain.js` | 통독 일정·진도 **도메인 계산** |
+| `js/plans-storage.js` | 계획 상태·영속화·아카이브 |
+| `js/plans-ui.js` | 계획 화면 **UI** |
+| `js/reader.js` | 성경 본문 읽기 |
+| `js/notes.js` | 묵상·구절 선택 |
+| `js/cards.js` | 공유 카드 |
+| `js/calendar.js` | ICS 말씀 알림 |
+| `js/missa.js` | 매일미사 |
+| `js/backup.js` | 백업·복원 |
+| `js/badges.js` | 순례의 증표 |
+| `js/worker.js` | 진도 Web Worker |
+| `js/stats.js` | 통계·Chart.js |
+| `js/cloud-account.js` | Supabase 계정(선택) |
+| `js/app.js` | 화면 전환·초기화·이벤트 위임 |
+
+로드 순서는 `index.html`의 `<script defer>` 순서를 따릅니다.
 
 ## GitHub에 올리기
 
@@ -92,6 +123,24 @@ vercel login
 vercel        # 미리보기
 vercel --prod # 프로덕션
 ```
+
+
+## 요청 제한과 `TRUST_PROXY`
+
+API(`api/_cache.js`)는 IP당 요청 횟수를 제한합니다.
+
+| 환경 | 권장 설정 |
+|------|-----------|
+| **Vercel** | 설정 불필요. `VERCEL` 환경이 있으면 플랫폼 헤더를 신뢰합니다. |
+| **Docker + nginx 등 리버스 프록시** | `TRUST_PROXY=1` 필요. 없으면 모든 사용자가 프록시 IP 하나로 집계되어 제한을 나눠 씁니다. |
+| **직접 Node 노출** | `TRUST_PROXY`를 켜지 마세요. 클라이언트가 `X-Forwarded-For`를 위조할 수 있습니다. |
+
+```bash
+# Docker / 자체 서버 예시
+TRUST_PROXY=1 node server.js
+```
+
+`TRUST_PROXY=1`일 때 `X-Forwarded-For`의 **가장 왼쪽** 값을 클라이언트 IP로 씁니다. nginx가 `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`처럼 **덧붙이기**만 하면, 원 요청에 위조 값을 넣을 수 있으므로 프록시에서 헤더를 덮어쓰거나 신뢰 홉 수를 제한하는 구성을 권장합니다.
 
 ## 로컬 실행
 
@@ -179,12 +228,8 @@ npm run check:cache   # sw.js CACHE_VERSION 출력
 앱 코드는 저장소 정책을 따릅니다. 성경 본문 저작권은 한국천주교주교회의에, 매일미사 콘텐츠 관련 권리는 해당 제공처에 있습니다.
 
 
-### 스크립트 구조 (v17+)
-- `js/storage.js` — localStorage 래퍼
-- `js/data.js` — 성경·연대기 데이터
-- `js/badges.js` — 순례의 증표
-- `js/app.js` — 앱 로직
-- `js/vendor/chart.umd.min.js` — Chart.js 로컬
+### 스크립트 구조
+상세 표는 위의 **클라이언트 JS 구성**을 참고하세요. Chart.js는 `js/vendor/chart.umd.min.js`에 로컬 포함됩니다.
 
 
 아이콘 최적화: `npx svgo -f icons -o icons --config svgo.config.js`

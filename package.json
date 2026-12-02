@@ -12,7 +12,8 @@
     "predeploy": "npm test && npm run check:cache",
     "deploy": "npm run predeploy && vercel --prod",
     "test:e2e": "playwright test",
-    "lint": "eslint js --max-warnings 0"
+    "lint": "node scripts/gen-eslint-globals.js && eslint js --max-warnings 0",
+    "lint:globals": "node scripts/gen-eslint-globals.js"
   },
   "engines": {
     "node": "22.x"

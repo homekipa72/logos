@@ -44,7 +44,7 @@ async function main() {
     assert.equal(health.status, 200, 'health');
 
     for (const asset of [
-      '/js/app.js', '/js/plans.js', '/js/reader.js', '/js/notes.js', '/js/cards.js', '/js/calendar.js', '/js/missa.js', '/js/backup.js',
+      '/js/app.js', '/js/plans-domain.js', '/js/plans-storage.js', '/js/plans-ui.js', '/js/reader.js', '/js/notes.js', '/js/cards.js', '/js/calendar.js', '/js/missa.js', '/js/backup.js',
       '/js/storage.js', '/css/app.css', '/'
     ]) {
       const r = await fetch(`${BASE}${asset}`);
@@ -73,7 +73,7 @@ async function main() {
     assert.doesNotMatch(app, /onchange="/);
 
     
-    const plansSrc = fs.readFileSync(path.join(root, 'js/plans.js'), 'utf8');
+    const plansSrc = fs.readFileSync(path.join(root, 'js/plans-storage.js'), 'utf8');
     assert.match(plansSrc, /window\.setPlanChapterDone\s*=/);
     assert.match(plansSrc, /function setPlanChapterDone/);
     const readerSrc = fs.readFileSync(path.join(root, 'js/reader.js'), 'utf8');
@@ -89,7 +89,7 @@ async function main() {
       const src = fs.readFileSync(path.join(jsRoot, name), 'utf8');
       assert.equal((src.match(/onclick\s*=\s*["']/g) || []).length, 0, 'no onclick= in js/' + name);
     }
-    assert.match(fs.readFileSync(path.join(root, 'js/plans.js'), 'utf8'), /function\s+persistVerseShelf/);
+    assert.match(fs.readFileSync(path.join(root, 'js/plans-storage.js'), 'utf8'), /function\s+persistVerseShelf/);
 
     console.log('ui-smoke.node: OK (server, CSP, modules, no inline handlers, exports)');
   } finally {

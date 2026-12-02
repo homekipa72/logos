@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const source = fs.readFileSync(require.resolve('../js/plans.js'), 'utf8') + '\n' + fs.readFileSync(require.resolve('../js/app.js'), 'utf8');
+const source = fs.readFileSync(require.resolve('../js/plans-domain.js'), 'utf8') + '\n' + fs.readFileSync(require.resolve('../js/app.js'), 'utf8');
 const match = source.match(/function chapterRangeForDay\(day,total,days\)\s*\{[\s\S]*?\n\}/);
 assert.ok(match, 'production chapterRangeForDay helper exists');
 const rangeForDay = vm.runInNewContext(`(${match[0]})`);

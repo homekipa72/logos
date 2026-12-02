@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const app = ['plans.js','reader.js','app.js','notes.js'].map(f=>fs.readFileSync(path.join(root,'js/'+f),'utf8')).join('\n');
+const app = ['plans-domain.js','plans-storage.js','plans-ui.js','reader.js','app.js','notes.js'].map(f=>fs.readFileSync(path.join(root,'js/'+f),'utf8')).join('\n');
 const appSource = app;
 
 // The notes screen has the requested three-part order.

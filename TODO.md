@@ -49,3 +49,16 @@
 - [x] `js/calendar.js` 분리 (ICS 말씀 알림)
 - [x] 인라인 `style` 전면 제거 및 style-src unsafe-inline 삭제
 - [x] 인라인 `style` 제거 및 CSP `style-src`에서 `'unsafe-inline'` 제거 (data-pct/data-bg 등 + applyDataStyles)
+
+## 2026-12-02 리팩터링
+- [x] `js/worker.js` — app.js에서 Web Worker·직렬화 분리
+- [x] `js/stats.js` — 통계·Chart 바인딩 분리
+- [x] `js/app.js` 축소 (~1258 → ~645줄)
+- [ ] `plans.js` 도메인/저장/UI 분리 — 계획: `docs/REFACTOR-PLANS.md`
+- [x] `plans.js` 1단계: `js/plans-domain.js` 도메인 계산 분리
+- [x] `plans.js` 2단계: `js/plans-storage.js` 상태·영속화 분리
+- [x] `plans.js` 3단계: `js/plans-ui.js` UI 분리, plans.js 엔트리 최소화
+- [x] CI: `npm ci` 후 lint/test, e2e도 `npm ci`
+- [x] `npm run lint` 전 `gen-eslint-globals.js` 실행
+- [x] README: JS 모듈 표·TRUST_PROXY 문서화, 죽은 `plans.js` 제거
+- [x] Dockerfile: TRUST_PROXY 주석
