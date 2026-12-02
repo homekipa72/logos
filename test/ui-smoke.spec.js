@@ -6,6 +6,7 @@ const { test, expect } = require('@playwright/test');
 
 test.describe('UI smoke after modularization', () => {
   test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.addInitScript(() => {
       if (!localStorage.getItem('__testOnboardOverride')) {
         localStorage.setItem('onboardHideUntil_v1', String(Date.now() + 24 * 60 * 60 * 1000));
@@ -29,6 +30,13 @@ test.describe('UI smoke after modularization', () => {
 
     await page.locator('.bottom-nav button[data-v="home"]').click();
     await expect(page.locator('#home')).toBeVisible();
+  });
+
+  test('데스크톱 사이드 메뉴에서도 사용방법 화면을 연다', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.locator('.nav button[data-v="guide"]').click();
+    await expect(page.locator('#guide')).toBeVisible();
+    await expect(page.locator('#guideTopics .guide-topic-card')).toHaveCount(8);
   });
 
   test('매일미사 화면 진입과 data-action 버튼이 존재한다', async ({ page }) => {
@@ -62,8 +70,9 @@ test.describe('UI smoke after modularization', () => {
       [...document.querySelectorAll('script[src]')].map(s => s.getAttribute('src'))
     );
     for (const need of [
-      '/js/plans.js', '/js/reader.js', '/js/notes.js', '/js/cards.js',
-      '/js/calendar.js', '/js/missa.js', '/js/backup.js', '/js/app.js'
+      '/js/plans-domain.js', '/js/plans-storage.js', '/js/plans-ui.js',
+      '/js/reader.js', '/js/notes.js', '/js/cards.js', '/js/calendar.js',
+      '/js/missa.js', '/js/backup.js', '/js/guide.js', '/js/app.js'
     ]) {
       expect(srcs.some(s => s === need || s.endsWith(need))).toBeTruthy();
     }
@@ -84,35 +93,157 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#plan')).toBeVisible({ timeout: 5000 });
   });
 
-  test('시작 안내는 새로고침할 때마다 다시 표시된다', async ({ page }) => {
+  test('사용방법 메뉴에서 8개 가이드를 열고 기존 기능으로 이동한다', async ({ page }) => {
+    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await expect(page.locator('#guide')).toBeVisible();
+    await expect(page.getByRole('heading', { name: '기능별 사용방법' })).toBeVisible();
+    await expect(page.locator('#guideContent .guide-topic-card')).toHaveCount(8);
+    const destinations = [
+      ['reading-plan', 'plan', '#plan'], ['bible-reading', 'read', '#read'],
+      ['daily-word', 'missa', '#missa'], ['meditation', 'notes', '#notes'],
+      ['badges', 'badges', '#badges'], ['statistics', 'stats', '#stats'],
+      ['backup-sync', 'settingsBackup', '#settings'], ['app-settings', 'settingsReading', '#settings']
+    ];
+    for (const [topic, destination, section] of destinations) {
+      await page.locator('[data-action="openGuideTopic"][data-arg="' + topic + '"]').click();
+      await page.locator('[data-action="openGuideDestination"][data-arg="' + destination + '"]').click();
+      await expect(page.locator(section)).toBeVisible();
+      await page.locator('.bottom-nav button[data-v="guide"]').click();
+    }
+  });
+
+  test('첫 시작 안내는 최초 방문에서 한 번만 자동 표시된다', async ({ page }) => {
     await page.evaluate(() => {
       localStorage.setItem('__testOnboardOverride', '1');
       localStorage.removeItem('onboardHideUntil_v1');
+      localStorage.removeItem('logos.guide.welcomeDismissed.v1');
     });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#onboardModal')).toBeVisible();
     await page.locator('#onboardModal [data-action="finishOnboard"][data-arg="home"]').click();
     await expect(page.locator('#onboardModal')).toBeHidden();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('logos.guide.welcomeDismissed.v1'))).toBe('true');
     await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#onboardModal')).toBeHidden();
+    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await page.locator('[data-action="reopenGuideWelcome"]').click();
     await expect(page.locator('#onboardModal')).toBeVisible();
   });
 
-  test('하루 동안 보지 않기를 선택하면 24시간 숨기고 만료 후 다시 표시된다', async ({ page }) => {
+  // ---- 사용방법 접근성·상태 시나리오 (명세 E2E-06~11) ----
+  async function showWelcome(page) {
     await page.evaluate(() => {
       localStorage.setItem('__testOnboardOverride', '1');
       localStorage.removeItem('onboardHideUntil_v1');
+      localStorage.removeItem('logos.guide.welcomeDismissed.v1');
     });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#onboardModal')).toBeVisible();
-    await page.locator('#onboardModal [data-action="hideOnboardForDay"]').click();
+  }
+
+  test('E2E-09 환영 안내는 키보드로 조작된다: 초점 이동·Tab 순환·ESC 닫기·초점 복귀', async ({ page }) => {
+    await showWelcome(page);
+    await expect(page.locator('#onboardModal button').first()).toBeFocused();
+    for (let i = 0; i < 7; i += 1) {
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => !!document.activeElement.closest('#onboardModal'))).toBe(true);
+    }
+    await page.keyboard.press('Shift+Tab');
+    expect(await page.evaluate(() => !!document.activeElement.closest('#onboardModal'))).toBe(true);
+    await page.keyboard.press('Escape');
     await expect(page.locator('#onboardModal')).toBeHidden();
-    const hideUntil = await page.evaluate(() => Number(localStorage.getItem('onboardHideUntil_v1')));
-    expect(hideUntil).toBeGreaterThan(Date.now() + 23 * 60 * 60 * 1000);
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('logos.guide.welcomeDismissed.v1'))).toBe('true');
+
+    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    const reopen = page.locator('[data-action="reopenGuideWelcome"]');
+    await reopen.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#onboardModal')).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(page.locator('#onboardModal')).toBeHidden();
-    await page.evaluate(() => localStorage.setItem('onboardHideUntil_v1', String(Date.now() - 1000)));
+    await expect(reopen).toBeFocused();
+  });
+
+  test('E2E-06 상세 화면: 제목으로 초점이 이동하고 이전·다음·목록 이동이 순서대로 동작한다', async ({ page }) => {
+    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await page.locator('[data-action="openGuideTopic"][data-arg="reading-plan"]').click();
+    await expect(page.locator('#guideContent .guide-heading')).toHaveText('통독 계획 만들기');
+    await expect(page.locator('#guideContent .guide-heading')).toBeFocused();
+    await expect(page.locator('#guideContent .guide-topic-pager')).toContainText('첫 번째 안내');
+    await page.locator('.guide-topic-pager [data-action="openGuideTopic"]').click();
+    await expect(page.locator('#guideContent .guide-heading')).toHaveText('성경 읽기');
+    for (let i = 0; i < 6; i += 1) {
+      await page.locator('.guide-topic-pager [data-action="openGuideTopic"]').last().click();
+    }
+    await expect(page.locator('#guideContent .guide-heading')).toHaveText('앱 설치와 환경 설정');
+    await expect(page.locator('#guideContent .guide-topic-pager')).toContainText('마지막 안내');
+    await page.locator('[data-action="openGuideHome"]').click();
+    await expect(page.getByRole('heading', { name: '기능별 사용방법' })).toBeVisible();
+  });
+
+  test('E2E-07 캡처가 없어도 깨진 이미지 없이 대체 안내가 표시된다', async ({ page }) => {
+    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await expect(page.locator('#guideContent img')).toHaveCount(0);
+    await expect(page.locator('.guide-hero-art')).toContainText('실제 앱 캡처 아님');
+    await page.locator('[data-action="openGuideTopic"][data-arg="statistics"]').click();
+    await expect(page.locator('.guide-capture-placeholder')).toContainText('화면 캡처 준비 중');
+    await expect(page.locator('#guideContent img')).toHaveCount(0);
+  });
+
+  test('E2E-08 320px 폭에서도 사용방법 화면에 가로 스크롤이 생기지 않는다', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    expect(await overflow()).toBeLessThanOrEqual(0);
+    for (const topic of ['reading-plan', 'backup-sync', 'app-settings']) {
+      await page.locator('[data-action="openGuideTopic"][data-arg="' + topic + '"]').click();
+      expect(await overflow()).toBeLessThanOrEqual(0);
+      await page.locator('[data-action="openGuideHome"]').click();
+    }
+    const navOverflow = await page.evaluate(() => {
+      const nav = document.querySelector('.bottom-nav');
+      return nav.scrollWidth - nav.clientWidth;
+    });
+    expect(navOverflow).toBeLessThanOrEqual(0);
+  });
+
+  test('E2E-10 브라우저 저장소가 막혀도 안내가 표시되고 현재 세션에서 닫을 수 있다', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.addInitScript(() => {
+      const fail = () => { throw new Error('storage blocked'); };
+      Storage.prototype.getItem = fail;
+      Storage.prototype.setItem = fail;
+      Storage.prototype.removeItem = fail;
+    });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#onboardModal')).toBeVisible();
+    await page.locator('#onboardModal [data-action="finishOnboard"][data-arg="home"]').click();
+    await expect(page.locator('#onboardModal')).toBeHidden();
+    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await expect(page.locator('#guideContent .guide-topic-card')).toHaveCount(8);
+    expect(errors).toEqual([]);
+  });
+
+  test('E2E-11 오프라인에서도 사용방법 본문이 표시된다', async ({ page }) => {
+    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await page.context().setOffline(true);
+    try {
+      await page.locator('.bottom-nav button[data-v="home"]').click();
+      await page.locator('.bottom-nav button[data-v="guide"]').click();
+      await expect(page.locator('#guideContent .guide-topic-card')).toHaveCount(8);
+      await page.locator('[data-action="openGuideTopic"][data-arg="meditation"]').click();
+      await expect(page.locator('#guideContent .guide-heading')).toHaveText('묵상 노트');
+    } finally {
+      await page.context().setOffline(false);
+    }
+  });
+
+  test('동작 줄이기 설정에서는 기능 목록 이동이 즉시 이뤄지고 목록 제목으로 초점이 이동한다', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await page.locator('[data-action="scrollGuideTopics"]').click();
+    await expect(page.locator('#guideTopicsHeading')).toBeFocused();
   });
 
   test('오늘 분량은 접기/펼치기이며 진도 라벨이 본문 선택 제목 크기다', async ({ page }) => {

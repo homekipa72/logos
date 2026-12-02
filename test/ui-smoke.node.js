@@ -45,7 +45,7 @@ async function main() {
 
     for (const asset of [
       '/js/app.js', '/js/plans-domain.js', '/js/plans-storage.js', '/js/plans-ui.js', '/js/reader.js', '/js/notes.js', '/js/cards.js', '/js/calendar.js', '/js/missa.js', '/js/backup.js',
-      '/js/storage.js', '/css/app.css', '/'
+      '/js/storage.js', '/js/guide.js', '/css/app.css', '/'
     ]) {
       const r = await fetch(`${BASE}${asset}`);
       assert.equal(r.status, 200, asset + ' status');
@@ -67,6 +67,10 @@ async function main() {
     assert.match(html, /\/js\/cards\.js/);
     assert.match(html, /\/js\/missa\.js/);
     assert.match(html, /\/js\/backup\.js/);
+    assert.match(html, /\/js\/guide\.js/);
+    assert.match(html, /data-v="guide"/);
+    assert.match(html, /<section id="guide"/);
+    assert.match(fs.readFileSync(path.join(root, 'js/app.js'), 'utf8'), /logos\.guide\.welcomeDismissed\.v1/);
 
     const app = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
     assert.doesNotMatch(app, /onclick="/);
@@ -80,6 +84,8 @@ async function main() {
     assert.match(readerSrc, /function loadChapter|async function loadChapter|function renderChapter/);
     const appSrc = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
     assert.match(appSrc, /function view\(/);
+    assert.match(appSrc, /openGuideTopic/);
+    assert.match(fs.readFileSync(path.join(root, 'js/guide.js'), 'utf8'), /window\.logosGuideTopics\s*=\s*topics/);
 
     
     // 모든 클라이언트 JS에서 속성형 onclick= 금지

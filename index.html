@@ -38,6 +38,7 @@
 <button type="button" data-v="stats">통독 통계</button>
 <button type="button" data-v="admin" id="adminNavButton" class="hidden">관리자</button>
 <button type="button" data-v="settings">환경 설정</button>
+<button type="button" data-v="guide">사용방법</button>
 </nav>
 </aside>
 <main id="main">
@@ -523,7 +524,7 @@
     </label>
   </div>
 
-  <div class="card">
+  <div class="card" id="settingsReading">
     <h3 class="mt-0">성경 읽기 · 텍스트</h3>
     <p class="small muted">읽기 화면의 글자 크기·글꼴·줄 간격 기본값입니다. 읽기 중에도 하단 바로 조절할 수 있습니다.</p>
     <div class="row flex-wrap-gap-12-mt-10">
@@ -558,7 +559,7 @@
     </div>
   </div>
 
-<div class="card"><h3>데이터 백업 · 기기 간 동기화 (선택)</h3>
+<div class="card" id="settingsBackup"><h3>데이터 백업 · 기기 간 동기화 (선택)</h3>
 <p class="small muted">진도·노트·계획은 기본적으로 이 기기 브라우저에만 저장됩니다. 아래 방법으로 다른 기기와 옮기거나 백업할 수 있습니다.</p>
 <div class="row mt-10-wrap-gap-8">
 <button class="alt" data-action="exportData">JSON 내보내기</button>
@@ -572,6 +573,12 @@
 <p id="syncStatus" class="small mt-8" ></p>
 <p class="small muted">· <b>JSON 파일</b>: 완전한 백업/복원 (권장)<br>· <b>동기화 코드</b>: 압축된 텍스트로 메신저 등에 붙여 넣어 옮길 수 있습니다. 데이터가 많으면 길어질 수 있습니다.<br>· 가져오기/복원 전에 현재 데이터를 자동으로 보관합니다. 문제가 있으면 <button type="button" class="alt pad-2-8-sm" data-action="downloadRecovery">이전 데이터 내려받기</button> 로 되돌릴 수 있습니다.</p>
 </div>
+</section>
+
+<section id="guide" class="hidden" aria-labelledby="guidePageTitle">
+  <div class="eyebrow">LOGOS GUIDE</div>
+  <div class="h1" id="guidePageTitle">로고스 사용 안내</div>
+  <div id="guideContent"></div>
 </section>
 
 
@@ -651,14 +658,17 @@
 <div class="modal hidden" id="onboardModal" role="dialog" aria-modal="true" aria-labelledby="onboardTitle">
   <div class="modal-box max-w-420">
     <p class="eyebrow">로고스</p>
-    <h2 id="onboardTitle" class="m-6-0-10-navy">무엇을 시작하시겠어요?</h2>
-    <p class="small muted">가톨릭 성경 통독·매일미사·묵상을 위한 길잡이입니다.</p>
+    <h2 id="onboardTitle" class="m-6-0-10-navy">말씀의 여정을 시작해 보세요.</h2>
+    <p class="small muted">통독 계획을 세우고, 오늘의 성경을 읽고, 마음에 남은 말씀을 묵상해 보세요.</p>
+    <ol class="welcome-guide-steps">
+      <li><b>1. 통독 계획을 세웁니다.</b><span>읽을 성경과 기간을 선택하세요.</span></li>
+      <li><b>2. 오늘의 성경을 읽습니다.</b><span>읽은 범위를 표시하고 진행 상황을 기록하세요.</span></li>
+      <li><b>3. 말씀을 묵상합니다.</b><span>마음에 남는 말씀과 묵상을 기록하세요.</span></li>
+    </ol>
     <div class="stack-gap-8-mt-14">
-      <button type="button" data-action="finishOnboard" data-arg="plan">통독 계획 세우기</button>
-      <button type="button" class="alt" data-action="finishOnboard" data-arg="missa">오늘의 말씀(미사) 보기</button>
-      <button type="button" class="alt" data-action="finishOnboard" data-arg="notes">묵상 노트 열기</button>
-      <button type="button" class="alt" data-action="finishOnboard" data-arg="home">그냥 둘러보기</button>
-      <button type="button" class="alt" data-action="hideOnboardForDay">하루 동안 보지 않기</button>
+      <button type="button" data-action="finishOnboard" data-arg="plan">로고스 시작하기 · 통독 계획 세우기</button>
+      <button type="button" class="alt" data-action="finishOnboard" data-arg="guide">사용방법 전체 보기</button>
+      <button type="button" class="alt" data-action="finishOnboard" data-arg="home">다음에 보기</button>
     </div>
   </div>
 </div>
@@ -703,6 +713,8 @@
   <button type="button" data-v="badges"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 9.5 8.5 3 9.2l5 4.4L6.5 20 12 16.8 17.5 20 16 13.6l5-4.4-6.5-.7L12 2z"/></svg><span class="nav-label">인증</span></button>
   <button type="button" data-v="stats"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 19h2V9H5v10zm6 0h2V5h-2v14zm6 0h2v-7h-2v7z"/></svg><span class="nav-label">통계</span></button>
   <button type="button" data-v="settings"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zm8.1 2.1-1.2-.7.2-1.4-1.5-1.5-1.4.2-.7-1.2L14.3 5h-2.1l-.4 1.5-.7 1.2-1.4-.2-1.5 1.5.2 1.4-1.2.7L7 12.2v2.1l1.5.4 1.2.7-.2 1.4 1.5 1.5 1.4-.2.7 1.2.4 1.5h2.1l.4-1.5.7-1.2 1.4.2 1.5-1.5-.2-1.4 1.2-.7 1.5-.4v-2.1l-1.5-.4z"/></svg><span class="nav-label">설정</span></button>
+
+  <button type="button" data-v="guide"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3.5h10.5A3.5 3.5 0 0 1 19 7v13.5H7A3 3 0 0 1 4 17.5v-12a2 2 0 0 1 1-2zm2 2a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h10V7a1.5 1.5 0 0 0-1.5-1.5H7zm2 3h6v1.5H9V8.5zm0 3h6V13H9v-1.5z"/></svg><span class="nav-label">사용방법</span></button>
 </nav>
 </div>
 <div class="modal hidden" id="cardModal" data-backdrop-close="closeCard" aria-hidden="true">
@@ -748,6 +760,7 @@
 <script src="/js/calendar.js" defer></script>
 <script src="/js/worker.js" defer></script>
 <script src="/js/stats.js" defer></script>
+<script src="/js/guide.js" defer></script>
 <script src="/js/app.js" defer></script>
 </body>
 </html>

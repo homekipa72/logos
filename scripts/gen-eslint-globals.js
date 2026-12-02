@@ -15,8 +15,8 @@ function walk(dir) {
     if (!name.endsWith('.js')) continue;
     const t = fs.readFileSync(p, 'utf8');
     for (const re of [
-      /(?:async\s+)?function\s+(\w+)/g,
-      /(?:let|const|var)\s+(\w+)/g,
+      /(?:async\s+)?function\s+([\w$]+)/g,
+      /(?:let|const|var)\s+([\w$]+)/g,
       /window\.(\w+)\s*=/g,
     ]) {
       let m;
@@ -33,12 +33,15 @@ NodeList HTMLCanvasElement CustomEvent Event alert confirm prompt atob btoa Text
 TextDecoder crypto indexedDB IDBKeyRange caches self performance Intl structuredClone
 AbortController Response Request Headers FormData getComputedStyle matchMedia queueMicrotask
 parseInt parseFloat isNaN isFinite encodeURIComponent decodeURIComponent encodeURI decodeURI
+FileReader DOMParser Chart module
 undefined NaN Infinity globalThis eval Symbol BigInt ArrayBuffer Uint8Array Int32Array
 RegExp TypeError RangeError SyntaxError URIError ReferenceError Proxy Reflect Option Audio
 devicePixelRatio innerWidth innerHeight scrollY scrollX screen origin isSecureContext`.split(/\s+/);
 const globals = {};
 for (const n of browser) if (n) globals[n] = 'readonly';
 for (const n of names) globals[n] = 'writable';
+// These state variables are intentionally shared by the classic-script app modules.
+for (const n of `chapterRead currentVerses selectedBook selectedChapter missaLoaded otChart ntChart bookChart`.split(/\s+/)) globals[n] = 'writable';
 const out = {
   files: ['js/**/*.js'],
   ignores: ['js/vendor/**'],

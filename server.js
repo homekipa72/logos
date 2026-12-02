@@ -34,6 +34,7 @@ const files = new Map([
   ['/js/calendar.js', ['js/calendar.js', 'application/javascript; charset=utf-8']],
   ['/js/worker.js', ['js/worker.js', 'application/javascript; charset=utf-8']],
   ['/js/stats.js', ['js/stats.js', 'application/javascript; charset=utf-8']],
+  ['/js/guide.js', ['js/guide.js', 'application/javascript; charset=utf-8']],
   ['/js/app.js', ['js/app.js', 'application/javascript; charset=utf-8']],
   ['/js/vendor/chart.umd.min.js', ['js/vendor/chart.umd.min.js', 'application/javascript; charset=utf-8']],
 ]);

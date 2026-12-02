@@ -2,7 +2,7 @@
 'use strict';
 // ===== 안전한 저장소 래퍼 =====
 // 사생활 보호 모드·저장 공간 부족·손상된 데이터가 있어도 앱이 멈추지 않도록
-// localStorage 접근을 모두 이 래퍼(store)로 처리합니다. 저장이 막히면 이 화면에서만 임시 보관합니다.
+// 저장소 접근은 이 래퍼(store)로 처리합니다. 저장이 막히면 이 화면에서만 임시 보관합니다.
 const store=(function(){
   const mem=Object.create(null);
   let real=null,warned=false,writeListeners=[];

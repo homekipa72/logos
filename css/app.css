@@ -535,6 +535,7 @@ html{
   font-size:10px;
   letter-spacing:-0.02em;
   line-height:1.1;
+  white-space:nowrap;
 }
 .bottom-nav button .ico{display:none}
 
@@ -1463,3 +1464,47 @@ details[open]>.read-progress-label::after{content:'−'}
 .read-today-details,
 .read-backlog-details,
 .read-books-details{padding:2px 0}
+
+/* LOGOS Guide — 기존 종이색·남색·금색 디자인 토큰 사용 */
+.welcome-guide-steps{list-style:none;padding:10px 0 0;margin:8px 0 4px;display:grid;gap:9px}
+.welcome-guide-steps li{display:grid;gap:3px;border-left:2px solid var(--gold);padding:7px 10px;background:var(--soft)}
+.welcome-guide-steps li b{font-size:13px;color:var(--navy)}
+.welcome-guide-steps li span{font-size:12px;color:var(--muted)}
+#guide{max-width:1040px;margin-inline:auto}
+.guide-page{max-width:960px;margin:0 auto;padding:4px 0 28px}
+.guide-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(220px,.8fr);min-height:250px;border-radius:14px;overflow:hidden;background:linear-gradient(120deg,#f1f0e8,#e7ede7);border:1px solid var(--line)}
+.guide-hero-copy{padding:clamp(22px,5vw,48px);align-self:center}
+.guide-kicker{margin:0 0 8px;color:var(--gold);font-size:11px;letter-spacing:2px;font-weight:700}
+.guide-hero-copy h2,.guide-detail h2{font:clamp(28px,4vw,42px)/1.2 Georgia,"Noto Serif KR",serif;color:var(--navy);margin:7px 0 10px;letter-spacing:-.03em}
+.guide-subtitle{font-weight:600;color:var(--navy);margin:0 0 9px}
+.guide-hero-copy>p:last-child,.guide-detail-purpose{color:var(--muted);line-height:1.8}
+.guide-hero-art{position:relative;display:grid;place-items:center;min-height:210px;background:radial-gradient(ellipse at 50% 70%,#d9cfb8 0 24%,transparent 25%),linear-gradient(140deg,#e3e9df,#f0ecdf)}
+.guide-book-mark{width:125px;height:160px;display:grid;place-content:center;text-align:center;gap:9px;color:var(--navy);background:linear-gradient(90deg,#d8c9a9,#fffdf6 49%,#c8b994 51%,#f7f0e0);box-shadow:0 16px 30px #172b4326;transform:rotate(-6deg)}
+.guide-book-mark span{font:20px Georgia;letter-spacing:3px}.guide-book-mark i{font:9px Georgia;letter-spacing:1px;color:var(--gold)}
+.guide-hero-art small{position:absolute;bottom:9px;right:12px;font-size:10px;color:var(--muted)}
+.guide-start{margin-top:20px}.guide-start h2,.guide-topics h2{font:24px Georgia,"Noto Serif KR",serif;color:var(--navy);margin:4px 0 7px}
+.guide-start-steps{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-block:1px solid var(--line)}
+.guide-start-steps li{padding:14px 10px;font-size:12px;line-height:1.55}.guide-start-steps li+li{border-left:1px solid var(--line)}
+.guide-start-steps span{display:block;color:var(--gold);font:12px Georgia;margin-bottom:8px}
+.guide-action-row{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+.guide-topics{padding-top:34px;scroll-margin-top:86px}.guide-topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.guide-topic-card{position:relative;min-height:125px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:15px 17px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px}
+.guide-topic-card:hover{border-color:var(--gold);transform:translateY(-1px)}.guide-topic-card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.guide-topic-number{font:12px Georgia;color:var(--gold)}.guide-topic-card b{color:var(--navy);font-size:15px}.guide-topic-arrow{position:absolute;right:15px;top:12px;color:var(--gold)}.guide-topic-summary{font-size:12px;line-height:1.6;color:var(--muted)}
+.guide-detail{max-width:800px}.guide-back{margin-bottom:24px}.guide-detail h2{font-size:34px}.guide-detail-purpose{margin:0 0 20px}
+.guide-capture-placeholder{min-height:165px;border:1px dashed #c6c0b3;border-radius:12px;background:linear-gradient(135deg,#f2f0e8,#edf1eb);display:grid;align-content:center;justify-items:center;gap:6px;color:var(--navy)}
+.guide-capture-placeholder small{color:var(--muted);font-size:11px}.guide-capture-icon{font:14px Georgia;letter-spacing:4px;color:var(--gold)}
+.guide-detail h3{margin:25px 0 8px;color:var(--navy)}.guide-detail-steps{list-style:none;padding:0;margin:0 0 20px}
+.guide-detail-steps li{display:grid;grid-template-columns:36px 1fr;gap:8px;padding:13px 4px;border-bottom:1px solid var(--line)}
+.guide-detail-steps li>span{font:13px Georgia;color:var(--gold)}.guide-detail-steps p{margin:0;line-height:1.75}
+.guide-caution{border-left:3px solid var(--gold);background:var(--notice-bg);border-radius:4px;padding:13px 15px;margin:18px 0;color:var(--navy)}
+.guide-caution p{font-size:13px;line-height:1.7;color:var(--muted);margin:6px 0 0}
+.guide-destination{display:flex;justify-content:space-between;align-items:center;gap:20px;min-width:220px;padding:13px 17px}
+.guide-topic-pager{display:flex;justify-content:space-between;gap:10px;margin-top:24px;padding-top:15px;border-top:1px solid var(--line)}.guide-topic-pager button{max-width:48%;font-size:12px}.guide-topic-pager span{font-size:12px;color:var(--muted)}
+#settingsReading,#settingsBackup{scroll-margin-top:16px}
+@media(max-width:760px){
+ .bottom-nav{gap:0;padding-inline:2px}.bottom-nav button{min-width:0;padding-inline:1px}.bottom-nav .nav-label{font-size:9px}
+ .guide-hero{grid-template-columns:1fr}.guide-hero-copy{padding:24px 20px 12px}.guide-hero-art{min-height:165px}.guide-book-mark{width:94px;height:120px}.guide-start-steps{grid-template-columns:1fr;margin:15px 0}.guide-start-steps li{display:flex;align-items:center;gap:12px;padding:10px 4px}.guide-start-steps li+li{border-left:0;border-top:1px solid var(--line)}.guide-start-steps span{margin:0;flex:0 0 25px}.guide-topic-grid{grid-template-columns:1fr}.guide-detail h2{font-size:29px}
+}
+@media(max-width:360px){.bottom-nav .nav-label{font-size:8px}.bottom-nav .nav-ico{width:19px;height:19px}}
+@media(prefers-reduced-motion:reduce){.guide-topic-card{transition:none!important;scroll-behavior:auto!important}}

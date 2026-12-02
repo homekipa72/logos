@@ -28,6 +28,7 @@ function appAlert(message, title){ return appDialog({title:title||'알림', mess
 function appConfirm(message, title){ return appDialog({title:title||'확인', message, confirmLabel:'확인', cancelLabel:'취소'}); }
 
 const ONBOARD_HIDE_KEY='onboardHideUntil_v1';
+const GUIDE_WELCOME_KEY='logos.guide.welcomeDismissed.v1';
 let onboardHideTimer=null;
 function scheduleOnboardShow(delay){
   if(onboardHideTimer) clearTimeout(onboardHideTimer);
@@ -39,6 +40,7 @@ function scheduleOnboardShow(delay){
 }
 function maybeShowOnboard(){
   const m=$('onboardModal'); if(!m) return;
+  if(store.getItem(GUIDE_WELCOME_KEY)==='true') return;
   const hideUntil=Number(store.getItem(ONBOARD_HIDE_KEY)||0);
   const remaining=hideUntil-Date.now();
   if(remaining>0){ scheduleOnboardShow(remaining); return; }
@@ -46,17 +48,47 @@ function maybeShowOnboard(){
   if(hideUntil) store.removeItem(ONBOARD_HIDE_KEY);
   // 구버전의 영구 dismiss 플래그는 더 이상 사용하지 않습니다.
   store.removeItem('onboardDone_v1');
+  openOnboardModal();
+}
+// 환영 안내 대화상자: 열릴 때 첫 버튼으로 포커스 이동, Tab 순환, ESC 닫기(= 다음에 보기),
+// 닫힌 뒤 원래 요소로 포커스 복귀. ESC로 닫아도 확인 상태를 저장해 자동 재노출을 막습니다.
+let onboardReturnFocus=null, onboardKeyHandler=null;
+function onboardFocusable(m){
+  return Array.prototype.filter.call(
+    m.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled])'),
+    function(el){ return el.getClientRects().length>0; });
+}
+function openOnboardModal(){
+  const m=$('onboardModal'); if(!m) return;
+  if(!m.classList.contains('hidden')) return;
+  const active=document.activeElement;
+  onboardReturnFocus=(active&&active!==document.body)?active:null;
   m.classList.remove('hidden');
+  onboardKeyHandler=function(event){
+    if(event.key==='Escape'){ event.preventDefault(); finishOnboard('home'); return; }
+    if(event.key!=='Tab') return;
+    const items=onboardFocusable(m); if(!items.length) return;
+    const first=items[0], last=items[items.length-1], inside=m.contains(document.activeElement);
+    if(event.shiftKey&&(!inside||document.activeElement===first)){ event.preventDefault(); last.focus(); }
+    else if(!event.shiftKey&&(!inside||document.activeElement===last)){ event.preventDefault(); first.focus(); }
+  };
+  document.addEventListener('keydown',onboardKeyHandler);
+  const items=onboardFocusable(m); if(items.length) items[0].focus();
+}
+function closeOnboardModal(restoreFocus){
+  const m=$('onboardModal'); if(m) m.classList.add('hidden');
+  if(onboardKeyHandler){ document.removeEventListener('keydown',onboardKeyHandler); onboardKeyHandler=null; }
+  const back=onboardReturnFocus; onboardReturnFocus=null;
+  if(restoreFocus&&back&&document.contains(back)&&typeof back.focus==='function') back.focus();
 }
 function finishOnboard(target){
-  const m=$('onboardModal'); if(m) m.classList.add('hidden');
-  if(target&&target!=='home') view(target);
+  store.setItem(GUIDE_WELCOME_KEY,'true');
+  const leaving=!!target&&target!=='home';
+  closeOnboardModal(!leaving);
+  if(leaving) view(target);
 }
 function hideOnboardForDay(){
-  const hideUntil=Date.now()+24*60*60*1000;
-  store.setItem(ONBOARD_HIDE_KEY,String(hideUntil));
-  const m=$('onboardModal'); if(m) m.classList.add('hidden');
-  scheduleOnboardShow(hideUntil-Date.now());
+  finishOnboard('home');
 }
 
 
@@ -105,6 +137,7 @@ function view(id,planId){
   if(id==='admin'&&window.cloudAccount)window.cloudAccount.renderAdmin(false);
   if(id==='badges'){checkBadgeAwards();renderBadges();}
   if(id==='settings'){ try{ applyTextStyle(); }catch(e){} }
+  if(id==='guide'&&window.renderGuide) window.renderGuide();
   if(id==='read'){refreshReadBookSelect(true);refreshReadChapterSelect(selectedChapter);loadChapter(false);renderReadPlanPreview();updateMarkButtons();}
   window.scrollTo(0,0);
 }
@@ -120,6 +153,11 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
 (function setupDataActionDelegation(){
   const ACTIONS = {
     view: function(el){ view(el.dataset.arg || el.dataset.v || 'home'); },
+    openGuideTopic: function(el){ if(window.openGuideTopic) window.openGuideTopic(el.dataset.arg); },
+    openGuideHome: function(){ if(window.openGuideHome) window.openGuideHome(); },
+    openGuideDestination: function(el){ if(window.openGuideDestination) window.openGuideDestination(el.dataset.arg); },
+    scrollGuideTopics: function(){ if(window.scrollGuideTopics) window.scrollGuideTopics(); },
+    reopenGuideWelcome: function(){ if(window.reopenGuideWelcome) window.reopenGuideWelcome(); },
     markChapter: function(){ markChapter(); },
     moveChapter: function(el){ moveChapter(Number(el.dataset.arg || 0)); },
     exitReading: function(el){ exitReading(el.dataset.arg || 'home'); },

@@ -17,6 +17,7 @@
 - **오프라인** — 본문은 장 단위로 IndexedDB에 저장, 앱 화면은 서비스 워커가 캐시
 - **진도 시각화** — Chart.js 차트, Web Worker 비동기 집계. 계획별 진도와 전체 누적 기록 구분
 - **백업·기기 이동** — JSON 파일 또는 동기화 코드. 가져오기 전 확인창 + 현재 데이터 자동 보관
+- **사용방법 가이드** — 최초 시작 안내는 한 번 표시하고, 언제든 메뉴에서 통독 계획·성경 읽기·매일미사·묵상·인증·통계·백업·환경 설정의 단계별 안내를 열 수 있습니다
 
 본문 출처: [한국천주교주교회의 성경](https://bible.cbck.or.kr/Knb)  
 매일미사 출처: [가톨릭인터넷 굿뉴스 매일미사](https://maria.catholic.or.kr/mobile/missa/missa_list.asp)
@@ -31,6 +32,7 @@ logos/
 ├── index.html              # 프론트엔드 셸 (마크업)
 ├── css/app.css             # 스타일
 ├── js/app.js               # 화면 전환·이벤트 위임·초기화
+├── js/guide.js             # 사용방법 홈·8개 상세 가이드·기존 화면 연결
 ├── js/plans-domain.js      # 통독 일정·진도 계산
 ├── js/plans-storage.js     # 계획 상태·저장·아카이브
 ├── js/plans-ui.js          # 계획 화면 UI
@@ -60,6 +62,8 @@ logos/
 ├── package.json
 ├── vercel.json
 ├── README.md
+├── docs/LOGOS_GUIDE_IMPLEMENTATION.md # 가이드 구현 명세
+├── docs/LOGOS_GUIDE_FRONTEND_API_TESTS.md # 컴포넌트/API/테스트 설계
 ├── TODO.md
 └── .gitignore
 ```
@@ -86,10 +90,13 @@ logos/
 | `js/badges.js` | 순례의 증표 |
 | `js/worker.js` | 진도 Web Worker |
 | `js/stats.js` | 통계·Chart.js |
+| `js/guide.js` | 사용방법 홈·단계별 가이드·기존 앱 화면 연결 |
 | `js/cloud-account.js` | Supabase 계정(선택) |
 | `js/app.js` | 화면 전환·초기화·이벤트 위임 |
 
 로드 순서는 `index.html`의 `<script defer>` 순서를 따릅니다.
+
+사용방법은 기존 `data-v` 화면 전환과 `data-action` 위임을 재사용합니다. 이 기능은 자체 서버 API를 추가하지 않고 기존 화면에 연결하며, 온보딩 확인 상태는 `logos.guide.welcomeDismissed.v1` 키로 브라우저 저장소에 남깁니다. 자세한 범위·컴포넌트·테스트 조건은 `docs/LOGOS_GUIDE_IMPLEMENTATION.md`와 `docs/LOGOS_GUIDE_FRONTEND_API_TESTS.md`를 참고하세요.
 
 ## GitHub에 올리기
 
@@ -212,11 +219,15 @@ Vercel CLI 환경을 사용하려면 `vercel dev` 또는 `npm run dev:vercel`을
 ## 테스트
 
 ```bash
-npm test              # 매일미사 HTML 파서 픽스처
-npm run check:cache   # sw.js CACHE_VERSION 출력
+npm ci                # lockfile 기준 개발 의존성 설치
+npx playwright install chromium # 첫 브라우저 테스트 전에 설치
+npm test              # Node 단위·서버 스모크 테스트
+npm run lint          # 클라이언트 JavaScript ESLint
+npm run test:e2e      # Playwright 브라우저 테스트
+npm run check:cache   # 정적 자산 변경 시 CACHE_VERSION 무결성 검사
 ```
 
-배포 전 `npm run predeploy`가 테스트와 캐시 버전 확인을 실행합니다. 앱 화면·CSS·JS를 수정했다면 `sw.js`의 `CACHE_VERSION`을 올리고 커밋하세요.
+배포 전 `npm run predeploy`가 단위 테스트와 캐시 버전 확인을 실행합니다. 앱 화면·CSS·JS를 수정했다면 `sw.js`의 `CACHE_VERSION`을 올리고 커밋하세요.
 
 ## 참고
 
@@ -242,15 +253,34 @@ npm run check:cache   # sw.js CACHE_VERSION 출력
 ## 테스트와 배포 점검
 
 ```bash
-npm test            # Node 단위 테스트
-npm run test:e2e    # Playwright 브라우저 테스트 (npm install 후 npx playwright install chromium)
-npm run check:cache # 앱 파일이 바뀌었는데 CACHE_VERSION이 그대로면 실패
+npm test
+npm run lint
+npm run test:e2e
+npm run check:cache
 ```
+
+가이드 통합 점검 결과(이 저장소의 `npm test`): Node 단위 테스트와 서버 스모크가 통과합니다. Playwright 스펙은 20개이며 **브라우저에서의 실행 결과는 아직 기록하지 않았습니다**. 로컬에서 `npx playwright install chromium` 후 `npm run test:e2e`를 실행하고, 결과가 확인되면 이 줄을 갱신하세요.
+
+명세(`docs/LOGOS_GUIDE_FRONTEND_API_TESTS.md` §6) E2E 시나리오와 구현 현황:
+
+| ID | 내용 | 현황 |
+|---|---|---|
+| E2E-01 | 최초 안내 → 로고스 시작하기 | 일부 — 표시·저장은 검사하고, 통독 계획 화면 이동은 단위 테스트(`onboarding.test.js`)가 검사 |
+| E2E-02 | 다음에 보기 → 재방문 시 재노출 없음 | 구현 |
+| E2E-03 | 사용방법 전체 보기 / 메뉴 접근 | 일부 — 메뉴 접근은 구현, 전체 보기 동작은 단위 테스트가 검사 |
+| E2E-04·05 | 8개 상세 표시와 기능 이동 | 구현 |
+| E2E-06 | 목록·이전·다음 이동과 제목 초점 | 구현 |
+| E2E-07 | 캡처 없음 대체 표시 | 구현 |
+| E2E-08 | 320px 가로 스크롤 없음(하단 메뉴 포함) | 구현 |
+| E2E-09 | 키보드(초점 이동·Tab 순환·ESC·초점 복귀) | 환영 안내 구현, 메뉴·목차 키보드 탐색은 미구현 |
+| E2E-10 | 저장소 차단 | 구현 |
+| E2E-11 | 오프라인 | 구현(API 대기 없음 확인은 앱 내부 화면 전환 기준) |
+| E2E-12 | 기능 미지원(동기화 비활성) 안내 | 미구현 |
 
 - `npm run deploy`는 단위 테스트와 캐시 버전 점검을 통과해야 진행됩니다. 점검 기준은 `.shell-hash.json`에 기록되므로 함께 커밋하세요.
 - GitHub Actions(`.github/workflows/ci.yml`)가 push·PR마다 단위 테스트와 E2E를 실행합니다.
 
 ## 보안 헤더와 요청 제한
 
-- `Content-Security-Policy-Report-Only`와 `X-Frame-Options: DENY`를 적용합니다. CSP는 아직 **보고 전용**입니다. 인라인 `onclick`이 많아 `script-src`에 `'unsafe-inline'`이 필요하고, Supabase 주소가 커스텀 도메인이면 `connect-src`에 추가해야 합니다. 브라우저 콘솔에 위반 보고가 없는 것을 확인한 뒤 `Content-Security-Policy`로 바꾸세요(`vercel.json`, `server.js`).
+- `server.js`와 `vercel.json`에서 강제 `Content-Security-Policy` 및 `X-Frame-Options: DENY`를 적용합니다. `script-src`와 `style-src`에 `'unsafe-inline'`은 허용하지 않습니다. 커스텀 Supabase 도메인을 사용하는 경우 `connect-src` 허용 목록도 함께 갱신해야 합니다.
 - `/api/bible`은 장 본문을 24시간, `/api/missa`는 목록 5분·본문 1시간 메모리에 보관하고 IP당 분당 요청 수를 제한합니다(초과 시 429).
