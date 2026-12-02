@@ -11,7 +11,7 @@ const appSource = app;
 
 // The notes screen has the requested three-part order.
 const notesSection = html.slice(html.indexOf('<section id="notes"'), html.indexOf('</section>', html.indexOf('<section id="notes"')));
-const order = ['오늘의 묵상', '구절 묵상', '저장된 기록'];
+const order = ['오늘의 묵상', '구절 묵상', '구절 보관함', '저장한 기록'];
 let previous = -1;
 for (const label of order) {
   const index = notesSection.indexOf(label);
@@ -19,16 +19,18 @@ for (const label of order) {
   previous = index;
 }
 
-// Verse selection is the only reading toolbar; its five actions are exact.
+// Verse selection is the only reading toolbar; its actions are exact.
 const barMatch = html.match(/<div id="selectBar"[^>]*>([\s\S]*?)<\/div>/);
 assert.ok(barMatch, 'verse selection toolbar exists');
 const actions = [...barMatch[1].matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map(m => m[1].trim());
-assert.deepEqual(actions, ['전체', '복사', '카드', '구절 묵상', '닫기']);
+assert.deepEqual(actions, ['전체', '복사', '카드', '책갈피', '밑줄', '메모', '구절 묵상', '닫기']);
 assert.ok(!html.includes('id="copyBar"'), 'separate copy toolbar removed');
 assert.ok(!html.includes('id="copyHint"'), 'separate copy mode hint removed');
 assert.ok(app.includes('오늘의 묵상 작성'), 'home task provides a route to today meditation');
 assert.ok(html.includes('id="noteVersePreview"'), 'today meditation has selected scripture preview');
 assert.ok(html.includes('id="verseMeditationList"'), 'verse meditation has its own list');
+assert.ok(html.includes('id="verseShelfList"'), 'verse shelf has its own list');
+assert.ok(html.includes('data-action="saveSelectedShelf"'), 'verse shelf save buttons are wired');
 
 // Existing one-line entries remain classified as verse meditations after the rename.
 const fn = appSource.match(/function isVerseMeditation\(n\)\s*\{[\s\S]*?\n\}/);

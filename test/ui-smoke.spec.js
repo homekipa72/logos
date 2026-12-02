@@ -9,7 +9,7 @@ test.describe('UI smoke after modularization', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.addInitScript(() => {
       if (!localStorage.getItem('__testOnboardOverride')) {
-        localStorage.setItem('onboardHideUntil_v1', String(Date.now() + 24 * 60 * 60 * 1000));
+        const midnight = new Date(); midnight.setHours(24, 0, 0, 0); localStorage.setItem('onboardHideUntil_v1', String(midnight.getTime()));
       }
     });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -93,6 +93,34 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#plan')).toBeVisible({ timeout: 5000 });
   });
 
+  test('구절 보관함 저장 UI가 선택 바와 노트 화면에 연결된다', async ({ page }) => {
+    await page.evaluate(() => {
+      document.getElementById('read').classList.remove('hidden');
+      currentVerses = [
+        { n: 1, text: '태초에 하나님이 천지를 창조하셨다.' },
+        { n: 2, text: '땅은 아직 꼴을 갖추지 못하고 비어 있었다.' }
+      ];
+      selectedBook = 0;
+      selectedChapter = 1;
+      toggleSelectMode(true);
+      toggleSelectVerse(1);
+      toggleSelectVerse(2);
+    });
+    await expect(page.locator('#selectBar [data-action="saveSelectedShelf"][data-arg="bookmark"]')).toBeVisible();
+    await expect(page.locator('#selectBar [data-action="saveSelectedShelf"][data-arg="highlight"]')).toBeVisible();
+    await expect(page.locator('#selectBar [data-action="saveSelectedShelf"][data-arg="note"]')).toBeVisible();
+    await page.locator('#selectBar [data-action="saveSelectedShelf"][data-arg="bookmark"]').click();
+    await expect(page.locator('#selectBar')).toBeHidden();
+
+    await page.evaluate(() => view('notes'));
+    await expect(page.locator('#verseShelfList')).toContainText('창세기 1,1-2');
+    await expect(page.locator('#verseShelfCount')).toHaveText('(1)');
+    await page.locator('#verseShelfFilter').selectOption('note');
+    await expect(page.locator('#verseShelfList')).toContainText('조건에 맞는 보관 기록이 없습니다.');
+    await page.locator('#verseShelfFilter').selectOption('all');
+    await expect(page.locator('#verseShelfList')).toContainText('책갈피');
+  });
+
   test('사용방법 메뉴에서 8개 가이드를 열고 기존 기능으로 이동한다', async ({ page }) => {
     await page.locator('.bottom-nav button[data-v="guide"]').click();
     await expect(page.locator('#guide')).toBeVisible();
@@ -112,7 +140,7 @@ test.describe('UI smoke after modularization', () => {
     }
   });
 
-  test('첫 시작 안내는 최초 방문에서 한 번만 자동 표시된다', async ({ page }) => {
+  test('첫 시작 안내는 접속할 때마다 표시되고 네 버튼이 정해진 순서로 동작한다', async ({ page }) => {
     await page.evaluate(() => {
       localStorage.setItem('__testOnboardOverride', '1');
       localStorage.removeItem('onboardHideUntil_v1');
@@ -120,13 +148,44 @@ test.describe('UI smoke after modularization', () => {
     });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#onboardModal')).toBeVisible();
-    await page.locator('#onboardModal [data-action="finishOnboard"][data-arg="home"]').click();
+    await expect(page.locator('#onboardModal button')).toHaveText([
+      '오늘의 말씀', '말씀의 길 시작하기', '사용방법 전체 보기', '오늘 하루 창 닫기'
+    ]);
+
+    await page.locator('#onboardModal [data-action="finishOnboard"][data-arg="missa"]').click();
+    await expect(page.locator('#missa')).toBeVisible();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#onboardModal')).toBeVisible();
+
+    await page.locator('#onboardModal [data-action="finishOnboard"][data-arg="plan"]').click();
+    await expect(page.locator('#plan')).toBeVisible();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#onboardModal')).toBeVisible();
+
+    await page.locator('#onboardModal [data-action="finishOnboard"][data-arg="guide"]').click();
+    await expect(page.locator('#guide')).toBeVisible();
+  });
+
+  test('오늘 하루 창 닫기는 자정까지 숨기고 다음 접속에서 다시 표시한다', async ({ page }) => {
+    await page.evaluate(() => {
+      localStorage.setItem('__testOnboardOverride', '1');
+      localStorage.removeItem('onboardHideUntil_v1');
+      localStorage.removeItem('logos.guide.welcomeDismissed.v1');
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#onboardModal')).toBeVisible();
+    await page.locator('#onboardModal [data-action="dismissOnboardToday"]').click();
     await expect(page.locator('#onboardModal')).toBeHidden();
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('logos.guide.welcomeDismissed.v1'))).toBe('true');
+    const hideUntil = await page.evaluate(() => Number(localStorage.getItem('onboardHideUntil_v1') || 0));
+    expect(hideUntil).toBeGreaterThan(Date.now());
+    const next = new Date(hideUntil);
+    expect([next.getHours(), next.getMinutes(), next.getSeconds()]).toEqual([0, 0, 0]);
+
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#onboardModal')).toBeHidden();
-    await page.locator('.bottom-nav button[data-v="guide"]').click();
-    await page.locator('[data-action="reopenGuideWelcome"]').click();
+
+    await page.evaluate(() => localStorage.removeItem('onboardHideUntil_v1'));
+    await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#onboardModal')).toBeVisible();
   });
 
@@ -152,7 +211,7 @@ test.describe('UI smoke after modularization', () => {
     expect(await page.evaluate(() => !!document.activeElement.closest('#onboardModal'))).toBe(true);
     await page.keyboard.press('Escape');
     await expect(page.locator('#onboardModal')).toBeHidden();
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('logos.guide.welcomeDismissed.v1'))).toBe('true');
+    await expect.poll(() => page.evaluate(() => Number(localStorage.getItem('onboardHideUntil_v1') || 0))).toBe(0);
 
     await page.locator('.bottom-nav button[data-v="guide"]').click();
     const reopen = page.locator('[data-action="reopenGuideWelcome"]');
@@ -218,7 +277,7 @@ test.describe('UI smoke after modularization', () => {
     });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#onboardModal')).toBeVisible();
-    await page.locator('#onboardModal [data-action="finishOnboard"][data-arg="home"]').click();
+    await page.locator('#onboardModal [data-action="dismissOnboardToday"]').click();
     await expect(page.locator('#onboardModal')).toBeHidden();
     await page.locator('.bottom-nav button[data-v="guide"]').click();
     await expect(page.locator('#guideContent .guide-topic-card')).toHaveCount(8);

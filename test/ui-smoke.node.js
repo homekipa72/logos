@@ -70,7 +70,7 @@ async function main() {
     assert.match(html, /\/js\/guide\.js/);
     assert.match(html, /data-v="guide"/);
     assert.match(html, /<section id="guide"/);
-    assert.match(fs.readFileSync(path.join(root, 'js/app.js'), 'utf8'), /logos\.guide\.welcomeDismissed\.v1/);
+    assert.match(fs.readFileSync(path.join(root, 'js/app.js'), 'utf8'), /onboardHideUntil_v1/);
 
     const app = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
     assert.doesNotMatch(app, /onclick="/);

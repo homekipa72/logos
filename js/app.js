@@ -28,8 +28,13 @@ function appAlert(message, title){ return appDialog({title:title||'알림', mess
 function appConfirm(message, title){ return appDialog({title:title||'확인', message, confirmLabel:'확인', cancelLabel:'취소'}); }
 
 const ONBOARD_HIDE_KEY='onboardHideUntil_v1';
-const GUIDE_WELCOME_KEY='logos.guide.welcomeDismissed.v1';
+const LEGACY_ONBOARD_DONE_KEY='logos.guide.welcomeDismissed.v1';
 let onboardHideTimer=null;
+function nextMidnightTimestamp(){
+  const d=new Date();
+  d.setHours(24,0,0,0);
+  return d.getTime();
+}
 function scheduleOnboardShow(delay){
   if(onboardHideTimer) clearTimeout(onboardHideTimer);
   onboardHideTimer=setTimeout(function(){
@@ -40,18 +45,18 @@ function scheduleOnboardShow(delay){
 }
 function maybeShowOnboard(){
   const m=$('onboardModal'); if(!m) return;
-  if(store.getItem(GUIDE_WELCOME_KEY)==='true') return;
   const hideUntil=Number(store.getItem(ONBOARD_HIDE_KEY)||0);
   const remaining=hideUntil-Date.now();
   if(remaining>0){ scheduleOnboardShow(remaining); return; }
   if(onboardHideTimer){ clearTimeout(onboardHideTimer); onboardHideTimer=null; }
   if(hideUntil) store.removeItem(ONBOARD_HIDE_KEY);
-  // 구버전의 영구 dismiss 플래그는 더 이상 사용하지 않습니다.
+  // 이전 버전의 영구 닫기 플래그는 사용하지 않습니다. 접속할 때마다 안내를 다시 표시합니다.
+  store.removeItem(LEGACY_ONBOARD_DONE_KEY);
   store.removeItem('onboardDone_v1');
   openOnboardModal();
 }
-// 환영 안내 대화상자: 열릴 때 첫 버튼으로 포커스 이동, Tab 순환, ESC 닫기(= 다음에 보기),
-// 닫힌 뒤 원래 요소로 포커스 복귀. ESC로 닫아도 확인 상태를 저장해 자동 재노출을 막습니다.
+// 환영 안내 대화상자: 열릴 때 첫 버튼으로 포커스 이동, Tab 순환, ESC 닫기.
+// 닫힌 뒤 원래 요소로 포커스 복귀. '오늘 하루 창 닫기'만 자정까지 숨김을 저장합니다.
 let onboardReturnFocus=null, onboardKeyHandler=null;
 function onboardFocusable(m){
   return Array.prototype.filter.call(
@@ -65,7 +70,7 @@ function openOnboardModal(){
   onboardReturnFocus=(active&&active!==document.body)?active:null;
   m.classList.remove('hidden');
   onboardKeyHandler=function(event){
-    if(event.key==='Escape'){ event.preventDefault(); finishOnboard('home'); return; }
+    if(event.key==='Escape'){ event.preventDefault(); closeOnboardModal(true); return; }
     if(event.key!=='Tab') return;
     const items=onboardFocusable(m); if(!items.length) return;
     const first=items[0], last=items[items.length-1], inside=m.contains(document.activeElement);
@@ -82,15 +87,17 @@ function closeOnboardModal(restoreFocus){
   if(restoreFocus&&back&&document.contains(back)&&typeof back.focus==='function') back.focus();
 }
 function finishOnboard(target){
-  store.setItem(GUIDE_WELCOME_KEY,'true');
   const leaving=!!target&&target!=='home';
   closeOnboardModal(!leaving);
   if(leaving) view(target);
 }
-function hideOnboardForDay(){
-  finishOnboard('home');
+function dismissOnboardToday(){
+  const until=nextMidnightTimestamp();
+  store.setItem(ONBOARD_HIDE_KEY,String(until));
+  closeOnboardModal(true);
+  scheduleOnboardShow(until-Date.now());
 }
-
+function hideOnboardForDay(){ dismissOnboardToday(); }
 
 /** data-pct / data-bg / data-color / data-border / data-style-* → element.style (CSP style attr 회피) */
 function applyDataStyles(root){
@@ -132,7 +139,7 @@ function view(id,planId){
   if(id==='home')dashboard();
   if(id==='missa'&&!missaLoaded)loadMissa();
   if(id==='plan'){onAutoModeChange();if($('autoEnd')&&!$('autoEnd').value){const d=new Date();d.setDate(d.getDate()+364);$('autoEnd').value=d.toISOString().slice(0,10)}renderRangePreview();renderSavedPlans();renderCompletedPlans();syncPeriodFromAuto();preview();}
-  if(id==='notes'){renderNotes();try{renderVerseMeditations();}catch(e){}}
+  if(id==='notes'){renderNotes();try{renderVerseMeditations();}catch(e){}try{renderVerseShelf();}catch(e){}}
   if(id==='stats')stats();
   if(id==='admin'&&window.cloudAccount)window.cloudAccount.renderAdmin(false);
   if(id==='badges'){checkBadgeAwards();renderBadges();}
@@ -184,6 +191,7 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
     openAccount: function(){ if(window.cloudAccount) cloudAccount.openAccount(); },
     closeAccount: function(){ if(window.cloudAccount) cloudAccount.closeAccount(); },
     finishOnboard: function(el){ finishOnboard(el.dataset.arg || 'home'); },
+    dismissOnboardToday: function(){ dismissOnboardToday(); },
     hideOnboardForDay: function(){ hideOnboardForDay(); },
     saveCard: function(){ saveCard(); },
     editSavedPlan: function(el){ editSavedPlan(el.dataset.planId || el.dataset.arg); },
@@ -271,6 +279,7 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
     saveEditNote: function(el){ saveEditNote(el.dataset.arg); },
     cancelEditNote: function(){ cancelEditNote(); },
     deleteShelfRecord: function(el){ deleteShelfRecord(el.dataset.arg); },
+    saveSelectedShelf: function(el){ saveSelectedShelf(el.dataset.arg); },
     setCardTheme: function(el){ setCardTheme(el.dataset.arg); },
     selectBookChapter: function(el){
       selectBook(Number(el.dataset.book));
@@ -315,6 +324,7 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
       else if(name === 'preview') preview();
       else if(name === 'importData') importData(e);
       else if(name === 'renderNotes') renderNotes();
+      else if(name === 'renderVerseShelf') renderVerseShelf();
       else if(name === 'toggleNotes') toggleNotes();
       else if(name === 'weeklyPlan'){ store.weeklyPlanId=el.value; renderWeeklySummary(); }
       else if(name === 'toggleCustomPeriod') toggleCustomPeriod(el.dataset.arg, el.checked);
@@ -332,6 +342,7 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
       if(name === 'updateVerseNoteCount') updateVerseNoteCount();
       else if(name === 'renderPlanCardPreview') renderPlanCardPreview();
       else if(name === 'renderNotes') renderNotes();
+      else if(name === 'renderVerseShelf') renderVerseShelf();
       else if(ACTIONS[name]) ACTIONS[name](el);
     }catch(err){ console.warn('data-input', name, err); }
   });
@@ -351,7 +362,7 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
 function toggleNotes(){store.hideNotes=$('hideNotes').checked?'1':'0';renderChapter()}
 function addVerseShelf(type,nums,text=''){const now=new Date().toISOString(),ref=verseRefLabel(selectedBook,selectedChapter,nums);const existing=verseShelf.find(x=>x.type===type&&x.book===books[selectedBook][3]&&x.chapter===selectedChapter&&JSON.stringify(x.verses)===JSON.stringify(nums));if(existing){existing.updatedAt=now;if(text)existing.text=text}else verseShelf.unshift({id:'v'+Date.now()+Math.random().toString(36).slice(2,7),type,book:books[selectedBook][3],bookIndex:selectedBook,chapter:selectedChapter,verses:[...nums],reference:ref,text,createdAt:now,updatedAt:now});persistVerseShelf();renderVerseShelf();toast(type==='bookmark'?'책갈피를 저장했습니다.':type==='highlight'?'밑줄을 저장했습니다.':'메모를 저장했습니다.')}
 function saveSelectedShelf(type){const nums=[...selectSel].sort((a,b)=>a-b);if(!nums.length){toast('먼저 절을 선택해 주세요.');return}let text='';if(type==='note'){text=prompt('이 구절에 남길 메모를 입력하세요.')||'';if(!text)return}addVerseShelf(type,nums,text);clearSelectMode()}
-function renderVerseShelf(){const host=$('verseShelfList');if(!host)return;const q=($('verseShelfSearch')?.value||'').trim().toLowerCase(),type=$('verseShelfFilter')?.value||'all';const rows=verseShelf.filter(x=>(type==='all'||x.type===type)&&(!q||[x.reference,x.text,x.book].join(' ').toLowerCase().includes(q)));host.innerHTML=rows.length?rows.map(x=>'<article class="card"><b>'+safe(x.reference)+'</b><span class="small muted"> · '+({bookmark:'책갈피',highlight:'밑줄',note:'메모'}[x.type]||'기록')+'</span><p class="small">'+safe(x.text||'')+'</p><div class="row"><button type="button" class="alt" data-action="openReading" data-book="'+x.bookIndex+'" data-chapter="'+x.chapter+'">본문 열기</button><button type="button" class="alt" data-action="deleteShelfRecord" data-arg="'+safe(x.id)+'">삭제</button></div></article>').join(''):'<p class="small muted">검색 결과가 없습니다. 구절을 선택해 책갈피·밑줄·메모를 남겨 보세요.</p>'}
+function renderVerseShelf(){const host=$('verseShelfList');if(!host)return;const q=($('verseShelfSearch')?.value||'').trim().toLowerCase(),type=$('verseShelfFilter')?.value||'all';const rows=verseShelf.filter(x=>(type==='all'||x.type===type)&&(!q||[x.reference,x.text,x.book].join(' ').toLowerCase().includes(q)));if($('verseShelfCount'))$('verseShelfCount').textContent='('+verseShelf.length+')';host.innerHTML=rows.length?rows.map(x=>'<article class="card"><b>'+safe(x.reference)+'</b><span class="small muted"> · '+({bookmark:'책갈피',highlight:'밑줄',note:'메모'}[x.type]||'기록')+'</span>'+(x.text?'<p class="small pre-wrap-m-6">'+safe(x.text)+'</p>':'')+'<div class="row"><button type="button" class="alt" data-action="openReading" data-book="'+Number(x.bookIndex)+'" data-chapter="'+Number(x.chapter)+'">본문 열기</button><button type="button" class="alt" data-action="deleteShelfRecord" data-arg="'+safe(x.id)+'">삭제</button></div></article>').join(''):'<p class="small muted">'+(verseShelf.length?'조건에 맞는 보관 기록이 없습니다.':'아직 저장한 구절이 없습니다. 성경 읽기에서 구절을 선택해 책갈피·밑줄·메모를 남겨 보세요.')+'</p>'}
 function deleteShelfRecord(id){verseShelf=verseShelf.filter(x=>x.id!==id);persistVerseShelf();renderVerseShelf()}
 function clearSelectMode(){selectSel.clear();selectMode=false;if($('selectBar'))$('selectBar').classList.add('hidden');if($('selectHint'))$('selectHint').classList.add('hidden');document.body.classList.remove('verse-select-mode');if($('selectModeBtn'))$('selectModeBtn').classList.remove('on');renderChapter()}
 function toggleSelectMode(force){

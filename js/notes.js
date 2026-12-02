@@ -173,18 +173,13 @@ function renderNotes(){
   if(sort==='upd') list.sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||'')));
   else if(sort==='old') list.sort((a,b)=>-byDate(a,b));
   else list.sort(byDate);
-  const shelfMatches=noteFilter==='all'?verseShelf.filter(x=>!q||[x.reference,x.text,x.book].join(' ').toLowerCase().includes(q)):[];
-  if($('noteCount')) $('noteCount').textContent='('+(list.length+shelfMatches.length)+')';
-  if(!notes.length&&!shelfMatches.length){ host.innerHTML='<p class="muted">저장된 기록이 없습니다.</p>'; return; }
-  if(!list.length&&!shelfMatches.length){ host.innerHTML='<p class="muted">조건에 맞는 기록이 없습니다.</p>'; return; }
+  if($('noteCount')) $('noteCount').textContent='('+list.length+')';
+  if(!notes.length){ host.innerHTML='<p class="muted">저장된 기록이 없습니다.</p>'; return; }
+  if(!list.length){ host.innerHTML='<p class="muted">조건에 맞는 기록이 없습니다.</p>'; return; }
   let html='', lastDay=null;
   for(const n of list){
     if(sort!=='upd'&&n.date!==lastDay){ html+='<div class="noteday">'+safe(fmtDay(n.date))+'</div>'; lastDay=n.date; }
     html+=(noteEditId===n.id)?noteEditHtml(n):noteViewHtml(n);
-  }
-  if(noteFilter==='all'&&shelfMatches.length){
-    html+='<div class="noteday">이전 구절 보관함에서 가져온 기록</div>';
-    html+=shelfMatches.map(x=>'<article class="card mb-8"><b>'+safe(x.reference)+'</b><span class="small muted"> · '+safe(({bookmark:'책갈피',highlight:'밑줄',note:'메모'}[x.type]||'구절 기록'))+'</span>'+(x.text?'<p class="pre-wrap-m-6">'+safe(x.text)+'</p>':'')+'<div class="row"><button type="button" class="alt" data-action="openReading" data-book="'+Number(x.bookIndex)+'" data-chapter="'+Number(x.chapter)+'">본문 열기</button><button type="button" class="alt" data-action="deleteShelfRecord" data-arg="'+safe(x.id)+'">삭제</button></div></article>').join('');
   }
   host.innerHTML=html;
 }

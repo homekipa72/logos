@@ -1,6 +1,6 @@
 'use strict';
-// 환영 안내(명세 §4.3·§7·§9) 단위 테스트: 최초 1회 표시, 동작별 이동, ESC·Tab·포커스 복귀, 저장소 차단.
-// app.js의 온보딩 구간과 실제 storage.js 래퍼를 가짜 DOM 위에서 실행합니다.
+// 환영 안내 단위 테스트: 접속 시 표시, 오늘 하루 닫기(자정까지), 동작별 이동,
+// ESC·Tab·포커스 복귀, 저장소 차단. app.js의 온보딩 구간과 storage.js를 가짜 DOM에서 실행합니다.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -31,7 +31,7 @@ function createEnv({ storageBroken = false, preset = {} } = {}) {
   };
   document.activeElement = document.body;
   const makeButton = (name) => ({ name, detached: false, focus() { document.activeElement = this; }, getClientRects: () => [1] });
-  const buttons = [makeButton('start'), makeButton('guide'), makeButton('later')];
+  const buttons = [makeButton('today'), makeButton('start'), makeButton('guide'), makeButton('dismiss')];
   const classes = new Set(['hidden']);
   const modal = {
     classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), contains: (c) => classes.has(c) },
@@ -55,60 +55,67 @@ function createEnv({ storageBroken = false, preset = {} } = {}) {
     ctx, data, views, buttons, press, document, listeners,
     visible: () => !classes.has('hidden'),
     run: (code) => vm.runInContext(code, ctx),
-    stored: () => vm.runInContext("store.getItem('logos.guide.welcomeDismissed.v1')", ctx)
+    hideUntil: () => vm.runInContext("Number(store.getItem('onboardHideUntil_v1')||0)", ctx)
   };
 }
 
-// 1) 저장값이 없는 첫 방문: 한 번 표시되고 첫 버튼으로 포커스가 이동한다
+// 1) 저장값이 없으면 접속 시 표시되고 첫 버튼(오늘의 말씀)으로 포커스가 이동한다
 {
   const env = createEnv();
   env.run('maybeShowOnboard()');
-  assert.equal(env.visible(), true, 'welcome shown on first run');
-  assert.equal(env.document.activeElement, env.buttons[0], 'focus moves into dialog');
+  assert.equal(env.visible(), true, 'welcome shown on every visit by default');
+  assert.equal(env.document.activeElement, env.buttons[0], 'focus moves to the first action');
   assert.equal(env.listeners.length, 1, 'keydown handler installed');
 }
 
-// 2) 저장된 확인값이 true면 자동 표시하지 않는다
+// 2) 구버전의 영구 닫기 값이 남아 있어도 다시 표시하고 해당 키를 지운다
 {
   const env = createEnv({ preset: { 'logos.guide.welcomeDismissed.v1': 'true' } });
   env.run('maybeShowOnboard()');
-  assert.equal(env.visible(), false, 'no auto-show after dismissal');
+  assert.equal(env.visible(), true, 'legacy permanent dismissal no longer suppresses the welcome');
+  assert.equal(env.data['logos.guide.welcomeDismissed.v1'], undefined, 'legacy key removed');
 }
 
-// 3) 다음에 보기: 저장·닫힘, 이동 없음, 포커스는 원래 요소로 복귀
+// 3) 오늘 하루 창 닫기: 자정까지 숨김, 이동 없음, 포커스 복귀, 같은 날 재표시 없음
 {
   const env = createEnv();
   const trigger = { focus() { env.document.activeElement = this; }, detached: false };
   env.document.activeElement = trigger;
   env.run('maybeShowOnboard()');
-  env.run("finishOnboard('home')");
+  const before = Date.now();
+  env.run('dismissOnboardToday()');
+  const until = env.hideUntil();
+  const next = new Date(until);
   assert.equal(env.visible(), false);
-  assert.equal(env.stored(), 'true');
-  assert.deepEqual(env.views, [], 'later does not navigate');
+  assert.deepEqual(env.views, [], 'dismiss does not navigate');
   assert.equal(env.document.activeElement, trigger, 'focus returns to the opener');
-  assert.equal(env.listeners.length, 0, 'keydown handler removed');
+  assert.ok(until > before, 'hide-until is in the future');
+  assert.equal(next.getHours(), 0, 'hide-until is local midnight');
+  assert.equal(next.getMinutes(), 0);
+  assert.equal(next.getSeconds(), 0);
+  assert.equal(next.getDate(), new Date(before).getDate() + 1, 'hide-until is the next day');
+  env.run('maybeShowOnboard()');
+  assert.equal(env.visible(), false, 'no re-show before midnight');
 }
 
-// 4) Logos 시작하기 / 사용방법 전체 보기: 저장 후 정확히 한 번 해당 화면으로 이동
-for (const target of ['plan', 'guide']) {
+// 4) 오늘의 말씀 / 말씀의 길 시작하기 / 사용방법 전체 보기: 이동만 하고 닫기 시각을 저장하지 않는다
+for (const target of ['missa', 'plan', 'guide']) {
   const env = createEnv();
-  const trigger = { focus() { env.document.activeElement = this; }, detached: false };
-  env.document.activeElement = trigger;
   env.run('maybeShowOnboard()');
   env.run(`finishOnboard('${target}')`);
   assert.deepEqual(env.views, [target], `${target} navigates once`);
-  assert.equal(env.stored(), 'true');
-  assert.notEqual(env.document.activeElement, trigger, 'focus is not pulled back when navigating away');
+  assert.equal(env.visible(), false, `${target} closes the dialog`);
+  assert.equal(env.hideUntil(), 0, `${target} does not suppress later visits`);
 }
 
-// 5) ESC: 확인 상태를 저장하고 닫으며 이동하지 않는다
+// 5) ESC: 저장 없이 닫고 이동하지 않는다
 {
   const env = createEnv();
   env.run('maybeShowOnboard()');
   const event = env.press('Escape');
   assert.equal(event.defaultPrevented, true);
   assert.equal(env.visible(), false);
-  assert.equal(env.stored(), 'true', 'ESC dismissal is persisted');
+  assert.equal(env.hideUntil(), 0, 'ESC does not hide the welcome for the day');
   assert.deepEqual(env.views, []);
 }
 
@@ -116,40 +123,36 @@ for (const target of ['plan', 'guide']) {
 {
   const env = createEnv();
   env.run('maybeShowOnboard()');
-  env.buttons[2].focus();
+  env.buttons[3].focus();
   const forward = env.press('Tab');
   assert.equal(forward.defaultPrevented, true);
   assert.equal(env.document.activeElement, env.buttons[0], 'Tab wraps last → first');
   const backward = env.press('Tab', { shiftKey: true });
   assert.equal(backward.defaultPrevented, true);
-  assert.equal(env.document.activeElement, env.buttons[2], 'Shift+Tab wraps first → last');
+  assert.equal(env.document.activeElement, env.buttons[3], 'Shift+Tab wraps first → last');
   env.buttons[1].focus();
   assert.equal(env.press('Tab').defaultPrevented, false, 'Tab inside the dialog is left alone');
-  env.document.activeElement = env.document.body; // 포커스가 밖으로 나간 경우 되돌린다
+  env.document.activeElement = env.document.body;
   env.press('Tab');
   assert.equal(env.document.activeElement, env.buttons[0], 'focus outside the dialog is pulled back in');
 }
 
-// 7) 수동 다시 보기: 저장값을 지우지 않고 대화상자를 연다
+// 7) 수동 다시 보기: 저장값과 무관하게 대화상자를 연다
 {
-  const env = createEnv({ preset: { 'logos.guide.welcomeDismissed.v1': 'true' } });
+  const env = createEnv({ preset: { 'onboardHideUntil_v1': String(Date.now() + 3600000) } });
   env.run('openOnboardModal()');
-  assert.equal(env.visible(), true, 'manual reopen works');
-  assert.equal(env.stored(), 'true', 'reopen keeps the stored flag');
-  env.run("finishOnboard('home')");
-  env.run('maybeShowOnboard()');
-  assert.equal(env.visible(), false);
+  assert.equal(env.visible(), true, 'manual reopen works even while hidden for the day');
 }
 
-// 8) 저장소 차단·예외: 오류 없이 표시되고 이번 세션에서는 다시 자동 표시되지 않는다
+// 8) 저장소 차단·예외: 오류 없이 표시되고 이번 세션의 닫기는 유지된다
 {
   const env = createEnv({ storageBroken: true });
   env.run('maybeShowOnboard()');
   assert.equal(env.visible(), true, 'welcome still shows when storage is blocked');
-  env.run("finishOnboard('home')");
+  env.run('dismissOnboardToday()');
   assert.equal(env.visible(), false);
   env.run('maybeShowOnboard()');
-  assert.equal(env.visible(), false, 'no auto-repeat within the session');
+  assert.equal(env.visible(), false, 'session memory keeps the daily dismissal');
 }
 
-console.log('onboarding tests: OK (first run, dismissed, later/start/guide, ESC, Tab trap, focus return, reopen, blocked storage)');
+console.log('onboarding tests: OK (every visit, legacy reset, daily dismissal, destinations, ESC, Tab trap, focus return, reopen, blocked storage)');

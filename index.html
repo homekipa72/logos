@@ -159,7 +159,7 @@
   <button type="button" id="btnMarkChDock" data-action="markChapter">완료</button>
   <button type="button" class="alt" data-action="moveChapter" data-arg="1">다음</button>
 </div>
-<div class="card"><div class="row row-between-center" ><h3 id="chapterHeading" class="m-0">성경 본문</h3></div><div id="selectHint" class="notice hidden m-10-0" >본문의 구절을 눌러 선택한 뒤 전체 선택, 복사, 공유 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><label class="copy-nums small"><input type="checkbox" id="copyNums" checked> 절 번호</label><button type="button" class="alt" data-action="selectAllVerses">전체</button><button type="button" data-action="doCopyVerses">복사</button><button type="button" class="alt" data-action="openSelectedVerseCard">카드</button><button type="button" class="alt" data-action="openSelectedVerseNote">구절 묵상</button><button type="button" class="alt" data-action="clearSelectMode">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
+<div class="card"><div class="row row-between-center" ><h3 id="chapterHeading" class="m-0">성경 본문</h3></div><div id="selectHint" class="notice hidden m-10-0" >본문의 구절을 눌러 선택한 뒤 전체 선택, 복사, 공유 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><label class="copy-nums small"><input type="checkbox" id="copyNums" checked> 절 번호</label><button type="button" class="alt" data-action="selectAllVerses">전체</button><button type="button" data-action="doCopyVerses">복사</button><button type="button" class="alt" data-action="openSelectedVerseCard">카드</button><button type="button" class="alt" data-action="saveSelectedShelf" data-arg="bookmark">책갈피</button><button type="button" class="alt" data-action="saveSelectedShelf" data-arg="highlight">밑줄</button><button type="button" class="alt" data-action="saveSelectedShelf" data-arg="note">메모</button><button type="button" class="alt" data-action="openSelectedVerseNote">구절 묵상</button><button type="button" class="alt" data-action="clearSelectMode">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
 <div id="bibleText" class="bible-text bible-verses"><p class="muted">성경의 책과 장을 선택하면 본문이 표시됩니다.</p></div><p class="small">절을 누르면 읽음 표시가 저장됩니다. 다시 누르면 표시가 해제됩니다. 본문은 장별로 이 기기의 브라우저에 보관됩니다.</p></div>
 <p class="small">성경 본문 출처: <a href="https://bible.cbck.or.kr/Knb" target="_blank" rel="noopener">한국천주교주교회의 성경</a>. 앱 내 본문 저장 및 이용은 승인된 사용 범위에 따라 운영합니다.</p></section>
 <section id="plan" class="hidden"><div class="eyebrow">READING PLAN</div><div class="h1">나만의 말씀의 길</div>
@@ -315,6 +315,23 @@
   </div>
   <p class="small muted m-6-0-0" >성경 읽기에서 구절을 선택하고, 말씀과 함께 메모를 남긴 기록입니다.</p>
   <div id="verseMeditationList" class="mt-12"></div>
+</div>
+
+<div class="card" id="verseShelfSection">
+  <div class="row row-between-base">
+    <b class="color-navy">구절 보관함 <span class="small muted" id="verseShelfCount"></span></b>
+  </div>
+  <p class="small muted m-6-0-0">성경 읽기에서 선택한 구절을 책갈피·밑줄·메모로 보관합니다.</p>
+  <div class="row mt-10">
+    <input id="verseShelfSearch" type="search" placeholder="구절·메모 검색" data-input="renderVerseShelf" class="min-w-200">
+    <select id="verseShelfFilter" data-change="renderVerseShelf">
+      <option value="all">전체</option>
+      <option value="bookmark">책갈피</option>
+      <option value="highlight">밑줄</option>
+      <option value="note">메모</option>
+    </select>
+  </div>
+  <div id="verseShelfList" class="mt-12"></div>
 </div>
 
 <div class="card">
@@ -682,9 +699,10 @@
       <li><b>말씀을 묵상합니다.</b><span>마음에 남는 말씀과 묵상을 기록하세요.</span></li>
     </ol>
     <div class="stack-gap-8-mt-14">
-      <button type="button" data-action="finishOnboard" data-arg="plan"> 말씀의 길 시작하기</button>
+      <button type="button" data-action="finishOnboard" data-arg="missa">오늘의 말씀</button>
+      <button type="button" class="alt" data-action="finishOnboard" data-arg="plan">말씀의 길 시작하기</button>
       <button type="button" class="alt" data-action="finishOnboard" data-arg="guide">사용방법 전체 보기</button>
-      <button type="button" class="alt" data-action="finishOnboard" data-arg="home">다음에 보기</button>
+      <button type="button" class="alt" data-action="dismissOnboardToday">오늘 하루 창 닫기</button>
     </div>
   </div>
 </div>
