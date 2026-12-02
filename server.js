@@ -23,16 +23,19 @@ const files = new Map([
   ['/js/data.js', ['js/data.js', 'application/javascript; charset=utf-8']],
   ['/js/extract-verses.js', ['js/extract-verses.js', 'application/javascript; charset=utf-8']],
   ['/js/badges.js', ['js/badges.js', 'application/javascript; charset=utf-8']],
+  ['/js/plans.js', ['js/plans.js', 'application/javascript; charset=utf-8']],
+  ['/js/reader.js', ['js/reader.js', 'application/javascript; charset=utf-8']],
   ['/js/missa.js', ['js/missa.js', 'application/javascript; charset=utf-8']],
   ['/js/backup.js', ['js/backup.js', 'application/javascript; charset=utf-8']],
   ['/js/notes.js', ['js/notes.js', 'application/javascript; charset=utf-8']],
   ['/js/cards.js', ['js/cards.js', 'application/javascript; charset=utf-8']],
+  ['/js/calendar.js', ['js/calendar.js', 'application/javascript; charset=utf-8']],
   ['/js/app.js', ['js/app.js', 'application/javascript; charset=utf-8']],
   ['/js/vendor/chart.umd.min.js', ['js/vendor/chart.umd.min.js', 'application/javascript; charset=utf-8']],
 ]);
 // CSP 강제 적용. 인라인 이벤트 핸들러는 data-action 위임으로 제거되어 script-src에서 'unsafe-inline'을 제거했습니다.
-// style-src의 'unsafe-inline'은 HTML style 속성 때문에 유지합니다.
-const CSP = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+// style-src에서 'unsafe-inline' 제거 (인라인 style 속성 제거·data-* 적용).
+const CSP = "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 const iconTypes = { '.svg': 'image/svg+xml', '.png': 'image/png' };
 
 function apiResponse(res) {

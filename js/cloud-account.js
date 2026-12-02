@@ -57,11 +57,11 @@
     editor.className = 'notice';
     editor.style.margin = '10px 0';
     editor.innerHTML =
-      '<label for="accountNicknameInput" class="small" style="display:block;margin-bottom:6px">닉네임 변경</label>' +
-      '<div class="row" style="gap:8px;align-items:center">' +
-      '<input id="accountNicknameInput" type="text" maxlength="30" autocomplete="nickname" placeholder="사용할 닉네임 (최대 30자)" style="flex:1;min-width:0">' +
+      '<label for="accountNicknameInput" class="small block-mb-5-label">닉네임 변경</label>' +
+      '<div class="row flex-align-gap-6">' +
+      '<input id="accountNicknameInput" type="text" maxlength="30" autocomplete="nickname" placeholder="사용할 닉네임 (최대 30자)" class="min-w-0">' +
       '<button id="accountNicknameSave" type="button" class="alt">저장</button></div>' +
-      '<p class="small muted" style="margin:6px 0 0">로고스 계정에 표시되는 닉네임입니다.</p>';
+      '<p class="small muted m-6-0-0">로고스 계정에 표시되는 닉네임입니다.</p>';
 
     const notice = signedIn.querySelector('.notice');
     if (notice && notice.parentNode) {

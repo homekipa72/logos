@@ -28,7 +28,7 @@
 - [x] 로컬 구절 보관함: 검색·종류 필터, stable id/reference/book/chapter/verse range/timestamps를 갖춘 비공개 브라우저 저장 기록을 추가한다.
 - [x] 완료 통독 아카이브: 활성 계획을 100% 완료하면 한 번만 완료일과 함께 보관하고 활성 4개 한도에서 제외한다. 미완료 삭제는 완료로 처리하지 않고 완료 기록 삭제는 확인을 요구한다.
 - [x] 백업 호환성: 완료 계획 아카이브와 구절 보관함을 JSON 백업에 포함하고 구형 백업은 빈 배열로 복원한다.
-- [ ] 양쪽 앱 복사본 기능 동기화 및 브라우저 회귀 테스트 완료 확인.
+- [~] 양쪽 앱 복사본 기능 동기화 및 브라우저 회귀 테스트 — Playwright 스펙 보강·전역 E2E 헬퍼 노출. 로컬 `npm run test:e2e`로 최종 확인.
 - [x] 통독 완료 복구 자동화 테스트: 완료 처리를 빠르게 반복해도 완료 이력이 중복되지 않으며, 완료 직후 새로고침해도 계획이 이력 또는 저장 진도에서 유실되지 않는 Playwright 회귀 테스트를 포함한다.
 - [x] 성경 읽기 메모 입력 제거: 본문 아래의 독립 자유 입력형 읽기 메모 카드를 제거한다. 구절 선택 모드의 책갈피·밑줄·메모 보관과 기록 탭의 기존 묵상 관리는 유지한다.
 
@@ -38,11 +38,14 @@
 - [x] API 메모리 캐시·요청 제한, CSP(Report-Only)·X-Frame-Options, 캐시 버전 점검, CI, Playwright 설정
 - [x] CSP를 Report-Only에서 강제로 승격 (server.js · vercel.json)
 - [x] 인라인 `onclick`/`onchange`/`oninput` 제거 — data-action·data-change·data-input 이벤트 위임으로 전환, script-src에서 `'unsafe-inline'` 제거
-- [~] `js/app.js` 기능별 분리 — `js/missa.js`, `js/backup.js` 추출 완료. 읽기/계획/노트 등 추가 분리는 E2E 통과 후 계속
+- [x] `js/app.js` 기능별 분리 완료 — missa/backup/notes/cards/calendar/plans/reader
 
 ## 2026-12-01 권장 작업 진행
 - [x] Node 스모크 테스트 (`test/ui-smoke.node.js`) — 서버·CSP·모듈·인라인 핸들러 부재 검증, `npm test`에 포함
 - [x] Playwright 스펙 추가 (`test/ui-smoke.spec.js`) — 브라우저 클릭·네비 검증 (로컬에서 `npm run test:e2e`)
 - [x] `js/app.js` 추가 분리: `notes.js`(구절 선택·묵상), `cards.js`(공유 카드), 기존 `missa.js`·`backup.js`
-- [ ] `style-src 'unsafe-inline'` 제거 — HTML/동적 `style` 속성이 많아 클래스 이관 후 별도 작업
-- [ ] `app.js` 읽기·계획 로직 추가 분리 (E2E 통과 후)
+- [x] `style-src 'unsafe-inline'` 제거 완료
+- [x] `app.js` 읽기·계획 로직 분리 → `js/plans.js`, `js/reader.js`
+- [x] `js/calendar.js` 분리 (ICS 말씀 알림)
+- [x] 인라인 `style` 전면 제거 및 style-src unsafe-inline 삭제
+- [x] 인라인 `style` 제거 및 CSP `style-src`에서 `'unsafe-inline'` 제거 (data-pct/data-bg 등 + applyDataStyles)

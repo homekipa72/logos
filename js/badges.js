@@ -22,7 +22,7 @@ function badgeIconHtml(def, unlocked){
   const key = def.bookIndex!=null ? 'book' : def.id;
   const svg = BADGE_SVG[key] || BADGE_SVG.book;
   const cls = unlocked ? 'badge-svg on' : 'badge-svg';
-  return '<span class="'+cls+'" style="'+(def.accent&&unlocked?'color:'+def.accent:'')+'">'+svg+'</span>';
+  return '<span class="'+cls+'" data-color="'+(def.accent&&unlocked?def.accent:'')+'">'+svg+'</span>';
 }
 
 const BADGE_DEFS=[
@@ -301,7 +301,7 @@ function showBadgeModal(def,count,opts){ ensureBadgeState();
   currentBadgeShare={def:def, count:count||0};
   if($('badgeModalIcon')){ const el=$('badgeModalIcon'); el.innerHTML=badgeIconHtml(def,true); el.style.color=def.accent||''; }
   if($('badgeModalTitle')) $('badgeModalTitle').textContent=def.name;
-  if($('badgeModalSentence')) $('badgeModalSentence').innerHTML='「'+safe(def.sentence)+'」'+(def.ref?'<br><span class="small muted" style="font-style:normal">— '+safe(def.ref)+'</span>':'');
+  if($('badgeModalSentence')) $('badgeModalSentence').innerHTML='「'+safe(def.sentence)+'」'+(def.ref?'<br><span class="small muted not-italic">— '+safe(def.ref)+'</span>':'');
   const prog=badgeProgress(def);
   const pil=pilgrimageLabel(count);
   const parts=[];
@@ -590,13 +590,13 @@ function renderBadges(){ ensureBadgeState();
       ? (complete?pilgrimageLabel(award.count)+' · 유지':'이전 완주 · 다시 걷는 중')
       : (isNear?'곧 받을 수 있습니다':'아직 걸어보지 않은 길');
     const cls='badge-card '+(has?'unlocked':'locked')+(isNear?' near':'')+(def.bookIndex!=null?' badge-book':'');
-    return '<button type="button" class="'+cls+'" data-badge="'+def.id+'" onclick="openBadgeDetail(\''+def.id+'\')" style="'+(has&&def.accent?'border-color:'+def.accent+'88':'')+'">'+
+    return '<button type="button" class="'+cls+'" data-badge="'+def.id+'" onclick="openBadgeDetail(\''+def.id+'\')" data-border-color="'+(has&&def.accent?def.accent+'88':'')+'">'+
       (has?'<span class="badge-count">'+countLabel+'</span>':'')+
       '<span class="badge-ico" aria-hidden="true">'+(has?badgeIconHtml(def,true):badgeIconHtml(def,false))+'</span>'+
       '<span class="badge-name">'+safe(def.name)+'</span>'+
       (def.bookIndex!=null&&def.sentence?'<span class="badge-verse small muted">「'+safe(def.sentence.length>28?def.sentence.slice(0,28)+'…':def.sentence)+'」</span>':'')+
       '<span class="badge-line">'+line+'</span>'+
-      '<span class="badge-mini-bar" aria-hidden="true"><span style="width:'+prog.pct+'%"></span></span>'+
+      '<span class="badge-mini-bar" aria-hidden="true"><span data-pct="'+prog.pct+'" class="progress-fill"></span></span>'+
       '<span class="small muted">'+prog.pct+'%</span>'+
       '</button>';
   }).join('');
@@ -632,7 +632,7 @@ function openBadgeDetail(id){ ensureBadgeState();
   } else {
     showBadgeModal(def, 0, {fresh:false});
     if($('badgeModalMeta')) $('badgeModalMeta').textContent='진행 '+prog.done+' / '+prog.total+' ('+prog.pct+'%) · 아직 증표 없음';
-    if($('badgeModalSentence')) $('badgeModalSentence').innerHTML='「'+safe(def.sentence)+'」'+(def.ref?'<br><span class="small muted" style="font-style:normal">— '+safe(def.ref)+'</span>':'');
+    if($('badgeModalSentence')) $('badgeModalSentence').innerHTML='「'+safe(def.sentence)+'」'+(def.ref?'<br><span class="small muted not-italic">— '+safe(def.ref)+'</span>':'');
   }
 }
 

@@ -3,10 +3,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(require.resolve('../js/app.js'), 'utf8');
+const source = ['plans.js','reader.js','app.js'].map(f=>fs.readFileSync(require.resolve('../js/'+f),'utf8')).join('\n');
 const helper = source.match(/function recoverCompletedPlans\(\)\s*\{[^}]*\}/);
 assert.ok(helper, 'startup recovery helper exists');
-assert.match(source, /backfillCumulative\(\);\s*\/\/[\s\S]*?recoverCompletedPlans\(\);/,
+assert.match(source, /backfillCumulative\(\);\s*\nrecoverCompletedPlans\(\);/,
   'recovery runs after saved reading state has been migrated/backfilled');
 
 const archived = [];

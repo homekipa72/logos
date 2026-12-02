@@ -44,7 +44,7 @@ async function main() {
     assert.equal(health.status, 200, 'health');
 
     for (const asset of [
-      '/js/app.js', '/js/notes.js', '/js/cards.js', '/js/missa.js', '/js/backup.js',
+      '/js/app.js', '/js/plans.js', '/js/reader.js', '/js/notes.js', '/js/cards.js', '/js/calendar.js', '/js/missa.js', '/js/backup.js',
       '/js/storage.js', '/css/app.css', '/'
     ]) {
       const r = await fetch(`${BASE}${asset}`);
@@ -55,7 +55,8 @@ async function main() {
     const csp = home.headers.get('content-security-policy') || '';
     assert.match(csp, /script-src 'self'/);
     assert.doesNotMatch(csp, /script-src[^;]*'unsafe-inline'/);
-    assert.match(csp, /style-src[^;]*'unsafe-inline'/);
+    assert.match(csp, /style-src 'self'/);
+    assert.doesNotMatch(csp, /style-src[^;]*'unsafe-inline'/);
 
     const html = await home.text();
     assert.doesNotMatch(html, /\sonclick=/);
@@ -71,7 +72,16 @@ async function main() {
     assert.doesNotMatch(app, /onclick="/);
     assert.doesNotMatch(app, /onchange="/);
 
-    console.log('ui-smoke.node: OK (server, CSP, modules, no inline handlers)');
+    
+    const plansSrc = fs.readFileSync(path.join(root, 'js/plans.js'), 'utf8');
+    assert.match(plansSrc, /window\.setPlanChapterDone\s*=/);
+    assert.match(plansSrc, /function setPlanChapterDone/);
+    const readerSrc = fs.readFileSync(path.join(root, 'js/reader.js'), 'utf8');
+    assert.match(readerSrc, /function loadChapter|async function loadChapter|function renderChapter/);
+    const appSrc = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+    assert.match(appSrc, /function view\(/);
+
+    console.log('ui-smoke.node: OK (server, CSP, modules, no inline handlers, exports)');
   } finally {
     child.kill('SIGTERM');
     await wait(200);

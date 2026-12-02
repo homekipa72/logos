@@ -124,14 +124,14 @@ function renderVerseMeditations(){
   const box=$('verseMeditationList'); if(!box) return;
   const entries=notes.filter(isVerseMeditation).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.created||'').localeCompare(String(a.created||''))).slice(0,8);
   if(!entries.length){
-    box.innerHTML='<p class="small muted" style="margin:0">아직 구절 묵상이 없습니다. 성경 읽기에서 구절을 선택하고 「구절 묵상」을 남겨 보세요.</p>';
+    box.innerHTML='<p class="small muted m-0">아직 구절 묵상이 없습니다. 성경 읽기에서 구절을 선택하고 「구절 묵상」을 남겨 보세요.</p>';
     return;
   }
-  box.innerHTML=entries.map(n=>'<article class="one-line-item" style="padding:10px 0;border-top:1px solid var(--line)">'+
+  box.innerHTML=entries.map(n=>'<article class="one-line-item note-divider">'+
     (n.verse?'<b class="one-line-ref">'+safe(n.verse)+'</b>':'')+
-    (n.verseText&&n.verseText!==n.verse?'<div class="small" style="white-space:pre-wrap;margin-top:5px">'+safe(n.verseText)+'</div>':'')+
-    '<div class="small muted" style="margin-top:7px">메모</div><div class="one-line-body" style="white-space:pre-wrap">'+safe(n.reflection||'')+'</div>'+
-    '<div class="small muted" style="margin-top:5px">'+safe(n.date||'')+'</div></article>').join('');
+    (n.verseText&&n.verseText!==n.verse?'<div class="small pre-wrap mt-5">'+safe(n.verseText)+'</div>':'')+
+    '<div class="small muted mt-7">메모</div><div class="one-line-body pre-wrap">'+safe(n.reflection||'')+'</div>'+
+    '<div class="small muted mt-5">'+safe(n.date||'')+'</div></article>').join('');
 }
 let noteFilter='all', noteEditId=null;
 function setNoteFilter(f){
@@ -140,24 +140,24 @@ function setNoteFilter(f){
   renderNotes();
 }
 function noteViewHtml(n){
-  return '<div class="card" style="margin:0 0 8px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div style="flex:1;min-width:0">'+
+  return '<div class="card mb-8"><div class="row-between-start"><div class="min-w-0">'+
     (n.verse?'<b>'+safe(n.verse)+'</b>':'<span class="muted small">구절 없음</span>')+
-    (n.verseText&&n.verseText!==n.verse?'<div class="notice small" style="white-space:pre-wrap;margin-top:6px"><b>성경 본문</b><div style="margin-top:4px">'+safe(n.verseText)+'</div></div>':'')+
-    '<div class="small muted" style="margin-top:7px">'+(isVerseMeditation(n)?'메모 · 구절 묵상':'묵상')+'</div><p style="white-space:pre-wrap;margin:4px 0 6px">'+safe(n.reflection)+'</p>'+
-    (n.resolution?'<div class="small" style="white-space:pre-wrap;color:#5b6570"><b>실천 다짐</b><div style="margin-top:3px">'+safe(n.resolution)+'</div></div>':'')+
-    '</div><div class="note-actions" style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">'+
+    (n.verseText&&n.verseText!==n.verse?'<div class="notice small pre-wrap-mt-6"><b>성경 본문</b><div class="mt-4">'+safe(n.verseText)+'</div></div>':'')+
+    '<div class="small muted mt-7">'+(isVerseMeditation(n)?'메모 · 구절 묵상':'묵상')+'</div><p class="pre-wrap-m-4-6">'+safe(n.reflection)+'</p>'+
+    (n.resolution?'<div class="small pre-wrap-muted"><b>실천 다짐</b><div class="mt-3">'+safe(n.resolution)+'</div></div>':'')+
+    '</div><div class="note-actions stack-gap-6">'+
     '<button type="button" class="alt note-btn" data-action="startEditNote" data-arg="'+n.id+'">수정</button>'+
     '<button type="button" class="alt note-btn" data-action="openCard" data-card-type="note" data-arg="'+n.id+'">카드</button>'+
     '<button type="button" class="alt note-btn note-btn-danger" data-action="deleteNote" data-arg="'+n.id+'">삭제</button>'+
     '</div></div></div>';
 }
 function noteEditHtml(n){
-  return '<div class="card" style="margin:0 0 8px;border-color:var(--gold)">'+
+  return '<div class="card border-gold-mb-8">'+
     '<label class="small">날짜 <input type="date" id="ne_date" value="'+safe(n.date)+'"></label>'+
-    '<p style="margin:8px 0"><input id="ne_verse" value="'+safe(n.verse)+'" placeholder="성경 구절" style="width:100%"></p>'+
+    '<p class="mt-8"><input id="ne_verse" value="'+safe(n.verse)+'" placeholder="성경 구절" class="w-full"></p>'+
     '<textarea id="ne_ref" placeholder="말씀과 묵상">'+safe(n.reflection)+'</textarea>'+
-    '<textarea id="ne_res" placeholder="실천 다짐" style="margin-top:8px">'+safe(n.resolution)+'</textarea>'+
-    '<div class="row" style="margin-top:8px"><button type="button" data-action="saveEditNote" data-arg="'+n.id+'">저장</button><button type="button" class="alt" data-action="cancelEditNote">취소</button></div></div>';
+    '<textarea id="ne_res" placeholder="실천 다짐" class="mt-8">'+safe(n.resolution)+'</textarea>'+
+    '<div class="row mt-8"><button type="button" data-action="saveEditNote" data-arg="'+n.id+'">저장</button><button type="button" class="alt" data-action="cancelEditNote">취소</button></div></div>';
 }
 function renderNotes(){
   const host=$('noteList'); if(!host) return;
@@ -184,7 +184,7 @@ function renderNotes(){
   }
   if(noteFilter==='all'&&shelfMatches.length){
     html+='<div class="noteday">이전 구절 보관함에서 가져온 기록</div>';
-    html+=shelfMatches.map(x=>'<article class="card" style="margin:0 0 8px"><b>'+safe(x.reference)+'</b><span class="small muted"> · '+safe(({bookmark:'책갈피',highlight:'밑줄',note:'메모'}[x.type]||'구절 기록'))+'</span>'+(x.text?'<p style="white-space:pre-wrap;margin:6px 0">'+safe(x.text)+'</p>':'')+'<div class="row"><button type="button" class="alt" data-action="openReading" data-book="'+Number(x.bookIndex)+'" data-chapter="'+Number(x.chapter)+'">본문 열기</button><button type="button" class="alt" data-action="deleteShelfRecord" data-arg="'+safe(x.id)+'">삭제</button></div></article>').join('');
+    html+=shelfMatches.map(x=>'<article class="card mb-8"><b>'+safe(x.reference)+'</b><span class="small muted"> · '+safe(({bookmark:'책갈피',highlight:'밑줄',note:'메모'}[x.type]||'구절 기록'))+'</span>'+(x.text?'<p class="pre-wrap-m-6">'+safe(x.text)+'</p>':'')+'<div class="row"><button type="button" class="alt" data-action="openReading" data-book="'+Number(x.bookIndex)+'" data-chapter="'+Number(x.chapter)+'">본문 열기</button><button type="button" class="alt" data-action="deleteShelfRecord" data-arg="'+safe(x.id)+'">삭제</button></div></article>').join('');
   }
   host.innerHTML=html;
 }
