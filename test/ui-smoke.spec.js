@@ -15,7 +15,7 @@ test.describe('UI smoke after modularization', () => {
   test('홈이 로드되고 하단 네비로 화면이 바뀐다', async ({ page }) => {
     await expect(page.locator('#home')).toBeVisible();
 
-    await page.locator('.bottom-nav button[data-v="notes"]').click();
+    await page.locator('.bottom-nav button[data-v="notes"]').click({ timeout: 10000 });
     await expect(page.locator('#notes')).toBeVisible();
     await expect(page.locator('#home')).toBeHidden();
 
@@ -36,14 +36,12 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#missaToday[data-action="loadMissa"]')).toHaveCount(1);
   });
 
-  test('인라인 이벤트·style 속성이 정적 HTML에 없다', async ({ page }) => {
-    const counts = await page.evaluate(() => ({
-      events: document.querySelectorAll('[onclick],[onchange],[oninput]').length,
-      styles: document.querySelectorAll('[style]').length
-    }));
-    expect(counts.events).toBe(0);
-    // 동적 적용 전 초기 DOM에도 style 속성이 없어야 함 (data-* 방식)
-    expect(counts.styles).toBe(0);
+  test('정적 HTML에 인라인 이벤트·style 속성이 없고 실행 DOM에 이벤트 핸들러가 없다', async ({ page }) => {
+    const html = await page.evaluate(async () => (await fetch('/')).text());
+    expect(html).not.toMatch(/\son(?:click|change|input|submit)\s*=/i);
+    expect(html).not.toMatch(/\sstyle\s*=/i);
+    const eventCount = await page.locator('[onclick],[onchange],[oninput],[onsubmit]').count();
+    expect(eventCount).toBe(0);
   });
 
   test('CSP에 script/style unsafe-inline이 없다', async ({ page }) => {

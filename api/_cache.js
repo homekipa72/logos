@@ -24,10 +24,59 @@ function createCache({ ttlMs, max }) {
   };
 }
 
+/**
+ * 클라이언트 IP.
+ * 기본: 소켓 remoteAddress만 사용 (X-Forwarded-For 위조 방지).
+ * TRUST_PROXY=1|true 이거나 Vercel/Cloudflare 등 플랫폼이 감지되면
+ * 플랫폼이 설정하는 헤더만 사용합니다. 임의 클라이언트가 보낸 XFF는
+ * 신뢰 프록시가 아닐 때 무시합니다.
+ */
+function trustProxyEnabled() {
+  const v = process.env.TRUST_PROXY;
+  if (v === '0' || v === 'false' || v === 'no') return false;
+  if (v === '1' || v === 'true' || v === 'yes') return true;
+  // 플랫폼이 엣지에서 XFF/전용 헤더를 덮어쓰는 환경
+  if (process.env.VERCEL || process.env.VERCEL_ENV) return true;
+  if (process.env.CF_PAGES || process.env.CF_WORKER) return true;
+  return false;
+}
+
+function normalizeIp(ip) {
+  if (!ip) return '';
+  let s = String(ip).trim();
+  // IPv6-mapped IPv4
+  if (s.startsWith('::ffff:')) s = s.slice(7);
+  // strip surrounding brackets
+  if (s.startsWith('[') && s.endsWith(']')) s = s.slice(1, -1);
+  return s;
+}
+
 function clientIp(req) {
-  const fwd = req.headers && req.headers['x-forwarded-for'];
-  if (fwd) return String(fwd).split(',')[0].trim();
-  return (req.socket && req.socket.remoteAddress) || 'unknown';
+  if (!req) return 'unknown';
+  if (trustProxyEnabled()) {
+    const headers = req.headers || {};
+    // 플랫폼 전용 헤더 우선 (클라이언트가 직접 넣어도 엣지에서 교체되는 경우가 많음)
+    const platform =
+      headers['cf-connecting-ip'] ||
+      headers['true-client-ip'] ||
+      headers['x-vercel-forwarded-for'] ||
+      headers['x-real-ip'];
+    if (platform) {
+      const ip = normalizeIp(String(platform).split(',')[0]);
+      if (ip) return ip;
+    }
+    const fwd = headers['x-forwarded-for'];
+    if (fwd) {
+      // 신뢰 프록시 가정: 가장 왼쪽(원 클라이언트) 사용
+      const ip = normalizeIp(String(fwd).split(',')[0]);
+      if (ip) return ip;
+    }
+  }
+  const remote =
+    (req.socket && req.socket.remoteAddress) ||
+    (req.connection && req.connection.remoteAddress) ||
+    '';
+  return normalizeIp(remote) || 'unknown';
 }
 
 function createRateLimiter({ limit, windowMs }) {

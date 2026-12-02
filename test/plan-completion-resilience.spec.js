@@ -1,6 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
-const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
+const PORT = process.env.PORT || 3000;
+const BASE_URL = process.env.BASE_URL || `http://localhost:${PORT}`;
 const PLAN_ID = 'pw-plan-completion-resilience';
 const PLAN_NAME = 'PW 완료 복구 검사';
 const JUDE_BOOK_INDEX = 71; // data.js의 성경 책 목록에서 유다서
@@ -26,8 +27,11 @@ async function startWithOneChapterPlan(page) {
     catchUp: 'fixed',
   };
 
-  // 새 격리 페이지의 저장소에 테스트용 1장 계획을 심습니다.
+  // 테스트 context마다 최초 문서 진입에서만 저장소를 초기화합니다.
+  // addInitScript는 reload에도 재실행되므로 sessionStorage 표식으로 완료 데이터를 보존합니다.
   await page.addInitScript(({ plan, planId }) => {
+    const seededKey = `pw-state-seeded:${planId}`;
+    if (sessionStorage.getItem(seededKey) === '1') return;
     localStorage.clear();
     localStorage.setItem('savedPlans', JSON.stringify([plan]));
     localStorage.setItem('activePlanId', planId);
@@ -36,6 +40,7 @@ async function startWithOneChapterPlan(page) {
     localStorage.setItem('completedPlans_v1', JSON.stringify([]));
     localStorage.setItem('verseShelf_v1', JSON.stringify([]));
     localStorage.setItem('planReadingMigrated_v1', '1');
+    sessionStorage.setItem(seededKey, '1');
   }, { plan, planId: PLAN_ID });
 
   await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
