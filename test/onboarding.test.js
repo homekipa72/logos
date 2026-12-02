@@ -89,7 +89,7 @@ function createEnv({ storageBroken = false, preset = {} } = {}) {
   assert.equal(env.listeners.length, 0, 'keydown handler removed');
 }
 
-// 4) 로고스 시작하기 / 사용방법 전체 보기: 저장 후 정확히 한 번 해당 화면으로 이동
+// 4) Logos 시작하기 / 사용방법 전체 보기: 저장 후 정확히 한 번 해당 화면으로 이동
 for (const target of ['plan', 'guide']) {
   const env = createEnv();
   const trigger = { focus() { env.document.activeElement = this; }, detached: false };

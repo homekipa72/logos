@@ -82,7 +82,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#accountButton[data-action="openAccount"]')).toHaveCount(1);
   });
 
-  test('통독 계획 화면으로 이동할 수 있다', async ({ page }) => {
+  test('말씀의 길 화면으로 이동할 수 있다', async ({ page }) => {
     // 홈의 계획 만들기 또는 data-action view plan
     const planBtn = page.locator('[data-action="view"][data-arg="plan"]');
     if (await planBtn.count()) {
@@ -167,7 +167,7 @@ test.describe('UI smoke after modularization', () => {
   test('E2E-06 상세 화면: 제목으로 초점이 이동하고 이전·다음·목록 이동이 순서대로 동작한다', async ({ page }) => {
     await page.locator('.bottom-nav button[data-v="guide"]').click();
     await page.locator('[data-action="openGuideTopic"][data-arg="reading-plan"]').click();
-    await expect(page.locator('#guideContent .guide-heading')).toHaveText('통독 계획 만들기');
+    await expect(page.locator('#guideContent .guide-heading')).toHaveText('말씀의 길 만들기');
     await expect(page.locator('#guideContent .guide-heading')).toBeFocused();
     await expect(page.locator('#guideContent .guide-topic-pager')).toContainText('첫 번째 안내');
     await page.locator('.guide-topic-pager [data-action="openGuideTopic"]').click();

@@ -2,7 +2,7 @@
   "name": "logos",
   "version": "1.0.0",
   "private": true,
-  "description": "로고스 — 한국천주교주교회의 성경 통독 웹앱",
+  "description": "Logos — 한국천주교주교회의 성경 통독 웹앱",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",

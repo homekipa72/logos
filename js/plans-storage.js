@@ -1,4 +1,4 @@
-/* plans-storage.js — 통독 계획 상태·영속화·아카이브 */
+/* plans-storage.js — 말씀의 길 상태·영속화·아카이브 */
 'use strict';
 
 /* storage: /js/storage.js */
@@ -9,7 +9,7 @@ let planType=store.planType||'all';
 let customPeriodSet=jget('customPeriods',[1,2,3,4,5,6,7,8,9,10,11,12],Array.isArray);
 let customBookSet=jget('customBooks',null);
 if(!Array.isArray(customBookSet)) customBookSet=[...Array(books.length).keys()];
-// 저장된 통독 계획 (최대 4개)
+// 저장된 말씀의 길 (최대 4개)
 let savedPlans=[];
 try{ savedPlans=JSON.parse(store.savedPlans||'[]'); if(!Array.isArray(savedPlans)) savedPlans=[]; }catch(e){ savedPlans=[]; }
 // 구버전 단일 계획 마이그레이션

@@ -1,23 +1,36 @@
-# 로고스 (Logos)
+# Logos
 
 한국천주교주교회의 공식 성경 본문을 연동한 **가톨릭 성경 통독** 웹앱입니다. 홈 화면에 추가하면 앱처럼 설치해 쓸 수 있습니다(PWA).
+
+## 목차
+
+- [주요 기능](#주요-기능)
+- [저장소 구조](#저장소-구조)
+- [클라이언트 JS 구성](#클라이언트-js-구성)
+- [로컬 실행](#로컬-실행)
+- [데이터 보관과 백업](#데이터-보관과-백업)
+- [API](#api)
+- [테스트](#테스트)
+- [선택적 계정 및 관리자 기능](#선택적-계정-및-관리자-기능)
+- [보안 헤더](#보안-헤더)
+- [문서 안내](#문서-안내)
 
 ## 주요 기능
 
 - **장·절 읽음 기록** — 절을 눌러 표시, 장 단위 완료 처리. 시편은 **편**으로 표기
-- **통독 계획 (최대 4개)** — 이름·범위·시작일·기간 설정 및 **편집·삭제**. 범위: 전체통독 · 연대기별(12시대 핵심 본문) · 구약·신약·복음서·시편 · 개별 선택. 기간: 총 일수 · 하루 분량 · 종료일, **주일 제외** 옵션. 여유 모드는 가장 오래된 미완료 일정부터 이어 배정하며 예상 종료일을 자동 연장
-- **밀린 분량 처리** — 지난 일정 중 못 읽은 장을 홈 카드에 알려 줍니다. *밀린 분량 읽기 · 건너뛰기(되돌리기 가능) · 남은 기간에 다시 배분* 중에서 고를 수 있고, 계획별로 "밀리면 자동 재배분" 방식을 켤 수 있습니다
+- **말씀의 길 (최대 4개)** — 이름·범위·시작일·기간 설정 및 **편집·삭제**. 범위: 전체통독 · 연대기별(12시대 핵심 본문) · 구약·신약·복음서·시편 · 개별 선택. 기간: 총 일수 · 하루 분량 · 종료일, **주일 제외** 옵션. 여유 모드는 가장 오래된 미완료 일정부터 이어 배정하며 예상 종료일을 자동 연장
+- **밀린 분량 처리** — 지난 일정 중 못 읽은 장을 홈 카드에 알려 줍니다. **밀린 분량 읽기 · 건너뛰기(되돌리기 가능) · 남은 기간에 다시 배분** 중에서 고를 수 있고, 계획별로 "밀리면 자동 재배분" 방식을 켤 수 있습니다
 - **오늘의 말씀 (매일미사)** — 가톨릭인터넷 굿뉴스 매일미사 연결. 날짜 선택·이전/다음 이동. 본문은 오프라인 저장하지 않음
-- **구절 복사** — 성경 읽기 화면에서 *구절 복사* 모드로 절을 골라 "창세기 1,1-3.5" 같은 출처와 함께 복사(절 번호 포함 여부 선택, 각주 번호 제외)
-- **오늘의 한 줄** — 홈에서 바로 한 줄 기록(구절은 마지막 읽은 장으로 자동 입력), 연속 기록 일수 표시
-- **묵상 노트** — 수정 · 검색 · 정렬(최신/수정일/오래된순) · 한 줄/묵상 필터, 날짜별 묶음
-- **말씀 알림** — 통독 계획의 날짜별 분량을 캘린더 파일(.ics)로 내보내 정해진 시각에 알림 (아래 참고)
+- **구절 복사** — 성경 읽기 화면에서 **구절 선택** 모드로 절을 골라 "창세기 1,1-3.5" 같은 출처와 함께 복사합니다. 선택 바의 **절 번호** 체크로 번호 포함 여부를 정하고, 각주 번호는 제외합니다
+- **오늘의 묵상** — 홈의 **오늘의 묵상 작성**에서 노트 화면으로 이동해 한 줄을 기록합니다. 노트 공유 카드에는 연속 기록 일수가 표시됩니다
+- **묵상 노트** — 수정 · 검색 · 정렬(최신/수정일/오래된순) · 오늘의 묵상/구절 묵상 필터, 날짜별 묶음
+- **말씀 알림** — 말씀의 길 날짜별 분량을 캘린더 파일(.ics)로 내보내 정해진 시각에 알림 (아래 참고)
 - **공유 카드** — 말씀 카드(선택한 절) · 묵상 카드 · 진도 카드를 이미지로 저장·공유 (남색/아이보리/초록)
 - **읽기 설정** — 글꼴, 글자 크기(14~32px), 줄 간격(4단계), 각주 번호 숨기기
 - **오프라인** — 본문은 장 단위로 IndexedDB에 저장, 앱 화면은 서비스 워커가 캐시
 - **진도 시각화** — Chart.js 차트, Web Worker 비동기 집계. 계획별 진도와 전체 누적 기록 구분
 - **백업·기기 이동** — JSON 파일 또는 동기화 코드. 가져오기 전 확인창 + 현재 데이터 자동 보관
-- **사용방법 가이드** — 최초 시작 안내는 한 번 표시하고, 언제든 메뉴에서 통독 계획·성경 읽기·매일미사·묵상·인증·통계·백업·환경 설정의 단계별 안내를 열 수 있습니다
+- **사용방법 가이드** — 최초 시작 안내는 한 번 표시하고, 언제든 메뉴에서 말씀의 길·성경 읽기·매일미사·묵상·인증·통계·백업·환경 설정의 단계별 안내를 열 수 있습니다
 
 본문 출처: [한국천주교주교회의 성경](https://bible.cbck.or.kr/Knb)  
 매일미사 출처: [가톨릭인터넷 굿뉴스 매일미사](https://maria.catholic.or.kr/mobile/missa/missa_list.asp)
@@ -27,45 +40,60 @@
 
 ## 저장소 구조
 
-```
+```text
 logos/
-├── index.html              # 프론트엔드 셸 (마크업)
-├── css/app.css             # 스타일
-├── js/app.js               # 화면 전환·이벤트 위임·초기화
-├── js/guide.js             # 사용방법 홈·8개 상세 가이드·기존 화면 연결
-├── js/plans-domain.js      # 통독 일정·진도 계산
-├── js/plans-storage.js     # 계획 상태·저장·아카이브
-├── js/plans-ui.js          # 계획 화면 UI
-├── js/reader.js            # 성경 본문 읽기
-├── js/worker.js / stats.js # 진도 Worker · 통계 차트
-├── js/notes.js / cards.js / calendar.js / missa.js / backup.js
-├── js/storage.js           # localStorage 안전 래퍼·테마
-├── js/data.js              # 성경 책 목록·연대기 데이터
-├── js/badges.js            # 순례의 증표(배지)
-├── js/cloud-account.js     # 선택적 Supabase 계정·동기화
-├── js/extract-verses.js    # 절 추출 공통 로직(브라우저·Node 공용, 테스트 대상)
-├── sw.js                   # 서비스 워커 (오프라인 앱 화면 캐시)
-├── manifest.webmanifest    # PWA 설치 정보
-├── icons/                  # 앱 아이콘 (svg, 192/512/maskable, apple-touch)
+├── index.html                  # 프론트엔드 셸
+├── css/app.css                 # 스타일
+├── js/
+│   ├── app.js                  # 화면 전환·이벤트 위임·초기화
+│   ├── guide.js                # 사용방법 홈·8개 가이드·화면 연결
+│   ├── plans-domain.js         # 말씀의 길 일정·진도 계산
+│   ├── plans-storage.js        # 계획 상태·저장·아카이브
+│   ├── plans-ui.js             # 계획 화면 UI
+│   ├── reader.js               # 성경 본문 읽기
+│   ├── worker.js               # 진도 Web Worker
+│   ├── stats.js                # 통계 차트
+│   ├── notes.js                # 묵상 노트·구절 기록
+│   ├── cards.js                # 공유 카드
+│   ├── calendar.js             # ICS 말씀 알림
+│   ├── missa.js                # 매일미사
+│   ├── backup.js               # 백업·복원
+│   ├── badges.js               # 순례의 증표
+│   ├── cloud-account.js        # 선택적 Supabase 계정·동기화
+│   ├── storage.js              # localStorage 안전 래퍼·테마
+│   ├── data.js                 # 성경 책 목록·연대기 데이터
+│   └── extract-verses.js       # 절 추출 공통 로직(브라우저·Node 공용)
+├── test/                       # Node 단위 테스트·Playwright E2E
+├── docs/
+│   ├── README.md               # 문서 인덱스
+│   ├── LOGOS_GUIDE_IMPLEMENTATION.md
+│   ├── LOGOS_GUIDE_FRONTEND_API_TESTS.md
+│   └── REFACTOR-PLANS.md
 ├── api/
-│   ├── bible.js            # Vercel Serverless — 성경 HTML 프록시
-│   ├── missa.js            # Vercel Serverless — 매일미사 목록/본문
-│   ├── _cache.js           # 메모리 캐시·요청 제한(경로로 노출되지 않음)
-│   ├── config.js           # Supabase 공개 설정(URL·anon key)
-│   └── account-delete.js   # 회원 탈퇴(서비스 롤 키 필요, 서버 전용)
-├── supabase-schema.sql     # Supabase 테이블·RLS 스키마
-├── scripts/check-cache.js  # 앱 파일 변경 시 CACHE_VERSION 인상 여부 점검
-├── playwright.config.js    # 브라우저(E2E) 테스트 설정
-├── .github/workflows/ci.yml# 단위·E2E 테스트 자동 실행
-├── server.js               # Node 실행 시 정적 앱과 API 제공
-├── Dockerfile              # Node 서버 기반 컨테이너 배포
+│   ├── bible.js                # 성경 HTML 프록시
+│   ├── missa.js                # 매일미사 목록·본문
+│   ├── _cache.js               # 메모리 캐시·요청 제한
+│   ├── config.js               # Supabase 공개 설정
+│   └── account-delete.js       # 회원 탈퇴(서버 전용)
+├── scripts/check-cache.js      # CACHE_VERSION 점검
+├── .github/workflows/ci.yml    # 단위·E2E 테스트
+├── .env.example                # Supabase 환경변수 예시
+├── .gitignore
+├── sw.js                       # 서비스 워커
+├── manifest.webmanifest        # PWA 설치 정보
+├── icons/                      # 앱 아이콘
+├── supabase-schema.sql         # Supabase 테이블·RLS
+├── playwright.config.js
+├── eslint.config.js
+├── eslint.globals.json
+├── svgo.config.js
+├── server.js
+├── Dockerfile
 ├── package.json
 ├── vercel.json
 ├── README.md
-├── docs/LOGOS_GUIDE_IMPLEMENTATION.md # 가이드 구현 명세
-├── docs/LOGOS_GUIDE_FRONTEND_API_TESTS.md # 컴포넌트/API/테스트 설계
-├── TODO.md
-└── .gitignore
+├── README-ACCOUNT-SETUP.md
+└── TODO.md
 ```
 
 > `bible.js`, `missa.js`는 반드시 `api/` 폴더 안에 있어야 `/api/bible`, `/api/missa`로 동작합니다.
@@ -94,17 +122,17 @@ logos/
 | `js/cloud-account.js` | Supabase 계정(선택) |
 | `js/app.js` | 화면 전환·초기화·이벤트 위임 |
 
-로드 순서는 `index.html`의 `<script defer>` 순서를 따릅니다.
+로드 순서는 `index.html`의 `<script defer>` 순서를 따릅니다. Chart.js는 `js/vendor/chart.umd.min.js`에 로컬 포함됩니다.
 
-사용방법은 기존 `data-v` 화면 전환과 `data-action` 위임을 재사용합니다. 이 기능은 자체 서버 API를 추가하지 않고 기존 화면에 연결하며, 온보딩 확인 상태는 `logos.guide.welcomeDismissed.v1` 키로 브라우저 저장소에 남깁니다. 자세한 범위·컴포넌트·테스트 조건은 `docs/LOGOS_GUIDE_IMPLEMENTATION.md`와 `docs/LOGOS_GUIDE_FRONTEND_API_TESTS.md`를 참고하세요.
+문서 인덱스는 `docs/README.md`에 있습니다. 사용방법은 기존 `data-v` 화면 전환과 `data-action` 위임을 재사용합니다. 이 기능은 자체 서버 API를 추가하지 않고 기존 화면에 연결하며, 온보딩 확인 상태는 `logos.guide.welcomeDismissed.v1` 키로 브라우저 저장소에 남깁니다. 자세한 범위·컴포넌트·테스트 조건은 `docs/LOGOS_GUIDE_IMPLEMENTATION.md`와 `docs/LOGOS_GUIDE_FRONTEND_API_TESTS.md`를 참고하세요.
 
 ## GitHub에 올리기
 
 ```bash
-cd logos
+cd logos-main
 git init
 git add .
-git commit -m "로고스: 백업 안전장치, API 타임아웃/캐시, 문서 정리"
+git commit -m "Logos: 백업 안전장치, API 타임아웃/캐시, 문서 정리"
 git branch -M main
 git remote add origin https://github.com/YOUR_USERNAME/logos.git
 git push -u origin main
@@ -174,7 +202,7 @@ Vercel CLI 환경을 사용하려면 `vercel dev` 또는 `npm run dev:vercel`을
 
 ## 말씀 알림 (캘린더)
 
-**통독 계획** 탭의 *말씀 알림* 카드에서 계획·알림 시각·미리 알림·범위를 고르고 *캘린더 파일 만들기*를 누릅니다. 모바일에서는 공유 시트가, 컴퓨터에서는 파일 다운로드가 열립니다. 파일을 열어 캘린더에 추가하면 매일 "로고스 · 창세기 1–3장" 같은 알림이 울립니다.
+**말씀의 길** 탭의 **말씀 알림** 카드에서 계획·알림 시각·미리 알림·범위를 고르고 **캘린더 파일 만들기**를 누릅니다. 모바일에서는 공유 시트가, 컴퓨터에서는 파일 다운로드가 열립니다. 파일을 열어 캘린더에 추가하면 매일 "Logos · 창세기 1–3장" 같은 알림이 울립니다.
 
 - 앱 자체의 푸시 알림이 아니라 기기 캘린더의 알림을 이용합니다(서버가 필요 없음).
 - 일정은 계획의 **원래 날짜 기준**입니다. 자동 재배분 방식으로 바꾼 계획도 알림은 원래 일정으로 만들어집니다.
@@ -194,7 +222,18 @@ Vercel CLI 환경을 사용하려면 `vercel dev` 또는 `npm run dev:vercel`을
 
 가져오기·복원 전에 **확인창**을 띄우고, 현재 기기 데이터를 `recoveryBackup_v1`으로 자동 보관합니다. 문제가 있으면 통독 기록 화면의 **이전 데이터 내려받기**로 복구용 JSON을 받을 수 있습니다. 백업 형태가 맞지 않으면 적용하지 않습니다.
 
-백업(v2)에 포함되는 항목: 읽은 절·장 기록, 묵상 노트(수정·검색용 정보 포함), **저장된 통독 계획 4개**(건너뛴 분량·재배분 설정 포함), 활성 계획, 계획별 마지막 읽은 위치, 읽기 설정(글꼴·크기·줄 간격), 각주 숨김. 이전 버전(v1) 백업 파일도 가져올 수 있으며, 이 경우 계획·읽기 설정은 현재 기기의 값을 그대로 둡니다.
+백업(v2)에 포함되는 항목은 다음과 같습니다.
+
+- 읽은 절·장 기록(`chapterRead`, `verseRead`, `verseTotal`)
+- 묵상 노트(수정·검색용 정보 포함)
+- 말씀의 길 최대 4개, 활성 계획, 계획별 마지막 읽은 위치
+- 계획별 장·절 진행 상태(`planReadingState`)와 누적 읽기 기록(`cumulativeReading`)
+- 완료 계획 아카이브(`completedPlans`)
+- 구절 보관함(`verseShelf`)
+- 배지 상태(`badgeAwards`, `badgeCompleteSnap`)
+- 읽기 설정(글꼴·크기·줄 간격), 각주 숨김
+
+이전 버전(v1) 백업 파일도 가져올 수 있습니다. v1에 없는 완료 계획 아카이브와 구절 보관함은 현재 기기의 값을 유지하며, 계획·읽기 설정도 현재 값을 그대로 둡니다.
 
 ## API
 
@@ -234,53 +273,48 @@ npm run check:cache   # 정적 자산 변경 시 CACHE_VERSION 무결성 검사
 - 본문은 공식 사이트에서 **장 단위로 가져와** 기기에 저장합니다. 73권 일괄 탑재는 하지 않습니다.
 - 운영 시 [한국천주교주교회의 성경](https://bible.cbck.or.kr/Knb) 및 [가톨릭인터넷 굿뉴스](https://maria.catholic.or.kr/) 이용 약관·승인 범위를 확인하세요.
 
+## 문서 안내
+
+- [`docs/README.md`](docs/README.md) — 문서 인덱스와 읽는 순서
+- [`README-ACCOUNT-SETUP.md`](README-ACCOUNT-SETUP.md) — Supabase 계정·관리자 설정
+- [`TODO.md`](TODO.md) — 남은 작업과 완료 이력
+- [`docs/LOGOS_GUIDE_IMPLEMENTATION.md`](docs/LOGOS_GUIDE_IMPLEMENTATION.md) — 사용방법 가이드 구현 명세
+- [`docs/LOGOS_GUIDE_FRONTEND_API_TESTS.md`](docs/LOGOS_GUIDE_FRONTEND_API_TESTS.md) — 가이드 컴포넌트·API·테스트 설계
+- [`docs/REFACTOR-PLANS.md`](docs/REFACTOR-PLANS.md) — plans.js 분리 완료 기록
+
 ## 라이선스
 
-앱 코드는 저장소 정책을 따릅니다. 성경 본문 저작권은 한국천주교주교회의에, 매일미사 콘텐츠 관련 권리는 해당 제공처에 있습니다.
-
-
-### 스크립트 구조
-상세 표는 위의 **클라이언트 JS 구성**을 참고하세요. Chart.js는 `js/vendor/chart.umd.min.js`에 로컬 포함됩니다.
-
-
-아이콘 최적화: `npx svgo -f icons -o icons --config svgo.config.js`
+이 저장소에는 별도의 `LICENSE` 파일이 없습니다. 코드 재배포·상업적 이용 전에는 저장소 소유자에게 이용 조건을 확인하세요. 성경 본문 저작권은 한국천주교주교회의에, 매일미사 콘텐츠 관련 권리는 해당 제공처에 있습니다.
 
 
 ## 선택적 계정 및 관리자 기능
 
 자세한 Supabase 설정은 `README-ACCOUNT-SETUP.md`를 참고하세요. Supabase 환경변수가 없으면 기존 게스트 기능이 그대로 동작합니다. 로그인한 사용자의 통독 진도와 묵상 기록은 개인 계정에 동기화되며, 관리자 화면에는 가입·접속·활동 집계만 표시하고 묵상 본문은 노출하지 않습니다.
 
-## 테스트와 배포 점검
+## 가이드 테스트 현황
 
-```bash
-npm test
-npm run lint
-npm run test:e2e
-npm run check:cache
-```
-
-가이드 통합 점검 결과(이 저장소의 `npm test`): Node 단위 테스트와 서버 스모크가 통과합니다. Playwright 스펙은 20개이며 **브라우저에서의 실행 결과는 아직 기록하지 않았습니다**. 로컬에서 `npx playwright install chromium` 후 `npm run test:e2e`를 실행하고, 결과가 확인되면 이 줄을 갱신하세요.
+가이드 통합 점검 결과입니다. 2026-12-01 기준 `npm test`의 Node 단위·서버 스모크 테스트가 모두 통과했고, `npm run lint`는 경고 0이었습니다. Playwright Chromium E2E는 20개 모두 통과했습니다(12.2초). E2E-12는 아직 스펙에 없으므로, 20개 통과는 12개 설계 시나리오 전체의 통과를 뜻하지 않습니다.
 
 명세(`docs/LOGOS_GUIDE_FRONTEND_API_TESTS.md` §6) E2E 시나리오와 구현 현황:
 
 | ID | 내용 | 현황 |
 |---|---|---|
-| E2E-01 | 최초 안내 → 로고스 시작하기 | 일부 — 표시·저장은 검사하고, 통독 계획 화면 이동은 단위 테스트(`onboarding.test.js`)가 검사 |
+| E2E-01 | 최초 안내 → Logos 시작하기 | 구현 — 표시·저장은 브라우저·단위 테스트, 화면 이동은 단위 테스트(`onboarding.test.js`)가 검사 |
 | E2E-02 | 다음에 보기 → 재방문 시 재노출 없음 | 구현 |
-| E2E-03 | 사용방법 전체 보기 / 메뉴 접근 | 일부 — 메뉴 접근은 구현, 전체 보기 동작은 단위 테스트가 검사 |
+| E2E-03 | 사용방법 전체 보기 / 메뉴 접근 | 구현 — 메뉴 접근은 브라우저, 전체 보기는 단위 테스트가 검사 |
 | E2E-04·05 | 8개 상세 표시와 기능 이동 | 구현 |
 | E2E-06 | 목록·이전·다음 이동과 제목 초점 | 구현 |
 | E2E-07 | 캡처 없음 대체 표시 | 구현 |
 | E2E-08 | 320px 가로 스크롤 없음(하단 메뉴 포함) | 구현 |
-| E2E-09 | 키보드(초점 이동·Tab 순환·ESC·초점 복귀) | 환영 안내 구현, 메뉴·목차 키보드 탐색은 미구현 |
+| E2E-09 | 키보드(초점 이동·Tab 순환·ESC·초점 복귀) | 환영 안내 구현, 메뉴·목차의 전체 키보드 탐색은 미구현 |
 | E2E-10 | 저장소 차단 | 구현 |
 | E2E-11 | 오프라인 | 구현(API 대기 없음 확인은 앱 내부 화면 전환 기준) |
 | E2E-12 | 기능 미지원(동기화 비활성) 안내 | 미구현 |
 
-- `npm run deploy`는 단위 테스트와 캐시 버전 점검을 통과해야 진행됩니다. 점검 기준은 `.shell-hash.json`에 기록되므로 함께 커밋하세요.
-- GitHub Actions(`.github/workflows/ci.yml`)가 push·PR마다 단위 테스트와 E2E를 실행합니다.
+- `npm run deploy`는 `predeploy`로 단위 테스트와 캐시 버전 점검을 먼저 실행합니다. 점검 기준은 `.shell-hash.json`에 기록됩니다. 이 파일은 로컬 기준선이므로 팀 규칙에 따라 커밋 여부를 정하세요.
+- GitHub Actions(`.github/workflows/ci.yml`)가 push·PR마다 `npm test`, `npm run lint`, `npm run test:e2e`를 실행합니다.
 
-## 보안 헤더와 요청 제한
+## 보안 헤더
 
 - `server.js`와 `vercel.json`에서 강제 `Content-Security-Policy` 및 `X-Frame-Options: DENY`를 적용합니다. `script-src`와 `style-src`에 `'unsafe-inline'`은 허용하지 않습니다. 커스텀 Supabase 도메인을 사용하는 경우 `connect-src` 허용 목록도 함께 갱신해야 합니다.
-- `/api/bible`은 장 본문을 24시간, `/api/missa`는 목록 5분·본문 1시간 메모리에 보관하고 IP당 분당 요청 수를 제한합니다(초과 시 429).
+- 요청 제한과 캐시 수명은 위의 [API](#api) 절을 참고하세요.

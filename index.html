@@ -2,10 +2,10 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#172b43"><title>로고스</title>
-<meta name="description" content="가톨릭 성경 통독·매일미사·말씀의 길 노트. 한국천주교주교회의 성경과 함께하는 로고스.">
-<meta property="og:title" content="로고스 — 가톨릭 성경 통독">
-<meta property="og:description" content="통독 계획, 순례의 증표, 매일미사, 말씀의 길 노트">
+<meta name="theme-color" content="#172b43"><title>Logos</title>
+<meta name="description" content="가톨릭 성경 통독·매일미사·말씀의 길 노트. 한국천주교주교회의 성경과 함께하는 Logos.">
+<meta property="og:title" content="Logos — 가톨릭 성경 통독">
+<meta property="og:description" content="말씀의 길, 순례의 증표, 매일미사, 말씀의 길 노트">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#172b43">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="로고스">
+<meta name="apple-mobile-web-app-title" content="Logos">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="/css/app.css">
 <script src="/js/vendor/chart.umd.min.js" defer></script>
@@ -22,7 +22,7 @@
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
 <div class="app"><aside>
 <div class="aside-top">
-  <div class="brand">로고스<small>가톨릭 성경 통독</small></div>
+  <div class="brand">Logos<small>가톨릭 성경 통독</small></div>
   <div class="account-entry">
     <button type="button" id="accountButton" class="alt account-button" data-action="openAccount" aria-label="기록 동기화 및 로그인">
       <span id="accountButtonLabel">기록 동기화 · 로그인</span>
@@ -68,7 +68,7 @@
 <!-- ① 오늘 할 일 (Primary CTA) -->
 <div class="card home-cta-primary" id="homeTodayCta"></div>
 
-<!-- ② 통독 계획 만들기 -->
+<!-- ② 말씀의 길 만들기 -->
 <div class="card home-plan-create" id="homePlanShortcut">
   <div class="row row-between" >
     <div>
@@ -79,7 +79,7 @@
   </div>
 </div>
 
-<p class="muted small m-16-0-8" id="homeHint">진행 중인 말씀의 길 계획 · 최대 4개</p>
+<p class="muted small m-16-0-8" id="homeHint">진행 중인 말씀의 길 · 최대 4개</p>
 
 <!-- ③ 진행 중 계획 카드 -->
 <div id="homePlanList" class="home-plan-list"></div>
@@ -98,12 +98,12 @@
   </div>
   <div class="read-header-actions">
     <button type="button" class="alt" id="btnBackHome" data-action="exitReading" data-arg="home">말씀의 길</button>
-    <button type="button" class="alt" id="btnBackPlan" data-action="exitReading" data-arg="plan">말씀의 길 계획</button>
+    <button type="button" class="alt" id="btnBackPlan" data-action="exitReading" data-arg="plan">말씀의 길</button>
   </div>
 </div>
 
 <div class="card" id="readPlanBar">
-  <div id="readPlanMeta" class="read-plan-meta muted">말씀의 길 계획을 선택하면 진도 미리보기가 표시됩니다.</div>
+  <div id="readPlanMeta" class="read-plan-meta muted">말씀의 길을 선택하면 진도 미리보기가 표시됩니다.</div>
   <div id="readPlanPreview" class="mt-12"></div>
 </div>
 
@@ -159,10 +159,10 @@
   <button type="button" id="btnMarkChDock" data-action="markChapter">완료</button>
   <button type="button" class="alt" data-action="moveChapter" data-arg="1">다음</button>
 </div>
-<div class="card"><div class="row row-between-center" ><h3 id="chapterHeading" class="m-0">성경 본문</h3></div><div id="selectHint" class="notice hidden m-10-0" >본문의 구절을 눌러 선택한 뒤 전체 선택, 복사, 공유 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><button type="button" class="alt" data-action="selectAllVerses">전체</button><button type="button" data-action="doCopyVerses">복사</button><button type="button" class="alt" data-action="openSelectedVerseCard">카드</button><button type="button" class="alt" data-action="openSelectedVerseNote">구절 묵상</button><button type="button" class="alt" data-action="clearSelectMode">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
+<div class="card"><div class="row row-between-center" ><h3 id="chapterHeading" class="m-0">성경 본문</h3></div><div id="selectHint" class="notice hidden m-10-0" >본문의 구절을 눌러 선택한 뒤 전체 선택, 복사, 공유 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><label class="copy-nums small"><input type="checkbox" id="copyNums" checked> 절 번호</label><button type="button" class="alt" data-action="selectAllVerses">전체</button><button type="button" data-action="doCopyVerses">복사</button><button type="button" class="alt" data-action="openSelectedVerseCard">카드</button><button type="button" class="alt" data-action="openSelectedVerseNote">구절 묵상</button><button type="button" class="alt" data-action="clearSelectMode">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
 <div id="bibleText" class="bible-text bible-verses"><p class="muted">성경의 책과 장을 선택하면 본문이 표시됩니다.</p></div><p class="small">절을 누르면 읽음 표시가 저장됩니다. 다시 누르면 표시가 해제됩니다. 본문은 장별로 이 기기의 브라우저에 보관됩니다.</p></div>
 <p class="small">성경 본문 출처: <a href="https://bible.cbck.or.kr/Knb" target="_blank" rel="noopener">한국천주교주교회의 성경</a>. 앱 내 본문 저장 및 이용은 승인된 사용 범위에 따라 운영합니다.</p></section>
-<section id="plan" class="hidden"><div class="eyebrow">READING PLAN</div><div class="h1">나만의 통독 계획</div>
+<section id="plan" class="hidden"><div class="eyebrow">READING PLAN</div><div class="h1">나만의 말씀의 길</div>
 
 <div class="card">
 <p class="muted">① 통독 이름 설정 → ② 통독 범위 → ③ 통독 시작일 → ④ 통독 기간 설정 순서로 진행한 뒤 계획을 저장합니다. 계획은 최대 4개까지 저장할 수 있습니다.</p>
@@ -250,7 +250,7 @@
 </div>
 
 <div class="card mt-16" >
-<h3>저장된 말씀의 길 계획 <span class="small muted" id="planCountLabel">(0/4)</span></h3>
+<h3>저장된 말씀의 길 <span class="small muted" id="planCountLabel">(0/4)</span></h3>
 <div id="savedPlansList"></div>
 <h3 class="mt-18">완료한 통독 기록</h3><div id="completedPlansList"></div>
 </div>
@@ -368,7 +368,7 @@
 
 <div class="card stats-section">
   <div class="row row-between-base">
-    <h3 class="m-0">1. 진행 중인 말씀의 길 계획</h3>
+    <h3 class="m-0">1. 진행 중인 말씀의 길</h3>
     <span class="small muted">계획마다 독립된 진도</span>
   </div>
   <div id="planItemProgress" class="stats-plan-list mt-12" ></div>
@@ -675,9 +675,9 @@
   <div class="modal-box max-w-420">
     <p class="eyebrow"></p>
     <h2 id="onboardTitle" class="m-6-0-10-navy">말씀의 길을 시작해 보세요.</h2>
-    <p class="small muted">말씀의 길 계획을 세우고, 오늘의 성경을 읽고, 마음에 남은 말씀을 묵상해 보세요.</p>
+    <p class="small muted">말씀의 길을 시작하고, 오늘의 성경을 읽고, 마음에 남은 말씀을 묵상해 보세요.</p>
     <ol class="welcome-guide-steps">
-      <li><b>말씀의 길 계획을 세웁니다.</b><span>읽을 성경과 기간을 선택하세요.</span></li>
+      <li><b>말씀의 길을 시작합니다.</b><span>읽을 성경과 기간을 선택하세요.</span></li>
       <li><b>오늘의 성경을 읽습니다.</b><span>읽은 범위를 표시하고 진행 상황을 기록하세요.</span></li>
       <li><b>말씀을 묵상합니다.</b><span>마음에 남는 말씀과 묵상을 기록하세요.</span></li>
     </ol>
@@ -706,7 +706,7 @@
     <div class="badge-seal" id="badgeModalSeal" aria-hidden="true">
       <span id="badgeModalIcon">✦</span>
     </div>
-    <p class="eyebrow m-10-0-center">로고스 · 순례의 증표</p>
+    <p class="eyebrow m-10-0-center">Logos · 순례의 증표</p>
     <h2 id="badgeModalTitle" class="m-6-0-8-center-navy"></h2>
     <p id="badgeModalSentence" class="badge-sentence"></p>
     <p class="small muted" id="badgeModalMeta" class="text-center-mt-10"></p>

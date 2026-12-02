@@ -52,7 +52,7 @@ const BADGE_DEFS=[
     sentence:'사랑은 기다리며 사랑을 베풀고, 시기하지 않으며 자랑하지 않습니다', ref:'1코린 13,4', range:[51,71]},
   {id:'revelation', name:'묵시록', icon:'⭐', accent:'#5B2C6F',
     sentence:'보라, 내가 모든 것을 새롭게 만든다', ref:'묵시 21,5', range:[72,72]},
-  {id:'plans', name:'통독 계획 완료', icon:'🏔', accent:'#8B6914',
+  {id:'plans', name:'말씀의 길 완료', icon:'🏔', accent:'#8B6914',
     sentence:'주님께서 나에게 하신 말씀은 기쁨이 되고 내 마음 즐거움이 되었습니다', ref:'예레 15,16', planComplete:true}
 ];
 
@@ -320,7 +320,7 @@ function closeBadgeModal(){ const m=$('badgeModal'); if(m) m.classList.add('hidd
 function buildBadgeShareText(def, count){
   const pil=pilgrimageLabel(count);
   const nl=String.fromCharCode(10);
-  let t='로고스 · 순례의 증표'+nl+def.name+(pil?' ('+pil+')':'');
+  let t='Logos · 순례의 증표'+nl+def.name+(pil?' ('+pil+')':'');
   t+=nl+'「'+def.sentence+'」';
   if(def.ref) t+=nl+'— '+def.ref;
   t+=nl+nl+'#말씀의길 #성경통독';
@@ -388,7 +388,7 @@ function renderBadgeShareCanvas(def, count){
   ctx.fillStyle=navy;
   ctx.textAlign='center';
   ctx.font='600 26px Georgia, "Noto Serif KR", serif';
-  ctx.fillText('로고스', W/2, 130);
+  ctx.fillText('Logos', W/2, 130);
   ctx.fillStyle='rgba(23,43,67,0.55)';
   ctx.font='500 22px "Noto Sans KR", sans-serif';
   ctx.fillText('순례의 증표', W/2, 168);
@@ -542,7 +542,7 @@ async function shareBadge(){
     }catch(e){ if(e&&e.name==='AbortError') return; }
     try{
       if(typeof saveBlobFile==='function'){
-        const r=await saveBlobFile(blob,'logos-badge-'+(def.id||'share')+'.png','로고스 증표');
+        const r=await saveBlobFile(blob,'logos-badge-'+(def.id||'share')+'.png','Logos 증표');
         if(r==='downloaded'||r==='shared'){
           try{ await navigator.clipboard.writeText(text); }catch(_){}
           if(typeof toast==='function') toast('증표 카드 이미지를 저장했습니다');

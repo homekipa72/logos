@@ -142,7 +142,7 @@ async function importData(ev){
     try{
       let data;
       try{ data=JSON.parse(reader.result); }catch(e){ throw new Error('JSON 형식이 아닙니다.'); }
-      if(!isValidBackup(data)) throw new Error('로고스 백업 파일이 아니거나 내용이 비어 있습니다.');
+      if(!isValidBackup(data)) throw new Error('Logos 백업 파일이 아니거나 내용이 비어 있습니다.');
       const planCount=Array.isArray(data.savedPlans)?data.savedPlans.length:0;
       const noteCount=Array.isArray(data.notes)?data.notes.length:0;
       const exported=data.exportedAt?('\n내보낸 시각: '+String(data.exportedAt).slice(0,19).replace('T',' ')):'';
@@ -189,11 +189,12 @@ async function applyBackup(data,opts){
   if(data.customBooks) customBookSet=data.customBooks;
   if(data.hideNotes!=null) store.hideNotes=data.hideNotes;
   if(typeof data.lastBackupAt==='string'&&data.lastBackupAt)store.lastBackupAt=data.lastBackupAt;
-  // v2 백업: 저장된 통독 계획 · 활성 계획 · 계획별 마지막 읽은 위치 · 읽기 설정
+  // v2 백업: 저장된 말씀의 길 · 활성 계획 · 계획별 마지막 읽은 위치 · 읽기 설정
   // (v1 백업에는 없으므로, 없을 때는 현재 기기의 값을 그대로 둡니다)
   if(Array.isArray(data.savedPlans)){ savedPlans=data.savedPlans.slice(0,4); persistPlans(); }
-  completedPlans=Array.isArray(data.completedPlans)?data.completedPlans:[];persistCompletedPlans();
-  verseShelf=Array.isArray(data.verseShelf)?data.verseShelf:[];persistVerseShelf();
+  // v1 백업에는 없는 키이므로, 없을 때는 현재 기기의 완료 이력·보관함을 지우지 않습니다.
+  if(Array.isArray(data.completedPlans)){ completedPlans=data.completedPlans; persistCompletedPlans(); }
+  if(Array.isArray(data.verseShelf)){ verseShelf=data.verseShelf; persistVerseShelf(); }
   if(data.activePlanId!=null) setActivePlan(data.activePlanId);
   if(data.lastReadByPlan&&typeof data.lastReadByPlan==='object'){ lastReadByPlan=data.lastReadByPlan; persistLastRead(); }
   if(data.cumulativeReading&&typeof data.cumulativeReading==='object'){cumulativeReading=data.cumulativeReading;persistCumulativeReading()}

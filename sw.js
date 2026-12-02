@@ -1,10 +1,10 @@
-/* 로고스 서비스 워커
+/* Logos 서비스 워커
  * - 앱 화면(index, manifest, 아이콘, Chart.js)을 캐시해 오프라인에서도 앱이 열리도록 합니다.
  * - 성경 본문(/api/bible)은 앱이 IndexedDB에 직접 저장하므로 여기서는 건드리지 않습니다.
  * - 매일미사(/api/missa)는 원문에서 실시간 조회하며 저장하지 않습니다.
  * - 앱 파일을 바꿀 때는 CACHE_VERSION 숫자를 올리면 이전 캐시가 정리됩니다.
  */
-const CACHE_VERSION = 'v70-logos2';
+const CACHE_VERSION = 'v73-logos2';
 const CACHE_NAME = 'logos-shell-' + CACHE_VERSION;
 const CHART_URL = '/js/vendor/chart.umd.min.js';
 const SHELL = [

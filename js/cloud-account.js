@@ -83,7 +83,7 @@
       '<div class="row flex-align-gap-6">' +
       '<input id="accountNicknameInput" type="text" maxlength="30" autocomplete="nickname" placeholder="사용할 닉네임 (최대 30자)" class="min-w-0">' +
       '<button id="accountNicknameSave" type="button" class="alt">저장</button></div>' +
-      '<p class="small muted m-6-0-0">로고스 계정에 표시되는 닉네임입니다.</p>';
+      '<p class="small muted m-6-0-0">Logos 계정에 표시되는 닉네임입니다.</p>';
 
     const notice = signedIn.querySelector('.notice');
     if (notice && notice.parentNode) {
@@ -564,7 +564,7 @@
       updateAccountUI();
       return true;
     } catch (error) {
-      console.error('로고스 동기화 오류:', error);
+      console.error('Logos 동기화 오류:', error);
       await recordClientError('sync', error);
       syncMessage = '동기화에 실패했습니다. 이 기기의 기록은 그대로 보존됩니다.';
       scheduleSyncRetry();

@@ -114,7 +114,7 @@ for (const topic of topics) {
 }
 
 // ---------- 홈 마크업 접근성 ----------
-assert.match(host.innerHTML, /로고스 사용 안내/);
+assert.match(host.innerHTML, /Logos 사용 안내/);
 assert.equal((host.innerHTML.match(/class="guide-topic-card"/g) || []).length, 8);
 
 assert.match(host.innerHTML, /id="guideTopics"/, 'topic list landmark id');
@@ -138,7 +138,7 @@ for (const btn of cardButtons) {
 // ---------- 상세 마크업 접근성 ----------
 window.openGuideTopic('reading-plan');
 assert.equal(views.at(-1), 'guide');
-assert.match(host.innerHTML, /통독 계획/);
+assert.match(host.innerHTML, /말씀의 길/);
 assert.match(host.innerHTML, /class="guide-heading"[^>]*tabindex="-1"/, 'detail heading focusable');
 assert.match(host.innerHTML, /<article\b/, 'detail wrapped in article');
 assert.match(host.innerHTML, /<h2 class="guide-heading"/, 'detail has h2 title');
@@ -212,7 +212,7 @@ window.openGuideDestination('unknown');
 assert.match(window.lastToast, /연결할 화면/);
 
 window.openGuideTopic('invalid-id');
-assert.match(host.innerHTML, /로고스 사용 안내|기능별 사용방법|통독/, 'invalid topic keeps current content');
+assert.match(host.innerHTML, /Logos 사용 안내|기능별 사용방법|통독/, 'invalid topic keeps current content');
 
 // ---------- XSS: escapeHtml ----------
 // 토픽 타이틀에 스크립트가 들어가도 이스케이프되는지 확인하기 위해

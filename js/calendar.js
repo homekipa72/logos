@@ -79,7 +79,7 @@ function icsLocal(dateStr,h,m){
 }
 function buildPlanIcs(p,entries,hh,mm,alarmMin){
   const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Logos//Bible Reading//KO','CALSCALE:GREGORIAN','METHOD:PUBLISH',
-           'X-WR-CALNAME:'+icsEsc('로고스 · '+p.name)];
+           'X-WR-CALNAME:'+icsEsc('Logos · '+p.name)];
   const stamp=icsStamp(new Date());
   const origin=/^https?:/.test(location.protocol)?location.origin+'/':'';
   for(const e of entries){
@@ -90,7 +90,7 @@ function buildPlanIcs(p,entries,hh,mm,alarmMin){
       'DTSTAMP:'+stamp,
       'DTSTART:'+icsLocal(e.date,hh,mm),
       'DTEND:'+icsLocal(e.date,eh,em),
-      'SUMMARY:'+icsEsc('로고스 · '+label),
+      'SUMMARY:'+icsEsc('Logos · '+label),
       'DESCRIPTION:'+icsEsc(p.name+' '+e.day+'/'+p.days+'일차\n말씀의 길: '+label+(origin?'\n'+origin:'')));
     if(origin) L.push('URL:'+origin);
     L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('말씀의 길: '+label),'TRIGGER:-PT'+alarmMin+'M','END:VALARM','END:VEVENT');
@@ -111,7 +111,7 @@ function renderIcsOptions(){
 }
 async function exportPlanIcs(){
   const p=savedPlans.find(x=>x.id===$('icsPlan').value);
-  if(!p){ toast('통독 계획을 먼저 저장해 주세요.'); return; }
+  if(!p){ toast('말씀의 길을 먼저 저장해 주세요.'); return; }
   const t=($('icsTime').value||'07:00').split(':').map(Number);
   const alarm=+$('icsAlarm').value, range=$('icsRange').value;
   store.icsTime=$('icsTime').value||'07:00'; store.icsAlarm=String(alarm); store.icsRange=range;
@@ -121,7 +121,7 @@ async function exportPlanIcs(){
   if(!entries.length){ toast('내보낼 일정이 없습니다. 계획 기간이 이미 끝났는지 확인해 주세요.'); return; }
   const ics=buildPlanIcs(p,entries,t[0]||0,t[1]||0,alarm);
   const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});
-  const r=await saveBlobFile(blob,'logos-'+p.name.replace(/[^\w가-힣]+/g,'_')+'.ics','로고스 알림');
+  const r=await saveBlobFile(blob,'logos-'+p.name.replace(/[^\w가-힣]+/g,'_')+'.ics','Logos 알림');
   if(r!=='cancel') toast(entries.length+'일 분량의 알림 일정을 만들었습니다.');
 }
 

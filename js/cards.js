@@ -89,7 +89,7 @@ function drawCardBase(ctx,th,footerNote){
   drawCross(ctx,CARD_W/2,150,92,th,th.accent);
   ctx.textBaseline='alphabetic'; ctx.textAlign='center';
   ctx.fillStyle=th.accent; ctx.font='600 40px '+CARD_FONT;
-  ctx.fillText('로고스',CARD_W/2,CARD_H-110);
+  ctx.fillText('Logos',CARD_W/2,CARD_H-110);
   if(footerNote){ ctx.fillStyle=th.sub; ctx.font='400 26px '+CARD_FONT; ctx.fillText(footerNote,CARD_W/2,CARD_H-66); }
 }
 function drawCard(){
@@ -182,7 +182,7 @@ function saveCard(){
   const cv=$('cardCanvas');
   cv.toBlob(async blob=>{
     if(!blob){ toast('이미지를 만들지 못했습니다.'); return; }
-    const r=await saveBlobFile(blob,'logos-card-'+ymdLocal(new Date())+'.png','로고스');
+    const r=await saveBlobFile(blob,'logos-card-'+ymdLocal(new Date())+'.png','Logos');
     if(r==='downloaded') toast('이미지를 저장했습니다.');
   },'image/png');
 }

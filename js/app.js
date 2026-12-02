@@ -434,7 +434,7 @@ function renderTodayList(){
   const el=$('todayList');
   if(!el) return;
   if(!savedPlans.length){
-    el.innerHTML='<p class="muted small">저장된 통독 계획이 없습니다. 아래에서 「계획 작성·편집」으로 이름·범위·시작일·기간을 설정한 뒤 저장해 주세요.</p>';
+    el.innerHTML='<p class="muted small">저장된 말씀의 길이 없습니다. 아래에서 「계획 작성·편집」으로 이름·범위·시작일·기간을 설정한 뒤 저장해 주세요.</p>';
     return;
   }
   let html='';
@@ -464,7 +464,7 @@ function dashboard(){
   try{ renderHomeTodayCta(); }catch(e){}
   const picker=$('homeActivePlan');if(picker){picker.innerHTML=savedPlans.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+'</option>').join('');picker.value=(getActivePlan()?.id||'');picker.disabled=!savedPlans.length}
   const resume=$('homeResumeRead');if(resume)resume.disabled=!getActivePlan()||!lastReadByPlan[getActivePlan().id];
-  const mass=$('homeMassSummary');if(mass){mass.innerHTML='<div class="row row-between-gap10"><div><b>오늘의 매일미사</b><p class="small muted m-4-0-0">온라인에서 매일미사 본문을 확인합니다. 성경 통독 계획과 별도로 제공됩니다.</p></div><button type="button" class="alt" data-action="view" data-arg="missa">매일미사 열기</button></div><p class="small muted" id="homeMassStatus">'+(missaLoaded?'매일미사 정보를 불러왔습니다.':'열기를 누르면 온라인에서 불러옵니다.')+'</p>'}
+  const mass=$('homeMassSummary');if(mass){mass.innerHTML='<div class="row row-between-gap10"><div><b>오늘의 매일미사</b><p class="small muted m-4-0-0">온라인에서 매일미사 본문을 확인합니다. 말씀의 길과 별도로 제공됩니다.</p></div><button type="button" class="alt" data-action="view" data-arg="missa">매일미사 열기</button></div><p class="small muted" id="homeMassStatus">'+(missaLoaded?'매일미사 정보를 불러왔습니다.':'열기를 누르면 온라인에서 불러옵니다.')+'</p>'}
   renderHomePlans();
   // 와이어: 계획 0개면 ②·목록 안내는 숨기고 Primary CTA만
   const has=!!(savedPlans&&savedPlans.length);
@@ -484,7 +484,7 @@ function renderReadPlanPreview(){
   if(!box) return;
   const p=getActivePlan();
   if(!p){
-    if(meta) meta.textContent='통독 계획이 없습니다. 말씀의 길에서 「통독 계획 만들기」로 저장해 주세요.';
+    if(meta) meta.textContent='말씀의 길이 없습니다. 말씀의 길에서 「말씀의 길 만들기」로 저장해 주세요.';
     box.innerHTML='';
     return;
   }
@@ -699,7 +699,7 @@ window.logosRehydrateFromStorage = function(){
     const b = btn();
     if(isStandalone()){
       if(b){ b.disabled = true; b.textContent = '이미 설치됨'; }
-      setStatus('로고스가 홈 화면/앱으로 실행 중입니다.');
+      setStatus('Logos가 홈 화면/앱으로 실행 중입니다.');
       return;
     }
     if(deferredPrompt){

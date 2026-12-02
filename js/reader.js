@@ -65,7 +65,7 @@ function refreshReadBookSelect(keepSelection){
     const p=getActiveReadPlan();
     hint.textContent=p
       ?('「'+p.name+'」 계획 범위의 책·장만 선택할 수 있습니다.')
-      :'통독 계획에서 성경 읽기를 시작하면 해당 계획 범위만 표시됩니다.';
+      :'말씀의 길에서 성경 읽기를 시작하면 해당 계획 범위만 표시됩니다.';
   }
 }
 function refreshReadChapterSelect(preferCh){

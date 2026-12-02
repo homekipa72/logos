@@ -1,16 +1,16 @@
-/* plans-ui.js — 통독 계획 UI (render·폼·버튼). 도메인: plans-domain, 저장: plans-storage */
+/* plans-ui.js — 말씀의 길 UI (render·폼·버튼). 도메인: plans-domain, 저장: plans-storage */
 'use strict';
 async function deleteCompletedPlan(id){if(!(await appConfirm('완료 기록을 영구 삭제할까요?','완료 기록 삭제')))return;completedPlans=completedPlans.filter(x=>x.id!==id);persistCompletedPlans();renderCompletedPlans()}
-function renderCompletedPlans(){const el=$('completedPlansList');if(!el)return;el.innerHTML=completedPlans.length?completedPlans.slice().reverse().map(p=>{const pr=planProgress({...p,id:p.id});return '<article class="card"><b>'+safe(p.name)+'</b><div class="small muted">완료 '+new Date(p.completedAt).toLocaleDateString('ko-KR')+' · '+(p.start||'')+' · '+pr.done+'/'+pr.total+' ('+pr.pct+'%)</div><div class="row"><button class="alt" data-action="deleteCompletedPlan" data-plan-id="'+safe(p.id)+'">기록 삭제</button></div></article>'}).join(''):'<p class="small muted">완료한 통독 계획이 여기에 보관됩니다.</p>'}
+function renderCompletedPlans(){const el=$('completedPlansList');if(!el)return;el.innerHTML=completedPlans.length?completedPlans.slice().reverse().map(p=>{const pr=planProgress({...p,id:p.id});return '<article class="card"><b>'+safe(p.name)+'</b><div class="small muted">완료 '+new Date(p.completedAt).toLocaleDateString('ko-KR')+' · '+(p.start||'')+' · '+pr.done+'/'+pr.total+' ('+pr.pct+'%)</div><div class="row"><button class="alt" data-action="deleteCompletedPlan" data-plan-id="'+safe(p.id)+'">기록 삭제</button></div></article>'}).join(''):'<p class="small muted">완료한 말씀의 길이 여기에 보관됩니다.</p>'}
 function renderHomePlans(){
   const el=$('homePlanList');
   if(!el) return;
   if(!savedPlans.length){
     el.innerHTML=
       '<div class="card home-plan-empty">'+
-        '<p class="muted m-0-0-6">진행 중인 통독 계획이 없습니다.</p>'+
-        '<p class="small muted m-0-0-12">통독 계획 만들기로 범위·기간을 정해 보세요. (최대 4개)</p>'+
-        '<button type="button" data-action="view" data-arg="plan">통독 계획 만들기</button>'+
+        '<p class="muted m-0-0-6">진행 중인 말씀의 길이 없습니다.</p>'+
+        '<p class="small muted m-0-0-12">말씀의 길 만들기로 범위·기간을 정해 보세요. (최대 4개)</p>'+
+        '<button type="button" data-action="view" data-arg="plan">말씀의 길 만들기</button>'+
       '</div>';
     return;
   }
@@ -52,7 +52,7 @@ function renderHomeTodayCta(){
           '<div class="home-cta-label">오늘 시작할 통독</div>'+
           '<p class="small muted mt-6">아직 저장된 계획이 없습니다. 범위와 기간을 정해 통독을 시작해 보세요.</p>'+
         '</div>'+
-        '<div class="row row gap-8 flex-wrap"><button type="button" class="alt" data-action="view" data-arg="notes">오늘의 묵상 작성</button><button type="button" class="home-cta-btn" data-action="view" data-arg="plan" aria-label="통독 계획 만들기">통독 계획 만들기</button></div>'+
+        '<div class="row row gap-8 flex-wrap"><button type="button" class="alt" data-action="view" data-arg="notes">오늘의 묵상 작성</button><button type="button" class="home-cta-btn" data-action="view" data-arg="plan" aria-label="말씀의 길 만들기">말씀의 길 만들기</button></div>'+
       '</div>';
     return;
   }
@@ -130,7 +130,7 @@ function openPlanReading(planId, mode){
 }
 function openTodayPortion(){
   const p=getActivePlan();
-  if(!p){ appAlert('진행 중인 통독 계획이 없습니다.'); return; }
+  if(!p){ appAlert('진행 중인 말씀의 길이 없습니다.'); return; }
   openPlanReading(p.id,'today');
 }
 function completePlanToday(planId){
@@ -449,7 +449,7 @@ function savePlan(){
   }
   const existing=editingPlanId?savedPlans.find(x=>x.id===editingPlanId):null;
   if(!existing&&savedPlans.length>=4){
-    appAlert('통독 계획은 최대 4개까지 저장할 수 있습니다. 기존 계획을 삭제한 뒤 다시 저장해 주세요.');
+    appAlert('말씀의 길은 최대 4개까지 저장할 수 있습니다. 기존 계획을 삭제한 뒤 다시 저장해 주세요.');
     renderSavedPlans();return;
   }
   const enteredName=$('planName')?$('planName').value.trim():'';
@@ -482,7 +482,7 @@ function savePlan(){
 }
 function completeToday(){
   const p=getActivePlan()||savedPlans[0];
-  if(!p){ appAlert('저장된 통독 계획이 없습니다.'); return; }
+  if(!p){ appAlert('저장된 말씀의 길이 없습니다.'); return; }
   completePlanToday(p.id);
 }
 function renderPlanItemProgress(){
@@ -494,7 +494,7 @@ function renderPlanItemProgress(){
   if(!savedPlans.length){
     box.innerHTML=
       '<div class="stats-empty">'+
-        '<p class="muted m-0-0-8">저장된 통독 계획이 없습니다.</p>'+
+        '<p class="muted m-0-0-8">저장된 말씀의 길이 없습니다.</p>'+
         '<p class="small muted m-0-0-12">말씀의 길에서 계획을 만들면 여기에 계획별 진도가 표시됩니다.</p>'+
         '<button type="button" data-action="view" data-arg="home">말씀의 길으로</button>'+
       '</div>';
@@ -565,7 +565,7 @@ function renderPlanItemProgress(){
 }
 function renderWeeklySummary(){
   const el=$('weeklySummary');if(!el)return;
-  if(!savedPlans.length){el.textContent='저장된 통독 계획이 없습니다.';return;}
+  if(!savedPlans.length){el.textContent='저장된 말씀의 길이 없습니다.';return;}
   const selected=store.weeklyPlanId||activePlanId||savedPlans[0].id;
   const p=savedPlans.find(x=>x.id===selected)||savedPlans[0];store.weeklyPlanId=p.id;
   const map=new Map(planSchedule(p).map(row=>[row.date,row.items]));
