@@ -109,6 +109,7 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
     closeVerseNote: function(){ closeVerseNote(); },
     saveVerseNote: function(){ saveVerseNote(); },
     closeBadgeModal: function(){ closeBadgeModal(); },
+    openBadgeDetail: function(el){ openBadgeDetail(el.dataset.arg || el.dataset.badge || ''); },
     shareBadge: function(){ shareBadge(); },
     openAccount: function(){ if(window.cloudAccount) cloudAccount.openAccount(); },
     closeAccount: function(){ if(window.cloudAccount) cloudAccount.closeAccount(); },

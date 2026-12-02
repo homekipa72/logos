@@ -590,7 +590,7 @@ function renderBadges(){ ensureBadgeState();
       ? (complete?pilgrimageLabel(award.count)+' · 유지':'이전 완주 · 다시 걷는 중')
       : (isNear?'곧 받을 수 있습니다':'아직 걸어보지 않은 길');
     const cls='badge-card '+(has?'unlocked':'locked')+(isNear?' near':'')+(def.bookIndex!=null?' badge-book':'');
-    return '<button type="button" class="'+cls+'" data-badge="'+def.id+'" onclick="openBadgeDetail(\''+def.id+'\')" data-border-color="'+(has&&def.accent?def.accent+'88':'')+'">'+
+    return '<button type="button" class="'+cls+'" data-badge="'+def.id+'" data-action="openBadgeDetail" data-arg="'+def.id+'" data-border-color="'+(has&&def.accent?def.accent+'88':'')+'">'+
       (has?'<span class="badge-count">'+countLabel+'</span>':'')+
       '<span class="badge-ico" aria-hidden="true">'+(has?badgeIconHtml(def,true):badgeIconHtml(def,false))+'</span>'+
       '<span class="badge-name">'+safe(def.name)+'</span>'+
