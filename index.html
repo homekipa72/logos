@@ -72,14 +72,14 @@
 <div class="card home-plan-create" id="homePlanShortcut">
   <div class="row row-between" >
     <div>
-      <b class="color-navy">통독 계획 만들기</b>
+      <b class="color-navy">말슴의 길 만들기</b>
       <p class="small muted m-4-0-0" >새 계획을 만들거나 저장된 계획을 편집합니다.</p>
     </div>
-    <button type="button" class="alt" data-action="view" data-arg="plan">통독 계획 만들기</button>
+    <button type="button" class="alt" data-action="view" data-arg="plan">말씀의 길 만들기</button>
   </div>
 </div>
 
-<p class="muted small m-16-0-8" id="homeHint">진행 중인 통독 계획 · 최대 4개</p>
+<p class="muted small m-16-0-8" id="homeHint">진행 중인 말씀의 길 계획 · 최대 4개</p>
 
 <!-- ③ 진행 중 계획 카드 -->
 <div id="homePlanList" class="home-plan-list"></div>
@@ -98,12 +98,12 @@
   </div>
   <div class="read-header-actions">
     <button type="button" class="alt" id="btnBackHome" data-action="exitReading" data-arg="home">말씀의 길</button>
-    <button type="button" class="alt" id="btnBackPlan" data-action="exitReading" data-arg="plan">통독 계획</button>
+    <button type="button" class="alt" id="btnBackPlan" data-action="exitReading" data-arg="plan">말씀의 길 계획</button>
   </div>
 </div>
 
 <div class="card" id="readPlanBar">
-  <div id="readPlanMeta" class="read-plan-meta muted">통독 계획을 선택하면 진도 미리보기가 표시됩니다.</div>
+  <div id="readPlanMeta" class="read-plan-meta muted">말씀의 길 계획을 선택하면 진도 미리보기가 표시됩니다.</div>
   <div id="readPlanPreview" class="mt-12"></div>
 </div>
 
@@ -168,8 +168,8 @@
 <p class="muted">① 통독 이름 설정 → ② 통독 범위 → ③ 통독 시작일 → ④ 통독 기간 설정 순서로 진행한 뒤 계획을 저장합니다. 계획은 최대 4개까지 저장할 수 있습니다.</p>
 
 <div class="mt-14">
-<div class="small label-strong" >1. 통독 이름 설정</div>
-<label class="block">통독 이름 <input type="text" id="planName" maxlength="50" placeholder="예: 2026 성경 완독" autocomplete="off" data-input="renderPlanCardPreview" class="w-max-320"></label>
+<div class="small label-strong" >1. 말슴의 길 이름 설정</div>
+<label class="block">말씀의 길 이름 <input type="text" id="planName" maxlength="50" placeholder="예: 성경 완독" autocomplete="off" data-input="renderPlanCardPreview" class="w-max-320"></label>
 <p class="small muted m-6-0-0" >이름을 입력하지 않으면 통독 범위 이름이 계획 이름으로 사용됩니다.</p>
 </div>
 
@@ -202,12 +202,12 @@
 </div>
 
 <div class="pt-14-border">
-<div class="small label-strong" >3. 통독 시작일</div>
+<div class="small label-strong" >3. 말씀의 길 시작일</div>
 <label>시작일 <input type="date" id="start" data-change="syncAndPreview"></label>
 </div>
 
 <div class="pt-14-border">
-<div class="small label-strong" >4. 통독 기간 설정 (자동배분 및 직접 입력 가능)</div>
+<div class="small label-strong" >4. 말씀의 길 기간 설정 (자동배분 및 직접 입력 가능)</div>
 <div class="row flex-wrap-gap-10" >
 <label>방식
 <select id="autoMode" data-change="onAutoModeChange">
@@ -250,14 +250,14 @@
 </div>
 
 <div class="card mt-16" >
-<h3>저장된 통독 계획 <span class="small muted" id="planCountLabel">(0/4)</span></h3>
+<h3>저장된 말씀의 길 계획 <span class="small muted" id="planCountLabel">(0/4)</span></h3>
 <div id="savedPlansList"></div>
 <h3 class="mt-18">완료한 통독 기록</h3><div id="completedPlansList"></div>
 </div>
 
 <div class="card" id="reminderCard">
-<h3>말씀 알림 (캘린더로 내보내기)</h3>
-<p class="small muted">통독 일정을 캘린더 파일(.ics)로 만들어 아이폰·구글 캘린더 등에 추가하면, 정해진 시각에 그날 읽을 분량이 알림으로 울립니다.</p>
+<h3>말씀의 길 알림 (캘린더로 내보내기)</h3>
+<p class="small muted">말씀의 길 통독 일정을 캘린더 파일(.ics)로 만들어 아이폰·구글 캘린더 등에 추가하면, 정해진 시각에 그날 읽을 분량이 알림으로 울립니다.</p>
 <div class="row flex-wrap-gap-10-mt-8" >
 <label>계획 <select id="icsPlan"></select></label>
 <label>알림 시각 <input type="time" id="icsTime" value="07:00"></label>
@@ -368,14 +368,14 @@
 
 <div class="card stats-section">
   <div class="row row-between-base">
-    <h3 class="m-0">1. 진행 중인 통독 계획</h3>
+    <h3 class="m-0">1. 진행 중인 말씀의 길 계획</h3>
     <span class="small muted">계획마다 독립된 진도</span>
   </div>
   <div id="planItemProgress" class="stats-plan-list mt-12" ></div>
 </div>
 
 <div class="card stats-section">
-  <h3 class="m-0-0-8">이번 주 통독 요약</h3><div id="weeklySummary" class="small muted">기록을 계산하는 중입니다.</div>
+  <h3 class="m-0-0-8">이번 주 말씀의 길 요약</h3><div id="weeklySummary" class="small muted">기록을 계산하는 중입니다.</div>
 </div>
 <div class="card stats-section" id="backupStatusCard">
   <h3 class="m-0-0-8">백업 상태</h3><div id="backupReminder" class="small muted"></div>
@@ -446,7 +446,7 @@
 
 <section id="guide" class="hidden" aria-labelledby="guidePageTitle">
   <div class="eyebrow">LOGOS GUIDE</div>
-  <div class="h1" id="guidePageTitle">로고스 사용 안내</div>
+  <div class="h1" id="guidePageTitle"> 사용 안내</div>
   <div id="guideContent"></div>
 </section>
 
@@ -459,7 +459,7 @@
 
   <div class="card" id="settingsAppInstall">
     <h3 class="mt-0">앱(App) 설치</h3>
-    <p class="small muted">로고스를 홈 화면에 추가하면 전체 화면으로 더 편하게 사용할 수 있습니다. 설치를 지원하는 브라우저에서만 버튼이 활성화됩니다.</p>
+    <p class="small muted">를 홈 화면에 추가하면 전체 화면으로 더 편하게 사용할 수 있습니다. 설치를 지원하는 브라우저에서만 버튼이 활성화됩니다.</p>
     <div class="row mt-10-wrap-gap-8">
       <button type="button" id="pwaInstallBtn" class="alt" data-action="installApp" disabled>앱 설치하기</button>
       <button type="button" class="alt" data-action="showInstallHelp">설치 방법 안내</button>
@@ -673,16 +673,16 @@
 </div>
 <div class="modal hidden" id="onboardModal" role="dialog" aria-modal="true" aria-labelledby="onboardTitle">
   <div class="modal-box max-w-420">
-    <p class="eyebrow">로고스</p>
-    <h2 id="onboardTitle" class="m-6-0-10-navy">말씀의 여정을 시작해 보세요.</h2>
-    <p class="small muted">통독 계획을 세우고, 오늘의 성경을 읽고, 마음에 남은 말씀을 묵상해 보세요.</p>
+    <p class="eyebrow"></p>
+    <h2 id="onboardTitle" class="m-6-0-10-navy">말씀의 길을 시작해 보세요.</h2>
+    <p class="small muted">말씀의 길 계획을 세우고, 오늘의 성경을 읽고, 마음에 남은 말씀을 묵상해 보세요.</p>
     <ol class="welcome-guide-steps">
-      <li><b>1. 통독 계획을 세웁니다.</b><span>읽을 성경과 기간을 선택하세요.</span></li>
-      <li><b>2. 오늘의 성경을 읽습니다.</b><span>읽은 범위를 표시하고 진행 상황을 기록하세요.</span></li>
-      <li><b>3. 말씀을 묵상합니다.</b><span>마음에 남는 말씀과 묵상을 기록하세요.</span></li>
+      <li><b>말씀의 길 계획을 세웁니다.</b><span>읽을 성경과 기간을 선택하세요.</span></li>
+      <li><b>오늘의 성경을 읽습니다.</b><span>읽은 범위를 표시하고 진행 상황을 기록하세요.</span></li>
+      <li><b>말씀을 묵상합니다.</b><span>마음에 남는 말씀과 묵상을 기록하세요.</span></li>
     </ol>
     <div class="stack-gap-8-mt-14">
-      <button type="button" data-action="finishOnboard" data-arg="plan">로고스 시작하기 · 통독 계획 세우기</button>
+      <button type="button" data-action="finishOnboard" data-arg="plan"> 말씀의 길 시작하기</button>
       <button type="button" class="alt" data-action="finishOnboard" data-arg="guide">사용방법 전체 보기</button>
       <button type="button" class="alt" data-action="finishOnboard" data-arg="home">다음에 보기</button>
     </div>
