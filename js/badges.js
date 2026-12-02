@@ -1,5 +1,7 @@
 /* badges.js — 순례의 증표 */
 'use strict';
+function badgeSafe(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function safe(s){ return (typeof window!=='undefined'&&typeof window.safe==='function')?window.safe(s):badgeSafe(s); }
 /* ===== 통독 인증 배지 ===== */
 
 const BADGE_SVG={
@@ -636,3 +638,22 @@ function openBadgeDetail(id){ ensureBadgeState();
   }
 }
 
+/* 전역 노출 + 클릭 위임 (app.js ACTIONS와 이중 연결 — 인증 탭 회귀 방지) */
+try{
+  window.openBadgeDetail = openBadgeDetail;
+  window.closeBadgeModal = closeBadgeModal;
+  window.setBadgeTab = setBadgeTab;
+  window.renderBadges = renderBadges;
+  window.checkBadgeAwards = checkBadgeAwards;
+  window.shareBadge = shareBadge;
+}catch(e){}
+if(!window.__badgeClickBound){
+  window.__badgeClickBound = true;
+  document.addEventListener('click', function(e){
+    const el = e.target && e.target.closest && e.target.closest('[data-action="openBadgeDetail"]');
+    if(!el) return;
+    const id = el.getAttribute('data-arg') || el.getAttribute('data-badge') || '';
+    if(!id) return;
+    try{ openBadgeDetail(id); }catch(err){ console.warn('openBadgeDetail', err); }
+  });
+}

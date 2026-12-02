@@ -1,8 +1,12 @@
 /* app.js — 화면 전환·홈·통계·초기화 (plans/reader/notes 등과 협력) */
 'use strict';
 try{ if(typeof normalizeNotes==='function') normalizeNotes(); }catch(e){}
-$('today').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
-$('days').value=days;$('start').value=start;$('ndate').value=new Date().toISOString().slice(0,10);
+try{ if($('today')) $('today').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'}); }catch(e){}
+try{
+  if($('days')&&typeof days!=='undefined') $('days').value=days;
+  if($('start')&&typeof start!=='undefined') $('start').value=start;
+  if($('ndate')) $('ndate').value=new Date().toISOString().slice(0,10);
+}catch(e){}
 try{ refreshReadBookSelect(); }catch(e){ $('verseBook').innerHTML=books.map((b,n)=>'<option value="'+n+'">'+b[0]+'</option>').join(''); }
 function appDialog({title, message, confirmLabel, cancelLabel, danger}){
   return new Promise(resolve=>{
@@ -109,7 +113,12 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
     closeVerseNote: function(){ closeVerseNote(); },
     saveVerseNote: function(){ saveVerseNote(); },
     closeBadgeModal: function(){ closeBadgeModal(); },
-    openBadgeDetail: function(el){ openBadgeDetail(el.dataset.arg || el.dataset.badge || ''); },
+    openBadgeDetail: function(el){
+      const id = (el && (el.getAttribute('data-arg') || el.getAttribute('data-badge') || el.dataset.arg || el.dataset.badge)) || '';
+      const fn = (typeof window.openBadgeDetail==='function' && window.openBadgeDetail) || (typeof openBadgeDetail==='function' ? openBadgeDetail : null);
+      if(fn && id) fn(id);
+      else console.warn('openBadgeDetail unavailable', id);
+    },
     shareBadge: function(){ shareBadge(); },
     openAccount: function(){ if(window.cloudAccount) cloudAccount.openAccount(); },
     closeAccount: function(){ if(window.cloudAccount) cloudAccount.closeAccount(); },
@@ -509,6 +518,7 @@ function saveNote(){
   renderNotes(); toast('묵상을 저장했습니다.');
 }
 function safe(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+try{ window.safe = safe; }catch(e){}
 // (renderNotes / deleteNote 는 [확장 3]에서 정의)
 
 // ========== Web Worker + 메시지 직렬화 최적화 ==========

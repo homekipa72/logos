@@ -1,0 +1,58 @@
+'use strict';
+/**
+ * 파일 분리 후 누락·CSP 회귀를 잡는 가드 테스트
+ */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+
+// --- persistVerseShelf 정의·호출 ---
+const plansSrc = read('js/plans.js');
+const appSrc = read('js/app.js');
+const backupSrc = read('js/backup.js');
+assert.match(plansSrc, /function\s+persistVerseShelf\s*\(/, 'persistVerseShelf must be defined in plans.js');
+assert.match(appSrc, /persistVerseShelf\s*\(/, 'app.js still calls persistVerseShelf');
+assert.match(backupSrc, /persistVerseShelf\s*\(/, 'backup.js still calls persistVerseShelf');
+
+// 동작: mock store에서 직렬화
+const store = {};
+const context = {
+  store,
+  verseShelf: [{ id: 'v1', type: 'bookmark' }],
+  console
+};
+vm.runInNewContext(
+  plansSrc.match(/function persistVerseShelf\(\)\{[^}]+\}/)[0] +
+    '; persistVerseShelf();',
+  context
+);
+assert.equal(store.verseShelf_v1, JSON.stringify([{ id: 'v1', type: 'bookmark' }]));
+
+// --- badges: onclick 금지, data-action 사용 ---
+const badgesSrc = read('js/badges.js');
+assert.doesNotMatch(badgesSrc, /\sonclick\s*=/, 'badges.js must not emit onclick= attributes');
+assert.match(badgesSrc, /data-action="openBadgeDetail"/, 'badge tiles use data-action');
+assert.match(badgesSrc, /function\s+openBadgeDetail\s*\(/, 'openBadgeDetail defined');
+assert.match(badgesSrc, /window\.openBadgeDetail\s*=/, 'openBadgeDetail exported on window');
+assert.match(appSrc, /openBadgeDetail\s*:\s*function/, 'ACTIONS has openBadgeDetail');
+
+// --- 전체 js 소스에서 HTML 속성형 onclick 금지 (api·test·vendor 제외) ---
+const jsDir = path.join(root, 'js');
+for (const name of fs.readdirSync(jsDir)) {
+  if (!name.endsWith('.js') || name === 'vendor') continue;
+  const src = read(path.join('js', name));
+  // 문자열로 주입되는 onclick="..." 만 금지 (.onclick= 프로퍼티 할당은 허용)
+  const attrOnclick = src.match(/onclick\s*=\s*["']/g) || [];
+  assert.equal(attrOnclick.length, 0, `js/${name} must not contain onclick="..." strings`);
+}
+
+// --- index.html 인라인 핸들러·style ---
+const html = read('index.html');
+assert.doesNotMatch(html, /\s(on\w+)\s*=\s*["']/i, 'index.html no inline event attrs');
+assert.doesNotMatch(html, /\sstyle\s*=\s*["']/, 'index.html no style attrs');
+
+console.log('regression-guards tests: OK (persistVerseShelf, badges data-action, no onclick attrs)');

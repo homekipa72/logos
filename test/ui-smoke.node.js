@@ -81,6 +81,16 @@ async function main() {
     const appSrc = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
     assert.match(appSrc, /function view\(/);
 
+    
+    // 모든 클라이언트 JS에서 속성형 onclick= 금지
+    const jsRoot = path.join(root, 'js');
+    for (const name of fs.readdirSync(jsRoot)) {
+      if (!name.endsWith('.js')) continue;
+      const src = fs.readFileSync(path.join(jsRoot, name), 'utf8');
+      assert.equal((src.match(/onclick\s*=\s*["']/g) || []).length, 0, 'no onclick= in js/' + name);
+    }
+    assert.match(fs.readFileSync(path.join(root, 'js/plans.js'), 'utf8'), /function\s+persistVerseShelf/);
+
     console.log('ui-smoke.node: OK (server, CSP, modules, no inline handlers, exports)');
   } finally {
     child.kill('SIGTERM');

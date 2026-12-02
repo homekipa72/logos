@@ -30,6 +30,7 @@ let planSkipSundays=false;
 let planCalendarDays=365;
 let completedPlans=jget('completedPlans_v1',[],Array.isArray);
 let verseShelf=jget('verseShelf_v1',[],Array.isArray);
+function persistVerseShelf(){ store.verseShelf_v1=JSON.stringify(verseShelf); }
 let activePlanId=store.activePlanId||'';
 let editingPlanId='';
 let editingPlanSnapshot=null;
