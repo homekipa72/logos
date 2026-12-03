@@ -359,7 +359,8 @@
   <p class="muted">각 범위를 모두 읽으면 <b>말씀의 흔적</b>이 남습니다. 증표와 인증서로 여정을 간직하고 나눕니다.</p>
   <div class="row recognition-tabs" id="recognitionTabs" role="group" aria-label="인증 보기 선택">
     <button type="button" class="alt chip on" data-recognition-tab="badges" data-action="setRecognitionTab" data-arg="badges">나의 증표함</button>
-    <button type="button" class="alt chip" data-recognition-tab="certificates" data-action="setRecognitionTab" data-arg="certificates">인증서함</button>
+    <button type="button" class="alt chip" data-recognition-tab="certificates-range" data-action="setRecognitionTab" data-arg="certificates-range">범위 인증서함</button>
+    <button type="button" class="alt chip" data-recognition-tab="certificates-book" data-action="setRecognitionTab" data-arg="certificates-book">권별 인증서함</button>
   </div>
   <div id="myBadgesPanel" class="card parchment-card">
     <div class="row row-between-base">
@@ -389,7 +390,7 @@
   </div>
   <div id="certificateVaultPanel" class="card parchment-card hidden">
     <div class="row row-between-base">
-      <div><h3 class="m-0">인증서함</h3><p class="small muted certificate-vault-desc">발급된 말씀의 길 인증서를 모아보고 다시 저장·공유할 수 있습니다.</p></div>
+      <div><h3 class="m-0" id="certificateVaultTitle">인증서함</h3><p class="small muted certificate-vault-desc" id="certificateVaultDesc">발급된 말씀의 길 인증서를 모아보고 다시 저장·공유할 수 있습니다.</p></div>
       <span class="small muted" id="certificateVaultSummary">보관 0</span>
     </div>
     <div class="card soft-card mt-12" id="certificateIdentityCard">
@@ -403,10 +404,9 @@
       </div>
       <p class="small muted mt-8" id="vaultIdentitySavedHint">이 기기 저장 공간에만 보관되며 통독 백업·클라우드에는 포함되지 않습니다.</p>
     </div>
-    <div class="row mt-12 gap-6 flex-wrap" id="certificateVaultFilters">
-      <button type="button" class="alt chip on" data-cert-filter="all" data-action="setCertificateFilter" data-arg="all">전체</button>
-      <button type="button" class="alt chip" data-cert-filter="range" data-action="setCertificateFilter" data-arg="range">범위 인증서</button>
-      <button type="button" class="alt chip" data-cert-filter="book" data-action="setCertificateFilter" data-arg="book">권별 인증서</button>
+    <div class="row mt-12 gap-6 flex-wrap hidden" id="certificateVaultFilters" hidden>
+      <button type="button" class="alt chip" data-cert-filter="range" data-action="setCertificateFilter" data-arg="range">범위</button>
+      <button type="button" class="alt chip" data-cert-filter="book" data-action="setCertificateFilter" data-arg="book">권별</button>
     </div>
     <div id="certificateVaultGrid" class="badge-grid mt-14"></div>
     <p class="small muted mt-12">인증서는 이 기기의 앱 저장 공간에 보관됩니다. 같은 증표로 여러 번 발급하면 회차가 표시됩니다.</p>
@@ -791,11 +791,10 @@
       <p class="small muted text-center" id="badgeCertPanelMeta"></p>
       <div class="badge-share-panel">
         <p class="small muted badge-share-hint">PNG 저장 또는 모바일 공유로 인증서를 나눌 수 있습니다.</p>
-        <div class="row badge-share-actions">
-          <button type="button" class="badge-share-primary" id="badgeShareBtn" data-action="shareBadge">이미지 공유</button>
-          <button type="button" class="alt" id="badgeDownloadBtn" data-action="downloadBadgeCertificate">PNG 저장</button>
-          <button type="button" class="alt" data-action="viewCertificateVault">인증서함</button>
-          <button type="button" class="alt" data-action="closeBadgeModal">닫기</button>
+        <div class="row badge-share-actions badge-cert-actions">
+          <button type="button" class="badge-cert-action" id="badgeShareBtn" data-action="shareBadge">이미지 공유</button>
+          <button type="button" class="badge-cert-action" id="badgeDownloadBtn" data-action="downloadBadgeCertificate">저장</button>
+          <button type="button" class="badge-cert-action" data-action="closeBadgeModal">닫기</button>
         </div>
       </div>
     </div>
