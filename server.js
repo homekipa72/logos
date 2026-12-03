@@ -24,6 +24,7 @@ const files = new Map([
   ['/js/cloud-account.js', ['js/cloud-account.js', 'application/javascript; charset=utf-8']],
   ['/js/data.js', ['js/data.js', 'application/javascript; charset=utf-8']],
   ['/js/extract-verses.js', ['js/extract-verses.js', 'application/javascript; charset=utf-8']],
+  ['/js/bible-content.js', ['js/bible-content.js', 'application/javascript; charset=utf-8']],
   ['/js/badges.js', ['js/badges.js', 'application/javascript; charset=utf-8']],
   ['/js/plans-domain.js', ['js/plans-domain.js', 'application/javascript; charset=utf-8']],
   ['/js/plans-storage.js', ['js/plans-storage.js', 'application/javascript; charset=utf-8']],

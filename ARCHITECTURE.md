@@ -18,8 +18,9 @@
     ├── settings-ui.js         설정값 저장·화면 적용 및 읽기 표시 제어
     ├── data.js                가톨릭 성경 73권·시대 데이터
     ├── extract-verses.js      브라우저/Node 공용 성경 절 추출
+    ├── bible-content.js       본문 API 요청·IndexedDB 장 캐시 orchestration
     ├── plans-*.js             말씀의 길 도메인·저장·UI
-    ├── reader.js              성경 본문·읽음·오프라인 장 캐시
+    ├── reader.js              성경 책/장 UI·본문 렌더·읽음 기록
     ├── notes-domain.js        묵상 분류·검색·정렬 규칙(순수 도메인 API)
     ├── notes.js / cards.js    묵상 UI·구절 보관·공유 카드
     ├── badges.js / stats.js   인증·통계
@@ -48,7 +49,7 @@
 
 `index.html`의 `defer` 스크립트 순서는 현재 다음과 같습니다.
 
-1. `storage.js`, `settings-domain.js`, `settings-ui.js`, `cloud-account.js`, `data.js`, `extract-verses.js`
+1. `storage.js`, `settings-domain.js`, `settings-ui.js`, `cloud-account.js`, `data.js`, `extract-verses.js`, `bible-content.js`
 2. `badges.js`, `plans-domain.js`, `plans-storage.js`, `plans-ui.js`
 3. `reader.js`, `missa.js`, `backup.js`, `notes-domain.js`, `notes.js`, `cards.js`, `calendar.js`
 4. `worker.js`, `stats.js`, `guide.js`, `app.js`
@@ -57,7 +58,7 @@
 
 ### 대표 데이터 흐름
 
-- **성경 읽기:** `app.js`가 `view('read')` 시 책/장 선택과 활성 계획을 준비하고 `reader.js`가 `/api/bible` 응답 또는 IndexedDB 장 캐시를 읽습니다. 응답은 절 데이터로 추출되어 DOM에 표시됩니다. 계획이 활성 상태면 읽음은 계획 저장 모듈을 통해 기록하고, 비활성 상태면 기본 `verseRead`/`chapterRead` 기록을 사용합니다.
+- **성경 읽기:** `app.js`가 `view('read')` 시 책/장 선택과 활성 계획을 준비하고 `reader.js`가 `bible-content.js`의 `BibleContent.getChapter()`를 호출합니다. 콘텐츠 모듈은 `/api/bible` 요청과 기존 IndexedDB 장 캐시(`logos-bible` v1 / `chapters`, `CBCK코드/장` 키)를 관리하며, 파싱 어댑터는 기존 공식 가톨릭 성경 파서를 사용합니다. `reader.js`는 반환된 절을 DOM에 표시하고 읽음·계획 상태를 기록합니다.
 - **말씀의 길:** `plans-ui.js` 입력/렌더링 → `plans-domain.js` 일정·진도 계산 → `plans-storage.js` 지속 저장/완료 복구 순서가 기본 방향입니다. `reader.js`, `stats.js`, `calendar.js`도 이 계산 결과를 참조합니다.
 - **환경 설정:** `settings-ui.js`가 `settings-domain.js`의 검증/정규화 규칙을 사용하고 기존 `storage.js`의 `store` 키(`themePref`, `fontFamily`, `fontSize`, `lineHeight`, `hideNotes`)로 유지합니다. 테마와 읽기 표시 스타일은 설정 UI 모듈이 적용하며, 성경 본문의 실제 절/각주 마크업과 렌더링은 계속 `reader.js`가 담당합니다. `app.js`는 초기화·화면/이벤트 연결을 수행합니다.
 - **묵상·구절 보관:** `reader.js`의 구절 선택 상태와 `notes.js`의 선택/노트 기능이 현재 성경 절 상태를 공유합니다. 묵상 분류·검색·필터·정렬 및 최근 구절 묵상 추출은 DOM·저장소 비의존 `notes-domain.js`가 제공하고, `notes.js`가 이를 호출합니다. `cards.js`가 노트나 구절의 공유 시각화를 수행합니다.

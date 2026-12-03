@@ -16,7 +16,8 @@
 
 | 기능 | 파일 | 현재 역할·주요 연결 | 관련 테스트 | 수정 가능한 경계와 주의점 |
 |---|---|---|---|---|
-| 성경 읽기 | `js/reader.js` | 본문/API/IndexedDB 캐시, 책·장 선택, 읽음 표시, 계획·기본 진도 분기, 읽기 UI | `test/extract-verses.test.js`, `test/bible-handler.test.js`, `test/a11y-markup.test.js`, `test/ui-smoke.spec.js` | 읽음 키, 계획 읽음 위임, 캐시, 이동·선택기·본문 렌더는 따로 검증. app.js 호출과 `#read` DOM을 함께 확인 |
+| 성경 본문 콘텐츠 | `js/bible-content.js` | `/api/bible` 요청, IndexedDB(`logos-bible` v1 / `chapters`) 장 캐시 및 오프라인 fallback | `test/bible-content.test.js`, `test/bible-reader-workflow.test.js`, `test/bible-handler.test.js` | DB 이름·버전·store·`CBCK코드/장` 키·절 배열과 요청/파서 계약을 보존. DOM·읽음 상태를 소유하지 않음 |
+| 성경 읽기 | `js/reader.js` | 책·장 선택, 본문 파서 어댑터·렌더링, 읽음 표시, 계획·기본 진도 분기 및 콘텐츠 모듈 호출 | `test/extract-verses.test.js`, `test/bible-reader-workflow.test.js`, `test/bible-handler.test.js`, `test/a11y-markup.test.js`, `test/ui-smoke.spec.js` | 콘텐츠 조회·캐시는 `bible-content.js`에 위임. 읽음 키, 계획 읽음 위임, 이동·선택기·본문 렌더와 `#read` DOM 계약 유지 |
 | 설정 도메인 | `js/settings-domain.js` | 테마·글꼴·글자 크기·줄 간격의 허용값, 기본값, 정규화, 시스템 테마 해석 | `test/settings-domain.test.js`, `test/settings-workflow.test.js` | DOM·저장소 없이 규칙만 소유. 기존 설정 키와 HTML 옵션을 기준으로 호환성을 유지 |
 | 설정 UI | `js/settings-ui.js` | 테마 적용, 설정값 초기화/저장, 성경 읽기 텍스트 스타일, 각주 표시 설정 및 툴바 글꼴 조절 | `test/settings-workflow.test.js`, 설정 시나리오 in `test/ui-smoke.spec.js` | 기존 `store` 키, 화면 ID/action 및 reader 본문 렌더 계약을 유지. 저장 계층과 성경 본문을 소유하지 않음 |
 | 말씀의 길 도메인 | `js/plans-domain.js` | 계획 순서·일정·범위·진도·밀린 분량 계산 | `test/schedule-range.test.js`, `test/plan-completion-resilience.spec.js` | UI/저장을 복제하지 않고 계산 규칙을 이곳에서 소유. 현재 전역 입력 및 일부 부수효과를 확인하고 순수화는 별도 작업 |

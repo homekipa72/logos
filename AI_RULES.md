@@ -82,6 +82,7 @@ npm run test:e2e
 - `plans-storage.js`: 계획 및 완료 기록 저장/복구. 일정 계산 공식을 중복 구현하지 않습니다.
 - `plans-ui.js`: 계획 입력·렌더·사용자 조작. 계산 규칙을 복사하지 않습니다.
 - `reader.js`: 성경 본문·읽기 UI·기본/계획 읽음 분기. 책 순서나 계획 공식은 소유하지 않습니다.
+- `bible-content.js`: `/api/bible` 본문 조회와 IndexedDB 장 캐시 정책만 소유합니다. DOM·읽음 기록·책/장 UI를 참조하지 않으며, `reader.js`가 호출하는 단방향 API를 유지합니다. 캐시 DB/버전/store/key 및 `{n,text}` 절 데이터 형식은 호환성을 위해 변경하지 않습니다.
 - `notes-domain.js`: 묵상 분류·검색·필터·정렬·최근 구절 묵상 추출 규칙만 소유합니다. DOM, 저장소, UI 상태를 추가하지 않습니다.
 - `settings-domain.js`: 테마·읽기 표시 허용값, 기본값, 정규화 및 시스템 테마 해석 규칙만 소유합니다. DOM이나 저장소를 참조하지 않습니다.
 - `settings-ui.js`: 설정 컨트롤 초기화·적용·기존 `store` 키 쓰기 및 읽기 표시 조작을 소유합니다. localStorage 래퍼와 성경 본문 렌더링을 복제하지 않습니다.

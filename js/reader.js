@@ -6,9 +6,9 @@ if(store.planReadingMigrated_v1!=='1'){const legacyPlan=savedPlans.find(p=>p.id=
 backfillCumulative();
 recoverCompletedPlans();
 
-function db(){return new Promise((ok,no)=>{let r=indexedDB.open('logos-bible',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('chapters'))r.result.createObjectStore('chapters')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
-async function cacheGet(key){try{let d=await db();return await new Promise((ok,no)=>{let r=d.transaction('chapters').objectStore('chapters').get(key);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}catch(e){return null}}
-async function cachePut(key,value){try{let d=await db();return await new Promise((ok,no)=>{let t=d.transaction('chapters','readwrite');t.objectStore('chapters').put(value,key);t.oncomplete=ok;t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}catch(e){return null}}
+/* IndexedDB 본문 캐시는 bible-content.js(BibleContent)로 이동. 호환 래퍼만 유지. */
+function cacheGet(key){ return window.BibleContent.cacheGet(key); }
+function cachePut(key,value){ return window.BibleContent.cachePut(key,value); }
 function exitReading(target){
   activeReadPlanId='';
   view(target==='plan'?'plan':'home');
@@ -140,7 +140,34 @@ function extractVerses(html,bi=selectedBook,ch=selectedChapter){
   // 이전 구조의 공식 페이지: 공통 모듈(js/extract-verses.js)의 텍스트 폴백을 사용합니다.
   return LogosVerses.parseVersesFromText(text,books[bi][0],ch);
 }
-async function loadChapter(force){copySel.clear();selectSel.clear();updateSelectBar();const b=books[selectedBook],key=b[3]+'/'+selectedChapter;$('verseBook').value=String(selectedBook);$('verseChapter').value=String(selectedChapter);$('chapterHeading').textContent=chLabel(selectedBook,selectedChapter);$('readerTitle').textContent=chLabel(selectedBook,selectedChapter);$('chapterStatus').textContent='본문 확인 중…';renderChapterGrid();try{let verses=!force?await cacheGet(key):null;if(!verses){const r=await fetch('/api/bible?book='+encodeURIComponent(b[3])+'&chapter='+selectedChapter);if(!r.ok)throw new Error('성경 본문 서버 응답 오류 ('+r.status+')');const html=await r.text();verses=extractVerses(html);await cachePut(key,verses)}currentVerses=verses;renderChapter();$('chapterStatus').textContent='본문 '+verses.length+'절 · '+(force?'공식 사이트에서 새로 가져와 저장했습니다.':'기기 저장본을 사용했습니다.')}catch(e){$('chapterStatus').textContent='본문을 불러오지 못했습니다: '+e.message;let cached=await cacheGet(key).catch(()=>null);if(cached){currentVerses=cached;renderChapter();$('chapterStatus').textContent='온라인 연결 실패 · 기기에 저장된 본문 '+cached.length+'절을 표시합니다.'}}}
+async function loadChapter(force){
+  copySel.clear();selectSel.clear();updateSelectBar();
+  const b=books[selectedBook], key=b[3]+'/'+selectedChapter;
+  $('verseBook').value=String(selectedBook);
+  $('verseChapter').value=String(selectedChapter);
+  $('chapterHeading').textContent=chLabel(selectedBook,selectedChapter);
+  $('readerTitle').textContent=chLabel(selectedBook,selectedChapter);
+  $('chapterStatus').textContent='본문 확인 중…';
+  renderChapterGrid();
+  try{
+    const result=await window.BibleContent.getChapter({
+      bookCode:b[3],
+      chapter:selectedChapter,
+      forceRefresh:!!force,
+      parseHtml:function(html){ return extractVerses(html); }
+    });
+    currentVerses=result.verses||[];
+    renderChapter();
+    if(result.source==='offline-cache'){
+      $('chapterStatus').textContent='온라인 연결 실패 · 기기에 저장된 본문 '+currentVerses.length+'절을 표시합니다.';
+    } else {
+      // 기존 문구 유지: force 새로고침만 원문 재취득 안내, 그 외(캐시 hit·네트워크 후 저장)는 기기 저장본 안내
+      $('chapterStatus').textContent='본문 '+currentVerses.length+'절 · '+(force?'공식 사이트에서 새로 가져와 저장했습니다.':'기기 저장본을 사용했습니다.');
+    }
+  }catch(e){
+    $('chapterStatus').textContent='본문을 불러오지 못했습니다: '+e.message;
+  }
+}
 function renderChapter(){ try{updateMarkButtons()}catch(e){} let key=verseKey(selectedBook,selectedChapter),marked=activeReadPlanId?(planChapterDone(activeReadPlanId,key)?currentVerses.map(v=>v.n):planVerseMarks(activeReadPlanId,key)):(verseRead[key]||[]);let host=$('bibleText');host.innerHTML='';currentVerses.forEach(v=>{let row=document.createElement('div');row.className='bible-verse'+(marked.includes(v.n)?' read':'')+(selectMode&&selectSel.has(v.n)?' sel':'');row.title=selectMode?'본문을 눌러 구절을 선택/해제':'본문을 누르면 읽음 표시가 바뀝니다';let num=document.createElement('span');num.className='num';num.textContent=v.n;let words=document.createElement('span');words.className='words';words.innerHTML=fmtVerse(v.text);row.append(num,words);row.onclick=()=>selectMode?toggleSelectVerse(v.n):toggleVerse(v.n);host.appendChild(row)});let chapterDone=activeReadPlanId?planChapterDone(activeReadPlanId,key):!!chapterRead[key];$('chapterProgress').textContent=chLabel(selectedBook,selectedChapter)+' · '+marked.length+'/'+currentVerses.length+'절 읽음'+(chapterDone?' · 완료':'');if(currentVerses.length&&verseTotal[key]!==currentVerses.length){verseTotal[key]=currentVerses.length;saveTotals()}renderChapterGrid();applyTextStyle();dashboard();
   try{
     const pct=currentVerses.length?Math.round(100*marked.length/currentVerses.length):0;
@@ -266,7 +293,28 @@ function updateChapterGridFoldMeta(){
   }catch(e){ meta.textContent='펼쳐서 선택'; }
 }
 function fmtVerse(t){let h=safe(t),hide=store.hideNotes==='1';return h.replace(/(\d{1,3})\)/g,(m,d,off,str)=>{let p=str[off-1];if(!p||/[\s(\d]/.test(p))return m;return hide?'':'<sup class="fn">'+d+')</sup>'})}
-async function prefetchBook(){let bi=selectedBook,b=books[bi],btn=$('prefetchBtn'),fail=0;btn.disabled=true;for(let c=1;c<=b[2];c++){$('chapterStatus').textContent=b[0]+' 내려받는 중… '+c+' / '+b[2]+unit(selectedBook);let key=b[3]+'/'+c;try{let v=await cacheGet(key);if(!v){let r=await fetch('/api/bible?book='+encodeURIComponent(b[3])+'&chapter='+c);if(!r.ok)throw new Error(r.status);v=extractVerses(await r.text(),bi,c);await cachePut(key,v);await new Promise(o=>setTimeout(o,300))}verseTotal[verseKey(bi,c)]=v.length}catch(e){fail++}}saveTotals();btn.disabled=false;$('chapterStatus').textContent=b[0]+' 내려받기 완료'+(fail?' · 실패 '+fail+unit(selectedBook)+' (다시 누르면 이어서 받습니다)':' · 오프라인에서도 읽을 수 있습니다.');renderChapter()}
+async function prefetchBook(){
+  let bi=selectedBook,b=books[bi],btn=$('prefetchBtn'),fail=0;
+  btn.disabled=true;
+  for(let c=1;c<=b[2];c++){
+    $('chapterStatus').textContent=b[0]+' 내려받는 중… '+c+' / '+b[2]+unit(selectedBook);
+    try{
+      const result=await window.BibleContent.getChapter({
+        bookCode:b[3],
+        chapter:c,
+        forceRefresh:false,
+        parseHtml:function(html){ return extractVerses(html,bi,c); }
+      });
+      // 네트워크로 받은 장만 원문 부하 완화를 위해 기존과 같이 짧은 대기
+      if(result.source==='network') await new Promise(o=>setTimeout(o,300));
+      verseTotal[verseKey(bi,c)]=(result.verses||[]).length;
+    }catch(e){ fail++; }
+  }
+  saveTotals();
+  btn.disabled=false;
+  $('chapterStatus').textContent=b[0]+' 내려받기 완료'+(fail?' · 실패 '+fail+unit(selectedBook)+' (다시 누르면 이어서 받습니다)':' · 오프라인에서도 읽을 수 있습니다.');
+  renderChapter();
+}
 function updateMarkButtons(){
   const key=verseKey(selectedBook,selectedChapter);
   const done=activeReadPlanId?planChapterDone(activeReadPlanId,key):!!chapterRead[key];
