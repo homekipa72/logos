@@ -745,6 +745,15 @@ html{
   gap:8px;
   flex-wrap:wrap;
 }
+.read-select-row label{
+  flex:1 1 0;
+  min-width:0;
+}
+.read-select-row select{
+  width:100%;
+  max-width:100%;
+  box-sizing:border-box;
+}
 .read-nav-row{
   margin-top:12px;
   gap:8px;
