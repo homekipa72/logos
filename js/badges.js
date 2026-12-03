@@ -169,9 +169,12 @@ function ensureBadgeState(){
   try{ badgeAwards=jget('badgeAwards_v1',{},isPlainObj); }catch(e){ badgeAwards={}; }
   try{ badgeCompleteSnap=jget('badgeCompleteSnap_v1',{},isPlainObj); }catch(e){ badgeCompleteSnap={}; }
   try{ certificateRecords=jget('pathCertificates_v1',{},isPlainObj); }catch(e){ certificateRecords={}; }
+  let certificateCategoriesMigrated=false;
+  Object.values(certificateRecords).forEach(r=>{ if(r&&r.defId){ const expected=certificateRecordCategory(r); if(r.category!==expected){ r.category=expected; certificateCategoriesMigrated=true; } } });
   // 인증서는 사용자가 「인증서 발급」을 누를 때만 생성한다.
   // 예전에 자동 이관된 pathCertificates_v1 기록은 그대로 유지한다.
   badgesStateReady=true;
+  if(certificateCategoriesMigrated) saveBadgeState();
 }
 
 
@@ -366,6 +369,13 @@ function badgeCertificateKind(def){
   if(def&&def.planComplete) return '통독 계획 완주 인증서';
   return '범위 완독 인증서';
 }
+function certificateVaultCategory(def){ return def&&def.bookIndex!=null?'book':'range'; }
+function certificateRecordCategory(record){
+  if(!record) return 'range';
+  const def=allBadgeDefs().find(d=>d.id===record.defId);
+  if(def) return certificateVaultCategory(def);
+  return record.category==='book'?'book':'range';
+}
 function saveCertificateRecord(def, award){
   let no=award.certificateNo;
   let seqNum=null;
@@ -374,7 +384,7 @@ function saveCertificateRecord(def, award){
     no=issued.certificateNo||issued;
     seqNum=typeof issued==='object'?issued.seq:null;
   }
-  certificateRecords[no]={certificateNo:no,defId:def.id,count:award.count||1,seq:seqNum,issuedAt:award.lastAt||new Date().toISOString(),kind:badgeCertificateKind(def)};
+  certificateRecords[no]={certificateNo:no,defId:def.id,count:award.count||1,seq:seqNum,issuedAt:award.lastAt||new Date().toISOString(),kind:badgeCertificateKind(def),category:certificateVaultCategory(def)};
   saveBadgeState();
 }
 function awardBadge(def){ ensureBadgeState();
@@ -622,7 +632,7 @@ function issueCertificateFromBadge(){
   const seqNum=typeof issued==='object'&&issued.seq!=null?issued.seq:null;
   const stats=badgeReadStats(def);
   const kind=badgeCertificateKind(def);
-  const category=def.books==='all'?'grand':(def.bookIndex!=null?'book':'range');
+  const category=certificateVaultCategory(def);
   // 이미 발급된 인증서 레코드는 수정하지 않음. 회차만 올린 새 번호로 재발급.
   certificateRecords[no]={
     certificateNo:no,
@@ -697,325 +707,93 @@ function wrapBadgeText(ctx, text, maxW){
   if(line) lines.push(line);
   return lines;
 }
-/** Logos 인증서 Canvas — 권별 / 범위 / 전체 3종 시안 (상용 템플릿 미사용) */
+/** Logos 인증서 Canvas — 아이보리·골드 가톨릭 클래식 정사각형 공유 카드 */
 function renderBadgeShareCanvas(def, count, meta){
-  const W=1080, H=1350;
-  const cv=document.createElement('canvas');
-  cv.width=W; cv.height=H;
+  const W=1080, H=1080;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
   const ctx=cv.getContext('2d');
-  const isGrand=def&&def.books==='all';
-  const isBook=def&&def.bookIndex!=null;
-  const navy='#172b43';
-  const gold=isGrand?'#B8963E':(isBook?'#C9A227':(def&&def.accent)||'#A68B4B');
-  const ink='#2a241c';
+  const isGrand=!!(def&&def.books==='all');
+  const isBook=!!(def&&def.bookIndex!=null);
+  const navy='#182d49', gold='#b88b35', paleGold='#e7d4a5', ink='#30271d';
   meta=meta||{};
-  const rec=meta.certificateRecord||null;
-  const award=meta.award||{};
-  const memberName=meta.memberName||'';
-  const baptismName=meta.baptismName||'';
-  const certTitle=(typeof certificateDisplayTitle==='function')?certificateDisplayTitle(def):(def&&def.name)||'완독 인증';
-  const kind=badgeCertificateKind(def);
-  const stats=meta.stats||null;
+  const rec=meta.certificateRecord||null, award=meta.award||{};
+  const memberName=meta.memberName||'', baptismName=meta.baptismName||'';
+  const certTitle=certificateDisplayTitle(def), kind=badgeCertificateKind(def);
   const completedAt=rec&&rec.completedAt||award.lastAt;
   const issuedAt=rec&&rec.issuedAt||award.lastAt;
   const certNo=(rec&&rec.certificateNo)||award.certificateNo||'';
-  const issueCount=rec&&rec.count||count||0;
-  const seqNum=rec&&rec.seq;
-
-  // ——— 공통 유틸 ———
-  function fillTextLines(text, x, y, maxW, lineH, maxLines){
-    const lines=wrapBadgeText(ctx, text||'', maxW).slice(0, maxLines||4);
-    lines.forEach(function(ln, i){ ctx.fillText(ln, x, y+i*lineH); });
+  const issueCount=rec&&rec.count||count||0, seqNum=rec&&rec.seq;
+  const dateText=d=>d?new Date(d).toLocaleDateString('ko-KR'):'—';
+  const center=(txt,y,font,color)=>{ctx.textAlign='center';ctx.fillStyle=color;ctx.font=font;ctx.fillText(txt,W/2,y);};
+  const fitLines=(txt,x,y,maxW,lineH,font,color,maxLines=2)=>{
+    ctx.font=font;ctx.fillStyle=color;ctx.textAlign='center';
+    const lines=wrapBadgeText(ctx,String(txt||''),maxW).slice(0,maxLines);
+    lines.forEach((line,i)=>ctx.fillText(line,x,y+i*lineH));
     return y+lines.length*lineH;
-  }
-
-  // ========== 배경 ==========
-  if(isGrand){
-    // 전체: 밝은 크림 + 은은한 방사
-    const bg=ctx.createRadialGradient(W/2, H*0.35, 40, W/2, H*0.5, H*0.75);
-    bg.addColorStop(0, '#fffef9');
-    bg.addColorStop(0.55, '#f7f0e2');
-    bg.addColorStop(1, '#ebe1cf');
-    ctx.fillStyle=bg;
-    ctx.fillRect(0,0,W,H);
-  } else if(isBook){
-    // 권별: 흰색 바탕 + 우측 남색 웨이브
-    ctx.fillStyle='#fffcf7';
-    ctx.fillRect(0,0,W,H);
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(W*0.62, 0);
-    ctx.bezierCurveTo(W*0.72, H*0.22, W*0.55, H*0.45, W*0.78, H*0.62);
-    ctx.bezierCurveTo(W*0.92, H*0.78, W*0.7, H*0.92, W, H);
-    ctx.lineTo(W, 0);
-    ctx.closePath();
-    const wave=ctx.createLinearGradient(W*0.6, 0, W, H);
-    wave.addColorStop(0, '#1a3358');
-    wave.addColorStop(1, '#0f1f38');
-    ctx.fillStyle=wave;
-    ctx.fill();
-    // 금 곡선
-    ctx.beginPath();
-    ctx.moveTo(W*0.62, 0);
-    ctx.bezierCurveTo(W*0.72, H*0.22, W*0.55, H*0.45, W*0.78, H*0.62);
-    ctx.bezierCurveTo(W*0.92, H*0.78, W*0.7, H*0.92, W, H);
-    ctx.strokeStyle='rgba(201,162,39,0.55)';
-    ctx.lineWidth=6;
-    ctx.stroke();
-    ctx.restore();
-  } else {
-    // 범위: 하늘·여정 톤 (밝은 상단 → 따뜻한 하단)
-    const sky=ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#eef5fb');
-    sky.addColorStop(0.35, '#f7f4ec');
-    sky.addColorStop(0.7, '#f0e8d8');
-    sky.addColorStop(1, '#e2d3b8');
-    ctx.fillStyle=sky;
-    ctx.fillRect(0,0,W,H);
-    // 먼 능선 실루엣
-    ctx.fillStyle='rgba(120,100,80,0.08)';
-    ctx.beginPath();
-    ctx.moveTo(0, H*0.72);
-    ctx.quadraticCurveTo(W*0.25, H*0.62, W*0.5, H*0.7);
-    ctx.quadraticCurveTo(W*0.75, H*0.78, W, H*0.66);
-    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
-    ctx.fill();
-  }
-
-  // ========== 테두리 ==========
-  if(isGrand){
-    // 이중 금테 + 코너  орнамент 느낌
-    ctx.strokeStyle=gold;
-    ctx.lineWidth=14;
-    ctx.strokeRect(36, 36, W-72, H-72);
-    ctx.lineWidth=3;
-    ctx.strokeRect(56, 56, W-112, H-112);
-    ctx.strokeStyle='rgba(184,150,62,0.45)';
-    ctx.lineWidth=2;
-    ctx.strokeRect(72, 72, W-144, H-144);
-    // 코너 장식
-    const orn=function(x,y,sx,sy){
-      ctx.strokeStyle=gold; ctx.lineWidth=3;
-      ctx.beginPath();
-      ctx.moveTo(x, y+sy*48);
-      ctx.lineTo(x, y);
-      ctx.lineTo(x+sx*48, y);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(x+sx*18, y+sy*18, 10, 0, Math.PI*2);
-      ctx.stroke();
-    };
-    orn(90,90,1,1); orn(W-90,90,-1,1); orn(90,H-90,1,-1); orn(W-90,H-90,-1,-1);
-  } else if(isBook){
-    ctx.strokeStyle=gold;
-    ctx.lineWidth=8;
-    ctx.strokeRect(40, 40, W-80, H-80);
-    ctx.strokeStyle='rgba(23,43,67,0.12)';
-    ctx.lineWidth=2;
-    ctx.strokeRect(56, 56, W-112, H-112);
-    // 코너 스크롤 간단 표현
-    ctx.strokeStyle=gold; ctx.lineWidth=2;
-    [[70,70,1,1],[W-70,70,-1,1],[70,H-70,1,-1],[W-70,H-70,-1,-1]].forEach(function(c){
-      const x=c[0], y=c[1], sx=c[2], sy=c[3];
-      ctx.beginPath();
-      ctx.moveTo(x, y+sy*32);
-      ctx.quadraticCurveTo(x, y, x+sx*32, y);
-      ctx.stroke();
-    });
-  } else {
-    // 범위: 얇은 금 사각 + 상단 장식선
-    ctx.strokeStyle=gold;
-    ctx.lineWidth=6;
-    ctx.strokeRect(44, 44, W-88, H-88);
-    ctx.strokeStyle='rgba(23,43,67,0.15)';
-    ctx.lineWidth=1.5;
-    ctx.strokeRect(60, 60, W-120, H-120);
-    ctx.strokeStyle=gold; ctx.lineWidth=1.5;
-    ctx.beginPath();
-    ctx.moveTo(W/2-120, 118);
-    ctx.lineTo(W/2-16, 118);
-    ctx.moveTo(W/2+16, 118);
-    ctx.lineTo(W/2+120, 118);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(W/2, 118, 4, 0, Math.PI*2);
-    ctx.fillStyle=gold;
-    ctx.fill();
-  }
-
-  // ========== 상단 타이틀 ==========
-  ctx.textAlign='center';
-  ctx.textBaseline='alphabetic';
-  if(isBook){
-    ctx.fillStyle=gold;
-    ctx.font='italic 600 42px Georgia, "Noto Serif KR", serif';
-    ctx.fillText('말씀의 길', W/2, 130);
-    ctx.fillStyle='rgba(23,43,67,0.55)';
-    ctx.font='500 22px "Noto Sans KR", sans-serif';
-    ctx.fillText(kind, W/2, 168);
-  } else if(isGrand){
-    ctx.fillStyle=gold;
-    ctx.font='600 28px Georgia, "Noto Serif KR", serif';
-    ctx.fillText('—  말씀의 길 특별 인증  —', W/2, 130);
-    ctx.fillStyle=navy;
-    ctx.font='600 24px "Noto Sans KR", sans-serif';
-    ctx.fillText(kind, W/2, 172);
-  } else {
-    ctx.fillStyle=gold;
-    ctx.font='600 26px Georgia, "Noto Serif KR", serif';
-    ctx.fillText('CERTIFICATE OF COMPLETION', W/2, 130);
-    ctx.fillStyle=navy;
-    ctx.font='600 22px "Noto Sans KR", sans-serif';
-    ctx.fillText('말씀의 길 · '+kind, W/2, 168);
-  }
-
-  // ========== 상징 원 / 인장 ==========
-  const cx=isBook? W*0.78 : W/2;
-  const cy=isBook? 280 : 320;
-  const R=isGrand?118:(isBook?96:108);
-  ctx.save();
-  ctx.shadowColor='rgba(23,43,67,0.14)';
-  ctx.shadowBlur=18;
-  ctx.shadowOffsetY=6;
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, 0, Math.PI*2);
-  ctx.fillStyle=isBook?'#fffef8':'#fffdf8';
-  ctx.fill();
-  ctx.restore();
-  ctx.beginPath();
-  ctx.arc(cx, cy, R, 0, Math.PI*2);
-  ctx.lineWidth=isGrand?10:7;
-  ctx.strokeStyle=gold;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(cx, cy, R-12, 0, Math.PI*2);
-  ctx.lineWidth=1.5;
-  ctx.strokeStyle=isBook?'rgba(23,43,67,0.25)':'rgba(23,43,67,0.18)';
-  ctx.stroke();
-  ctx.fillStyle=gold;
-  ctx.font=(isGrand?72:64)+'px Georgia, serif';
-  ctx.textBaseline='middle';
-  ctx.fillText((def&&def.icon)||'✦', cx, cy+4);
-  ctx.textBaseline='alphabetic';
-
-  // 권별: 좌측에 권명 중심 배치를 위해 본문 x 중심을 살짝 왼쪽으로
-  const contentX=isBook? W*0.42 : W/2;
-  let y=isBook? 240 : (cy+R+56);
-
-  // ========== 제목 ==========
-  ctx.fillStyle=navy;
-  ctx.font=isGrand?'700 46px Georgia, "Noto Serif KR", serif':'700 40px Georgia, "Noto Serif KR", serif';
-  y=fillTextLines(certTitle, contentX, y, isBook?W*0.62:W-200, 52, 3)+12;
-
-  ctx.fillStyle='rgba(23,43,67,0.5)';
-  ctx.font='500 20px "Noto Sans KR", sans-serif';
-  if(isBook) ctx.fillText('가톨릭 성경 · 한 권 완독', contentX, y);
-  else if(isGrand) ctx.fillText('73권 전체 · 말씀의 길 완주', contentX, y);
-  else ctx.fillText('성경 범위 통독 · 여정의 이정표', contentX, y);
-  y+=48;
-
-  // ========== 인증 문안 ==========
-  ctx.fillStyle='rgba(23,43,67,0.45)';
-  ctx.font='400 20px "Noto Sans KR", sans-serif';
-  ctx.fillText('아래 이름을 가진 이가 해당 범위를 완독하였음을 증명합니다', contentX, y);
-  y+=40;
-
-  // 이름
-  const identity=memberName
-    ? (memberName+(baptismName?'  ·  '+baptismName+' 세례명':''))
-    : '말씀을 읽고 마음에 새긴 이에게';
-  ctx.fillStyle=navy;
-  ctx.font='700 40px Georgia, "Noto Serif KR", serif';
-  y=fillTextLines(identity, contentX, y+8, isBook?W*0.6:W-220, 48, 2)+8;
-  // 밑줄
-  ctx.strokeStyle='rgba(201,162,39,0.5)';
-  ctx.lineWidth=1.5;
-  ctx.beginPath();
-  const underlineW=Math.min(420, isBook?W*0.5:480);
-  ctx.moveTo(contentX-underlineW/2, y);
-  ctx.lineTo(contentX+underlineW/2, y);
-  ctx.stroke();
-  y+=36;
-
-  // 날짜·장절
-  ctx.fillStyle='rgba(23,43,67,0.5)';
-  ctx.font='400 20px "Noto Sans KR", sans-serif';
-  if(completedAt){
-    ctx.fillText('완독일  '+new Date(completedAt).toLocaleDateString('ko-KR')
-      +(issuedAt?'  ·  발급일  '+new Date(issuedAt).toLocaleDateString('ko-KR'):''), contentX, y);
-    y+=30;
-  }
-  if(stats&&(stats.chaptersDone||stats.versesDone)){
-    let readLine='읽은 장  '+(stats.chaptersDone||0)+(stats.chaptersTotal?' / '+stats.chaptersTotal:'')+'장';
-    if(stats.versesDone) readLine+='  ·  절  '+stats.versesDone+(stats.versesTotal?' / '+stats.versesTotal:'');
-    ctx.fillText(readLine, contentX, y);
-    y+=28;
-  }
-  if(issueCount>1 || seqNum!=null){
-    ctx.fillStyle=gold;
-    ctx.font='600 20px "Noto Sans KR", sans-serif';
-    const bits=[];
-    if(seqNum!=null) bits.push('발급 순번 #'+seqNum);
-    if(issueCount) bits.push(issueCount+'회차');
-    ctx.fillText(bits.join('  ·  '), contentX, y);
-    y+=36;
-  } else {
-    y+=16;
-  }
-
-  // ========== 구절 카드 ==========
-  const quoteTop=Math.min(Math.max(y+10, isBook?560:620), H-420);
-  const qW=isBook?W*0.72:W-200;
-  const qX=contentX-qW/2;
-  ctx.fillStyle='rgba(255,253,248,0.92)';
-  roundRect(ctx, qX, quoteTop, qW, 260, 14);
-  ctx.fill();
-  ctx.strokeStyle='rgba(201,162,39,0.35)';
-  ctx.lineWidth=1.5;
-  roundRect(ctx, qX, quoteTop, qW, 260, 14);
-  ctx.stroke();
-
-  ctx.fillStyle=gold;
-  ctx.font='70px Georgia, serif';
-  ctx.textAlign='left';
-  ctx.fillText('"', qX+28, quoteTop+64);
-  ctx.textAlign='center';
-  ctx.fillStyle=ink;
-  ctx.font='500 26px Georgia, "Noto Serif KR", serif';
-  const sentence=def&&def.sentence||'';
-  let sy=quoteTop+78;
-  wrapBadgeText(ctx, '「'+sentence+'」', qW-80).slice(0,5).forEach(function(ln){
-    ctx.fillText(ln, contentX, sy);
-    sy+=36;
+  };
+  // Warm ivory paper with a subtle center glow.
+  const bg=ctx.createRadialGradient(W*.48,H*.38,30,W*.5,H*.5,H*.82);
+  bg.addColorStop(0,'#fffef9'); bg.addColorStop(.68,'#f7f0e2'); bg.addColorStop(1,'#e9dcc2');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  // Fine paper grain-like lines, restrained so text remains legible.
+  ctx.strokeStyle='rgba(166,126,55,.055)';ctx.lineWidth=1;
+  for(let y=90;y<H-70;y+=22){ctx.beginPath();ctx.moveTo(70,y);ctx.lineTo(W-70,y);ctx.stroke();}
+  // Double frame and corner ornaments.
+  ctx.strokeStyle=gold;ctx.lineWidth=7;ctx.strokeRect(28,28,W-56,H-56);
+  ctx.strokeStyle='rgba(184,139,53,.65)';ctx.lineWidth=2;ctx.strokeRect(48,48,W-96,H-96);
+  ctx.strokeStyle=gold;ctx.lineWidth=3;
+  [[68,68,1,1],[W-68,68,-1,1],[68,H-68,1,-1],[W-68,H-68,-1,-1]].forEach(([x,y,sx,sy])=>{
+    ctx.beginPath();ctx.moveTo(x,y+sy*42);ctx.quadraticCurveTo(x,y,x+sx*42,y);ctx.stroke();
+    ctx.beginPath();ctx.arc(x+sx*13,y+sy*13,5,0,Math.PI*2);ctx.stroke();
   });
-  if(def&&def.ref){
-    ctx.fillStyle='rgba(23,43,67,0.45)';
-    ctx.font='400 20px "Noto Sans KR", sans-serif';
-    ctx.fillText('— '+def.ref, contentX, quoteTop+230);
+  // Cross and LOGOS wordmark.
+  ctx.save();ctx.strokeStyle=navy;ctx.lineWidth=7;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(W/2,78);ctx.lineTo(W/2,116);ctx.moveTo(W/2-17,91);ctx.lineTo(W/2+17,91);ctx.stroke();ctx.restore();
+  center('LOGOS',151,'700 34px Georgia, "Noto Serif KR", serif',navy);
+  center('말씀의 길 · 가톨릭 성경 통독',180,'500 17px "Noto Sans KR", sans-serif','#85704b');
+  // Gold ribbon label.
+  const ribbonY=205;
+  ctx.fillStyle=isGrand?navy:(isBook?'#a77b2e':'#243b59');
+  ctx.beginPath();ctx.moveTo(235,ribbonY);ctx.lineTo(845,ribbonY);ctx.lineTo(820,ribbonY+66);ctx.lineTo(260,ribbonY+66);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=paleGold;ctx.lineWidth=2;ctx.stroke();
+  center(isGrand?'성경 전체 완독 인증':(isBook?'성경 권별 완독 인증':'성경 범위 완독 인증'),ribbonY+43,'600 29px "Noto Serif KR", serif','#fff8e8');
+  // Seal medallion.
+  const mx=W/2,my=370;ctx.save();ctx.shadowColor='rgba(80,55,18,.18)';ctx.shadowBlur=14;ctx.shadowOffsetY=5;
+  ctx.beginPath();ctx.arc(mx,my,66,0,Math.PI*2);ctx.fillStyle='#fdf8e9';ctx.fill();ctx.restore();
+  ctx.beginPath();ctx.arc(mx,my,65,0,Math.PI*2);ctx.strokeStyle=gold;ctx.lineWidth=6;ctx.stroke();
+  ctx.beginPath();ctx.arc(mx,my,54,0,Math.PI*2);ctx.strokeStyle=paleGold;ctx.lineWidth=2;ctx.stroke();
+  ctx.strokeStyle=navy;ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(mx,my-25);ctx.lineTo(mx,my+20);ctx.moveTo(mx-19,my-10);ctx.lineTo(mx+19,my-10);ctx.stroke();
+  center('✦',my+48,'18px Georgia, serif',gold);
+  // Award title and completion statement.
+  const titleY=480;
+  fitLines(certTitle,W/2,titleY,850,54,'700 43px "Noto Serif KR", serif',ink,2);
+  center(isGrand?'성경 73권의 통독 여정을 완주하였습니다':(isBook?'성경 한 권을 처음부터 끝까지 읽었습니다':'성경의 해당 범위를 모두 읽었습니다'),titleY+58,'500 20px "Noto Sans KR", sans-serif','#79694f');
+  // Recipient name on a clear certificate line.
+  center('이 인증서는',590,'400 18px "Noto Sans KR", sans-serif','#8a795d');
+  const identity=memberName?(memberName+(baptismName?' · '+baptismName+' 세례명':'')):'말씀을 읽고 마음에 새긴 이';
+  fitLines(identity,W/2,642,820,46,'700 34px "Noto Serif KR", serif',navy,2);
+  ctx.strokeStyle='rgba(184,139,53,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(300,665);ctx.lineTo(780,665);ctx.stroke();
+  // Dates and reading scope.
+  center('완독일  '+dateText(completedAt)+'     ·     발급일  '+dateText(issuedAt),710,'500 18px "Noto Sans KR", sans-serif','#6f624e');
+  let detail='';
+  if(isBook&&def&&def.name) detail=def.name+' 전체';
+  else if(isGrand) detail='구약성경 · 신약성경 전체';
+  else detail=(def&&def.name)||'성경 통독 범위';
+  center(detail,748,'600 19px "Noto Sans KR", sans-serif',navy);
+  if(meta.stats&&(meta.stats.chaptersDone||meta.stats.versesDone)){
+    const st=meta.stats;center('읽은 장 '+(st.chaptersDone||0)+(st.chaptersTotal?' / '+st.chaptersTotal:'')+'장',778,'400 15px "Noto Sans KR", sans-serif','#88785e');
   }
-
-  // ========== 하단 Logos 마크 ==========
-  ctx.textAlign='center';
-  ctx.beginPath();
-  ctx.arc(W/2, H-150, 26, 0, Math.PI*2);
-  ctx.strokeStyle=gold;
-  ctx.lineWidth=3;
-  ctx.stroke();
-  ctx.fillStyle=navy;
-  ctx.font='700 15px Georgia, "Noto Serif KR", serif';
-  ctx.fillText('LOGOS', W/2, H-145);
-  ctx.fillStyle='rgba(23,43,67,0.5)';
-  ctx.font='500 20px "Noto Sans KR", sans-serif';
-  ctx.fillText('가톨릭 성경 통독 · Logos 인증', W/2, H-100);
-  if(seqNum!=null){
-    ctx.fillStyle='rgba(23,43,67,0.4)';
-    ctx.font='500 17px "Noto Sans KR", sans-serif';
-    ctx.fillText('발급 순번 #'+seqNum+(issueCount?' · '+issueCount+'회차':''), W/2, H-72);
-  }
-  ctx.fillStyle='rgba(23,43,67,0.35)';
-  ctx.font='400 16px "Noto Sans KR", sans-serif';
-  ctx.fillText(certNo||'미발급 · 미리보기', W/2, H-46);
-
+  // Scripture motto panel.
+  const qx=130,qy=808,qw=820,qh=116;
+  ctx.fillStyle='rgba(255,253,247,.88)';roundRect(ctx,qx,qy,qw,qh,13);ctx.fill();
+  ctx.strokeStyle='rgba(184,139,53,.48)';ctx.lineWidth=1.5;roundRect(ctx,qx,qy,qw,qh,13);ctx.stroke();
+  const quote=def&&def.sentence?('「'+def.sentence+'」'):'“주님의 말씀은 내 발에 등불이요, 내 길에 빛이니이다.”';
+  fitLines(quote,W/2,qy+43,qw-70,27,'500 18px "Noto Serif KR", serif',ink,2);
+  if(def&&def.ref) center('— '+def.ref,qy+94,'400 14px "Noto Sans KR", sans-serif','#88785e');
+  // Footer signature, issue number.
+  center('LOGOS 성경 통독 인증 드림',963,'600 20px "Noto Serif KR", serif','#9b742f');
+  const footer=[seqNum!=null?'발급 순번 #'+seqNum:'',issueCount?issueCount+'회차':'',certNo].filter(Boolean).join('  ·  ');
+  center(footer||kind,994,'400 12px "Noto Sans KR", sans-serif','#8b7b62');
   return cv;
 }
 
@@ -1277,8 +1055,7 @@ function renderCertificateVault(){
   if(nameInput && document.activeElement!==nameInput) nameInput.value=store.badgeCertificateName||'';
   if(baptismInput && document.activeElement!==baptismInput) baptismInput.value=store.badgeCertificateBaptismName||'';
   let rows=Object.values(certificateRecords).sort((a,b)=>new Date(b.issuedAt)-new Date(a.issuedAt));
-  if(isBookVault) rows=rows.filter(r=>r.category==='book'||(r.defId&&String(r.defId).indexOf('book-')===0));
-  else rows=rows.filter(r=>r.category!=='book'&&!(r.defId&&String(r.defId).indexOf('book-')===0));
+  rows=rows.filter(r=>certificateRecordCategory(r)===(isBookVault?'book':'range'));
   if($('certificateVaultSummary')) $('certificateVaultSummary').textContent='보관 '+rows.length+'개';
   if(!rows.length){
     grid.innerHTML='<p class="small muted">아직 발급된 '+(isBookVault?'권별':'범위')+' 인증서가 없습니다. 해당 증표를 받은 뒤 「인증서 발급」을 누르면 이곳에 보관됩니다.</p>';

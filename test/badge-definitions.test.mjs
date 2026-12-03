@@ -43,3 +43,8 @@ const certificateNo = (issued && issued.certificateNo) ? issued.certificateNo : 
 assert.match(String(certificateNo), /^LOG-[BRGPX]-[A-Z0-9]+-20261202-\d{4}-[A-F0-9]{4}-[A-Z0-9]$/i);
 assert.equal(typeof issued.seq, 'number');
 console.log('badge definitions tests: OK (73 books; Catholic book ranges verified)');
+assert.equal(vm.runInContext("certificateVaultCategory({bookIndex:0})", context), 'book');
+assert.equal(vm.runInContext("certificateVaultCategory({books:'all'})", context), 'range', '전체 성경 인증서는 범위 인증서함에 보관합니다.');
+assert.equal(vm.runInContext("certificateVaultCategory({range:[0,4]})", context), 'range');
+assert.equal(vm.runInContext("certificateRecordCategory({defId:'book_0',category:'range'})", context), 'book', '기존 권별 인증서는 권별 보관함으로 자동 분류해야 합니다.');
+assert.equal(vm.runInContext("certificateRecordCategory({defId:'pentateuch',category:'book'})", context), 'range', '기존 범위 인증서는 범위 보관함으로 자동 분류해야 합니다.');
