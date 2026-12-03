@@ -406,8 +406,8 @@ test.describe('UI smoke after modularization', () => {
     await page.evaluate(() => {
       document.getElementById('read').classList.remove('hidden');
       currentVerses = [
-        { n: 1, text: '태초에 하나님이 천지를 창조하셨다.' },
-        { n: 2, text: '땅은 아직 꼴을 갖추지 못하고 비어 있었다.' }
+        { n: 1, text: '한처음에 하느님께서 하늘과 땅을 창조하셨다.' },
+        { n: 2, text: '땅은 아직 꼴을 갖추지 못하고 비어 있었는데, 어둠이 심연을 덮고 하느님의 영이 그 물 위를 감돌고 있었다.' }
       ];
       selectedBook = 0; selectedChapter = 1;
       window.__copied = null;
@@ -419,14 +419,14 @@ test.describe('UI smoke after modularization', () => {
     await expect(checkbox).toBeChecked();
     await page.locator('#selectBar [data-action="doCopyVerses"]').click();
     const withNums = await page.evaluate(() => window.__copied);
-    expect(withNums).toContain('\n1 태초에 하나님이 천지를 창조하셨다.');
-    expect(withNums).toContain('\n2 땅은 아직 꼴을 갖추지 못하고 비어 있었다.');
+    expect(withNums).toContain('\n1 한처음에 하느님께서 하늘과 땅을 창조하셨다.');
+    expect(withNums).toContain('\n2 땅은 아직 꼴을 갖추지 못하고 비어 있었는데, 어둠이 심연을 덮고 하느님의 영이 그 물 위를 감돌고 있었다.');
 
     await checkbox.uncheck();
     await page.locator('#selectBar [data-action="doCopyVerses"]').click();
     const noNums = await page.evaluate(() => window.__copied);
-    expect(noNums).toContain('태초에 하나님이 천지를 창조하셨다. 땅은 아직 꼴을 갖추지 못하고 비어 있었다.');
-    expect(noNums).not.toContain('\n1 태초에');
+    expect(noNums).toContain('한처음에 하느님께서 하늘과 땅을 창조하셨다. 땅은 아직 꼴을 갖추지 못하고 비어 있었는데, 어둠이 심연을 덮고 하느님의 영이 그 물 위를 감돌고 있었다.');
+    expect(noNums).not.toContain('\n1 한처음에');
     expect(noNums).not.toContain('\n2 땅은');
   });
 });
