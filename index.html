@@ -356,11 +356,15 @@
 <section id="badges" class="hidden">
   <div class="eyebrow">SIGNS ALONG THE WAY</div>
   <h1 class="h1" tabindex="-1">말씀의 길 인증</h1>
-  <p class="muted">각 범위를 모두 읽으면 <b>말씀의 흔적</b>이 남습니다. 같은 길을 다시 걸으면 순례 횟수가 쌓입니다.</p>
-  <div class="card parchment-card">
+  <p class="muted">각 범위를 모두 읽으면 <b>말씀의 흔적</b>이 남습니다. 증표와 인증서로 여정을 간직하고 나눕니다.</p>
+  <div class="row recognition-tabs" id="recognitionTabs" role="group" aria-label="인증 보기 선택">
+    <button type="button" class="alt chip on" data-recognition-tab="badges" data-action="setRecognitionTab" data-arg="badges">나의 증표함</button>
+    <button type="button" class="alt chip" data-recognition-tab="certificates" data-action="setRecognitionTab" data-arg="certificates">인증서 보관함</button>
+  </div>
+  <div id="myBadgesPanel" class="card parchment-card">
     <div class="row row-between-base">
       <h3 class="m-0">나의 증표함</h3>
-      <span class="small muted" id="badgeSummary">획득 0 · 전체 12</span>
+      <span class="small muted" id="badgeSummary">획득 0 · 전체 13</span>
     </div>
     <div class="row" id="badgeTabs" class="mt-12 gap-6 flex-wrap">
       <button type="button" class="alt chip on" data-badge-tab="range" data-action="setBadgeTab" data-arg="range">범위 증표</button>
@@ -368,6 +372,14 @@
     </div>
     <div id="badgeNear" class="badge-near hidden mt-12" ></div>
     <div id="badgeGrid" class="badge-grid mt-14" ></div>
+  </div>
+  <div id="certificateVaultPanel" class="card parchment-card hidden">
+    <div class="row row-between-base">
+      <div><h3 class="m-0">인증서 보관함</h3><p class="small muted certificate-vault-desc">발급된 말씀의 길 인증서를 모아보고 다시 저장·공유할 수 있습니다.</p></div>
+      <span class="small muted" id="certificateVaultSummary">보관 0</span>
+    </div>
+    <div id="certificateVaultGrid" class="badge-grid mt-14"></div>
+    <p class="small muted mt-12">인증서는 이 기기의 앱 저장 공간에 보관됩니다.</p>
   </div>
   <div class="card">
     <h3 class="mt-0">안내</h3>
@@ -720,10 +732,17 @@
 <div class="modal hidden" id="badgeModal" role="dialog" aria-modal="true" aria-labelledby="badgeModalTitle">
   <div class="modal-box badge-modal-box parchment-card">
     <div class="badge-award-glow" aria-hidden="true"></div>
+    <img id="badgeCertificatePreview" class="badge-certificate-preview" alt="말씀의 길 인증서 미리보기" />
+    <div class="badge-certificate-identity">
+      <label class="small" for="badgeCertificateName">인증자 이름 <span class="muted">(선택)</span></label>
+      <input id="badgeCertificateName" type="text" maxlength="40" autocomplete="name" placeholder="이름을 입력하세요" data-input="updateBadgeCertificateIdentity" />
+      <label class="small" for="badgeCertificateBaptismName">세례명 <span class="muted">(선택)</span></label>
+      <input id="badgeCertificateBaptismName" type="text" maxlength="30" placeholder="세례명을 입력하세요" data-input="updateBadgeCertificateIdentity" />
+    </div>
     <div class="badge-seal" id="badgeModalSeal" aria-hidden="true">
       <span id="badgeModalIcon">✦</span>
     </div>
-    <p class="eyebrow m-10-0-center">Logos · 순례의 증표</p>
+    <p class="eyebrow m-10-0-center">말씀의 길 인증</p>
     <h2 id="badgeModalTitle" class="m-6-0-8-center-navy"></h2>
     <p id="badgeModalSentence" class="badge-sentence"></p>
     <p class="small muted" id="badgeModalMeta" class="text-center-mt-10"></p>
@@ -731,9 +750,10 @@
     <div class="badge-share-panel">
       <p class="small muted badge-share-hint">카드 이미지와 구절 문장을 함께 공유합니다.</p>
       <div class="row badge-share-actions">
-        <button type="button" class="badge-share-primary" id="badgeShareBtn" data-action="shareBadge">증표 공유</button>
+        <button type="button" class="badge-share-primary" id="badgeShareBtn" data-action="shareBadge">인증서 공유</button>
+        <button type="button" class="alt" id="badgeDownloadBtn" data-action="downloadBadgeCertificate">PNG 저장</button>
         <button type="button" class="alt" data-action="closeBadgeModal">닫기</button>
-        <button type="button" class="alt" data-action="viewAndCloseBadge">증표함 보기</button>
+        <button type="button" class="alt" data-action="viewCertificateVault">인증서 보관함</button>
       </div>
     </div>
   </div>
