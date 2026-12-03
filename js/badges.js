@@ -692,42 +692,87 @@ function setBadgeTab(tab){ ensureBadgeState();
   store.badgeTab=badgeTab;
   renderBadges();
 }
+function filterBookBadges(list){
+  const q=(($('badgeBookSearch')&&$('badgeBookSearch').value)||'').trim().toLowerCase();
+  const status=(($('badgeBookStatus')&&$('badgeBookStatus').value)||'all');
+  const group=(($('badgeBookGroup')&&$('badgeBookGroup').value)||'all');
+  return list.filter(def=>{
+    if(q){
+      const hay=[def.name, def.sentence, def.ref].join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    if(group==='ot' && !(typeof def.bookIndex==='number' && def.bookIndex<=45)) return false;
+    if(group==='nt' && !(typeof def.bookIndex==='number' && def.bookIndex>=46)) return false;
+    if(status==='all') return true;
+    const prog=badgeProgress(def);
+    const award=badgeAwards[def.id];
+    const has=award&&award.count>0;
+    const complete=isBadgeComplete(def);
+    const inProgress=!complete && prog.done>0;
+    if(status==='done') return has && complete;
+    if(status==='pilgrim') return inProgress || (has && !complete);
+    if(status==='locked') return !has && prog.done===0;
+    return true;
+  });
+}
 function renderBadges(){ ensureBadgeState();
   setRecognitionTab(recognitionTab);
   const grid=$('badgeGrid'); if(!grid) return;
-  const list=badgesForTab(badgeTab);
-  let unlocked=0, total=list.length;
+  const fullList=badgesForTab(badgeTab);
+  const filterBar=$('badgeBookFilters');
+  if(filterBar) filterBar.classList.toggle('hidden', badgeTab!=='book');
+  const list=badgeTab==='book'?filterBookBadges(fullList):fullList;
+  let unlocked=0, total=fullList.length, shownUnlocked=0;
   const near=[];
   // tab UI state
   document.querySelectorAll('[data-badge-tab]').forEach(btn=>{
     const on=btn.getAttribute('data-badge-tab')===(badgeTab==='book'?'book':'range');
     btn.classList.toggle('on', on);
   });
+  // 전체 탭 기준 획득 수는 fullList로 집계
+  fullList.forEach(def=>{
+    const award=badgeAwards[def.id];
+    if(award&&award.count>0) unlocked++;
+  });
   const html=list.map(def=>{
     const prog=badgeProgress(def);
     const award=badgeAwards[def.id];
     const has=award&&award.count>0;
-    if(has) unlocked++;
+    if(has) shownUnlocked++;
     const complete=isBadgeComplete(def);
+    const inProgress=!complete && prog.done>0;
     const isNear=!has && prog.pct>=80 && prog.pct<100;
     if(isNear) near.push({def,prog});
     const countLabel=has?('×'+award.count):'';
-    const line=has
-      ? (complete?pilgrimageLabel(award.count)+' · 유지':'이전 완주 · 다시 걷는 중')
-      : (isNear?'곧 받을 수 있습니다':'아직 걸어보지 않은 길');
-    const cls='badge-card '+(has?'unlocked':'locked')+(isNear?' near':'')+(def.bookIndex!=null?' badge-book':'');
-    return '<button type="button" class="'+cls+'" data-badge="'+def.id+'" data-action="openBadgeDetail" data-arg="'+def.id+'" data-border-color="'+(has&&def.accent?def.accent+'88':'')+'">'+
+    // 상태 문구: 미시작 / 순례 중 / 완료(유지) / 재순례 — 인증서 문장(sentence)과 별도로 상태만 표시
+    let line;
+    if(has && complete) line=pilgrimageLabel(award.count)+' · 유지';
+    else if(has && !complete) line='이전 완주 · 다시 걷는 중';
+    else if(inProgress) line=isNear?'곧 받을 수 있습니다 · 말씀의 길 순례 중':'말씀의 길 순례 중';
+    else line='아직 걸어보지 않은 길';
+    const cls='badge-card '+(has?'unlocked':'locked')+(inProgress&&!has?' pilgrim':'')+(isNear?' near':'')+(def.bookIndex!=null?' badge-book':'');
+    // 인증서와 동일한 sentence를 카드에도 노출(권별·범위 공통)
+    const verseSnippet=def.sentence
+      ? ('<span class="badge-verse small muted">「'+safe(def.sentence.length>28?def.sentence.slice(0,28)+'…':def.sentence)+'」</span>')
+      : '';
+    return '<button type="button" class="'+cls+'" data-badge="'+def.id+'" data-action="openBadgeDetail" data-arg="'+def.id+'" data-border-color="'+(has&&def.accent?def.accent+'88':'')+'" aria-label="'+safe(def.name)+' · '+safe(line)+' · '+prog.pct+'%">'+
       (has?'<span class="badge-count">'+countLabel+'</span>':'')+
-      '<span class="badge-ico" aria-hidden="true">'+(has?badgeIconHtml(def,true):badgeIconHtml(def,false))+'</span>'+
+      '<span class="badge-ico" aria-hidden="true">'+(has||inProgress?badgeIconHtml(def,true):badgeIconHtml(def,false))+'</span>'+
       '<span class="badge-name">'+safe(def.name)+'</span>'+
-      (def.bookIndex!=null&&def.sentence?'<span class="badge-verse small muted">「'+safe(def.sentence.length>28?def.sentence.slice(0,28)+'…':def.sentence)+'」</span>':'')+
+      verseSnippet+
       '<span class="badge-line">'+line+'</span>'+
       '<span class="badge-mini-bar" aria-hidden="true"><span data-pct="'+prog.pct+'" class="progress-fill"></span></span>'+
       '<span class="small muted">'+prog.pct+'%</span>'+
       '</button>';
   }).join('');
-  grid.innerHTML=html||'<p class="muted small">표시할 증표가 없습니다.</p>';
-  if($('badgeSummary')) $('badgeSummary').textContent='획득 '+unlocked+' · 전체 '+total+(badgeTab==='book'?' (권별)':' (범위)');
+  grid.innerHTML=html||'<p class="muted small">'+(badgeTab==='book'&&fullList.length?'검색·필터 조건에 맞는 증표가 없습니다.':'표시할 증표가 없습니다.')+'</p>';
+  if($('badgeSummary')){
+    if(badgeTab==='book' && list.length!==fullList.length){
+      $('badgeSummary').textContent='표시 '+list.length+' · 전체 '+total+' · 획득 '+unlocked+' (권별)';
+    } else {
+      $('badgeSummary').textContent='획득 '+unlocked+' · 전체 '+total+(badgeTab==='book'?' (권별)':' (범위)');
+    }
+  }
   const nearBox=$('badgeNear');
   if(nearBox){
     if(near.length){
@@ -745,6 +790,7 @@ function openBadgeDetail(id){ ensureBadgeState();
   const award=badgeAwards[id];
   const prog=badgeProgress(def);
   const complete=isBadgeComplete(def);
+  const inProgress=!complete && prog.done>0;
   if(award&&award.count){
     showBadgeModal(def, award.count, {fresh:false});
     if($('badgeModalMeta')){
@@ -752,12 +798,17 @@ function openBadgeDetail(id){ ensureBadgeState();
       const parts=[];
       if(d) parts.push(d+' 기록');
       parts.push(pilgrimageLabel(award.count));
-      parts.push('진행 '+prog.pct+'%'+(complete?' · 유지 중':''));
+      if(complete) parts.push('진행 '+prog.pct+'% · 유지 중');
+      else parts.push('진행 '+prog.pct+'% · 말씀의 길 순례 중');
       $('badgeModalMeta').textContent=parts.join(' · ');
     }
   } else {
     showBadgeModal(def, 0, {fresh:false});
-    if($('badgeModalMeta')) $('badgeModalMeta').textContent='진행 '+prog.done+' / '+prog.total+' ('+prog.pct+'%) · 아직 증표 없음';
+    if($('badgeModalMeta')){
+      const status=complete?'완료 · 증표 발급 가능'
+        : (inProgress?'말씀의 길 순례 중':'아직 걸어보지 않은 길');
+      $('badgeModalMeta').textContent='진행 '+prog.done+' / '+prog.total+' ('+prog.pct+'%) · '+status;
+    }
     if($('badgeModalSentence')) $('badgeModalSentence').innerHTML='「'+safe(def.sentence)+'」'+(def.ref?'<br><span class="small muted not-italic">— '+safe(def.ref)+'</span>':'');
   }
 }

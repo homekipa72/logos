@@ -301,6 +301,9 @@ html:not([data-theme="light"]) .parchment-card{
 }
 .badge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media(max-width:520px){.badge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.badge-book-filters{align-items:center}
+.badge-book-filters input[type="search"]{min-width:min(160px,100%);flex:1 1 140px}
+.badge-book-filters select{min-width:0;max-width:100%}
 .badge-card{
   position:relative;border:1px solid var(--line);border-radius:16px;padding:16px 10px 14px;
   text-align:center;background:var(--card);cursor:pointer;
@@ -319,6 +322,14 @@ html:not([data-theme="light"]) .parchment-card{
   border-color:color-mix(in srgb, var(--gold) 40%, var(--line));
   box-shadow:0 0 0 1px color-mix(in srgb, var(--gold) 15%, transparent);
 }
+.badge-card.pilgrim:not(.unlocked){
+  opacity:1;
+  border-color:color-mix(in srgb, var(--navy) 35%, var(--line));
+  background:linear-gradient(165deg, var(--card) 0%, color-mix(in srgb, var(--navy) 6%, var(--card)) 100%);
+}
+.badge-card.pilgrim:not(.unlocked) .badge-ico{filter:none;opacity:1}
+.badge-card.pilgrim:not(.unlocked) .badge-line{color:var(--navy);font-weight:600}
+.badge-card .badge-verse{display:block;max-width:12em;line-height:1.35;margin-top:2px}
 .badge-card .badge-ico{
   font-size:26px;line-height:1;width:54px;height:54px;border-radius:50%;
   display:grid;place-items:center;
