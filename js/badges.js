@@ -37,7 +37,7 @@ const CERT_IMAGE_MAP = (function(){
   m['gospels'] = 'logos-range-certificates-era/05-복음서-머스터드골드.webp';
   m['acts'] = 'logos-range-certificates-era/06-사도행전-은백.webp';
   m['epistles'] = 'logos-range-certificates-era/07-서간-은백.webp';
-  m['revelation'] = 'logos-range-certificates-era/08-요한-묵시록-은백.webp';
+  m['revelation'] = 'logos-range-certificates-era/08-john-revelation-silver.webp';
   m['ot'] = 'logos-range-certificates-era/09-구약성경-청록.webp';
   m['nt'] = 'logos-range-certificates-era/10-신약성경-머스터드골드.webp';
   m['chrono'] = 'logos-range-certificates-era/11-연대기-보라.webp';
@@ -123,7 +123,7 @@ const CERT_IMAGE_MAP = (function(){
     'logos-books-letters/20-요한-3서-은백.webp',
     'logos-books-letters/21-유다서-은백.webp',
     // 묵시록 72
-    'logos-books-revelation/01-요한-묵시록-은백.webp'
+    'logos-books-revelation/01-john-revelation-silver.webp'
   ];
   bookPaths.forEach((p, i) => { m['book_' + i] = p; });
   return m;
@@ -699,11 +699,8 @@ function badgeCertificateMeta(){
   };
 }
 function updateVaultCertificateIdentity(){
-  const vaultName=$('vaultCertificateName'), issueName=$('badgeIssueName');
-  const vaultBaptism=$('vaultCertificateBaptismName'), issueBaptism=$('badgeIssueBaptism');
-  const active=document.activeElement;
-  const nameInput=active===vaultName||active===issueName?active:(vaultName&&vaultName.value?vaultName:issueName&&issueName.value?issueName:null);
-  const baptismInput=active===vaultBaptism||active===issueBaptism?active:(vaultBaptism&&vaultBaptism.value?vaultBaptism:issueBaptism&&issueBaptism.value?issueBaptism:null);
+  const nameInput=$('vaultCertificateName')||$('badgeIssueName');
+  const baptismInput=$('vaultCertificateBaptismName')||$('badgeIssueBaptism');
   const n=String(nameInput?nameInput.value:(store.badgeCertificateName||'')).trim();
   const b=String(baptismInput?baptismInput.value:(store.badgeCertificateBaptismName||'')).trim();
   store.badgeCertificateName=n;
