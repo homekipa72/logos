@@ -1,0 +1,58 @@
+# Logos 모듈 목록과 수정 경계
+
+이 문서는 현재 파일 배치의 카탈로그입니다. 같은 기능에 속해도 모듈 경계가 완전히 독립됐다는 뜻은 아닙니다. 현재는 classic script 전역과 공유 DOM을 사용하므로 변경 전 `ARCHITECTURE.md`와 해당 코드/테스트를 함께 확인합니다.
+
+## 앱 셸·공통 기반
+
+| 파일 | 현재 책임 | 주요 의존/연결 | 관련 검증 | 수정 경계 |
+|---|---|---|---|---|
+| `index.html` | 단일 페이지 셸, 화면 DOM, ID 및 `data-*` 이벤트 표식, 스크립트 순서 | `app.js` 위임 이벤트, 모든 화면별 DOM ID, CSS 선택자, `defer` 순서 | `test/ui-smoke.node.js`, `test/a11y-markup.test.js`, `test/ui-smoke.spec.js` | 요청 기능의 해당 section/표식만 변경. ID/action 이름이나 로드 순서는 검색·테스트 없이 바꾸지 않음 |
+| `js/app.js` | 화면 전환, 앱 초기화, 메뉴·action/change/input 이벤트 위임, 화면 간 조정 | 거의 모든 모듈의 전역 함수·상태, HTML ID/action 키 | `test/ui-smoke.node.js`, `test/onboarding.test.js`, `test/ui-smoke.spec.js` | 특정 기능의 도메인 로직을 여기에 복제하지 않음. 공통 조정 필요 시 최소 변경 후 화면 전환 E2E 실행 |
+| `js/storage.js` | 안전한 localStorage 래퍼, JSON 읽기/손상 처리, 저장 이벤트 | 모든 클라이언트 모듈의 `store`, `jget`, storage event | `test/account-config.test.js`, `test/account-schema.test.js`, `test/ui-smoke.node.js` 및 사용하는 기능 테스트 | 저장 키 의미/직렬화/실패 동작 변경은 마이그레이션 영향 분석과 복원 테스트 필요. 환경 설정 UI는 소유하지 않음 |
+| `js/data.js` | 가톨릭 성경 책 목록·인덱스·장 수·CBCK 코드, 시대/연대기 데이터 | `reader`, plans, badges, stats, worker, API 책 코드 | `test/extract-verses.test.js`, `test/badge-definitions.test.mjs`, 계획 테스트 | 권 순서/코드/장 수 변경 금지에 가깝게 취급. 데이터 변경은 계획 순서, 저장 키 및 배지 회귀를 확인 |
+| `js/extract-verses.js` | 브라우저 및 Node 공용 성경 본문 절 파서 | 공식 CBCK 원문 HTML, reader/API fixture | `test/extract-verses.test.js`, `test/bible-handler.test.js` | 입력 HTML 변형과 텍스트 폴백을 fixture로 추가하고 양쪽 런타임 API 유지 |
+
+## 기능별 클라이언트 모듈
+
+| 기능 | 파일 | 현재 역할·주요 연결 | 관련 테스트 | 수정 가능한 경계와 주의점 |
+|---|---|---|---|---|
+| 성경 읽기 | `js/reader.js` | 본문/API/IndexedDB 캐시, 책·장 선택, 읽음 표시, 계획·기본 진도 분기, 읽기 UI | `test/extract-verses.test.js`, `test/bible-handler.test.js`, `test/a11y-markup.test.js`, `test/ui-smoke.spec.js` | 읽음 키, 계획 읽음 위임, 캐시, 이동·선택기·본문 렌더는 따로 검증. app.js 호출과 `#read` DOM을 함께 확인 |
+| 설정 도메인 | `js/settings-domain.js` | 테마·글꼴·글자 크기·줄 간격의 허용값, 기본값, 정규화, 시스템 테마 해석 | `test/settings-domain.test.js`, `test/settings-workflow.test.js` | DOM·저장소 없이 규칙만 소유. 기존 설정 키와 HTML 옵션을 기준으로 호환성을 유지 |
+| 설정 UI | `js/settings-ui.js` | 테마 적용, 설정값 초기화/저장, 성경 읽기 텍스트 스타일, 각주 표시 설정 및 툴바 글꼴 조절 | `test/settings-workflow.test.js`, 설정 시나리오 in `test/ui-smoke.spec.js` | 기존 `store` 키, 화면 ID/action 및 reader 본문 렌더 계약을 유지. 저장 계층과 성경 본문을 소유하지 않음 |
+| 말씀의 길 도메인 | `js/plans-domain.js` | 계획 순서·일정·범위·진도·밀린 분량 계산 | `test/schedule-range.test.js`, `test/plan-completion-resilience.spec.js` | UI/저장을 복제하지 않고 계산 규칙을 이곳에서 소유. 현재 전역 입력 및 일부 부수효과를 확인하고 순수화는 별도 작업 |
+| 말씀의 길 저장 | `js/plans-storage.js` | 계획/읽음/누적 진도 저장, migration, 완료 아카이브/복구 | `test/completed-plan-recovery.test.js`, `test/plan-completion-resilience.spec.js` | plan 객체 필드, 로드·복구 순서, 완료 중복 방지, 기존 키 호환 유지 |
+| 말씀의 길 UI | `js/plans-ui.js` | 계획 생성/편집/삭제, 입력/미리보기/대시보드 렌더, 읽기 화면 연결 | `test/schedule-range.test.js`, `test/plan-completion-resilience.spec.js`, `test/ui-smoke.spec.js` | 일정 공식 재구현 금지. DOM ID, 계획 state, reader 진입 및 완료 콜백 계약을 유지 |
+| 말씀 알림 | `js/calendar.js` | 계획 일정을 ICS로 변환, 다운로드/공유 | 계획 함수 및 `test/schedule-range.test.js`와 관련 UI smoke | 원래 일정과 진행 중 재배분 일정의 의미를 혼합하지 말 것. 날짜/시간대 경계 테스트 추가 |
+| 묵상 도메인 | `js/notes-domain.js` | DOM/저장소 비의존 분류, 검색·필터·정렬, 최근 구절 묵상 추출; `notes.js`가 API를 호출 | `test/notes-domain.test.js`, `test/notes-workflow.test.js` | legacy `kind`/미분류 기록 규칙과 정렬 의미를 유지. 순수 계산만 소유하며 UI나 저장을 추가하지 않음 |
+| 묵상·구절 보관 UI | `js/notes.js` | 구절 선택/복사, 노트 저장·편집·삭제, 도메인 API를 통한 목록 분류/검색/정렬, 보관함 렌더 | `test/notes-workflow.test.js`, `test/ui-smoke.spec.js` | 기존 `kind` 호환, 구절 참조·복사 형식, DOM selector 및 note 저장 필드 유지. `notes-domain.js`에만 의존 |
+| 공유 카드 | `js/cards.js` | 말씀/묵상/진도 카드 정의, 모달·Canvas·이미지 내보내기/공유 | 공유 관련 UI smoke 및 `test/a11y-markup.test.js`; 전용 캔버스 테스트 보강 필요 | card data spec, 테마, Canvas 렌더, fallback 다운로드/공유 흐름을 분리해 검증 |
+| 백업·복원 | `js/backup.js` | JSON 백업·가져오기, 동기화 코드, 사전 복구 스냅샷 | `test/account-schema.test.js`, 저장·화면 회귀 테스트; 전용 필드 호환 테스트 보강 필요 | 백업 버전/필드, 가져오기 확인, 실패 시 복구 스냅샷, 저장 순서/부수효과 유지 |
+| 인증·인증서 | `js/badges.js` | 13개 범위 배지·73개 책 배지 정의/수여, 인증서 발급·보관함 | `test/badge-definitions.test.mjs`, `test/a11y-markup.test.js` | 완료 snapshot/storage key/재수여/인증서 기록과 수동 발급 분리. 정의 외 저장·UI 동작 테스트 추가 필요 |
+| 통계 | `js/stats.js` | 진도/노트 집계, Chart.js 차트 생성·갱신 및 화면 렌더 | `test/a11y-markup.test.js`, `test/ui-smoke.spec.js`; 집계 단위 테스트 보강 필요 | 차트 인스턴스 재사용, Worker 결과와 fallback 구조, 표시된 DOM 요약을 유지 |
+| Worker 작업 | `js/worker.js` | 통계·계획 순서 계산·백업 인코딩/디코딩 Worker, 동기 fallback | `test/plan-completion-resilience.spec.js` 등 간접 테스트; 메시지 프로토콜 테스트 보강 필요 | 메시지 타입/payload/result, timeout/큐, 전달 버퍼와 동기 대체 결과를 한 프로토콜로 관리 |
+| 매일미사 | `js/missa.js` | `/api/missa` 조회, 날짜 이동·응답 경합 처리·본문 렌더 | `test/missa-parse.test.js`, `test/ui-smoke.spec.js` | 프런트 JSON 계약과 API 파서 필드 동기화. 요청 순번/오류/로딩 상태 보존 |
+| 사용 안내 | `js/guide.js` | 정적 도움말 목록/상세·이전/다음·포커스·라우팅 | `test/guide.test.js`, `test/onboarding.test.js`, `test/ui-smoke.spec.js` | 토픽 id, 목적지, focus/scroll, 키보드/reduced-motion 계약을 테스트와 함께 변경 |
+| 계정·동기화 | `js/cloud-account.js` | Supabase 로그인/계정/동기화/병합/관리자 도구 | `test/account-config.test.js`, `test/account-schema.test.js`, `test/server-routes.test.js`; 브라우저 상태 전이 테스트 보강 필요 | Sync allowlist, 충돌 해결, 로그아웃/사용자 전환 시 데이터 격리, 게스트 동작 우선 보호 |
+
+## API·실행/배포 파일
+
+| 경로 | 책임 | 관련 테스트/점검 | 수정 경계 |
+|---|---|---|---|
+| `api/bible.js` | CBCK 성경 HTML 프록시, 입력 검증, 캐시·요청 제한 | `test/bible-handler.test.js`, `test/api-cache.test.js`, `test/server-routes.test.js` | 응답 HTML/상태/헤더, 요청 한도, 외부 사이트 정책을 보존 |
+| `api/missa.js` | 매일미사 목록·본문 프록시/파싱 | `test/missa-parse.test.js`, `test/api-cache.test.js` | 파싱 fixture와 프런트의 JSON 계약을 함께 갱신 |
+| `api/_cache.js` | 메모리 TTL cache, IP·rate-limit helpers | `test/api-cache.test.js`, `test/client-ip.test.js` | 현재 프로세스 로컬 한계를 분산 인프라 보장으로 오해하지 않음 |
+| `api/config.js`, `api/account-delete.js` | 공개 Supabase 설정 및 검증된 계정 삭제 | `test/account-config.test.js`, `test/server-routes.test.js` | service-role secret 미노출, 인증·마지막 관리자 보호·method 제한 유지 |
+| `server.js`, `vercel.json`, `Dockerfile` | 로컬 서버 및 배포 라우팅·보안 헤더 | `test/server-routes.test.js`, `npm run check:cache` | CSP·라우트·proxy 설정은 API/클라이언트 요구와 함께 확인 |
+| `sw.js`, `manifest.webmanifest`, `scripts/check-cache.js` | PWA 캐시·설치·정적 자산 | `npm run check:cache`, UI/PWA E2E | 정적 자산 추가/삭제 시 cache 목록과 `CACHE_VERSION` 검사 |
+| `.github/workflows/ci.yml`, `package.json`, `playwright.config.js` | CI 명령, 의존성, 테스트 탐색/서버 설정 | 전체 CI: `npm test`, lint, check-cache, E2E | 기존 전체 gate를 제거/완화하지 말 것. 신규 모듈 테스트를 CI에 연결 |
+
+## 변경 시 모듈 영향도 확인
+
+수정 전 다음 검색으로 실제 호출·표식이 더 있는지 확인합니다.
+
+```bash
+rg "functionName|DOM_ID|data-action=|data-change=" index.html js test
+rg "storageKey|KEY_NAME|SYNC_KEYS" js test
+```
+
+해당 기능 외 영향이 불가피하면 이유를 `AI_RULES.md`에 정의된 변경 기록 또는 PR 본문에 적고, 영향 영역의 관련 테스트를 함께 실행합니다. 한 번의 PR에서는 독립된 기능 경계를 여러 개 동시에 옮기지 않습니다.

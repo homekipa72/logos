@@ -1,5 +1,6 @@
 /* notes.js — 구절 선택·복사 · 말씀의 길 노트 */
 'use strict';
+const notesDomain = window.LogosNotesDomain;
 // ===== 구절 선택 및 복사 =====
 const copySel=new Set();
 let selectMode=false;const selectSel=new Set();
@@ -97,11 +98,6 @@ function addNote(o){
   try{renderCompletedPlans()}catch(e){}
   return n;
 }
-function isVerseMeditation(n){
-  if(n&&(n.kind==='line'||n.kind==='verse')) return true; // 기존 line 기록도 구절 묵상으로 표시
-  if(n&&n.kind==='note') return false;
-  return !n.resolution && String(n.reflection||'').length<=140 && !/\n/.test(n.reflection||'');
-}
 function fmtDay(ds){
   const d=new Date((ds||'')+'T00:00:00');
   if(isNaN(d.getTime())) return '날짜 없음';
@@ -122,7 +118,7 @@ function noteStreak(){
 }
 function renderVerseMeditations(){
   const box=$('verseMeditationList'); if(!box) return;
-  const entries=notes.filter(isVerseMeditation).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.created||'').localeCompare(String(a.created||''))).slice(0,8);
+  const entries=notesDomain.recentVerseMeditations(notes);
   if(!entries.length){
     box.innerHTML='<p class="small muted m-0">아직 구절 묵상이 없습니다. 성경 읽기에서 구절을 선택하고 「구절 묵상」을 남겨 보세요.</p>';
     return;
@@ -143,7 +139,7 @@ function noteViewHtml(n){
   return '<div class="card mb-8"><div class="row-between-start"><div class="min-w-0">'+
     (n.verse?'<b>'+safe(n.verse)+'</b>':'<span class="muted small">구절 없음</span>')+
     (n.verseText&&n.verseText!==n.verse?'<div class="notice small pre-wrap-mt-6"><b>성경 본문</b><div class="mt-4">'+safe(n.verseText)+'</div></div>':'')+
-    '<div class="small muted mt-7">'+(isVerseMeditation(n)?'메모 · 구절 묵상':'묵상')+'</div><p class="pre-wrap-m-4-6">'+safe(n.reflection)+'</p>'+
+    '<div class="small muted mt-7">'+(notesDomain.isVerseMeditation(n)?'메모 · 구절 묵상':'묵상')+'</div><p class="pre-wrap-m-4-6">'+safe(n.reflection)+'</p>'+
     (n.resolution?'<div class="small pre-wrap-muted"><b>실천 다짐</b><div class="mt-3">'+safe(n.resolution)+'</div></div>':'')+
     '</div><div class="note-actions stack-gap-6">'+
     '<button type="button" class="alt note-btn" data-action="startEditNote" data-arg="'+n.id+'">수정</button>'+
@@ -163,16 +159,7 @@ function renderNotes(){
   const host=$('noteList'); if(!host) return;
   const q=(($('noteSearch')&&$('noteSearch').value)||'').trim().toLowerCase();
   const sort=$('noteSort')?$('noteSort').value:'new';
-  let list=notes.filter(n=>{
-    if(noteFilter==='verse'&&!isVerseMeditation(n)) return false;
-    if(noteFilter==='note'&&isVerseMeditation(n)) return false;
-    if(!q) return true;
-    return [n.verse,n.verseText,n.reflection,n.resolution,n.date].join(' ').toLowerCase().includes(q);
-  });
-  const byDate=(a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.created||'').localeCompare(String(a.created||''));
-  if(sort==='upd') list.sort((a,b)=>String(b.updated||'').localeCompare(String(a.updated||'')));
-  else if(sort==='old') list.sort((a,b)=>-byDate(a,b));
-  else list.sort(byDate);
+  const list=notesDomain.filterAndSortNotes(notes,{filter:noteFilter,query:q,sort});
   if($('noteCount')) $('noteCount').textContent='('+list.length+')';
   if(!notes.length){ host.innerHTML='<p class="muted">저장된 기록이 없습니다.</p>'; return; }
   if(!list.length){ host.innerHTML='<p class="muted">조건에 맞는 기록이 없습니다.</p>'; return; }

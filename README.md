@@ -300,6 +300,9 @@ npm run vendor:supabase # supabase-js 번들을 js/vendor/에 복사 (아래 참
 
 ## 문서 안내
 
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — 전체 구조·기능 흐름·점진적 분리 전략
+- [`MODULES.md`](MODULES.md) — 파일별 역할·의존·테스트·수정 가능 범위
+- [`AI_RULES.md`](AI_RULES.md) — AI 코드 수정 범위·검증·변경 보고 규칙
 - [`docs/README.md`](docs/README.md) — 문서 인덱스와 읽는 순서
 - [`README-ACCOUNT-SETUP.md`](README-ACCOUNT-SETUP.md) — Supabase 계정·관리자 설정
 - [`TODO.md`](TODO.md) — 남은 작업과 완료 이력

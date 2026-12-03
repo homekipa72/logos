@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const notesDomain = require('../js/notes-domain.js');
 
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -31,21 +32,21 @@ assert.ok(html.includes('id="noteVersePreview"'), 'today meditation has selected
 assert.ok(html.includes('id="verseMeditationList"'), 'verse meditation has its own list');
 assert.ok(html.includes('id="verseShelfList"'), 'verse shelf has its own list');
 assert.ok(html.includes('data-action="saveSelectedShelf"'), 'verse shelf save buttons are wired');
+assert.ok(html.indexOf('/js/notes-domain.js') < html.indexOf('/js/notes.js'), 'notes domain loads before notes UI');
 
-// Existing one-line entries remain classified as verse meditations after the rename.
-const fn = appSource.match(/function isVerseMeditation\(n\)\s*\{[\s\S]*?\n\}/);
-assert.ok(fn, 'verse meditation classifier exists');
-const isVerseMeditation = vm.runInNewContext(`(${fn[0]})`);
-assert.equal(isVerseMeditation({ kind: 'verse' }), true);
-assert.equal(isVerseMeditation({ kind: 'line' }), true);
-assert.equal(isVerseMeditation({ kind: 'note', reflection: '묵상' }), false);
+// Existing one-line entries remain classified by the real domain module.
+assert.equal(notesDomain.isVerseMeditation({ kind: 'verse' }), true);
+assert.equal(notesDomain.isVerseMeditation({ kind: 'line' }), true);
+assert.equal(notesDomain.isVerseMeditation({ kind: 'note', reflection: '묵상' }), false);
+assert.ok(appSource.includes('notesDomain.filterAndSortNotes'), 'notes UI delegates list filtering and sorting');
+assert.ok(appSource.includes('notesDomain.recentVerseMeditations'), 'notes UI delegates recent entry selection');
 
 // Saved-note renderer includes scripture reference, scripture text, meditation and resolution.
 const viewFn = appSource.match(/function noteViewHtml\(n\)\s*\{[\s\S]*?\n\}/);
 assert.ok(viewFn, 'saved note renderer exists');
 const context = {
   safe: value => String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
-  isVerseMeditation: isVerseMeditation
+  notesDomain
 };
 const noteViewHtml = vm.runInNewContext(`(${viewFn[0]})`, context);
 const rendered = noteViewHtml({

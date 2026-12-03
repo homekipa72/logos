@@ -9,25 +9,6 @@ recoverCompletedPlans();
 function db(){return new Promise((ok,no)=>{let r=indexedDB.open('logos-bible',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('chapters'))r.result.createObjectStore('chapters')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function cacheGet(key){try{let d=await db();return await new Promise((ok,no)=>{let r=d.transaction('chapters').objectStore('chapters').get(key);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}catch(e){return null}}
 async function cachePut(key,value){try{let d=await db();return await new Promise((ok,no)=>{let t=d.transaction('chapters','readwrite');t.objectStore('chapters').put(value,key);t.oncomplete=ok;t.onerror=()=>no(t.error);t.onabort=()=>no(t.error)})}catch(e){return null}}
-function applyTextStyle(){
-  const el=$('bibleText'); if(!el) return;
-  const ff=$('fontFamily');
-  const fs=$('fontSize');
-  const lh=$('lineHeight');
-  // 설정 셀렉트가 없으면 store 값 사용
-  const family=(ff&&ff.value)||store.fontFamily||'Georgia, "Noto Serif KR", serif';
-  const size=(fs&&fs.value)||store.fontSize||'18';
-  const height=(lh&&lh.value)||store.lineHeight||'1.7';
-  el.style.fontFamily=family;
-  el.style.fontSize=size+'px';
-  el.style.lineHeight=height;
-  if(ff) store.fontFamily=ff.value;
-  if(fs) store.fontSize=fs.value;
-  if(lh) store.lineHeight=lh.value;
-  // 툴바 표시 동기화
-  const tip=$('readTypeBar');
-  if(tip) tip.setAttribute('data-font', size+'px');
-}
 function exitReading(target){
   activeReadPlanId='';
   view(target==='plan'?'plan':'home');
@@ -310,25 +291,6 @@ function toggleFocusMode(force){
     const host=$('bibleText');
     if(host&&host.scrollIntoView){ try{ host.scrollIntoView({block:'start'}); }catch(e){} }
   }
-}
-function nudgeFont(dir){
-  const sel=$('fontSize'); if(!sel) return;
-  const opts=[...sel.options].map(o=>+o.value);
-  let i=opts.indexOf(+sel.value);
-  if(i<0) i=opts.indexOf(18);
-  i=Math.max(0, Math.min(opts.length-1, i+dir));
-  sel.value=String(opts[i]);
-  applyTextStyle();
-  if(typeof toast==='function') toast('글자 '+opts[i]+'px');
-}
-function cycleLineHeight(){
-  const sel=$('lineHeight'); if(!sel) return;
-  const opts=[...sel.options].map(o=>o.value);
-  let i=opts.indexOf(sel.value);
-  i=(i+1)%opts.length;
-  sel.value=opts[i];
-  applyTextStyle();
-  if(typeof toast==='function') toast('줄 간격: '+sel.selectedOptions[0].textContent);
 }
 function afterChapterMarked(done){
   // 장 완료 시 본문 사이 안내 창(구절 묵상·말씀의 길·닫기 등)은 표시하지 않고 토스트만 사용

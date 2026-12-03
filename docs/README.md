@@ -6,6 +6,9 @@
 |---|---|---|
 | [`../README.md`](../README.md) | 사용·설치·배포·기능 현황 | 현재 구현 |
 | [`../README-ACCOUNT-SETUP.md`](../README-ACCOUNT-SETUP.md) | Supabase 계정·관리자 설정 | 현재 구현 |
+| [`../ARCHITECTURE.md`](../ARCHITECTURE.md) | 전체 구조·기능 흐름·분리 단계 | 현재 구조 및 목표 |
+| [`../MODULES.md`](../MODULES.md) | 파일별 역할·의존·테스트·수정 범위 | 현재 구현 |
+| [`../AI_RULES.md`](../AI_RULES.md) | AI 코드 수정·검증 규칙 | 기여 규칙 |
 | [`../TODO.md`](../TODO.md) | 남은 작업과 완료 이력 | 현재 상태 |
 | [`LOGOS_GUIDE_IMPLEMENTATION.md`](LOGOS_GUIDE_IMPLEMENTATION.md) | 사용방법 가이드 구현 명세 | 설계 + 구현 완료 기준 |
 | [`LOGOS_GUIDE_FRONTEND_API_TESTS.md`](LOGOS_GUIDE_FRONTEND_API_TESTS.md) | 컴포넌트·API·테스트 설계 | 설계 기준, 일부 구현 |

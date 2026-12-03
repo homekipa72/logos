@@ -32,6 +32,38 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#home')).toBeVisible();
   });
 
+  test('환경 설정은 테마·읽기 표시·각주 설정을 저장하고 다시 적용한다', async ({ page }) => {
+    await page.locator('.bottom-nav button[data-v="settings"]').click();
+    await page.locator('#themePrefSelect').selectOption('dark');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.locator('#fontSize').selectOption('22');
+    await page.locator('#fontFamily').selectOption('sans-serif');
+    await page.locator('#lineHeight').selectOption('2.4');
+    await page.locator('#hideNotes').check();
+
+    await expect.poll(() => page.evaluate(() => ({
+      theme: localStorage.getItem('themePref'),
+      fontSize: localStorage.getItem('fontSize'),
+      fontFamily: localStorage.getItem('fontFamily'),
+      lineHeight: localStorage.getItem('lineHeight'),
+      hideNotes: localStorage.getItem('hideNotes')
+    }))).toEqual({
+      theme: 'dark', fontSize: '22', fontFamily: 'sans-serif', lineHeight: '2.4', hideNotes: '1'
+    });
+    await expect(page.locator('#bibleText')).toHaveCSS('font-size', '22px');
+    await expect(page.locator('#bibleText')).toHaveCSS('line-height', '52.8px');
+    expect(await page.evaluate(() => fmtVerse('말씀1) 본문'))).not.toContain('<sup');
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.locator('.bottom-nav button[data-v="settings"]').click();
+    await expect(page.locator('#themePrefSelect')).toHaveValue('dark');
+    await expect(page.locator('#fontSize')).toHaveValue('22');
+    await expect(page.locator('#fontFamily')).toHaveValue('sans-serif');
+    await expect(page.locator('#lineHeight')).toHaveValue('2.4');
+    await expect(page.locator('#hideNotes')).toBeChecked();
+  });
+
   test('데스크톱 사이드 메뉴에서도 사용방법 화면을 연다', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.locator('.nav button[data-v="guide"]').click();
@@ -71,10 +103,10 @@ test.describe('UI smoke after modularization', () => {
     );
     for (const need of [
       '/js/plans-domain.js', '/js/plans-storage.js', '/js/plans-ui.js',
-      '/js/reader.js', '/js/notes.js', '/js/cards.js', '/js/calendar.js',
+      '/js/settings-domain.js', '/js/settings-ui.js', '/js/reader.js', '/js/notes.js', '/js/cards.js', '/js/calendar.js',
       '/js/missa.js', '/js/backup.js', '/js/guide.js', '/js/app.js'
     ]) {
-      expect(srcs.some(s => s === need || s.endsWith(need))).toBeTruthy();
+      expect(srcs.some(s => s === need || s.endsWith(need)), `script missing: ${need}; found: ${srcs.join(', ')}`).toBeTruthy();
     }
   });
 
