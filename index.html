@@ -772,11 +772,18 @@
       <p id="badgeModalSentence" class="badge-sentence"></p>
       <p class="small muted" id="badgeModalMeta" class="text-center-mt-10"></p>
       <div class="badge-progress-bar mt-14" id="badgeModalBarWrap"><span id="badgeModalBar"></span></div>
+      <div class="badge-certificate-identity mt-14" id="badgeIssueIdentity">
+        <p class="small muted m-0">인증서 발급 전 성명을 입력해 주세요. 세례명은 선택 사항입니다.</p>
+        <label class="small" for="badgeIssueName">성명</label>
+        <input id="badgeIssueName" type="text" maxlength="40" autocomplete="name" placeholder="이름" data-input="updateVaultCertificateIdentity" />
+        <label class="small" for="badgeIssueBaptism">세례명 <span class="muted">(선택)</span></label>
+        <input id="badgeIssueBaptism" type="text" maxlength="30" placeholder="세례명" data-input="updateVaultCertificateIdentity" />
+      </div>
       <div class="row badge-share-actions mt-14">
         <button type="button" class="badge-share-primary" id="badgeIssueCertBtn" data-action="issueCertificateFromBadge">인증서 발급</button>
         <button type="button" class="alt" data-action="closeBadgeModal">닫기</button>
       </div>
-      <p class="small muted mt-10 text-center" id="badgeIssueHint">완독 증표만 받은 상태입니다. 인증서는 원할 때 발급해 보관함에 저장할 수 있습니다.</p>
+      <p class="small muted mt-10 text-center" id="badgeIssueHint">증표는 자동으로 남고, 인증서는 성명 입력 후 발급됩니다. 발급본은 수정되지 않으며 회차 재발급만 가능합니다.</p>
     </div>
     <!-- 인증서 패널: 발급 후 미리보기·공유 -->
     <div id="badgeModalCertPanel" class="hidden">
