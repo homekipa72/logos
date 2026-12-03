@@ -118,6 +118,18 @@ const server = http.createServer(async (req, res) => {
   if (!entry && /^\/icons\/[a-zA-Z0-9._-]+\.(?:png|svg)$/.test(url.pathname)) {
     entry = [url.pathname.slice(1), iconTypes[path.extname(url.pathname)]];
   }
+  if (!entry && url.pathname.startsWith('/certificates/')) {
+    try {
+      const decoded = decodeURIComponent(url.pathname);
+      const filePath = path.resolve(root, decoded.slice(1));
+      const certificatesRoot = path.resolve(root, 'certificates') + path.sep;
+      if (filePath.startsWith(certificatesRoot) && filePath.toLowerCase().endsWith('.webp')) {
+        entry = [path.relative(root, filePath), 'image/webp'];
+      }
+    } catch (error) {
+      // Invalid URL encoding or a path outside certificates is rejected below as 404.
+    }
+  }
   if (!entry) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not found');

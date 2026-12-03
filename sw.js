@@ -4,7 +4,7 @@
  * - 매일미사(/api/missa)는 원문에서 실시간 조회하며 저장하지 않습니다.
  * - 앱 파일을 바꿀 때는 CACHE_VERSION 숫자를 올리면 이전 캐시가 정리됩니다.
  */
-const CACHE_VERSION = 'v90-certificates-webp';
+const CACHE_VERSION = 'v91-certificates-network-first';
 const CACHE_NAME = 'logos-shell-' + CACHE_VERSION;
 const CHART_URL = '/js/vendor/chart.umd.min.js';
 const SHELL = [
@@ -68,6 +68,21 @@ self.addEventListener('fetch', event => {
 
   // 성경 본문 API는 통과 (앱의 IndexedDB 캐시가 담당)
   if (url.origin === location.origin && url.pathname.startsWith('/api/')) return;
+
+  // 인증서 아트는 온라인일 때 항상 최신 이미지를 우선 사용하고, 실패 시 캐시로 복구합니다.
+  if (url.origin === location.origin && url.pathname.startsWith('/certificates/')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const fresh = await fetch(req);
+        if (fresh && fresh.ok) cache.put(req, fresh.clone()).catch(() => {});
+        return fresh;
+      } catch (e) {
+        return (await cache.match(req)) || Response.error();
+      }
+    })());
+    return;
+  }
 
   // 화면 이동: 네트워크 우선, 실패하면 캐시된 앱 화면
   if (req.mode === 'navigate') {
