@@ -1,0 +1,43 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+
+const context = vm.createContext({
+  console,
+  store: {},
+  jget: (_key, fallback) => fallback,
+  isPlainObj: value => !!value && typeof value === 'object' && !Array.isArray(value),
+  document: { getElementById: () => null, querySelectorAll: () => [], addEventListener: () => {} },
+  window: {},
+});
+vm.runInContext(fs.readFileSync(new URL('../js/data.js', import.meta.url), 'utf8'), context);
+vm.runInContext(fs.readFileSync(new URL('../js/badges.js', import.meta.url), 'utf8'), context);
+const bookCount = vm.runInContext('BOOK_BADGE_DEFS.length', context);
+const rangeDefs = vm.runInContext('BADGE_DEFS', context);
+assert.equal(bookCount, 73, '권별 증표는 가톨릭 성경 73권이어야 합니다.');
+const expected = {
+  pentateuch: 5,
+  history: 16,
+  wisdom: 7,
+  prophets: 18,
+  gospels: 4,
+  acts: 1,
+  epistles: 21,
+  revelation: 1,
+  ot: 46,
+  nt: 27,
+};
+for (const [id, count] of Object.entries(expected)) {
+  const def = rangeDefs.find(item => item.id === id);
+  assert.ok(def, `범위 증표 정의 누락: ${id}`);
+  const actual = def.range ? def.range[1] - def.range[0] + 1 : 0;
+  assert.equal(actual, count, `${id} 범위의 성경 권수가 맞지 않습니다.`);
+}
+assert.equal(rangeDefs.length, 13, '범위·계획 증표의 개수를 확인하세요.');
+assert.equal(vm.runInContext("badgeCertificateKind({bookIndex:0})", context), '권별 완독 인증서');
+assert.equal(vm.runInContext("badgeCertificateKind({range:[0,4]})", context), '범위 완독 인증서');
+assert.equal(vm.runInContext("badgeCertificateKind({planComplete:true})", context), '통독 계획 완주 인증서');
+assert.equal(vm.runInContext("badgeCertificateKind({books:'all'})", context), '성경 전체 완독 특별 인증서');
+const certificateNo = vm.runInContext("makeBadgeCertificateNo('book_0','2026-12-02T12:00:00Z')", context);
+assert.match(certificateNo, /^LOG-20261202-[A-F0-9]{6}$/);
+console.log('badge definitions tests: OK (73 books; Catholic book ranges verified)');

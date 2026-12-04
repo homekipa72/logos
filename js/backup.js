@@ -1,0 +1,266 @@
+/* backup.js — JSON 백업·복원·동기화 코드 */
+'use strict';
+function renderBackupReminder(){
+  const el = $('backupReminder');
+  if (!el) return;
+
+  const last = store.lastBackupAt
+    ? new Date(store.lastBackupAt)
+    : null;
+
+  if (!last || isNaN(last.getTime())) {
+    el.innerHTML =
+      'JSON 백업을 아직 내보내지 않았습니다. ' +
+      '<b>첫 백업을 권장합니다.</b><br>' +
+      '기기 변경이나 브라우저 데이터 삭제에 대비해 ' +
+      '통독 기록 화면에서 JSON 내보내기를 실행하고, ' +
+      '다운로드한 파일을 별도 장소에도 보관해 주세요.' +
+      '<br><span class="muted">계정 동기화는 별도 JSON 파일 백업을 대체하지 않습니다.</span>';
+    return;
+  }
+
+  const age = Math.max(
+    0,
+    Math.floor((Date.now() - last.getTime()) / 86400000)
+  );
+
+  let message = '';
+
+  if (age >= 30) {
+    message =
+      ' · <b>한 달 이상 지났습니다. 최신 백업이 필요합니다.</b>';
+  } else if (age >= 7) {
+    message =
+      ' · <b>일주일 이상 지났습니다. 최신 백업을 권장합니다.</b>';
+  } else {
+    message = ' · 최근 백업이 완료되었습니다.';
+  }
+
+  el.innerHTML =
+    '마지막 JSON 백업: ' +
+    safe(last.toLocaleDateString('ko-KR')) +
+    ' (' + age + '일 전)' +
+    message +
+    '<br><span class="muted">중요한 기록은 JSON 파일로 내려받아 별도 장소에도 보관하세요. 계정 동기화와 파일 백업은 별개입니다.</span>';
+}
+
+function pushRecoveryBackup(snapshot){
+  let list=[];
+  try{ list=JSON.parse(store.recoveryBackupList_v1||'[]'); if(!Array.isArray(list)) list=[]; }catch(e){ list=[]; }
+  list.unshift({ at:new Date().toISOString(), data:snapshot });
+  list=list.slice(0,3);
+  store.recoveryBackupList_v1=JSON.stringify(list);
+  // keep legacy single key for old UI
+  store.recoveryBackup_v1=JSON.stringify(snapshot);
+  return list.length;
+}
+function listRecoveryBackups(){
+  try{ const list=JSON.parse(store.recoveryBackupList_v1||'[]'); return Array.isArray(list)?list:[]; }catch(e){ return []; }
+}
+function downloadRecoverySnapshot(){
+  const list=listRecoveryBackups();
+  let data=null;
+  if(list.length) data=list[0].data;
+  else {
+    try{ data=JSON.parse(store.recoveryBackup_v1||'null'); }catch(e){ data=null; }
+  }
+  if(!data) return false;
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='logos-recovery-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  return true;
+}
+
+function gatherBackup(){
+  return {
+    v:2,
+    exportedAt:new Date().toISOString(),
+    lastBackupAt:store.lastBackupAt||'',
+    days, start, planType, customPeriods:customPeriodSet, customBooks:customBookSet,
+    savedPlans, completedPlans, verseShelf, activePlanId, lastReadByPlan, planReadingState, cumulativeReading,
+    chapterRead, verseRead, verseTotal, notes, badgeAwards, badgeCompleteSnap,
+    hideNotes: store.hideNotes||'0',
+    reading:{
+      fontFamily: store.fontFamily||'',
+      fontSize: store.fontSize||'',
+      lineHeight: store.lineHeight||''
+    }
+  };
+}
+/** 백업 객체 형태가 복원에 쓸 수 있는지 검사 (v1/v2 모두 허용) */
+function isValidBackup(data){
+  if(!data||typeof data!=='object'||Array.isArray(data)) return false;
+  const hasReading=isPlainObj(data.chapterRead)||isPlainObj(data.verseRead)||isPlainObj(data.planReadingState)||isPlainObj(data.cumulativeReading)||Array.isArray(data.verseShelf)||Array.isArray(data.completedPlans);
+  const hasPlans=Array.isArray(data.savedPlans);
+  const hasNotes=Array.isArray(data.notes);
+  const hasMeta=data.days!=null||data.start!=null||data.planType!=null||data.v!=null;
+  if(!(hasReading||hasPlans||hasNotes||hasMeta)) return false;
+  if(data.savedPlans!=null&&!Array.isArray(data.savedPlans)) return false;
+  if(data.notes!=null&&!Array.isArray(data.notes)) return false;
+  if(data.verseShelf!=null&&!Array.isArray(data.verseShelf)) return false;
+  if(data.completedPlans!=null&&!Array.isArray(data.completedPlans)) return false;
+  if(data.chapterRead!=null&&!isPlainObj(data.chapterRead)) return false;
+  if(data.verseRead!=null&&!isPlainObj(data.verseRead)) return false;
+  if(data.planReadingState!=null&&!isPlainObj(data.planReadingState)) return false;
+  if(data.cumulativeReading!=null&&!isPlainObj(data.cumulativeReading)) return false;
+  return true;
+}
+/** 가져오기 직전 현재 데이터를 복구용으로 저장 (실패해도 복원은 진행) */
+function snapshotCurrentForRecovery(){
+  try{
+    const snap=gatherBackup();
+    snap._recoveryAt=new Date().toISOString();
+    store.recoveryBackup_v1=JSON.stringify(snap);
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+function exportData(){
+  const data=gatherBackup();
+  data.completedPlans=completedPlans; data.verseShelf=verseShelf;
+  data.lastBackupAt=new Date().toISOString();
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='logos-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  store.lastBackupAt=new Date().toISOString();
+  renderBackupReminder();
+  if($('syncStatus')) $('syncStatus').textContent='JSON 파일을 다운로드했습니다. 다른 기기에서 JSON 가져오기로 불러오세요.';
+}
+async function importData(ev){
+  const f=ev.target.files&&ev.target.files[0];
+  if(!f)return;
+  const reader=new FileReader();
+  reader.onload=async ()=>{
+    try{
+      let data;
+      try{ data=JSON.parse(reader.result); }catch(e){ throw new Error('JSON 형식이 아닙니다.'); }
+      if(!isValidBackup(data)) throw new Error('Logos 백업 파일이 아니거나 내용이 비어 있습니다.');
+      const planCount=Array.isArray(data.savedPlans)?data.savedPlans.length:0;
+      const noteCount=Array.isArray(data.notes)?data.notes.length:0;
+      const exported=data.exportedAt?('\n내보낸 시각: '+String(data.exportedAt).slice(0,19).replace('T',' ')):'';
+      if(!(await appConfirm('현재 기기의 진도·노트·계획을 이 백업으로 덮어쓸까요?\n\n· 계획 '+planCount+'개 · 노트 '+noteCount+'개'+exported+'\n\n가져오기 전에 현재 데이터를 자동으로 백업해 둡니다.','백업 가져오기'))){
+        if($('syncStatus')) $('syncStatus').textContent='가져오기를 취소했습니다.';
+        return;
+      }
+      const snapped=snapshotCurrentForRecovery();
+      await applyBackup(data,{skipConfirm:true});
+      if($('syncStatus')) $('syncStatus').textContent='가져오기 완료 · '+f.name+(snapped?' · 이전 데이터는 복구 백업으로 보관됨':'');
+      try{ toast('가져오기 완료'+(snapped?' (이전 데이터 보관됨)':'')); }catch(e){}
+    }catch(e){
+      if($('syncStatus')) $('syncStatus').textContent='가져오기 실패: '+(e&&e.message?e.message:'올바른 백업 파일인지 확인해 주세요.');
+    }
+  };
+  reader.readAsText(f);
+  ev.target.value='';
+}
+async function applyBackup(data,opts){
+  try{ if(!opts||!opts.skipRecovery){ pushRecoveryBackup(gatherBackup()); } }catch(e){}
+
+  opts=opts||{};
+  if(!data||typeof data!=='object') throw new Error('invalid');
+  if(!isValidBackup(data)) throw new Error('invalid backup shape');
+  if(!opts.skipConfirm){
+    const planCount=Array.isArray(data.savedPlans)?data.savedPlans.length:0;
+    const noteCount=Array.isArray(data.notes)?data.notes.length:0;
+    if(!(await appConfirm('현재 기기의 진도·노트·계획을 이 데이터로 덮어쓸까요?\n\n· 계획 '+planCount+'개 · 노트 '+noteCount+'개\n\n적용 전에 현재 데이터를 자동으로 백업해 둡니다.','데이터 적용'))){
+      throw new Error('cancelled');
+    }
+    snapshotCurrentForRecovery();
+  }
+  if(data.chapterRead) chapterRead=data.chapterRead;
+  if(data.verseRead) verseRead=data.verseRead;
+  if(data.verseTotal) verseTotal=data.verseTotal;
+  if(Array.isArray(data.notes)){ notes=data.notes; normalizeNotes(); }
+  if(data.badgeAwards&&typeof data.badgeAwards==="object") badgeAwards=data.badgeAwards;
+  if(data.badgeCompleteSnap&&typeof data.badgeCompleteSnap==="object") badgeCompleteSnap=data.badgeCompleteSnap;
+  if(data.badgeAwards||data.badgeCompleteSnap){ try{saveBadgeState()}catch(e){} }
+  if(data.days) days=+data.days;
+  if(data.start) start=data.start;
+  if(data.planType) planType=data.planType;
+  if(data.customPeriods) customPeriodSet=data.customPeriods;
+  if(data.customBooks) customBookSet=data.customBooks;
+  if(data.hideNotes!=null) store.hideNotes=data.hideNotes;
+  if(typeof data.lastBackupAt==='string'&&data.lastBackupAt)store.lastBackupAt=data.lastBackupAt;
+  // v2 백업: 저장된 말씀의 길 · 활성 계획 · 계획별 마지막 읽은 위치 · 읽기 설정
+  // (v1 백업에는 없으므로, 없을 때는 현재 기기의 값을 그대로 둡니다)
+  if(Array.isArray(data.savedPlans)){ savedPlans=data.savedPlans.slice(0,4); persistPlans(); }
+  // v1 백업에는 없는 키이므로, 없을 때는 현재 기기의 완료 이력·보관함을 지우지 않습니다.
+  if(Array.isArray(data.completedPlans)){ completedPlans=data.completedPlans; persistCompletedPlans(); }
+  if(Array.isArray(data.verseShelf)){ verseShelf=data.verseShelf; persistVerseShelf(); }
+  if(data.activePlanId!=null) setActivePlan(data.activePlanId);
+  if(data.lastReadByPlan&&typeof data.lastReadByPlan==='object'){ lastReadByPlan=data.lastReadByPlan; persistLastRead(); }
+  if(data.cumulativeReading&&typeof data.cumulativeReading==='object'){cumulativeReading=data.cumulativeReading;persistCumulativeReading()}
+  if(data.planReadingState&&typeof data.planReadingState==='object'){planReadingState=data.planReadingState;savePlanReadingState();backfillCumulative()}else if(data.chapterRead&&savedPlans.length&&Object.keys(data.chapterRead).length){const legacyPlan=savedPlans.find(p=>p.id===activePlanId)||savedPlans[0];planReadingState[legacyPlan.id]={chapters:{...data.chapterRead},verses:{...(data.verseRead||{})}};savePlanReadingState()}
+  store.planReadingMigrated_v1='1';
+  if(data.reading&&typeof data.reading==='object'){
+    const setSel=(id,v)=>{ const el=$(id); if(!el||!v) return; if([...el.options].some(o=>o.value===String(v))) el.value=String(v); };
+    setSel('fontFamily',data.reading.fontFamily);
+    setSel('fontSize',data.reading.fontSize);
+    setSel('lineHeight',data.reading.lineHeight);
+    applyTextStyle();
+  }
+  store.days=days; store.start=start; store.planType=planType;
+  store.customPeriods=JSON.stringify(customPeriodSet);
+  store.customBooks=JSON.stringify(customBookSet);
+  store.notes=JSON.stringify(notes);
+  saveVerseData();
+  rebuildPlanSeq();
+  if($('planType')) $('planType').value=planType;
+  if($('days')){
+    if([90,180,365,730].includes(days)) $('days').value=String(days);
+    else {$('days').value='customDays'; if($('customDays')) $('customDays').value=days; if($('customDaysWrap')) $('customDaysWrap').classList.remove('hidden');}
+  }
+  if($('start')) $('start').value=start;
+  try{ renderSavedPlans(); }catch(e){}
+  try{ renderReadPlanPreview(); }catch(e){}
+  dashboard(); stats(); preview();
+}
+function copySyncCode(){
+  if($('syncStatus')) $('syncStatus').textContent='동기화 코드 생성 중… (Web Worker)';
+  const data=gatherBackup();
+  const json=JSON.stringify(data);
+  const bytes=new TextEncoder().encode(json);
+  const buf=bytes.buffer.slice(0);
+  workerCall('encode', buf, { transfer:[buf] }).then(code=>{
+    return navigator.clipboard.writeText(code).then(()=>{
+      if($('syncStatus')) $('syncStatus').textContent='동기화 코드를 클립보드에 복사했습니다. ('+Math.round(code.length/1024)+'KB)';
+    }).catch(()=>{
+      if($('syncCodeIn')) $('syncCodeIn').value=code;
+      if($('syncStatus')) $('syncStatus').textContent='자동 복사가 막혀 입력칸에 코드를 넣었습니다. 직접 복사해 주세요.';
+    });
+  }).catch(e=>{
+    if($('syncStatus')) $('syncStatus').textContent='코드 생성 실패: '+e.message;
+  });
+}
+async function applySyncCode(){
+  const code=($('syncCodeIn')&&$('syncCodeIn').value||'').trim();
+  if(!code){if($('syncStatus')) $('syncStatus').textContent='코드를 붙여 넣어 주세요.';return;}
+  if($('syncStatus')) $('syncStatus').textContent='복원 중… (Web Worker)';
+  workerCall('decode', code).then(async data=>{
+    if(!isValidBackup(data)) throw new Error('invalid backup shape');
+    const planCount=Array.isArray(data.savedPlans)?data.savedPlans.length:0;
+    const noteCount=Array.isArray(data.notes)?data.notes.length:0;
+    if(!(await appConfirm('현재 기기의 진도·노트·계획을 이 동기화 코드로 덮어쓸까요?\n\n· 계획 '+planCount+'개 · 노트 '+noteCount+'개\n\n복원 전에 현재 데이터를 자동으로 백업해 둡니다.','동기화 복원'))){
+      if($('syncStatus')) $('syncStatus').textContent='복원을 취소했습니다.';
+      return;
+    }
+    const snapped=snapshotCurrentForRecovery();
+    applyBackup(data,{skipConfirm:true});
+    if($('syncStatus')) $('syncStatus').textContent='동기화 코드로 복원했습니다.'+(snapped?' · 이전 데이터는 복구 백업으로 보관됨':'');
+    if($('syncCodeIn')) $('syncCodeIn').value='';
+    try{ toast('복원 완료'+(snapped?' (이전 데이터 보관됨)':'')); }catch(e){}
+  }).catch(e=>{
+    if(e&&e.message==='cancelled') return;
+    if($('syncStatus')) $('syncStatus').textContent='복원 실패: 코드가 손상되었거나 형식이 다릅니다.';
+  });
+}
+
+
