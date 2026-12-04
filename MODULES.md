@@ -28,6 +28,7 @@
 | 묵상·구절 보관 UI | `js/notes.js` | 구절 선택/복사, 노트 저장·편집·삭제, 도메인 API를 통한 목록 분류/검색/정렬, 보관함 렌더 | `test/notes-workflow.test.js`, `test/ui-smoke.spec.js` | 기존 `kind` 호환, 구절 참조·복사 형식, DOM selector 및 note 저장 필드 유지. `notes-domain.js`에만 의존 |
 | 공유 카드 | `js/cards.js` | 말씀/묵상/진도 카드 정의, 모달·Canvas·이미지 내보내기/공유 | 공유 관련 UI smoke 및 `test/a11y-markup.test.js`; 전용 캔버스 테스트 보강 필요 | card data spec, 테마, Canvas 렌더, fallback 다운로드/공유 흐름을 분리해 검증 |
 | 백업·복원 | `js/backup.js` | JSON 백업·가져오기, 동기화 코드, 사전 복구 스냅샷 | `test/account-schema.test.js`, 저장·화면 회귀 테스트; 전용 필드 호환 테스트 보강 필요 | 백업 버전/필드, 가져오기 확인, 실패 시 복구 스냅샷, 저장 순서/부수효과 유지 |
+| 인증서 이미지 연결 | `js/certificate-assets.js`, `js/certificate-render.js`, `certificates/` | 증표 86개 ↔ WebP 86장 연결, 값 칸 규격(`CERT_IMAGE_LAYOUTS`), 표시값·글자 맞춤(순수), 이미지 위에 값 그리기(캔버스) | `test/certificate-assets.test.js`, `test/certificate-image.spec.js` | 규격이 없는 증표는 `null`을 돌려주고 `badges.js`가 기본 인증서로 대체. 증표 판정·발급 기록은 `badges.js`가 소유 |
 | 인증·인증서 | `js/badges.js` | 13개 범위 배지·73개 책 배지 정의/수여, 인증서 발급·보관함 | `test/badge-definitions.test.mjs`, `test/a11y-markup.test.js` | 완료 snapshot/storage key/재수여/인증서 기록과 수동 발급 분리. 정의 외 저장·UI 동작 테스트 추가 필요 |
 | 통계 | `js/stats.js` | 진도/노트 집계, Chart.js 차트 생성·갱신 및 화면 렌더 | `test/a11y-markup.test.js`, `test/ui-smoke.spec.js`; 집계 단위 테스트 보강 필요 | 차트 인스턴스 재사용, Worker 결과와 fallback 구조, 표시된 DOM 요약을 유지 |
 | Worker 작업 | `js/worker.js` | 통계·계획 순서 계산·백업 인코딩/디코딩 Worker, 동기 fallback | `test/plan-completion-resilience.spec.js` 등 간접 테스트; 메시지 프로토콜 테스트 보강 필요 | 메시지 타입/payload/result, timeout/큐, 전달 버퍼와 동기 대체 결과를 한 프로토콜로 관리 |

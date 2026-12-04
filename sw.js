@@ -4,7 +4,7 @@
  * - 매일미사(/api/missa)는 원문에서 실시간 조회하며 저장하지 않습니다.
  * - 앱 파일을 바꿀 때는 CACHE_VERSION 숫자를 올리면 이전 캐시가 정리됩니다.
  */
-const CACHE_VERSION = 'v89-settings-workflow-cache';
+const CACHE_VERSION = 'v91-certificate-images';
 const CACHE_NAME = 'logos-shell-' + CACHE_VERSION;
 const CHART_URL = '/js/vendor/chart.umd.min.js';
 const SHELL = [
@@ -18,6 +18,8 @@ const SHELL = [
   '/js/data.js',
   '/js/extract-verses.js',
   '/js/bible-content.js',
+  '/js/certificate-assets.js',
+  '/js/certificate-render.js',
   '/js/badges.js',
   '/js/plans-domain.js',
   '/js/plans-storage.js',
@@ -37,7 +39,10 @@ const SHELL = [
   '/icons/icon.svg',
   '/icons/icon-192.png',
   '/icons/icon-512.png',
-  '/icons/apple-touch-icon.png'
+  '/icons/apple-touch-icon.png',
+  // 인증서 이미지는 86장(약 27MB)이라 미리 받지 않고 최종 인증서 2장만 포함합니다. 나머지는 열람 시 자동 캐시됩니다.
+  '/certificates/logos-final-certificates/01-%EC%84%B1%EA%B2%BD-%EC%99%84%EB%8F%85-%EC%9D%B8%EC%A6%9D.webp',
+  '/certificates/logos-final-certificates/02-%EB%A7%90%EC%94%80%EC%9D%98-%EA%B8%B8-%EC%99%84%EB%A3%8C-%EC%9D%B8%EC%A6%9D.webp'
 ];
 
 self.addEventListener('install', event => {

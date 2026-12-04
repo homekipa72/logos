@@ -1584,3 +1584,10 @@ main:focus,h1.h1:focus{outline:none}
 html[data-theme="dark"] .badge-cert-action{
   background:var(--surface);color:var(--text);border-color:var(--line);
 }
+
+/* 말씀의 길 인증 — 증표↔인증서 디자인 연결 (certificate-assets.js 이미지) */
+.cert-design-thumb,.cert-vault-thumb{display:block;width:100%;aspect-ratio:1600/1100;object-fit:cover;object-position:top;border-radius:10px;background:#0f1a2e}
+.cert-design-thumb{margin:12px auto 0;max-width:340px}
+.cert-design-thumb.hidden,.cert-vault-thumb.hidden{display:none}
+.cert-vault-thumb{margin:0 0 8px}
+.badge-cert-chip{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;font-size:.72rem;line-height:1.5}

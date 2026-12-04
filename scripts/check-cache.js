@@ -17,7 +17,7 @@ const urls = [...shellBlock[1].matchAll(/'([^']+)'/g)].map(m => m[1]);
 
 const hash = crypto.createHash('sha256');
 for (const url of urls) {
-  const rel = url === '/' ? 'index.html' : url.replace(/^\//, '');
+  const rel = url === '/' ? 'index.html' : decodeURIComponent(url.replace(/^\//, ''));
   const file = path.join(root, rel);
   if (!fs.existsSync(file)) { console.error('SHELL file missing: ' + url); process.exit(1); }
   hash.update(url + '\0').update(fs.readFileSync(file));

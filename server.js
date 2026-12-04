@@ -25,6 +25,8 @@ const files = new Map([
   ['/js/data.js', ['js/data.js', 'application/javascript; charset=utf-8']],
   ['/js/extract-verses.js', ['js/extract-verses.js', 'application/javascript; charset=utf-8']],
   ['/js/bible-content.js', ['js/bible-content.js', 'application/javascript; charset=utf-8']],
+  ['/js/certificate-assets.js', ['js/certificate-assets.js', 'application/javascript; charset=utf-8']],
+  ['/js/certificate-render.js', ['js/certificate-render.js', 'application/javascript; charset=utf-8']],
   ['/js/badges.js', ['js/badges.js', 'application/javascript; charset=utf-8']],
   ['/js/plans-domain.js', ['js/plans-domain.js', 'application/javascript; charset=utf-8']],
   ['/js/plans-storage.js', ['js/plans-storage.js', 'application/javascript; charset=utf-8']],
@@ -117,6 +119,14 @@ const server = http.createServer(async (req, res) => {
   let entry = files.get(url.pathname);
   if (!entry && /^\/icons\/[a-zA-Z0-9._-]+\.(?:png|svg)$/.test(url.pathname)) {
     entry = [url.pathname.slice(1), iconTypes[path.extname(url.pathname)]];
+  }
+  if (!entry) {
+    // 인증서 디자인 이미지: /certificates/<logos-폴더>/<번호-이름>.webp (한글 파일명은 퍼센트 인코딩으로 들어옴)
+    let decoded = '';
+    try { decoded = decodeURIComponent(url.pathname); } catch (e) { decoded = ''; }
+    if (/^\/certificates\/logos-[a-z-]+\/\d{2}-[가-힣A-Za-z0-9-]+\.webp$/.test(decoded)) {
+      entry = [decoded.slice(1), 'image/webp'];
+    }
   }
   if (!entry) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });

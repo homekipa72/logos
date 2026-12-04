@@ -271,6 +271,8 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
     updateBadgeCertificateIdentity: function(){ updateBadgeCertificateIdentity(); },
     setRecognitionTab: function(el){ setRecognitionTab(el.dataset.arg || 'badges'); },
     openCertificateRecord: function(el){ openCertificateRecord(el.dataset.arg || ''); },
+    openLatestCertificate: function(el){ openLatestCertificate(el.dataset.arg || ''); },
+    viewBadgeFromCertificate: function(){ viewBadgeFromCertificate(); },
     viewCertificateVault: function(el){ view('badges'); const arg=(el&&el.dataset&&el.dataset.arg)||'certificates-range'; setRecognitionTab(arg==='book'||arg==='certificates-book'?'certificates-book':'certificates-range'); try{closeBadgeModal()}catch(e){} },
     // dynamic plan/read
     openPlanReading: function(el){ openPlanReading(el.dataset.planId || el.dataset.arg, el.dataset.mode || 'today'); },
