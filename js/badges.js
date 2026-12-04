@@ -622,14 +622,33 @@ function renderBadgeCertificatePreview(){
   }).catch(e=>console.warn('certificate image preview',e));
 }
 /** 저장·공유용 캔버스: 디자인 이미지 인증서를 우선하고, 규격이 없거나 실패하면 기본 인증서로 대체 */
-async function renderCertificateCanvas(def,count,meta){
+async function renderCertificateCanvas(def,count,meta,opts){
   try{
     if(typeof renderCertificateImageCanvas==='function'){
-      const cv=await renderCertificateImageCanvas(def,count,meta);
+      const cv=await renderCertificateImageCanvas(def,count,meta,opts);
       if(cv) return cv;
     }
   }catch(e){ console.warn('certificate image render',e); }
   return renderBadgeShareCanvas(def,count,meta);
+}
+/** 발급 기록(r) 기반 표시값. badgeCertificateMeta()와 같은 모양이지만 currentBadgeShare에 의존하지 않고,
+ * 발급 당시 기록에 고정된 성명·기간을 그대로 쓴다(기록은 immutable). */
+function certificateMetaForRecord(r,def,award){
+  const id=storedCertificateIdentity();
+  return {
+    memberName:(r&&r.memberName)||id.memberName,
+    baptismName:(r&&r.baptismName)||id.baptismName,
+    award:award||{},
+    stats:r?{
+      chaptersDone:r.chaptersDone,
+      chaptersTotal:r.chaptersTotal,
+      versesDone:r.versesDone,
+      versesTotal:r.versesTotal
+    }:(def?badgeReadStats(def):null),
+    planName:r?r.planName:'',
+    periodStart:r?r.periodStart:'',
+    certificateRecord:r||null
+  };
 }
 /** 발급 시점에 인증서 기록에 함께 남기는 부가 정보(계획 이름·기간 시작) */
 function certificateExtraInfo(def,award){
@@ -1144,17 +1163,31 @@ function renderCertificateVault(){
     const round=r.count?(r.count+'회차'):'';
     const seqLine=r.seq!=null?('발급 순번 #'+r.seq):'';
     const mid=[kind, seqLine, round].filter(Boolean).join(' · ');
-    const turl=typeof certificateImageUrl==='function'?certificateImageUrl(def.id):'';
-    const thumb=turl?'<img class="cert-vault-thumb" loading="lazy" decoding="async" alt="" src="'+turl+'">':'';
+    // 증표 아이콘·디자인 썸네일은 표시하지 않고, 발급된 인증서 이미지 전체를 보여 준다.
+    // 먼저 기본 캔버스를 넣어두고, 아래에서 이미지 합성으로 교체한다.
+    const award=Object.assign({},badgeAwards[r.defId]||{},{count:r.count,lastAt:r.completedAt||r.issuedAt,certificateNo:r.certificateNo});
+    const meta=certificateMetaForRecord(r,def,award);
+    let baseSrc='';
+    try{ baseSrc=renderBadgeShareCanvas(def,r.count||1,meta).toDataURL('image/png'); }catch(e){ baseSrc=''; }
     return '<button type="button" class="badge-card unlocked certificate-vault-card" data-action="openCertificateRecord" data-arg="'+safe(r.certificateNo)+'">'+
-      thumb+
-      '<span class="badge-ico">'+badgeIconHtml(def,true)+'</span>'+
+      '<img class="cert-vault-full" loading="lazy" decoding="async" alt="'+safe(def.name)+' 인증서"'+(baseSrc?' src="'+baseSrc+'"':'')+'>'+
       '<span class="badge-name">'+safe(def.name)+'</span>'+
       '<span class="badge-line">'+safe(mid)+'</span>'+
       '<span class="small muted">'+safe(date)+' · '+safe(r.certificateNo)+'</span>'+
       '<span class="badge-line">열어서 공유·저장</span></button>';
   }).join('');
-  grid.querySelectorAll('.cert-vault-thumb').forEach(im=>im.addEventListener('error',()=>im.classList.add('hidden')));
+  // 카드마다 해당 발급 기록의 실제 인증서 이미지(합성)로 교체한다. 합성 실패 시 기본 캔버스를 유지한다.
+  grid.querySelectorAll('.cert-vault-full').forEach(im=>{
+    const card=im.closest('button'); const no=card?card.getAttribute('data-arg'):'';
+    const r=no?certificateRecords[no]:null; if(!r) return;
+    const def=allBadgeDefs().find(d=>d.id===r.defId); if(!def) return;
+    const award=Object.assign({},badgeAwards[r.defId]||{},{count:r.count,lastAt:r.completedAt||r.issuedAt,certificateNo:r.certificateNo});
+    const meta=certificateMetaForRecord(r,def,award);
+    renderCertificateCanvas(def,r.count||1,meta,{size:480}).then(cv=>{
+      if(!cv||!im.isConnected) return;
+      try{ im.src=cv.toDataURL('image/png'); }catch(e){}
+    }).catch(e=>console.warn('certificate vault image',e));
+  });
 }
 function openCertificateRecord(no){
   ensureBadgeState(); const r=certificateRecords[no]; if(!r) return;

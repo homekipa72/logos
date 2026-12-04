@@ -1590,4 +1590,5 @@ html[data-theme="dark"] .badge-cert-action{
 .cert-design-thumb{margin:12px auto 0;max-width:340px}
 .cert-design-thumb.hidden,.cert-vault-thumb.hidden{display:none}
 .cert-vault-thumb{margin:0 0 8px}
+.cert-vault-full{display:block;width:100%;height:auto;border-radius:10px;background:#0f1a2e;margin:0 0 8px}
 .badge-cert-chip{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;font-size:.72rem;line-height:1.5}

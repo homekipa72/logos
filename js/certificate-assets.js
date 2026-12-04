@@ -12,7 +12,9 @@ const CERT_FINAL_IMAGES={"all": "01-성경-완독-인증", "plans": "02-말씀�
 /* 값 칸 규격(1600×1600 기준 좌표). 이미지에 박힌 시안용 샘플(이름·날짜·인증번호 등)을
  * cover 영역만큼 주변 배경색으로 덮고 같은 자리에 실제 값을 그립니다.
  * 규격이 있는 이미지만 이미지 인증서로 발급되고, 없으면 코드로 그린 기본 인증서로 대체됩니다.
- * 권별·범위별 84장은 하단 배치가 장마다 달라 아직 규격이 없습니다(docs/CERTIFICATE-IMAGES.md). */
+ * 86장 전부 규격이 있습니다. 권별 73권은 'book' 공용 규격(라벨+값을 함께 덮고 가운데 다시 그림 —
+ * inline형 권은 구절이 가려지고 라벨이 사라지는 대신 값이 보존됩니다, docs/CERTIFICATE-IMAGES.md),
+ * 범위 11종은 "라벨 : 값" 3행이라 값 영역만 덮어 라벨을 살립니다. */
 const CERT_IMAGE_LAYOUTS={
   all:{fields:[
     {kind:'name',  cover:[712,1171,485,52], x:721, y:1197, align:'left', size:40, weight:600, ink:'#f7edc1', maxW:470},
@@ -27,7 +29,67 @@ const CERT_IMAGE_LAYOUTS={
     {kind:'no',    wrap:true, cover:[330,1262,320,92], x:485, y:1308, align:'center', size:36, weight:600, ink:'#f4e9c2', maxW:305},
     {kind:'period',fmt:'dot', cover:[900,1268,450,56], x:1119, y:1294, align:'center', size:36, weight:600, ink:'#f4e9c2', maxW:420},
     {kind:'footer',fmt:'dot', cover:[575,1462,450,42], x:800, y:1483, align:'center', size:22, weight:500, ink:'#d9c48f', maxW:430}
-  ]}
+  ]},
+  book:{fields:[
+    {kind:'name', cover:[450,1080,700,115], x:800, y:1137, align:'center', size:40, weight:600, ink:'#f4e9c2', maxW:680},
+    {kind:'date', cover:[450,1195,700,110], x:800, y:1250, align:'center', size:40, weight:600, ink:'#f4e9c2', maxW:680},
+    {kind:'no', cover:[450,1280,700,95], x:800, y:1327, align:'center', size:36, weight:600, ink:'#f4e9c2', maxW:680}
+  ]},
+  pentateuch:{fields:[
+    {kind:'name', cover:[730,1103,420,56], x:750, y:1131, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'date', cover:[730,1181,420,56], x:750, y:1209, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'no', cover:[730,1262,420,56], x:750, y:1290, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+  ]},
+  history:{fields:[
+    {kind:'name', cover:[730,1161,420,56], x:750, y:1189, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'date', cover:[730,1233,420,56], x:750, y:1261, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'no', cover:[730,1309,420,56], x:750, y:1337, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+  ]},
+  wisdom:{fields:[
+    {kind:'name', cover:[730,1204,420,56], x:750, y:1232, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'date', cover:[730,1260,420,56], x:750, y:1288, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'no', cover:[730,1318,420,56], x:750, y:1346, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+  ]},
+  prophets:{fields:[
+    {kind:'name', cover:[730,1177,420,56], x:750, y:1205, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'date', cover:[730,1242,420,56], x:750, y:1270, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'no', cover:[730,1308,420,56], x:750, y:1336, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+  ]},
+  gospels:{fields:[
+    {kind:'name', cover:[730,1195,420,56], x:750, y:1223, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'date', cover:[730,1254,420,56], x:750, y:1282, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'no', cover:[730,1315,420,56], x:750, y:1343, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+  ]},
+  acts:{fields:[
+    {kind:'name', cover:[730,1027,420,56], x:750, y:1055, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'date', cover:[730,1117,420,56], x:750, y:1145, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'no', cover:[730,1210,420,56], x:750, y:1238, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+  ]},
+  epistles:{fields:[
+    {kind:'name', cover:[730,1206,420,56], x:750, y:1234, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'date', cover:[730,1268,420,56], x:750, y:1296, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'no', cover:[730,1332,420,56], x:750, y:1360, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+  ]},
+  revelation:{fields:[
+    {kind:'name', cover:[730,1053,420,56], x:750, y:1081, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'date', cover:[730,1156,420,56], x:750, y:1184, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'no', cover:[730,1264,420,56], x:750, y:1292, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+  ]},
+  chrono:{fields:[
+    {kind:'name', cover:[730,1154,420,56], x:750, y:1182, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'date', cover:[730,1235,420,56], x:750, y:1263, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'no', cover:[730,1319,420,56], x:750, y:1347, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+  ]},
+  ot:{fields:[
+    {kind:'name', cover:[730,1067,420,56], x:750, y:1095, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'date', cover:[730,1132,420,56], x:750, y:1160, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'no', cover:[730,1198,420,56], x:750, y:1226, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+  ]},
+  nt:{fields:[
+    {kind:'name', cover:[730,1087,420,56], x:750, y:1115, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'date', cover:[730,1152,420,56], x:750, y:1180, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
+    {kind:'no', cover:[730,1218,420,56], x:750, y:1246, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+  ]},
 };
 
 function certificateImageKey(defId){
@@ -42,7 +104,11 @@ function certificateImageUrl(defId){
   const key=certificateImageKey(defId); if(!key) return '';
   return CERT_IMAGE_ROOT+key.split('/').map(encodeURIComponent).join('/')+'.webp';
 }
-function certificateImageLayout(defId){ return CERT_IMAGE_LAYOUTS[String(defId||'')]||null; }
+function certificateImageLayout(defId){
+  const id=String(defId||'');
+  if(/^book_\d+$/.test(id)) return CERT_IMAGE_LAYOUTS.book||null;
+  return CERT_IMAGE_LAYOUTS[id]||null;
+}
 
 function parseCertificateDate(v){
   if(v==null||v==='') return null;

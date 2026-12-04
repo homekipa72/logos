@@ -32,7 +32,9 @@ keys.forEach((k, i) => assert.ok(k, `이미지가 연결되지 않은 증표: ${
 assert.equal(new Set(keys).size, 86, '서로 다른 증표가 같은 이미지를 가리키면 안 됩니다.');
 const onDisk = [];
 for (const dir of fs.readdirSync(path.join(root, 'certificates'))) {
-  for (const f of fs.readdirSync(path.join(root, 'certificates', dir))) {
+  const dirPath = path.join(root, 'certificates', dir);
+  if (!fs.statSync(dirPath).isDirectory()) continue; // certificates/README.md 같은 안내 파일은 건너뜁니다.
+  for (const f of fs.readdirSync(dirPath)) {
     assert.ok(f.endsWith('.webp'), `webp가 아닌 파일: ${dir}/${f}`);
     onDisk.push(`${dir}/${f.slice(0, -5)}`);
   }
@@ -65,7 +67,9 @@ for (const d of defs) {
 const layouts = run('CERT_IMAGE_LAYOUTS');
 const kinds = new Set(['name', 'date', 'period', 'no', 'planName', 'footer']);
 for (const [id, layout] of Object.entries(layouts)) {
-  assert.ok(run(`certificateImageKey('${id}')`), `규격의 증표 id가 이미지와 연결되지 않음: ${id}`);
+  // 'book'은 권별 73권이 공유하는 공용 규격이라 이미지 키가 없습니다.
+  const keyId = id === 'book' ? 'book_0' : id;
+  assert.ok(run(`certificateImageKey('${keyId}')`), `규격의 증표 id가 이미지와 연결되지 않음: ${id}`);
   for (const f of layout.fields) {
     assert.ok(kinds.has(f.kind), `알 수 없는 칸 종류: ${f.kind}`);
     const [x, y, w, h] = f.cover;
@@ -74,9 +78,15 @@ for (const [id, layout] of Object.entries(layouts)) {
     assert.ok(f.x >= x && f.x <= x + w && f.y >= y && f.y <= y + h, `${id}/${f.kind} 글자 기준점이 cover 안에 있어야 합니다.`);
   }
   const covers = layout.fields.map(f => f.cover);
-  covers.forEach((a, i) => covers.slice(i + 1).forEach(b => {
-    const overlap = a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
-    assert.ok(!overlap, `${id}: 값 칸 덮개끼리 겹칩니다.`);
+  covers.forEach((a, i) => covers.slice(i + 1).forEach((b, j) => {
+    const ox0 = Math.max(a[0], b[0]), oy0 = Math.max(a[1], b[1]);
+    const ox1 = Math.min(a[0] + a[2], b[0] + b[2]), oy1 = Math.min(a[1] + a[3], b[1] + b[3]);
+    if (ox0 >= ox1 || oy0 >= oy1) return;
+    // 덮개끼리 겹치는 건 배경 여백에만 허용됩니다. 다른 칸의 글자 기준점을 덮으면 안 됩니다.
+    // (권별 공용 규격은 date/no 덮개가 25px 겹치지만, 두 글자 기준점(1250/1327)은 겹친 구간 밖에 있습니다.)
+    const fa = layout.fields[i], fb = layout.fields[i + 1 + j];
+    const inside = f => f.x >= ox0 && f.x <= ox1 && f.y >= oy0 && f.y <= oy1;
+    assert.ok(!inside(fa) && !inside(fb), `${id}: 값 칸 덮개가 다른 칸의 글자를 덮습니다.`);
   }));
 }
 
@@ -110,7 +120,26 @@ assert.equal(run("certificateFitSize((s,t)=>9999,'x',40,100,0.5)"), 20, '최소 
 assert.equal(JSON.stringify(run("certificateSplitNumber('LOG-P-PLAN-20261203-0008-B4C1-M')")), JSON.stringify(['LOG-P-PLAN-20261203', '0008-B4C1-M']));
 assert.equal(JSON.stringify(run("certificateSplitNumber('LOGOS')")), JSON.stringify(['LOGOS']), '하이픈이 없으면 나누지 않습니다.');
 
-// 7) 렌더러: 규격 없는 증표는 null, 규격 있는 증표는 칸마다 덮고 그림
+// 7) 값 칸 규격: 86개 증표 전부
+defs.forEach(d => assert.ok(run(`certificateImageLayout(${JSON.stringify(d.id)})`), `규격이 없는 증표: ${d.id}`));
+const bookLayout = run("certificateImageLayout('book_0')");
+for (let bi = 0; bi < 73; bi++) {
+  assert.equal(run(`certificateImageLayout('book_${bi}')`), bookLayout, `book_${bi}는 공용 권별 규격을 써야 합니다.`);
+}
+assert.equal(JSON.stringify(bookLayout.fields.map(f => f.kind)), JSON.stringify(['name', 'date', 'no']), '권별 공용 규격은 이름·날짜·인증번호 3칸입니다.');
+const rangeIds = ['pentateuch', 'history', 'wisdom', 'prophets', 'gospels', 'acts', 'epistles', 'revelation', 'chrono', 'ot', 'nt'];
+const rangeLayouts = rangeIds.map(id => run(`certificateImageLayout('${id}')`));
+rangeLayouts.forEach((l, i) => {
+  assert.ok(l && l !== bookLayout, `${rangeIds[i]}는 범위별 규격을 가져야 합니다.`);
+  assert.equal(JSON.stringify(l.fields.map(f => f.kind)), JSON.stringify(['name', 'date', 'no']));
+});
+assert.equal(new Set(rangeLayouts).size, 11, '범위 11종은 서로 다른 규격을 가져야 합니다.');
+assert.equal(run("certificateImageLayout('all').fields.length"), 4, '최종 all 규격은 그대로여야 합니다.');
+assert.equal(run("certificateImageLayout('plans').fields.length"), 6, '최종 plans 규격은 그대로여야 합니다.');
+assert.equal(JSON.stringify(run("certificateImageLayout('all').fields[0].cover")), JSON.stringify([712, 1171, 485, 52]));
+assert.equal(run("certificateImageLayout('nope')"), null);
+
+// 8) 렌더러: 규격 없는 증표는 null, 규격 있는 증표는 칸마다 덮고 그림
 function fakeCanvas() {
   const calls = [];
   let size = 40;
@@ -135,7 +164,17 @@ const rctx = vm.createContext({
 ['js/certificate-assets.js', 'js/certificate-render.js'].forEach(f => vm.runInContext(read(f), rctx));
 rctx.__meta = meta;
 (async () => {
-  assert.equal(await vm.runInContext("renderCertificateImageCanvas({id:'book_0'},1,__meta)", rctx), null);
+  assert.equal(await vm.runInContext("renderCertificateImageCanvas({id:'nope'},1,__meta)", rctx), null);
+  const book = await vm.runInContext("renderCertificateImageCanvas({id:'book_0'},1,__meta)", rctx);
+  assert.ok(book && book.width === 1600 && book.height === 1600, '권별 인증서도 이미지 합성이 되어야 합니다.');
+  const bookTexts = book.c2d.calls.filter(c => c[0] === 'fillText').map(c => c[1]);
+  assert.equal(JSON.stringify(bookTexts), JSON.stringify(['김요한 요한', '2026.12.03', 'LOG-B-GN-20261203-0007-A3F2-K']));
+  assert.equal(book.c2d.calls.filter(c => c[0] === 'fillRect').length, 3, '권별 샘플 글자를 덮는 칸 수');
+  const range = await vm.runInContext("renderCertificateImageCanvas({id:'pentateuch'},1,__meta)", rctx);
+  assert.ok(range && range.width === 1600 && range.height === 1600, '범위 인증서도 이미지 합성이 되어야 합니다.');
+  const rangeTexts = range.c2d.calls.filter(c => c[0] === 'fillText').map(c => c[1]);
+  assert.equal(JSON.stringify(rangeTexts), JSON.stringify(['김요한 요한', '2026.12.03', 'LOG-B-GN-20261203-0007-A3F2-K']));
+  assert.equal(range.c2d.calls.filter(c => c[0] === 'fillRect').length, 3, '범위 샘플 글자를 덮는 칸 수');
   const cv = await vm.runInContext("renderCertificateImageCanvas({id:'all'},1,__meta)", rctx);
   assert.ok(cv && cv.width === 1600 && cv.height === 1600);
   const texts = cv.c2d.calls.filter(c => c[0] === 'fillText').map(c => c[1]);
@@ -149,5 +188,5 @@ rctx.__meta = meta;
   assert.equal(small.width, 800);
   const planTexts = (await vm.runInContext("renderCertificateImageCanvas({id:'plans'},1,__meta)", rctx)).c2d.calls.filter(c => c[0] === 'fillText');
   assert.ok(planTexts.some(c => c[1] === 'LOG-B-GN-20261203' ) && planTexts.some(c => c[1] === '0007-A3F2-K'), '말씀의 길 완료 인증번호는 두 줄로 그려야 합니다.');
-  console.log('certificate-assets tests: OK (86 증표↔86 이미지, 폴더 범위, URL, 규격 2종, 표시값, 렌더 순서)');
+  console.log('certificate-assets tests: OK (86 증표↔86 이미지, 폴더 범위, URL, 규격 86종, 표시값, 렌더 순서)');
 })().catch(e => { console.error(e); process.exit(1); });
