@@ -15,6 +15,7 @@ const context = vm.createContext({
 });
 vm.runInContext(fs.readFileSync(new URL('../js/data.js', import.meta.url), 'utf8'), context);
 vm.runInContext(fs.readFileSync(new URL('../js/badges.js', import.meta.url), 'utf8'), context);
+vm.runInContext(fs.readFileSync(new URL('../js/certificate-images.js', import.meta.url), 'utf8'), context);
 const bookCount = vm.runInContext('BOOK_BADGE_DEFS.length', context);
 const rangeDefs = vm.runInContext('BADGE_DEFS', context);
 assert.equal(bookCount, 73, '권별 증표는 가톨릭 성경 73권이어야 합니다.');
@@ -98,3 +99,29 @@ for (const expectedText of ['말씀의 길 완료 인증', '전체통독 1년', 
 }
 assert.ok(!recordedTexts.includes('말씀의 길 완료 완독 인증'), '잘못된 제목이 그려지면 안 됩니다.');
 console.log('plan certificate link tests: OK (title, plan resolution, pilgrimage period, canvas fields verified)');
+
+// ===== 정적 인증서 이미지 연결 (/certificates/) =====
+const imageMap = vm.runInContext('CERTIFICATE_IMAGE_MAP', context);
+assert.equal(Object.keys(imageMap).length, 86, '정적 인증서 이미지 86장이 모두 연결되어야 합니다.');
+const bookDefs = vm.runInContext('BOOK_BADGE_DEFS', context);
+for (const def of bookDefs) {
+  assert.ok(vm.runInContext(`certificateImageForDef({bookIndex:${def.bookIndex}})` , context), `권별 증표 ${def.name}에 정적 이미지가 있어야 합니다.`);
+}
+for (const def of rangeDefs) {
+  assert.ok(vm.runInContext(`certificateImageForDef(${JSON.stringify({id:def.id, planComplete:!!def.planComplete})})`, context), `범위·계획 증표 ${def.id}에 정적 이미지가 있어야 합니다.`);
+}
+assert.ok(vm.runInContext("certificateImageForDef({bookIndex:0}).full", context).endsWith('/01-창세기-청록.webp'));
+assert.ok(vm.runInContext("certificateImageForDef({id:'pentateuch'}).full", context).endsWith('/01-모세오경-빨강.webp'));
+assert.ok(vm.runInContext("certificateImageForDef({id:'chrono'}).full", context).endsWith('/11-연대기-보라.webp'));
+assert.ok(vm.runInContext("certificateImageForDef({books:'all'}).full", context).endsWith('/01-성경-완독-인증.webp'));
+assert.ok(vm.runInContext("certificateImageForDef({planComplete:true}).full", context).endsWith('/02-말씀의-길-완료-인증.webp'));
+assert.equal(vm.runInContext('certificateImageForDef(null)', context), null);
+assert.equal(vm.runInContext("certificateImageForDef({id:'unknown'})", context), null);
+// 연결된 모든 파일이 /certificates/ 폴더에 실제로 있어야 한다.
+for (const [key, entry] of Object.entries(imageMap)) {
+  for (const field of ['full', 'thumb']) {
+    const url = new URL('..' + entry[field], import.meta.url);
+    assert.ok(fs.existsSync(url), `정적 이미지 파일이 없습니다: ${key} ${field} ${entry[field]}`);
+  }
+}
+console.log('static certificate image tests: OK (86 images mapped and present on disk)');

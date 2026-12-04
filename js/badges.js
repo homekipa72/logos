@@ -1259,14 +1259,23 @@ function renderCertificateVault(){
     const seqLine=r.seq!=null?('발급 순번 #'+r.seq):'';
     const mid=[kind, seqLine, round].filter(Boolean).join(' · ');
     const planLine=r.planName?('<span class="badge-line">'+safe(r.planName)+'</span>'):'';
+    // 정적 인증서 디자인 썸네일 (/certificates/ 폴더가 있을 때만 표시)
+    const img=(typeof certificateImageForDef==='function')?certificateImageForDef(def):null;
+    const thumb=img?('<img class="certificate-vault-thumb" src="'+safe(img.thumb)+'" alt="'+safe(def.name)+' 인증서 디자인" loading="lazy">'):'';
+    // 썸네일이 있으면 아이콘 대신 디자인을 보여준다.
+    const iconOrThumb=img?thumb:('<span class="badge-ico">'+badgeIconHtml(def,true)+'</span>');
     return '<button type="button" class="badge-card unlocked certificate-vault-card" data-action="openCertificateRecord" data-arg="'+safe(r.certificateNo)+'">'+
-      '<span class="badge-ico">'+badgeIconHtml(def,true)+'</span>'+
+      iconOrThumb+
       '<span class="badge-name">'+safe(def.name)+'</span>'+
       planLine+
       '<span class="badge-line">'+safe(mid)+'</span>'+
       '<span class="small muted">'+safe(date)+' · '+safe(r.certificateNo)+'</span>'+
       '<span class="badge-line">열어서 공유·저장</span></button>';
   }).join('');
+  // /certificates/ 폴더가 배포에 없으면 깨진 썸네일은 숨긴다.
+  grid.querySelectorAll('.certificate-vault-thumb').forEach(el=>{
+    el.addEventListener('error',()=>{ el.remove(); });
+  });
 }
 function openCertificateRecord(no){
   ensureBadgeState(); const r=certificateRecords[no]; if(!r) return;

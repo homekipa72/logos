@@ -26,6 +26,7 @@ const files = new Map([
   ['/js/extract-verses.js', ['js/extract-verses.js', 'application/javascript; charset=utf-8']],
   ['/js/bible-content.js', ['js/bible-content.js', 'application/javascript; charset=utf-8']],
   ['/js/badges.js', ['js/badges.js', 'application/javascript; charset=utf-8']],
+  ['/js/certificate-images.js', ['js/certificate-images.js', 'application/javascript; charset=utf-8']],
   ['/js/plans-domain.js', ['js/plans-domain.js', 'application/javascript; charset=utf-8']],
   ['/js/plans-storage.js', ['js/plans-storage.js', 'application/javascript; charset=utf-8']],
   ['/js/plans-ui.js', ['js/plans-ui.js', 'application/javascript; charset=utf-8']],
@@ -46,6 +47,9 @@ const files = new Map([
 // style-src에서 'unsafe-inline' 제거 (인라인 style 속성 제거·data-* 적용).
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 const iconTypes = { '.svg': 'image/svg+xml', '.png': 'image/png' };
+// 정적 인증서 이미지: /certificates/ 아래 WebP·썸네일·목록을 제공한다.
+// '..' 경로 탈출을 막기 위해 경로에 '..'이 있으면 404로 떨어진다.
+const certificateTypes = { '.webp': 'image/webp', '.json': 'application/json; charset=utf-8', '.md': 'text/markdown; charset=utf-8', '.csv': 'text/csv; charset=utf-8' };
 
 function apiResponse(res) {
   res.status = function (statusCode) { this.statusCode = statusCode; return this; };
@@ -118,6 +122,14 @@ const server = http.createServer(async (req, res) => {
   if (!entry && /^\/icons\/[a-zA-Z0-9._-]+\.(?:png|svg)$/.test(url.pathname)) {
     entry = [url.pathname.slice(1), iconTypes[path.extname(url.pathname)]];
   }
+  if (!entry && url.pathname.startsWith('/certificates/')) {
+    // 한글 파일명이 %인코딩되어 오므로 먼저 디코드한다.
+    let certPath = '';
+    try { certPath = decodeURIComponent(url.pathname); } catch (e) { certPath = ''; }
+    const ext = path.extname(certPath);
+    const safe = certPath && !certPath.split('/').includes('..') && !/[\\<>|]/.test(certPath) && certificateTypes[ext];
+    if (safe) entry = [certPath.slice(1), certificateTypes[ext]];
+  }
   if (!entry) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Not found');
@@ -135,6 +147,12 @@ const server = http.createServer(async (req, res) => {
     res.end(req.method === 'HEAD' ? undefined : content);
   } catch (error) {
     console.error('Static file error:', error);
+    // 없는 파일은 404 (경로가 맞지만 파일이 없는 경우 포함)
+    if (error && error.code === 'ENOENT') {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not found');
+      return;
+    }
     res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Internal Server Error');
   }

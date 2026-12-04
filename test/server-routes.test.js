@@ -29,6 +29,15 @@ async function waitReady() {
     assert.strictEqual(get.status, 405, 'GET must be rejected by the handler');
     const other = await fetch(base + '/', { method: 'POST' });
     assert.strictEqual(other.status, 405, 'static routes stay GET/HEAD only');
+    // 정적 인증서 이미지 (/certificates/)
+    const idx = await fetch(base + '/certificates/index.json');
+    assert.strictEqual(idx.status, 200, 'certificates index.json must be served');
+    assert.match(idx.headers.get('content-type') || '', /application\/json/);
+    const img = await fetch(base + '/certificates/logos-books-pentateuch/01-%EC%B0%BD%EC%84%B8%EA%B8%B0-%EC%B2%AD%EB%A1%9D.webp');
+    assert.strictEqual(img.status, 200, 'Korean-named certificate WebP must be served');
+    assert.match(img.headers.get('content-type') || '', /image\/webp/);
+    const missing = await fetch(base + '/certificates/nope.webp');
+    assert.strictEqual(missing.status, 404, 'missing certificate file must be 404, not 500');
     console.log('server route tests: OK');
   } finally { child.kill(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

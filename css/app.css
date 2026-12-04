@@ -350,6 +350,12 @@ html:not([data-theme="light"]) .parchment-card{
 .badge-card.locked .badge-count{display:none}
 .badge-card .badge-mini-bar{width:70%;height:4px;border-radius:99px;background:var(--progress-bg);overflow:hidden;margin-top:2px}
 .badge-card .badge-mini-bar>span{display:block;height:100%;background:var(--gold);border-radius:99px}
+/* 인증서함: 정적 인증서 디자인 썸네일 (정사각형 WebP) */
+.certificate-vault-card .certificate-vault-thumb{
+  width:100%;max-width:132px;aspect-ratio:1;object-fit:cover;display:block;
+  border-radius:12px;border:1px solid color-mix(in srgb, var(--gold) 45%, var(--line));
+  box-shadow:0 4px 14px #00000022;
+}
 .badge-near{
   padding:10px 12px;border-radius:10px;border:1px dashed color-mix(in srgb, var(--gold) 50%, var(--line));
   background:color-mix(in srgb, var(--gold) 10%, var(--card));font-size:13px;line-height:1.45;color:var(--ink);
