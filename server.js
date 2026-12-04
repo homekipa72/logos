@@ -123,9 +123,9 @@ const server = http.createServer(async (req, res) => {
     entry = [url.pathname.slice(1), iconTypes[path.extname(url.pathname)]];
   }
   if (!entry && url.pathname.startsWith('/certificates/')) {
-    // 한글 파일명이 %인코딩되어 오므로 먼저 디코드한다.
+    // 한글 파일명이 %인코딩되어 오므로 디코드한 뒤, Git 파일명과 맞게 NFD로 정규화한다.
     let certPath = '';
-    try { certPath = decodeURIComponent(url.pathname); } catch (e) { certPath = ''; }
+    try { certPath = decodeURIComponent(url.pathname).normalize('NFD'); } catch (e) { certPath = ''; }
     const ext = path.extname(certPath);
     const safe = certPath && !certPath.split('/').includes('..') && !/[\\<>|]/.test(certPath) && certificateTypes[ext];
     if (safe) entry = [certPath.slice(1), certificateTypes[ext]];
