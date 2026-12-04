@@ -71,6 +71,24 @@ certPath('logos-books-pentateuch', '01-창세기-청록');
 // → /certificates/logos-books-pentateuch/01-창세기-청록.webp
 ```
 
+### 3-3-1. 썸네일 — 목록에서는 작은 이미지, 열었을 때만 원본
+
+이 zip에는 `thumbs/` 폴더에 86장의 썸네일도 들어 있습니다. 480×480, WebP 품질 80, 장당 평균 31KB(21~49KB), 86장 합계 2.6MB입니다. 증표함 목록처럼 여러 장을 한 번에 보여줄 때는 썸네일을 쓰고, 사용자가 한 장을 눌러 열었을 때만 1600px 원본을 불러오세요. 목록 전체를 내려받는 양이 27.5MB에서 2.6MB로 줄어듭니다.
+
+```text
+/certificates/thumbs/logos-books-pentateuch/01-창세기-청록.webp  (목록용)
+/certificates/logos-books-pentateuch/01-창세기-청록.webp           (상세·공유용)
+```
+
+```html
+<!-- 목록: 썸네일 + lazy loading -->
+<img src="/certificates/thumbs/logos-books-pentateuch/01-창세기-청록.webp"
+     alt="창세기 완독 인증" width="480" height="480" loading="lazy">
+```
+
+- 썸네일은 작은 글자가 깨져 보일 수 있으니, 상세 보기·공유·저장에는 쓰지 마세요. 원본(1600px)을 쓰세요.
+- `thumbs/` 폴더 구조와 파일명은 원본과 동일합니다. 경로만 `thumbs/`가 앞에 붙습니다.
+
 ### 3-4. 서비스 워커 캐시 (`sw.js`)
 
 - **86장 전부를 precache 목록(`SHELL`)에 넣지 마세요.** 27MB를 첫 방문에 다 받게 됩니다.
