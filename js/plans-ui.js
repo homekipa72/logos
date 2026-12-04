@@ -1,7 +1,7 @@
 /* plans-ui.js — 말씀의 길 UI (render·폼·버튼). 도메인: plans-domain, 저장: plans-storage */
 'use strict';
 async function deleteCompletedPlan(id){if(!(await appConfirm('완료 기록을 영구 삭제할까요?','완료 기록 삭제')))return;completedPlans=completedPlans.filter(x=>x.id!==id);persistCompletedPlans();renderCompletedPlans()}
-function renderCompletedPlans(){const el=$('completedPlansList');if(!el)return;el.innerHTML=completedPlans.length?completedPlans.slice().reverse().map(p=>{const pr=planProgress({...p,id:p.id});return '<article class="card"><b>'+safe(p.name)+'</b><div class="small muted">완료 '+new Date(p.completedAt).toLocaleDateString('ko-KR')+' · '+(p.start||'')+' · '+pr.done+'/'+pr.total+' ('+pr.pct+'%)</div><div class="row"><button class="alt" data-action="deleteCompletedPlan" data-plan-id="'+safe(p.id)+'">기록 삭제</button></div></article>'}).join(''):'<p class="small muted">완료한 말씀의 길이 여기에 보관됩니다.</p>'}
+function renderCompletedPlans(){const el=$('completedPlansList');if(!el)return;el.innerHTML=completedPlans.length?completedPlans.slice().reverse().map(p=>{const pr=planProgress({...p,id:p.id});const hasCert=(typeof certificateForPlan==='function'&&certificateForPlan(p.id))?true:false;return '<article class="card"><b>'+safe(p.name)+'</b><div class="small muted">완료 '+new Date(p.completedAt).toLocaleDateString('ko-KR')+' · '+(p.start||'')+' · '+pr.done+'/'+pr.total+' ('+pr.pct+'%)</div><div class="row"><button type="button" data-action="openPlanCertificate" data-plan-id="'+safe(p.id)+'">'+(hasCert?'인증서 보기':'인증서 받기')+'</button><button class="alt" data-action="deleteCompletedPlan" data-plan-id="'+safe(p.id)+'">기록 삭제</button></div></article>'}).join(''):'<p class="small muted">완료한 말씀의 길이 여기에 보관됩니다.</p>'}
 function renderHomePlans(){
   const el=$('homePlanList');
   if(!el) return;

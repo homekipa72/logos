@@ -9,6 +9,9 @@ const context = vm.createContext({
   isPlainObj: value => !!value && typeof value === 'object' && !Array.isArray(value),
   document: { getElementById: () => null, querySelectorAll: () => [], addEventListener: () => {} },
   window: {},
+  // 말씀의 길 계획 연결 테스트용 상태 (badges.js는 typeof 가드로 참조한다)
+  completedPlans: [],
+  savedPlans: [],
 });
 vm.runInContext(fs.readFileSync(new URL('../js/data.js', import.meta.url), 'utf8'), context);
 vm.runInContext(fs.readFileSync(new URL('../js/badges.js', import.meta.url), 'utf8'), context);
@@ -48,3 +51,50 @@ assert.equal(vm.runInContext("certificateVaultCategory({books:'all'})", context)
 assert.equal(vm.runInContext("certificateVaultCategory({range:[0,4]})", context), 'range');
 assert.equal(vm.runInContext("certificateRecordCategory({defId:'book_0',category:'range'})", context), 'book', '기존 권별 인증서는 권별 보관함으로 자동 분류해야 합니다.');
 assert.equal(vm.runInContext("certificateRecordCategory({defId:'pentateuch',category:'book'})", context), 'range', '기존 범위 인증서는 범위 보관함으로 자동 분류해야 합니다.');
+
+// ===== 말씀의 길 증표 · 인증서 연결 =====
+// 제목: "말씀의 길 완료 완독 인증"이 아니라 확정된 "말씀의 길 완료 인증"
+assert.equal(vm.runInContext("certificateDisplayTitle({planComplete:true})", context), '말씀의 길 완료 인증');
+assert.equal(vm.runInContext("certificateDisplayTitle({planComplete:true,name:'말씀의 길 완료'})", context), '말씀의 길 완료 인증');
+assert.equal(vm.runInContext("certificateVaultCategory({planComplete:true})", context), 'range', '말씀의 길 인증서는 범위 인증서함에 보관합니다.');
+
+// 계획 조회·순례 기간
+vm.runInContext("completedPlans.push({id:'p-old',name:'구약 1년',start:'2025-01-01',completedAt:'2025-12-31'})", context);
+vm.runInContext("completedPlans.push({id:'p-new',name:'전체통독 1년',start:'2026-01-01',completedAt:'2026-12-03'})", context);
+assert.equal(vm.runInContext("resolvePlanForCertificate('p-old').name", context), '구약 1년', '지정한 계획이 연결되어야 합니다.');
+assert.equal(vm.runInContext("resolvePlanForCertificate().id", context), 'p-new', '지정이 없으면 최근 완료 계획이 연결되어야 합니다.');
+assert.equal(vm.runInContext("pilgrimagePeriodText(resolvePlanForCertificate('p-new'))", context), '2026.01.01 ~ 2026.12.03');
+assert.equal(vm.runInContext("pilgrimagePeriodText(null)", context), '');
+
+// 계획 인증서 캔버스: 네이비·골드 전용 렌더러가 제목·계획 이름·성명·인증번호·순례 기간을 그리는지 확인
+const recordedTexts = [];
+const stubCtx = {
+  fillStyle: '', font: '', textAlign: '',
+  fillRect() {}, strokeRect() {}, beginPath() {}, moveTo() {}, lineTo() {},
+  arc() {}, arcTo() {}, quadraticCurveTo() {}, closePath() {}, fill() {}, stroke() {},
+  save() {}, restore() {},
+  fillText(text) { recordedTexts.push(String(text)); },
+  measureText(text) { return { width: String(text).length * 22 }; },
+  createRadialGradient() { return { addColorStop() {} }; },
+};
+const stubCanvas = { width: 0, height: 0, getContext: () => stubCtx };
+context.document.createElement = () => stubCanvas;
+const plansDef = vm.runInContext("BADGE_DEFS.find(d=>d.id==='plans')", context);
+assert.ok(plansDef, '말씀의 길 완료 증표 정의가 있어야 합니다.');
+vm.runInContext(`
+  renderBadgeShareCanvas(
+    BADGE_DEFS.find(d=>d.id==='plans'), 1,
+    {
+      memberName: '홍길동', baptismName: '안드레아',
+      planName: '전체통독 1년', planStart: '2026-01-01', planCompletedAt: '2026-12-03T00:00:00.000Z',
+      pilgrimagePeriod: '2026.01.01 ~ 2026.12.03',
+      award: { lastAt: '2026-12-03T00:00:00.000Z', certificateNo: 'LOG-P-PLAN-20261203-0001-AB12-C' },
+      count: 1, seq: 1, certificateRecord: null
+    }
+  );
+`, context);
+for (const expectedText of ['말씀의 길 완료 인증', '전체통독 1년', '홍길동 안드레아', 'LOG-P-PLAN-20261203-0001-AB12-C', '2026.01.01 ~ 2026.12.03', 'LOGOS']) {
+  assert.ok(recordedTexts.includes(expectedText), `계획 인증서 캔버스에 "${expectedText}"가 그려져야 합니다. (그려진 텍스트: ${recordedTexts.join(' | ')})`);
+}
+assert.ok(!recordedTexts.includes('말씀의 길 완료 완독 인증'), '잘못된 제목이 그려지면 안 됩니다.');
+console.log('plan certificate link tests: OK (title, plan resolution, pilgrimage period, canvas fields verified)');
