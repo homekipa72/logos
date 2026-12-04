@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 
 const context = vm.createContext({
   console,
@@ -121,7 +122,8 @@ assert.equal(vm.runInContext("certificateImageForDef({id:'unknown'})", context),
 for (const [key, entry] of Object.entries(imageMap)) {
   for (const field of ['full', 'thumb']) {
     const url = new URL('..' + entry[field], import.meta.url);
-    assert.ok(fs.existsSync(url), `정적 이미지 파일이 없습니다: ${key} ${field} ${entry[field]}`);
+    const diskPath = fileURLToPath(url).normalize('NFD');
+    assert.ok(fs.existsSync(diskPath), `정적 이미지 파일이 없습니다: ${key} ${field} ${entry[field]}`);
   }
 }
 console.log('static certificate image tests: OK (86 images mapped and present on disk)');
