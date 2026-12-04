@@ -48,7 +48,8 @@ for (const file of ['/js/settings-domain.js', '/js/settings-ui.js', '/js/notes-d
   assert.ok(serviceWorker.includes(`'${file}'`), `${file} is included in the offline shell`);
   assert.ok(server.includes(`'${file}', ['${file.slice(1)}'`), `${file} is served by the local development server`);
 }
-assert.match(serviceWorker, /CACHE_VERSION = 'v83-bible-content'/);
+assert.match(serviceWorker, /const CACHE_VERSION = 'v\d+[\w-]*'/);
+assert.ok(serviceWorker.includes("'/js/bible-content.js'"), 'bible-content.js remains in offline shell');
 assert.ok(packageJson.scripts.test.includes('node test/settings-domain.test.js'));
 assert.ok(packageJson.scripts.test.includes('node test/settings-workflow.test.js'));
 

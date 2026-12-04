@@ -1571,3 +1571,16 @@ select,input,textarea{max-width:100%}
 
 /* 화면 전환 시 프로그램으로 초점을 받는 대상(main, 화면 제목)에는 윤곽선을 그리지 않음 */
 main:focus,h1.h1:focus{outline:none}
+
+/* 인증서 모달 액션 버튼 — 동일 디자인 */
+.badge-cert-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.badge-cert-action{
+  flex:1 1 120px;min-width:110px;max-width:200px;
+  padding:12px 14px;border-radius:10px;font-weight:600;font-size:14px;
+  border:1px solid var(--line, #d9d0c0);background:var(--surface, #fffdf8);
+  color:var(--navy, #172b43);cursor:pointer;
+}
+.badge-cert-action:hover{border-color:var(--gold, #C9A227);background:#faf6ee}
+html[data-theme="dark"] .badge-cert-action{
+  background:var(--surface);color:var(--text);border-color:var(--line);
+}
