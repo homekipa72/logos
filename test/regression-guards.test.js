@@ -74,4 +74,12 @@ for (const id of certSpecIds) {
   assert.ok(html.includes(`id="${id}"`), `certificate-image.spec.js uses #${id} but index.html has no id="${id}"`);
 }
 
-console.log('regression-guards tests: OK (persistVerseShelf, badges data-action, no onclick attrs, E2E spec ids)');
+// --- 인증서 모달: 공유·저장은 하나의 버튼으로 ---
+// #badgeShareBtn(공유)과 #badgeDownloadBtn(저장)을 #badgeShareSaveBtn 하나로 합쳤다.
+// 공유가 안 되는 기기에서는 shareBadge가 바로 저장으로 넘어간다.
+assert.ok(html.includes('id="badgeShareSaveBtn"'), 'certificate modal must have the combined #badgeShareSaveBtn');
+assert.doesNotMatch(html, /id="badgeShareBtn"/, 'old separate share button must be gone');
+assert.doesNotMatch(html, /id="badgeDownloadBtn"/, 'old separate download button must be gone');
+assert.doesNotMatch(read('js/badges.js'), /function\s+downloadBadgeCertificate\s*\(/, 'downloadBadgeCertificate must be removed (shareBadge covers download)');
+
+console.log('regression-guards tests: OK (persistVerseShelf, badges data-action, no onclick attrs, E2E spec ids, single share-save button)');

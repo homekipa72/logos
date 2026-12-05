@@ -9,8 +9,8 @@ function renderHomePlans(){
     el.innerHTML=
       '<div class="card home-plan-empty">'+
         '<p class="muted m-0-0-6">진행 중인 말씀의 길이 없습니다.</p>'+
-        '<p class="small muted m-0-0-12">말씀의 길 만들기로 범위·기간을 정해 보세요. (최대 4개)</p>'+
-        '<button type="button" data-action="view" data-arg="plan">말씀의 길 만들기</button>'+
+        '<p class="small muted m-0-0-12">말씀의 길 만들기로 범위와 기간을 정해 주세요. (최대 4개)</p>'+
+        '<button type="button" class="home-cta-btn" data-action="view" data-arg="plan">말씀의 길 만들기</button>'+
       '</div>';
     return;
   }
@@ -50,7 +50,7 @@ function renderHomeTodayCta(){
       '<div class="row home-cta-row">'+
         '<div class="home-cta-copy">'+
           '<div class="home-cta-label">오늘 시작할 통독</div>'+
-          '<p class="small muted mt-6">아직 저장된 계획이 없습니다. 범위와 기간을 정해 통독을 시작해 보세요.</p>'+
+          '<p class="small muted mt-6">아직 저장된 계획이 없습니다. 범위와 기간을 정해 통독을 시작해 주세요.</p>'+
         '</div>'+
         '<div class="row row gap-8 flex-wrap"><button type="button" class="alt" data-action="view" data-arg="notes">오늘의 묵상 작성</button><button type="button" class="home-cta-btn" data-action="view" data-arg="plan" aria-label="말씀의 길 만들기">말씀의 길 만들기</button></div>'+
       '</div>';
@@ -84,7 +84,7 @@ function renderHomeTodayCta(){
     '<div class="row home-cta-row">'+
       '<div class="home-cta-copy">'+
         '<div class="home-cta-label">오늘 할 일</div>'+
-        '<p class="small muted m-4-0-0">말씀의 길을 마친 뒤 「오늘의 묵상 작성」에서 성경 구절과 묵상, 실천 다짐을 기록해 보세요.</p>'+
+        '<p class="small muted m-4-0-0">말씀의 길을 마친 뒤 「오늘의 묵상 작성」에서 성경 구절과 묵상, 실천 다짐을 기록해 주세요.</p>'+
         '<p class="small mt-6"><b>'+safe(first.label)+'</b>'+
         ' <span class="muted">· '+safe(pick.name)+
         (items.length>1?' · 외 '+(items.length-1)+'개':'')+
@@ -583,7 +583,7 @@ function catchUpHtml(p,pr){
     h+='<div class="notice mt-12 soft-panel">'+
       '<b>밀린 분량 '+pr.backlog.length+'개</b> · '+safe(pr.backlog[0].label)+(pr.backlog.length>1?' 외':'')+
       '<div class="row flex-wrap-gap-6-mt-8">'+
-      '<button type="button" class="btn-compact" data-action="readBacklog" data-plan-id="'+p.id+'">밀린 분량 읽기</button>'+
+      '<button type="button" class="btn-compact" data-action="readBacklog" data-plan-id="'+p.id+'">밀린 분량부터 읽기</button>'+
       '<button type="button" class="alt btn-compact" data-action="setCatchUp" data-plan-id="'+p.id+'" data-mode="follow">남은 기간에 다시 배분</button>'+
       '<button type="button" class="alt btn-compact" data-action="skipBacklog" data-plan-id="'+p.id+'">건너뛰기</button>'+
       '</div></div>';

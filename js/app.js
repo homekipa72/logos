@@ -267,7 +267,6 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
     renderAdmin: function(){ if(window.cloudAccount) cloudAccount.renderAdmin(true); },
     closeAccountAndAdmin: function(){ if(window.cloudAccount) cloudAccount.closeAccount(); view('admin'); },
     viewAndCloseBadge: function(){ view('badges'); closeBadgeModal(); },
-    downloadBadgeCertificate: function(){ downloadBadgeCertificate(); },
     issueCertificateFromBadge: function(){ issueCertificateFromBadge(); },
     issueCertificateFromRead: function(el){ issueCertificateFromRead(el.dataset.arg || ''); },
     updateVaultCertificateIdentity: function(){ updateVaultCertificateIdentity(); },
@@ -540,7 +539,7 @@ function renderReadPlanPreview(){
     ).join('');
     html+='</div>';
     html+='<div class="row flex-wrap-gap-6-mt-8">';
-    html+='<button type="button" class="alt btn-compact" data-action="readBacklog" data-plan-id="'+p.id+'">밀린 분량부터 읽기</button>';
+    html+='<button type="button" class="btn-compact" data-action="readBacklog" data-plan-id="'+p.id+'">밀린 분량부터 읽기</button>';
     html+='<button type="button" class="alt btn-compact" data-action="setCatchUp" data-plan-id="'+p.id+'" data-mode="follow">남은 기간에 다시 배분</button>';
     html+='<button type="button" class="alt btn-compact" data-action="skipBacklog" data-plan-id="'+p.id+'">건너뛰기</button>';
     html+='</div></details>';

@@ -124,4 +124,36 @@ assert.ok(html.includes('id="badgeIssueCertBtn"'), '증표 모달에 발급 버�
 assert.ok(html.includes('id="badgeModalCertPanel"'), '발급 후 미리보기 패널은 있어야 합니다.');
 assert.ok(html.includes('id="settingsMemberName"'), '환경 설정에 성명 입력란이 있어야 합니다.');
 
-console.log('read-issue tests: OK (통독 화면 발급 버튼, 이름 없으면 설정 안내, 모달 입력란·디자인 이미지 없음)');
+// --- 10) 통독 화면 발급/보기 버튼은 알약 형태다 ---
+const pillReady = run("readBookCertHtml('book_0', 50, 50)");
+assert.ok(pillReady.includes('class="chip badge-cert-chip read-cert-ready"'), '발급하기 버튼은 발급 가능 배지와 같은 알약 형태여야 합니다.');
+assert.ok(!pillReady.includes('btn-compact-sm'), '발급하기 버튼에 큰 직사각형 버튼 클래스가 없어야 합니다.');
+run(`certificateRecords={'LOGOS-2026-0001':{certificateNo:'LOGOS-2026-0001',defId:'book_0',count:1,issuedAt:'2026-12-01T09:00:00.000Z',memberName:'김요한'}};`);
+const pillDone = run("readBookCertHtml('book_0', 50, 50)");
+assert.ok(pillDone.includes('class="chip badge-cert-chip read-cert-done"'), '보기 버튼은 발급 완료 배지와 같은 알약 형태여야 합니다.');
+assert.ok(!pillDone.includes('btn-compact-sm'), '보기 버튼에 큰 직사각형 버튼 클래스가 없어야 합니다.');
+run(`certificateRecords={};`);
+const css = read('css/app.css');
+assert.ok(css.includes('button.badge-cert-chip'), '알약 버튼 스타일이 있어야 합니다.');
+assert.ok(css.includes('background:transparent'), '알약 버튼은 배지처럼 투명 배경이어야 합니다.');
+
+// --- 11) 추가 발급 버튼이 모달에 없다 (정적 확인) ---
+const badgesSrc = read('js/badges.js');
+assert.ok(!badgesSrc.includes('추가 발급 · '), '증표 모달에 추가 발급 버튼이 없어야 합니다.');
+assert.ok(!badgesSrc.includes('회차가 함께 표시됩니다'), '추가 발급 안내 문구가 없어야 합니다.');
+assert.ok(!html.includes('추가 발급'), '화면에 추가 발급 버튼이 없어야 합니다.');
+assert.ok(badgesSrc.includes('이미 발급된 인증서입니다'), '이미 발급된 경우 기존 인증서를 여는 가드가 있어야 합니다.');
+// 관리자 재발급은 유지된다 (사용자 추가 발급과 다르다).
+assert.ok(badgesSrc.includes('function reissueCertificateRecord'), '관리자 재발급 함수는 유지되어야 합니다.');
+
+// --- 12) 이미 발급된 권을 통독 화면에서 다시 발급하면 새 기록이 생기지 않는다 ---
+toasts.length = 0; views.length = 0;
+for (let c = 1; c <= 50; c++) chapterRead['0:' + c] = true;
+run("issueCertificateFromRead('book_0')");
+assert.equal(run("Object.keys(certificateRecords).length"), 1, '첫 발급은 기록이 하나 생겨야 합니다.');
+toasts.length = 0;
+run("issueCertificateFromRead('book_0')");
+assert.equal(run("Object.keys(certificateRecords).length"), 1, '다시 발급해도 새 기록이 생기면 안 됩니다.');
+assert.ok(toasts.some(t => t.includes('이미 발급된 인증서입니다')), '다시 발급하면 이미 발급됐다고 안내해야 합니다.');
+
+console.log('read-issue tests: OK (통독 화면 발급 버튼, 이름 없으면 설정 안내, 모달 입력란·디자인 이미지 없음, 알약 버튼, 추가 발급 없음)');

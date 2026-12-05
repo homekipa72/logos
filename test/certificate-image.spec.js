@@ -44,7 +44,7 @@ test.describe('말씀의 길 인증서 이미지 연결', () => {
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.locator('#badgeDownloadBtn').click(),
+      page.locator('#badgeShareSaveBtn').click(),
     ]);
     expect(download.suggestedFilename()).toMatch(/^logos-.*\.png$/);
   });

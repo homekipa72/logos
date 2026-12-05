@@ -545,11 +545,13 @@ function showBadgeModal(def,count,opts){ ensureBadgeState();
     if(issueBtn){
       issueBtn.disabled=!canIssue;
       const kindLabel=def.bookIndex!=null?'권별 인증서':'범위 인증서';
-      issueBtn.textContent=issued?(kindLabel+' 추가 발급 · '+(issued+1)+'회차'):(kindLabel+' 발급');
+      // 추가 발급 없음: 이미 발급된 경우 발급 버튼을 숨기고 '발급된 인증서 보기'를 쓴다.
+      issueBtn.classList.toggle('hidden', !!issued);
+      issueBtn.textContent=kindLabel+' 발급';
     }
     if($('badgeIssueHint')){
       $('badgeIssueHint').textContent=canIssue
-        ? (issued?'같은 범위로 인증서를 다시 발급할 수 있습니다. 회차가 함께 표시됩니다.':'완독 증표만 받은 상태입니다. 환경 설정의 나의 정보에 입력한 성명으로 인증서를 발급해 보관함에 저장할 수 있습니다.')
+        ? (issued?'이미 발급된 인증서입니다. 발급된 인증서 보기에서 확인할 수 있습니다.':'완독 증표만 받은 상태입니다. 환경 설정의 나의 정보에 입력한 성명으로 인증서를 발급해 보관함에 저장할 수 있습니다.')
         : '이 증표를 아직 받지 않았습니다. 해당 범위를 모두 읽으면 증표가 발급됩니다.';
     }
   } else {
@@ -818,10 +820,10 @@ function readBookCertHtml(defId, done, total){
   if(rec){
     const d=rec.issuedAt?new Date(rec.issuedAt).toLocaleDateString('ko-KR'):'';
     return '<div class="read-book-cert"><span class="badge-cert-chip read-cert-done">발급 완료'+(d?' · '+safe(d):'')+'</span>'+
-      '<button type="button" class="alt btn-compact-sm" data-action="openLatestCertificate" data-arg="'+safe(defId)+'">인증서 보기</button></div>';
+      '<button type="button" class="chip badge-cert-chip read-cert-done" data-action="openLatestCertificate" data-arg="'+safe(defId)+'">인증서 보기</button></div>';
   }
   return '<div class="read-book-cert"><span class="badge-cert-chip read-cert-ready">발급 가능</span>'+
-    '<button type="button" class="btn-compact-sm" data-action="issueCertificateFromRead" data-arg="'+safe(defId)+'">인증서 발급하기</button></div>';
+    '<button type="button" class="chip badge-cert-chip read-cert-ready" data-action="issueCertificateFromRead" data-arg="'+safe(defId)+'">인증서 발급하기</button></div>';
 }
 /* 통독 화면 '나의 성경 통독 현황'에서 바로 발급한다.
  * 이름이 없으면 발급하지 않고 환경 설정의 나의 정보로 안내한다. */
@@ -858,6 +860,19 @@ function issueCertificateFromBadge(){
     if(typeof toast==='function') toast('해당 범위의 본문을 모두 읽은 뒤에 인증서를 발급할 수 있습니다.');
     return;
   }
+  // 추가 발급 없음: 이미 발급된 인증서가 있으면 새로 만들지 않고 기존 인증서를 연다.
+  const existing=latestCertificateRecord(def.id);
+  if(existing){
+    if(typeof toast==='function') toast('이미 발급된 인증서입니다.');
+    currentBadgeShare={def:def, count:existing.count||1, award:Object.assign({},award,{certificateNo:existing.certificateNo,lastAt:existing.issuedAt}), fresh:false, mode:'certificate', certificateNo:existing.certificateNo};
+    showBadgeModal(def, existing.count||1, {mode:'certificate', certificateNo:existing.certificateNo});
+    try{
+      certEra=defEraId(def)||'all';
+      try{ store.certEra=certEra; }catch(e){}
+      renderCertificateVault();
+    }catch(e){}
+    return;
+  }
   // 중복 발급 방지: 발급 중에 다시 들어오면 무시한다.
   if(issuingCertificate) return;
   issuingCertificate=true;
@@ -874,7 +889,7 @@ function issueCertificateFromBadge(){
   const category=certificateVaultCategory(def);
   // 로그인 계정이 있으면 기록에 남긴다 (관리자 상세 보기에서 확인). 로컬 발급은 비워 둔다.
   const account=(typeof window!=='undefined'&&window.cloudAccount&&window.cloudAccount.user)||null;
-  // 이미 발급된 인증서 레코드는 수정하지 않음. 회차만 올린 새 번호로 재발급.
+  // 첫 발급만 여기에 온다. 이미 발급된 기록이 있으면 위 가드에서 기존 인증서를 연다.
   certificateRecords[no]={
     certificateNo:no,
     defId:def.id,
@@ -903,7 +918,7 @@ function issueCertificateFromBadge(){
   }
   if(typeof toast==='function'){
     const seqHint=seqNum!=null?(' · 발급 순번 #'+seqNum):'';
-    toast(certificateDisplayTitle(def)+' · '+(issueIndex)+'회차'+seqHint);
+    toast(certificateDisplayTitle(def)+seqHint);
   }
   currentBadgeShare={def:def, count:issueIndex, award:Object.assign({},award,{certificateNo:no,lastAt:now}), fresh:false, mode:'certificate', certificateNo:no};
   showBadgeModal(def, issueIndex, {mode:'certificate', certificateNo:no});
@@ -1056,44 +1071,24 @@ function roundRect(ctx,x,y,w,h,r){
   ctx.arcTo(x,y,x+w,y,rr);
   ctx.closePath();
 }
-async function downloadBadgeCertificate(){
-  if(!currentBadgeShare) return;
-  const {def,count}=currentBadgeShare;
-  const meta=badgeCertificateMeta();
-  try{
-    const cv=await renderCertificateCanvas(def,count,meta);
-    const blob=await new Promise(resolve=>cv.toBlob(resolve,'image/png',0.98));
-    if(!blob) throw new Error('PNG 이미지 생성 실패');
-    const safeName=(def.name||'badge').replace(/[\/:*?"<>|\s]+/g,'-');
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');
-    a.href=url;
-    a.download='logos-'+safeName+'-'+(meta.award.certificateNo||'preview')+'.png';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1500);
-    if(typeof toast==='function') toast('인증 증표 PNG를 저장했습니다');
-  }catch(e){
-    console.warn('certificate download',e);
-    if(typeof toast==='function') toast('이미지 저장에 실패했습니다');
-    else alert('이미지 저장에 실패했습니다. 다시 시도해 주세요.');
-  }
-}
 async function shareBadge(){
   if(!currentBadgeShare) return;
   const {def,count}=currentBadgeShare;
   const meta=badgeCertificateMeta();
   const text=buildBadgeShareText(def, count, meta);
-  const btn=$('badgeShareBtn');
+  const btn=$('badgeShareSaveBtn');
   if(btn){ btn.disabled=true; btn.textContent='준비 중…'; }
+  const safeName=(def.name||'badge').replace(/[\/:*?"<>|\s]+/g,'-');
+  const fileName='logos-'+safeName+'-'+(meta.award.certificateNo||'preview')+'.png';
   let blob=null;
   try{
     const cv=await renderCertificateCanvas(def, count, meta);
     blob=await new Promise(res=>cv.toBlob(res,'image/png',0.95));
   }catch(e){ console.warn('badge image', e); }
-  if(btn){ btn.disabled=false; btn.textContent='이미지 공유'; }
+  if(btn){ btn.disabled=false; btn.textContent='공유·저장'; }
   if(blob){
     try{
-      const file=new File([blob],'logos-badge-'+(def.id||'share')+'.png',{type:'image/png'});
+      const file=new File([blob],fileName,{type:'image/png'});
       if(navigator.canShare && navigator.canShare({files:[file]})){
         await navigator.share({ files:[file], title:def.name+' · 순례의 증표', text:text });
         return;
@@ -1101,7 +1096,7 @@ async function shareBadge(){
     }catch(e){ if(e&&e.name==='AbortError') return; }
     try{
       if(typeof saveBlobFile==='function'){
-        const r=await saveBlobFile(blob,'logos-badge-'+(def.id||'share')+'.png','로고스 증표');
+        const r=await saveBlobFile(blob,fileName,'로고스 증표');
         if(r==='downloaded'||r==='shared'){
           try{ await navigator.clipboard.writeText(text); }catch(_){}
           if(typeof toast==='function') toast('증표 카드 이미지를 저장했습니다');
@@ -1398,7 +1393,6 @@ try{
   window.renderBadges = renderBadges;
   window.checkBadgeAwards = checkBadgeAwards;
   window.shareBadge = shareBadge;
-  window.downloadBadgeCertificate = downloadBadgeCertificate;
   window.updateBadgeCertificateIdentity = updateBadgeCertificateIdentity;
   window.updateVaultCertificateIdentity = updateVaultCertificateIdentity;
   window.syncSettingsIdentity = syncSettingsIdentity;
