@@ -77,6 +77,7 @@ function initSettingsControls() {
   if (lineSelect) lineSelect.value = values.lineHeight;
   const hideNotes = $('hideNotes');
   if (hideNotes) hideNotes.checked = store.hideNotes === '1';
+  if (typeof syncSettingsIdentity === 'function') syncSettingsIdentity();
   applyTextStyle();
 }
 

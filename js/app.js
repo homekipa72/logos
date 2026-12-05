@@ -156,7 +156,7 @@ function view(id,planId){
   if(id==='admin'&&window.cloudAccount)window.cloudAccount.renderAdmin(false);
   if(id==='certAdmin'&&window.renderCertAdmin)window.renderCertAdmin();
   if(id==='badges'){checkBadgeAwards();renderBadges();}
-  if(id==='settings'){ try{ applyTextStyle(); }catch(e){} }
+  if(id==='settings'){ try{ applyTextStyle(); }catch(e){} if(window.syncSettingsIdentity) window.syncSettingsIdentity(); }
   if(id==='guide'&&window.renderGuide) window.renderGuide();
   if(id==='read'){refreshReadBookSelect(true);refreshReadChapterSelect(selectedChapter);loadChapter(false);renderReadPlanPreview();updateMarkButtons();}
   announceView(id);

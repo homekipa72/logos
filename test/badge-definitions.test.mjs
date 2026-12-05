@@ -40,7 +40,8 @@ assert.equal(vm.runInContext("badgeCertificateKind({planComplete:true})", contex
 assert.equal(vm.runInContext("badgeCertificateKind({books:'all'})", context), '전체 성경 특별 인증서');
 const issued = vm.runInContext("makeBadgeCertificateNo('book_0','2026-12-02T12:00:00Z',{bookIndex:0,id:'book-0'})", context);
 const certificateNo = (issued && issued.certificateNo) ? issued.certificateNo : issued;
-assert.match(String(certificateNo), /^LOG-[BRGPX]-[A-Z0-9]+-20261202-\d{4}-[A-F0-9]{4}-[A-Z0-9]$/i);
+assert.match(String(certificateNo), /^LOGOS-2026-\d{4,}$/);
+assert.equal(vm.runInContext(`parseCertificateNo('${certificateNo}').valid`, context), true, '새 형식 인증번호는 파싱에서 유효해야 합니다.');
 assert.equal(typeof issued.seq, 'number');
 console.log('badge definitions tests: OK (73 books; Catholic book ranges verified)');
 assert.equal(vm.runInContext("certificateVaultCategory({bookIndex:0})", context), 'book');

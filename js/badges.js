@@ -355,45 +355,43 @@ function certificateCheckChar(body){
   return alphabet[sum%alphabet.length];
 }
 /**
- * 고유 인증번호
- * 형식: LOG-{B|R|G|P}-{SCOPE}-{YYYYMMDD}-{SEQ4}-{RAND4}-{CHK}
- * 예: LOG-B-GN-20261203-0007-A3F2-K
+ * 고유 인증번호 (2026-12-04 개정 — 간단한 형식)
+ * 형식: LOGOS-{YYYY}-{NNNN}
+ * 예: LOGOS-2026-0001
+ * - YYYY: 발급 연도(로컬)
+ * - NNNN: 전역 순번 0 채움 4자리 (certificateSeq_v1, 기기 단조 증가)
+ * - 기존 긴 형식(LOG-B-GN-20261203-0007-A3F2-K)은 새로 만들지 않는다.
+ *   기존 기록의 번호는 그대로 두고, parseCertificateNo는 두 형식 모두 인정한다.
  * - 기기 내 certificateRecords 키와 충돌 시 재생성
- * - SEQ는 기기 단조 증가 (certificateSeq_v1)
  */
 function makeBadgeCertificateNo(defId, issuedAt, def){
   ensureBadgeState();
   const date=new Date(issuedAt||Date.now());
-  const ymd=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('');
-  let resolved=def;
-  if(!resolved && defId){
-    try{ resolved=allBadgeDefs().find(d=>d.id===defId)||null; }catch(e){ resolved=null; }
-  }
-  const cat=certificateCategoryCode(resolved);
-  const scope=certificateScopeCode(resolved);
+  const year=String(date.getFullYear());
   for(let attempt=0; attempt<24; attempt++){
     const seqNum=nextCertificateSeq();
-    const seq=String(seqNum).padStart(4,'0').slice(-4);
-    const rand=randomCertToken(4);
-    const body=[cat, scope, ymd, seq, rand].join('-');
-    const chk=certificateCheckChar(body);
-    const no='LOG-'+body+'-'+chk;
+    const no='LOGOS-'+year+'-'+String(seqNum).padStart(4,'0');
     if(!certificateRecords[no]) return { certificateNo:no, seq:seqNum };
   }
-  // 극히 드문 충돌: 타임스탬프 기반 폴백
+  // 극히 드문 충돌: 타임스탬프 기반 폴백 (새 형식에 접미사만 붙인다)
   const seqNum=nextCertificateSeq();
-  const fallback='LOG-'+cat+'-'+scope+'-'+ymd+'-'+Date.now().toString(36).toUpperCase().slice(-6);
-  return { certificateNo:fallback+'-'+certificateCheckChar(fallback), seq:seqNum };
+  const fallback='LOGOS-'+year+'-'+String(seqNum).padStart(4,'0')+'-'+Date.now().toString(36).toUpperCase().slice(-4);
+  return { certificateNo:fallback, seq:seqNum };
 }
 function parseCertificateNo(no){
   const s=String(no||'');
-  const m=s.match(/^LOG-([BRGPX])-([A-Z0-9]+)-(\d{8})-(\d{4})-([A-F0-9]{4})-([A-Z0-9])$/i);
+  // 새 형식: LOGOS-{YYYY}-{NNNN} (2026-12-04~). 접미사는 충돌 폴백용이다.
+  let m=s.match(/^LOGOS-(\d{4})-(\d{4,})(?:-([A-Z0-9]+))?$/i);
+  if(m) return { raw:s, valid:true, format:'new', year:m[1], seq:m[2] };
+  // 구 형식: LOG-{CAT}-{SCOPE}-{YYYYMMDD}-{SEQ4}-{RAND4}-{CHK} (기존 기록용)
+  m=s.match(/^LOG-([BRGPX])-([A-Z0-9]+)-(\d{8})-(\d{4})-([A-F0-9]{4})-([A-Z0-9])$/i);
   if(!m) return { raw:s, valid:false };
   const body=[m[1],m[2],m[3],m[4],m[5]].join('-').toUpperCase();
   const chk=m[6].toUpperCase();
   return {
     raw:s,
     valid:certificateCheckChar(body)===chk,
+    format:'legacy',
     category:m[1].toUpperCase(),
     scope:m[2].toUpperCase(),
     ymd:m[3],
@@ -555,6 +553,15 @@ function showBadgeModal(def,count,opts){ ensureBadgeState();
     const id=storedCertificateIdentity();
     if($('badgeIssueName')&&document.activeElement!==$('badgeIssueName')) $('badgeIssueName').value=id.memberName||'';
     if($('badgeIssueBaptism')&&document.activeElement!==$('badgeIssueBaptism')) $('badgeIssueBaptism').value=id.baptismName||'';
+    const notice=$('badgeIssueNotice');
+    if(notice){
+      if(id.memberName){
+        const who=[id.memberName,id.baptismName].filter(Boolean).join(' ');
+        notice.textContent='이 정보로 인증서가 발급됩니다: '+who;
+      }else{
+        notice.textContent='인증서 발급 전 성명을 입력해 주세요. 환경 설정의 ‘나의 정보’에서도 입력할 수 있습니다.';
+      }
+    }
     const canIssue=!!(award&&award.count>0);
     const issueBtn=$('badgeIssueCertBtn');
     if(issueBtn){
@@ -585,18 +592,24 @@ function showBadgeModal(def,count,opts){ ensureBadgeState();
 }
 function storedCertificateIdentity(){
   const issueName=$('badgeIssueName'), issueBaptism=$('badgeIssueBaptism');
-  const vaultName=$('vaultCertificateName'), vaultBaptism=$('vaultCertificateBaptismName');
+  const settingsName=$('settingsMemberName'), settingsBaptism=$('settingsMemberBaptism');
   let memberName=String(store.badgeCertificateName||'').trim();
   let baptismName=String(store.badgeCertificateBaptismName||'').trim();
   if(issueName&&issueName.value) memberName=String(issueName.value).trim();
-  else if(vaultName&&vaultName.value) memberName=String(vaultName.value).trim();
+  else if(settingsName&&settingsName.value) memberName=String(settingsName.value).trim();
   if(issueBaptism&&issueBaptism.value) baptismName=String(issueBaptism.value).trim();
-  else if(vaultBaptism&&vaultBaptism.value) baptismName=String(vaultBaptism.value).trim();
+  else if(settingsBaptism&&settingsBaptism.value) baptismName=String(settingsBaptism.value).trim();
   return { memberName:memberName, baptismName:baptismName };
+}
+/* 환경 설정 '나의 정보' 입력란에 저장된 이름을 채운다. */
+function syncSettingsIdentity(){
+  const n=$('settingsMemberName'), b=$('settingsMemberBaptism');
+  if(n&&document.activeElement!==n) n.value=String(store.badgeCertificateName||'');
+  if(b&&document.activeElement!==b) b.value=String(store.badgeCertificateBaptismName||'');
 }
 function badgeCertificateMeta(){
   const id=storedCertificateIdentity();
-  const vaultName=$('vaultCertificateName'), vaultBaptism=$('vaultCertificateBaptismName');
+  const settingsName=$('settingsMemberName'), settingsBaptism=$('settingsMemberBaptism');
   const issueName=$('badgeIssueName'), issueBaptism=$('badgeIssueBaptism');
   const rec=currentBadgeShare&&currentBadgeShare.certificateNo?certificateRecords[currentBadgeShare.certificateNo]:null;
   // 이미 발급된 인증서는 발급 당시 성명 고정(수정 발급 없음, 재발급만)
@@ -606,9 +619,9 @@ function badgeCertificateMeta(){
     baptismName=rec.baptismName||baptismName;
   } else {
     if(issueName) memberName=String(issueName.value||'').trim()||memberName;
-    else if(vaultName) memberName=String(vaultName.value||'').trim()||memberName;
+    else if(settingsName) memberName=String(settingsName.value||'').trim()||memberName;
     if(issueBaptism) baptismName=String(issueBaptism.value||'').trim()||baptismName;
-    else if(vaultBaptism) baptismName=String(vaultBaptism.value||'').trim()||baptismName;
+    else if(settingsBaptism) baptismName=String(settingsBaptism.value||'').trim()||baptismName;
   }
   return {
     memberName:memberName,
@@ -626,11 +639,11 @@ function badgeCertificateMeta(){
   };
 }
 function updateVaultCertificateIdentity(){
-  const vaultName=$('vaultCertificateName'), issueName=$('badgeIssueName');
-  const vaultBaptism=$('vaultCertificateBaptismName'), issueBaptism=$('badgeIssueBaptism');
-  // 빈 입력란은 저장된 성명을 지우지 않는다. 인증서함을 열지 않아 보관함 입력란이 비어 있는
-  // 상태에서 발급을 누르면 저장된 이름이 지워져 발급이 막혔었다. 값이 있는 입력란을 쓰고
-  // (입력 중인 칸 우선, 그 다음 모달, 그 다음 보관함), 둘 다 비어 있으면 저장값을 유지한다.
+  const settingsName=$('settingsMemberName'), issueName=$('badgeIssueName');
+  const settingsBaptism=$('settingsMemberBaptism'), issueBaptism=$('badgeIssueBaptism');
+  // 빈 입력란은 저장된 성명을 지우지 않는다. 이름의 출처는 환경 설정 '나의 정보'와
+  // 증표 상세 모달뿐이다 (인증서함에는 입력란이 없다). 값이 있는 입력란을 쓰고
+  // (입력 중인 칸 우선, 그 다음 모달, 그 다음 설정), 둘 다 비어 있으면 저장값을 유지한다.
   const active=document.activeElement;
   const pick=(first,second,stored)=>{
     if(first&&active===first&&first.value) return String(first.value).trim();
@@ -639,14 +652,14 @@ function updateVaultCertificateIdentity(){
     if(second&&second.value) return String(second.value).trim();
     return String(stored||'').trim();
   };
-  const n=pick(issueName,vaultName,store.badgeCertificateName);
-  const b=pick(issueBaptism,vaultBaptism,store.badgeCertificateBaptismName);
+  const n=pick(issueName,settingsName,store.badgeCertificateName);
+  const b=pick(issueBaptism,settingsBaptism,store.badgeCertificateBaptismName);
   store.badgeCertificateName=n;
   store.badgeCertificateBaptismName=b;
-  // 두 입력란 동기화
-  if(vaultName&&active!==vaultName) vaultName.value=n;
+  // 입력란 동기화
+  if(settingsName&&active!==settingsName) settingsName.value=n;
   if(issueName&&active!==issueName) issueName.value=n;
-  if(vaultBaptism&&active!==vaultBaptism) vaultBaptism.value=b;
+  if(settingsBaptism&&active!==settingsBaptism) settingsBaptism.value=b;
   if(issueBaptism&&active!==issueBaptism) issueBaptism.value=b;
 }
 function updateBadgeCertificateIdentity(){ updateVaultCertificateIdentity(); renderBadgeCertificatePreview(); }
@@ -832,14 +845,14 @@ function issueCertificateFromBadge(){
   const def=currentBadgeShare.def;
   const award=badgeAwards[def.id];
   if(!award||!award.count){ if(typeof toast==='function') toast('먼저 해당 범위의 증표를 받아야 합니다.'); return; }
-  // 발급 직전 성명 필수(세례명은 선택). 인증서함에 입력한 값을 우선 사용.
+  // 발급 직전 성명 필수(세례명은 선택). 환경 설정 또는 모달에서 입력한 값을 사용.
   try{ updateVaultCertificateIdentity(); }catch(e){}
   const id=storedCertificateIdentity();
   if(!id.memberName){
-    if(typeof toast==='function') toast('인증서 발급 전 성명을 입력해 주세요. (인증서함 또는 아래 입력란)');
-    const nameEl=$('vaultCertificateName')||$('badgeIssueName');
+    if(typeof toast==='function') toast('인증서 발급 전 성명을 입력해 주세요. (아래 입력란 또는 환경 설정의 나의 정보)');
+    const nameEl=$('badgeIssueName');
     if(nameEl){ try{ nameEl.focus(); }catch(e){} }
-    // 인증서함 탭으로 유도하지 않고, 모달 내 입력란이 있으면 사용
+    // 모달 내 입력란이 있으면 사용
     return;
   }
   // 실제 범위 완독 재확인 (권별·범위 독립 판정) — 통독 기록 기준. 증표만으로는 안 된다.
@@ -1307,10 +1320,6 @@ function renderCertificateVault(){
   if($('certificateVaultDesc')) $('certificateVaultDesc').textContent=certEra==='all'
     ? '발급된 말씀의 길 인증서를 모아보고 저장·공유할 수 있습니다.'
     : eraLabel+' 범위의 인증서를 모아보고 저장·공유할 수 있습니다.';
-  // 인증자 정보 필드 동기화
-  const nameInput=$('vaultCertificateName'), baptismInput=$('vaultCertificateBaptismName');
-  if(nameInput && document.activeElement!==nameInput) nameInput.value=store.badgeCertificateName||'';
-  if(baptismInput && document.activeElement!==baptismInput) baptismInput.value=store.badgeCertificateBaptismName||'';
   // 시대 탭 UI 상태
   document.querySelectorAll('[data-cert-era]').forEach(b=>{
     b.classList.toggle('on', b.getAttribute('data-cert-era')===certEra);
@@ -1395,6 +1404,7 @@ try{
   window.downloadBadgeCertificate = downloadBadgeCertificate;
   window.updateBadgeCertificateIdentity = updateBadgeCertificateIdentity;
   window.updateVaultCertificateIdentity = updateVaultCertificateIdentity;
+  window.syncSettingsIdentity = syncSettingsIdentity;
   window.issueCertificateFromBadge = issueCertificateFromBadge;
   window.setCertificateFilter = setCertificateFilter;
   window.setRecognitionTab = setRecognitionTab;

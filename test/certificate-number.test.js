@@ -1,61 +1,69 @@
 'use strict';
 /**
- * 인증번호 형식·유일성·체크문자 단위 테스트
- * badges.js는 브라우저 전역 의존이 있어 번호 로직을 여기서 재현해 검증합니다.
+ * 인증번호 형식·유일성 회귀 테스트 (브라우저 없이 실행, 실제 badges.js를 vm으로 로드)
+ * - 새 형식: LOGOS-{YYYY}-{NNNN} (2026-12-04~). 연도 + 전역 순번(certificateSeq_v1).
+ * - 구 형식 LOG-{CAT}-{SCOPE}-{YYYYMMDD}-{SEQ4}-{RAND4}-{CHK}도 기존 기록용으로 계속 유효하다.
+ * - 기존 기록의 번호는 바꾸지 않는다 (마이그레이션 없음).
  */
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
-function certificateCheckChar(body) {
-  const s = String(body || '');
-  let sum = 0;
-  for (let i = 0; i < s.length; i++) sum += (s.charCodeAt(i) * (i + 1)) % 97;
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  return alphabet[sum % alphabet.length];
-}
+const root = path.join(__dirname, '..');
+const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
-function parseCertificateNo(no) {
-  const s = String(no || '');
-  const m = s.match(/^LOG-([BRGPX])-([A-Z0-9]+)-(\d{8})-(\d{4})-([A-F0-9]{4})-([A-Z0-9])$/i);
-  if (!m) return { raw: s, valid: false };
-  const body = [m[1], m[2], m[3], m[4], m[5]].join('-').toUpperCase();
-  const chk = m[6].toUpperCase();
-  return {
-    raw: s,
-    valid: certificateCheckChar(body) === chk,
-    category: m[1].toUpperCase(),
-    scope: m[2].toUpperCase(),
-    ymd: m[3],
-    seq: m[4],
-    token: m[5].toUpperCase(),
-    check: chk
-  };
-}
+const ctx = vm.createContext({
+  console,
+  store: {},
+  jget: (_k, fallback) => fallback,
+  isPlainObj: v => !!v && typeof v === 'object' && !Array.isArray(v),
+  document: { getElementById: () => null, querySelectorAll: () => [], addEventListener: () => {}, activeElement: null },
+  window: {},
+  chapterRead: {},
+});
+['js/data.js', 'js/certificate-assets.js', 'js/badges.js'].forEach(f => vm.runInContext(read(f), ctx));
+const run = code => vm.runInContext(code, ctx);
 
-function makeNo(cat, scope, ymd, seq, rand) {
-  const body = [cat, scope, ymd, seq, rand].join('-');
-  return 'LOG-' + body + '-' + certificateCheckChar(body);
-}
+run("ensureBadgeState()");
 
-const a = makeNo('B', 'GN', '20261203', '0001', 'A3F2');
-const b = makeNo('R', 'OT', '20261203', '0002', 'B91C');
-const g = makeNo('G', 'ALL', '20261203', '0001', 'C01E');
+// 1) 새 형식: 연도 + 0 채움 전역 순번
+const first = run("makeBadgeCertificateNo('book_0','2026-12-03T09:00:00.000Z')");
+assert.equal(first.certificateNo, 'LOGOS-2026-0001', '첫 발급은 LOGOS-2026-0001이어야 합니다.');
+assert.equal(first.seq, 1);
+const second = run("makeBadgeCertificateNo('book_1','2026-12-03T09:00:00.000Z')");
+assert.equal(second.certificateNo, 'LOGOS-2026-0002', '순번은 전역으로 증가해야 합니다.');
+assert.notEqual(first.certificateNo, second.certificateNo);
 
-assert.match(a, /^LOG-B-GN-20261203-0001-A3F2-[A-Z0-9]$/);
-assert.equal(parseCertificateNo(a).valid, true);
-assert.equal(parseCertificateNo(b).category, 'R');
-assert.equal(parseCertificateNo(g).scope, 'ALL');
+// 2) 발급 연도가 바뀌면 연도 구간이 바뀐다 (순번은 계속 이어진다)
+const nextYear = run("makeBadgeCertificateNo('book_2','2027-01-05T09:00:00.000Z')");
+assert.equal(nextYear.certificateNo, 'LOGOS-2027-0003');
 
-// 체크문자 불일치
-const bad = a.slice(0, -1) + (a.endsWith('K') ? 'M' : 'K');
-assert.equal(parseCertificateNo(bad).valid, false);
+// 3) 새 형식 파싱
+const parsedNew = run("parseCertificateNo('LOGOS-2026-0001')");
+assert.equal(parsedNew.valid, true);
+assert.equal(parsedNew.format, 'new');
+assert.equal(parsedNew.year, '2026');
+assert.equal(parsedNew.seq, '0001');
 
-// 형식 오류
-assert.equal(parseCertificateNo('LOG-20261203-ABCDEF').valid, false);
+// 4) 구 형식도 계속 유효하다 (체크 문자 포함)
+const chk = run("certificateCheckChar('B-GN-20261203-0007-A3F2')");
+const legacy = 'LOG-B-GN-20261203-0007-A3F2-' + chk;
+const parsedLegacy = run(`parseCertificateNo('${legacy}')`);
+assert.equal(parsedLegacy.valid, true, '구 형식은 기존 기록용으로 계속 유효해야 합니다.');
+assert.equal(parsedLegacy.format, 'legacy');
+assert.equal(parsedLegacy.category, 'B');
+assert.equal(parsedLegacy.scope, 'GN');
+assert.equal(parsedLegacy.ymd, '20261203');
+assert.equal(parsedLegacy.seq, '0007');
 
-// 동일 입력도 seq/rand 다르면 번호 다름
-assert.notEqual(
-  makeNo('B', 'GN', '20261203', '0001', 'A3F2'),
-  makeNo('B', 'GN', '20261203', '0002', 'A3F2')
-);
+// 5) 구 형식 체크 문자 불일치
+const badChk = chk === 'K' ? 'M' : 'K';
+assert.equal(run(`parseCertificateNo('LOG-B-GN-20261203-0007-A3F2-${badChk}').valid`), false);
 
-console.log('certificate-number tests: OK (format, check char, categories)');
+// 6) 형식 오류
+assert.equal(run("parseCertificateNo('LOG-20261203-ABCDEF').valid"), false);
+assert.equal(run("parseCertificateNo('LOGOS-26-1').valid"), false);
+assert.equal(run("parseCertificateNo('').valid"), false);
+
+console.log('certificate-number tests: OK (새 형식 LOGOS-YYYY-NNNN, 구 형식 호환)');
