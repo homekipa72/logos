@@ -91,4 +91,16 @@ run("confirmDeleteCertificateRecord()");
 assert.equal(run("certificateRecords['LOG-TEST-0001']"), undefined, '삭제한 기록은 제거되어야 합니다.');
 assert.ok(run(`certificateRecords[${JSON.stringify(newNo)}]`), '삭제하지 않은 재발급 기록은 남아 있어야 합니다.');
 
-console.log('vault-admin tests: OK (시대 탭 81개 분류, 범위-권별 순서, 무효화·재발급, 삭제)');
+// 5) 탭 전환 무한 재귀 회귀 테스트
+// renderBadges()는 setRecognitionTab()을 부르고, setRecognitionTab()은 다시 renderBadges()를
+// 부른다. 같은 탭이면 다시 그리지 않아야 하며, 그렇지 않으면
+// RangeError: Maximum call stack size exceeded로 E2E 4건이 실패한다.
+// (DOM이 없는 테스트 환경에서는 그리드 조회가 early-return 하므로 탭 전환 경로만 검사한다.)
+run("renderBadges()");
+run("setRecognitionTab('badges')");
+run("setRecognitionTab('certificates')");
+run("setRecognitionTab('badges')");
+run("renderBadges()");
+assert.equal(run("recognitionTab"), 'badges', '마지막 탭은 증표함이어야 합니다.');
+
+console.log('vault-admin tests: OK (시대 탭 81개 분류, 범위-권별 순서, 무효화·재발급, 삭제, 탭 전환 무한 재귀 방지)');

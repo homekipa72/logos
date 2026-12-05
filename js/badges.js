@@ -1237,7 +1237,12 @@ function isCertificateRecognitionTab(tab){
   return tab==='certificates';
 }
 function setRecognitionTab(tab){
-  recognitionTab=normalizeRecognitionTab(tab);
+  // renderBadges()가 이 함수를 부르고, 이 함수가 다시 renderBadges()를 부르므로
+  // 탭이 바뀌지 않았는데 다시 그리면 무한 재귀(RangeError)가 된다.
+  // 탭 전환이 아닐 때는 패널·버튼 상태만 맞추고 다시 그리지 않는다.
+  const next=normalizeRecognitionTab(tab);
+  const changed=next!==recognitionTab;
+  recognitionTab=next;
   try{store.recognitionTab=recognitionTab;}catch(e){}
   const badgePanel=$('myBadgesPanel'), certPanel=$('certificateVaultPanel');
   const showCert=isCertificateRecognitionTab(recognitionTab);
@@ -1246,6 +1251,7 @@ function setRecognitionTab(tab){
   document.querySelectorAll('[data-recognition-tab]').forEach(b=>{
     b.classList.toggle('on', b.getAttribute('data-recognition-tab')===recognitionTab);
   });
+  if(!changed) return;
   if(showCert) renderCertificateVault();
   else renderBadges();
 }
