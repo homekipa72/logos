@@ -727,13 +727,8 @@ function viewBadgeFromCertificate(){
 function closeBadgeModal(){
   const m=$('badgeModal'); if(m) m.classList.add('hidden');
   const confirmBox=$('badgeDeleteConfirm'); if(confirmBox) confirmBox.classList.add('hidden');
-  const def=currentBadgeShare&&currentBadgeShare.def;
-  const wasCert=currentBadgeShare&&currentBadgeShare.mode==='certificate';
   currentBadgeShare=null;
-  // 인증서 발급·조회 후 닫으면 해당 시대 인증서함으로 이동
-  if(wasCert&&def){
-    try{ openCertificateVaultForDef(def); }catch(e){}
-  }
+  // 닫기는 모달만 닫는다. 화면 전환은 하지 않는다 (인증서함으로 자동 이동하지 않음).
 }
 /* 인증서 삭제: 바로 지우지 않고 모달 안에서 한 번 더 확인한다. */
 function requestDeleteCertificateRecord(){
@@ -823,7 +818,7 @@ function readBookCertHtml(defId, done, total){
       '<button type="button" class="chip badge-cert-chip read-cert-done" data-action="openLatestCertificate" data-arg="'+safe(defId)+'">인증서 보기</button></div>';
   }
   return '<div class="read-book-cert"><span class="badge-cert-chip read-cert-ready">발급 가능</span>'+
-    '<button type="button" class="chip badge-cert-chip read-cert-ready" data-action="issueCertificateFromRead" data-arg="'+safe(defId)+'">인증서 발급하기</button></div>';
+    '<button type="button" class="badge-cert-chip read-cert-ready" data-action="issueCertificateFromRead" data-arg="'+safe(defId)+'">인증서 발급하기</button></div>';
 }
 /* 통독 화면 '나의 성경 통독 현황'에서 바로 발급한다.
  * 이름이 없으면 발급하지 않고 환경 설정의 나의 정보로 안내한다. */
@@ -1304,6 +1299,26 @@ function openCertificateVaultForDef(def){
   setCertEra(era);
   setRecognitionTab('certificates');
 }
+/* 인증서함 검색·상태 필터. 검색은 권/범위 이름·회원 이름·인증번호, 상태는 발급 상태. */
+function filterCertRecords(rows){
+  const q=(($('certVaultSearch')&&$('certVaultSearch').value)||'').trim().toLowerCase();
+  const status=(($('certVaultStatus')&&$('certVaultStatus').value)||'all');
+  return rows.filter(r=>{
+    if(q){
+      const def=allBadgeDefs().find(d=>d.id===r.defId);
+      const hay=[def?def.name:'', r.memberName||'', r.baptismName||'', r.certificateNo||''].join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    if(status==='all') return true;
+    return certificateStatus(r)===status;
+  });
+}
+/* 인증서함 검색 입력은 180ms 디바운스 후 다시 그린다 (카드마다 인증서 이미지를 그려서 매 키 입력 렌더링이 무겁다). */
+let certVaultSearchTimer=null;
+function setCertVaultSearch(){
+  if(certVaultSearchTimer) clearTimeout(certVaultSearchTimer);
+  certVaultSearchTimer=setTimeout(()=>{ try{ renderCertificateVault(); }catch(e){} },180);
+}
 function renderCertificateVault(){
   ensureBadgeState();
   const grid=$('certificateVaultGrid'); if(!grid) return;
@@ -1324,6 +1339,9 @@ function renderCertificateVault(){
       return def&&defEraId(def)===certEra;
     });
   }
+  // 검색·상태 필터 (인증서함 검색창·드롭다운)
+  const totalRecords=rows.length;
+  rows=filterCertRecords(rows);
   // 범위 인증서가 먼저, 권별 인증서가 그 다음이다. 각 그룹 안에서는 최신 발급 순.
   const isRangeRow=r=>{ const def=allBadgeDefs().find(d=>d.id===r.defId); return def&&def.bookIndex==null; };
   rows.sort((a,b)=>{
@@ -1331,9 +1349,9 @@ function renderCertificateVault(){
     if(ra!==rb) return ra-rb;
     return new Date(b.issuedAt)-new Date(a.issuedAt);
   });
-  if($('certificateVaultSummary')) $('certificateVaultSummary').textContent='보관 '+rows.length+'개';
+  if($('certificateVaultSummary')) $('certificateVaultSummary').textContent=rows.length!==totalRecords?('표시 '+rows.length+' · 전체 '+totalRecords+'개'):('보관 '+totalRecords+'개');
   if(!rows.length){
-    grid.innerHTML='<p class="small muted">아직 발급된 '+(certEra==='all'?'':'('+eraLabel+') ')+'인증서가 없습니다. 해당 증표를 받은 뒤 「인증서 발급」을 누르면 이곳에 보관됩니다.</p>';
+    grid.innerHTML='<p class="small muted">'+(totalRecords?'검색·필터 조건에 맞는 인증서가 없습니다.':'아직 발급된 '+(certEra==='all'?'':'('+eraLabel+') ')+'인증서가 없습니다. 해당 증표를 받은 뒤 「인증서 발급」을 누르면 이곳에 보관됩니다.')+'</p>';
     return;
   }
   grid.innerHTML=rows.map(r=>{
@@ -1391,6 +1409,7 @@ try{
   window.setCertEra = setCertEra;
   window.defEraId = defEraId;
   window.renderBadges = renderBadges;
+  window.filterBookBadges = filterBookBadges;
   window.checkBadgeAwards = checkBadgeAwards;
   window.shareBadge = shareBadge;
   window.updateBadgeCertificateIdentity = updateBadgeCertificateIdentity;
@@ -1418,6 +1437,8 @@ try{
   window.certificateRecordCategory = certificateRecordCategory;
   window.certificateVaultCategory = certificateVaultCategory;
   window.renderCertificateVault = renderCertificateVault;
+  window.filterCertRecords = filterCertRecords;
+  window.setCertVaultSearch = setCertVaultSearch;
 }catch(e){}
 if(!window.__badgeClickBound){
   window.__badgeClickBound = true;

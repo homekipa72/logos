@@ -225,6 +225,10 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
     setNoteFilter: function(el){ setNoteFilter(el.dataset.arg || 'all'); },
     setBadgeTab: function(el){ setBadgeTab(el.dataset.arg || 'range'); },
     setBadgeEra: function(el){ setBadgeEra(el.dataset.arg || 'all'); },
+    // 증표함·인증서함 검색창·드롭다운 (data-input/data-change) — 없으면 입력이 아무 동작도 하지 않는다.
+    renderBadges: function(){ renderBadges(); },
+    renderCertificateVault: function(){ renderCertificateVault(); },
+    setCertVaultSearch: function(){ setCertVaultSearch(); },
     doCopyVerses: function(){ doCopyVerses(); },
     openSelectedVerseCard: function(){ openSelectedVerseCard(); },
     openSelectedVerseNote: function(){ openSelectedVerseNote(); },
@@ -496,6 +500,11 @@ function renderReadPlanPreview(){
   const meta=$('readPlanMeta');
   const box=$('readPlanPreview');
   if(!box) return;
+  // 다시 그릴 때 사용자가 접어 둔 상세 섹션이 강제로 펼쳐지지 않게, 현재 접힘 상태를 먼저 읽어 둔다.
+  const wasOpen=(sel,def)=>{ const d=box.querySelector(sel); return d?d.open:def; };
+  const todayOpen=wasOpen('.read-today-details',false);
+  const backlogOpen=wasOpen('.read-backlog-details',false);
+  const booksOpen=wasOpen('.read-books-details',true);
   const p=getActivePlan();
   if(!p){
     if(meta) meta.textContent='말씀의 길이 없습니다. 말씀의 길에서 「말씀의 길 만들기」로 저장해 주세요.';
@@ -515,7 +524,7 @@ function renderReadPlanPreview(){
 
   // 오늘 분량 — 밀린 분량과 같은 접기/펼치기 상세
   const today=todayItemsForPlan(p);
-  html+='<details class="read-today-details">';
+  html+='<details class="read-today-details"'+(todayOpen?' open':'')+'>';
   html+='<summary class="read-progress-label">오늘 분량'+(today.length?' · '+today.filter(x=>x.done).length+'/'+today.length:' · 배정 없음')+' · 자세히</summary>';
   html+='<div class="read-today-block mt-8">';
   if(today.length){
@@ -530,7 +539,7 @@ function renderReadPlanPreview(){
 
   // 밀린 분량 — 클릭(접기/펼치기)으로 상세
   if(pr.backlog && pr.backlog.length){
-    html+='<details class="read-backlog-details mt-12">';
+    html+='<details class="read-backlog-details mt-12"'+(backlogOpen?' open':'')+'>';
     html+='<summary class="read-progress-label">밀린 분량 '+pr.backlog.length+'개 · 자세히</summary>';
     html+='<div class="read-backlog-list mt-8">';
     html+=pr.backlog.map(it=>
@@ -556,7 +565,7 @@ function renderReadPlanPreview(){
     if(planChapterDone(p.id,verseKey(it.book,it.chapter))) o.done++;
   }
   if(byBook.size){
-    html+='<details class="read-books-details mt-10" open><summary class="read-progress-label">나의 성경 통독 현황</summary>';
+    html+='<details class="read-books-details mt-10"'+(booksOpen?' open':'')+'><summary class="read-progress-label">나의 성경 통독 현황</summary>';
     html+='<div class="mt-8">';
     for(const [bi,o] of [...byBook.entries()].sort((a,b)=>a[0]-b[0])){
       const done=o.done>=o.total;
