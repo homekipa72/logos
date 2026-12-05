@@ -59,7 +59,11 @@ logos/
 │   ├── calendar.js             # ICS 말씀 알림
 │   ├── missa.js                # 매일미사
 │   ├── backup.js               # 백업·복원
-│   ├── badges.js               # 순례의 증표
+│   ├── badge-definitions.js    # 증표 정의·분류
+│   ├── badge-progress.js       # 증표 판정·수여
+│   ├── certificate-issue.js    # 인증서 발급·미리보기
+│   ├── certificate-vault.js    # 인증서함·모달
+│   ├── certificate-share.js    # 인증서 공유·저장
 │   ├── cloud-account.js        # 선택적 Supabase 계정·동기화
 │   ├── storage.js              # localStorage 안전 래퍼·테마
 │   ├── data.js                 # 성경 책 목록·연대기 데이터
@@ -116,7 +120,11 @@ logos/
 | `js/calendar.js` | ICS 말씀 알림 |
 | `js/missa.js` | 매일미사 |
 | `js/backup.js` | 백업·복원 |
-| `js/badges.js` | 순례의 증표 |
+| `js/badge-definitions.js` | 증표 정의·분류 |
+| `js/badge-progress.js` | 증표 판정·수여 |
+| `js/certificate-issue.js` | 인증서 발급·미리보기 |
+| `js/certificate-vault.js` | 인증서함·모달 |
+| `js/certificate-share.js` | 인증서 공유·저장 |
 | `js/worker.js` | 진도 Web Worker |
 | `js/stats.js` | 통계·Chart.js |
 | `js/guide.js` | 사용방법 홈·단계별 가이드·기존 앱 화면 연결 |

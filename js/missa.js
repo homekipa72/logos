@@ -38,4 +38,4 @@ async function loadMissa(date){
   }
 }
 
-/* 배지: /js/badges.js */
+/* 배지: /js/badge-definitions.js, /js/badge-progress.js, /js/certificate-issue.js, /js/certificate-vault.js, /js/certificate-share.js */

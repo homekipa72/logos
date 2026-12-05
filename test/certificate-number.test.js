@@ -1,6 +1,6 @@
 'use strict';
 /**
- * 인증번호 형식·유일성 회귀 테스트 (브라우저 없이 실행, 실제 badges.js를 vm으로 로드)
+ * 인증번호 형식·유일성 회귀 테스트 (브라우저 없이 실행, 실제 인증서 모듈을 vm으로 로드)
  * - 새 형식: LOGOS-{YYYY}-{NNNN} (2026-12-04~). 연도 + 전역 순번(certificateSeq_v1).
  * - 구 형식 LOG-{CAT}-{SCOPE}-{YYYYMMDD}-{SEQ4}-{RAND4}-{CHK}도 기존 기록용으로 계속 유효하다.
  * - 기존 기록의 번호는 바꾸지 않는다 (마이그레이션 없음).
@@ -22,7 +22,7 @@ const ctx = vm.createContext({
   window: {},
   chapterRead: {},
 });
-['js/data.js', 'js/certificate-assets.js', 'js/badges.js'].forEach(f => vm.runInContext(read(f), ctx));
+['js/data.js', 'js/certificate-assets.js', 'js/badge-definitions.js', 'js/badge-progress.js', 'js/certificate-issue.js', 'js/certificate-vault.js', 'js/certificate-share.js'].forEach(f => vm.runInContext(read(f), ctx));
 const run = code => vm.runInContext(code, ctx);
 
 run("ensureBadgeState()");

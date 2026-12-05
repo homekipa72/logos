@@ -1,7 +1,7 @@
 /* certificate-render.js — 디자인 인증서 이미지(WebP) 위에 실제 값을 그려 PNG용 캔버스를 만듭니다.
  * 규격(칸 좌표·글자색)은 certificate-assets.js의 CERT_IMAGE_LAYOUTS가 소유합니다.
  * 규격이 없는 증표이거나 이미지를 불러오지 못하면 null/예외를 돌려주고,
- * 호출하는 badges.js가 코드로 그린 기본 인증서(renderBadgeShareCanvas)로 대체합니다.
+ * 호출하는 certificate-issue.js가 코드로 그린 기본 인증서(renderBadgeShareCanvas)로 대체합니다.
  */
 'use strict';
 const certImageCache=new Map();

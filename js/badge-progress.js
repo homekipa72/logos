@@ -1,0 +1,213 @@
+/* badge-progress.js — 증표 상태·완독 판정·수여 */
+
+'use strict';
+
+let badgeTab='range';
+let badgeEra='all';
+let certEra='all';
+let badgeAwards={};
+let badgeCompleteSnap={};
+let certificateRecords={};
+let recognitionTab='badges';
+let currentBadgeShare=null;
+let badgesStateReady=false;
+
+function ensureBadgeState(){
+  if(badgesStateReady) return;
+  try{ badgeTab=store.badgeTab||'range'; }catch(e){ badgeTab='range'; }
+  try{ recognitionTab=normalizeRecognitionTab(store.recognitionTab||'badges'); }catch(e){ recognitionTab='badges'; }
+  try{ badgeEra=(store.badgeEra&&CERT_ERAS.some(e=>e.id===store.badgeEra))?store.badgeEra:'all'; }catch(e){ badgeEra='all'; }
+  try{ certEra=(store.certEra&&CERT_ERAS.some(e=>e.id===store.certEra))?store.certEra:'all'; }catch(e){ certEra='all'; }
+  try{ badgeAwards=jget('badgeAwards_v1',{},isPlainObj); }catch(e){ badgeAwards={}; }
+  try{ badgeCompleteSnap=jget('badgeCompleteSnap_v1',{},isPlainObj); }catch(e){ badgeCompleteSnap={}; }
+  try{ certificateRecords=jget('pathCertificates_v1',{},isPlainObj); }catch(e){ certificateRecords={}; }
+  let certificateCategoriesMigrated=false;
+  Object.values(certificateRecords).forEach(r=>{ if(r&&r.defId){ const expected=certificateRecordCategory(r); if(r.category!==expected){ r.category=expected; certificateCategoriesMigrated=true; } } });
+  // 인증서는 사용자가 「인증서 발급」을 누를 때만 생성한다.
+  // 예전에 자동 이관된 pathCertificates_v1 기록은 그대로 유지한다.
+  badgesStateReady=true;
+  if(certificateCategoriesMigrated) saveBadgeState();
+}
+
+function isChapterDoneForBadge(bi,ch){
+  return !!chapterRead[bi+':'+ch];
+}
+
+function booksFullyRead(from,to){
+  for(let bi=from;bi<=to;bi++){
+    const total=books[bi][2];
+    for(let c=1;c<=total;c++) if(!isChapterDoneForBadge(bi,c)) return false;
+  }
+  return true;
+}
+
+function chronoFullyRead(){
+  if(typeof chronoRanges==='undefined'||!chronoRanges||!chronoRanges.length) return false;
+  for(const r of chronoRanges){
+    const bi=r[0], from=r[1], to=r[2];
+    for(let c=from;c<=to;c++) if(!isChapterDoneForBadge(bi,c)) return false;
+  }
+  return true;
+}
+
+function isBadgeComplete(def){
+  if(def.planComplete){
+    if(typeof savedPlans==='undefined'||!savedPlans||!savedPlans.length) return !!(badgeAwards.plans&&badgeAwards.plans.count);
+    try{
+      return savedPlans.some(p=>{
+        if(typeof planProgress!=='function') return false;
+        const pr=planProgress(p);
+        return pr&&pr.total>0&&pr.done>=pr.total;
+      }) || !!(badgeAwards.plans&&badgeAwards.plans.count);
+    }catch(e){ return !!(badgeAwards.plans&&badgeAwards.plans.count); }
+  }
+  if(def.books==='all') return booksFullyRead(0,books.length-1);
+  if(def.chrono) return chronoFullyRead();
+  if(typeof def.bookIndex==='number') return booksFullyRead(def.bookIndex, def.bookIndex);
+  if(def.range) return booksFullyRead(def.range[0],def.range[1]);
+  return false;
+}
+
+function badgeProgress(def){
+  if(def.planComplete){
+    let done=0, total=0;
+    try{
+      if(typeof savedPlans!=='undefined'&&savedPlans&&savedPlans.length&&typeof planProgress==='function'){
+        total=savedPlans.length;
+        for(const p of savedPlans){
+          const pr=planProgress(p);
+          if(pr&&pr.total>0&&pr.done>=pr.total) done++;
+        }
+      }
+    }catch(e){}
+    const awardCount=(badgeAwards.plans&&badgeAwards.plans.count)||0;
+    // 표시: 현재 완료 계획 수 / 보유 계획 수, 누적 수여는 awardCount
+    if(!total){ return {done:awardCount, total:Math.max(1,awardCount), pct:awardCount?100:0}; }
+    return {done:done, total:total, pct:Math.round(100*done/total)};
+  }
+  if(def.books==='all'){
+    let d=0,t=0;
+    for(let bi=0;bi<books.length;bi++){ const n=books[bi][2]; t+=n; for(let c=1;c<=n;c++) if(isChapterDoneForBadge(bi,c)) d++; }
+    return {done:d,total:t,pct:t?Math.round(100*d/t):0};
+  }
+  if(def.chrono){
+    if(typeof chronoRanges==='undefined'||!chronoRanges) return {done:0,total:1,pct:0};
+    let d=0,t=0;
+    for(const r of chronoRanges){ for(let c=r[1];c<=r[2];c++){ t++; if(isChapterDoneForBadge(r[0],c)) d++; } }
+    return {done:d,total:t,pct:t?Math.round(100*d/t):0};
+  }
+  if(typeof def.bookIndex==='number'){
+    const bi=def.bookIndex, n=books[bi][2]; let d=0;
+    for(let c=1;c<=n;c++) if(isChapterDoneForBadge(bi,c)) d++;
+    return {done:d,total:n,pct:n?Math.round(100*d/n):0};
+  }
+  if(def.range){
+    let d=0,t=0;
+    for(let bi=def.range[0];bi<=def.range[1];bi++){ const n=books[bi][2]; t+=n; for(let c=1;c<=n;c++) if(isChapterDoneForBadge(bi,c)) d++; }
+    return {done:d,total:t,pct:t?Math.round(100*d/t):0};
+  }
+  return {done:0,total:1,pct:0};
+}
+
+function saveBadgeState(){ ensureBadgeState();
+  store.badgeAwards_v1=JSON.stringify(badgeAwards);
+  store.badgeCompleteSnap_v1=JSON.stringify(badgeCompleteSnap);
+  store.pathCertificates_v1=JSON.stringify(certificateRecords);
+}
+
+function awardBadge(def){ ensureBadgeState();
+  const prev=badgeAwards[def.id]||{count:0};
+  const count=(prev.count||0)+1;
+  const now=new Date().toISOString();
+  // 완독 시 증표만 자동 발급. 인증서는 사용자가 「인증서 발급」을 누를 때 생성한다.
+  badgeAwards[def.id]={count, lastAt:now, firstAt:prev.firstAt||now};
+  saveBadgeState();
+  showBadgeModal(def,count,{fresh:true, mode:'badge'});
+}
+
+function checkBadgeAwards(){
+  ensureBadgeState();
+  const newly=[];
+  // 계획 완료: 계획별로 처음 100%가 될 때 plans 배지 수여 횟수 증가
+  try{
+    if(typeof savedPlans!=='undefined'&&savedPlans&&typeof planProgress==='function'){
+      for(const p of savedPlans){
+        const pr=planProgress(p);
+        const complete=pr&&pr.total>0&&pr.done>=pr.total;
+        const key='planDone_'+p.id;
+        const was=!!badgeCompleteSnap[key];
+        if(complete&&!was){
+          badgeCompleteSnap[key]=true;
+          const def=BADGE_DEFS.find(b=>b.id==='plans');
+          if(def){ awardBadge(def); try{ badgeAwards.plans.lastPlan={id:p.id,name:p.name||'',start:p.start||''}; }catch(e){} newly.push('plans'); }
+        } else if(!complete){
+          badgeCompleteSnap[key]=false;
+        }
+      }
+    }
+  }catch(e){}
+  for(const def of allBadgeDefs()){
+    if(def.planComplete) continue; // 위에서 처리
+    const complete=isBadgeComplete(def);
+    const was=!!badgeCompleteSnap[def.id];
+    if(complete && !was){
+      awardBadge(def);
+      newly.push(def.id);
+    }
+    badgeCompleteSnap[def.id]=complete;
+  }
+  if(newly.length) saveBadgeState();
+  return newly;
+}
+
+function certificateIssueCount(defId){
+  return Object.values(certificateRecords).filter(r=>r&&r.defId===defId).length;
+}
+
+function badgeReadStats(def){
+  const prog=badgeProgress(def);
+  let versesDone=0, versesTotal=0;
+  try{
+    const vt=(typeof verseTotal!=='undefined'&&verseTotal)||{};
+    const vr=(typeof verseRead!=='undefined'&&verseRead)||{};
+    const addBook=function(bi){
+      if(typeof books==='undefined'||!books[bi]) return;
+      const n=books[bi][2]||0;
+      for(let c=1;c<=n;c++){
+        const key=(typeof verseKey==='function')?verseKey(bi,c):(bi+'/'+c);
+        const total=Number(vt[key])||0;
+        versesTotal+=total;
+        const marked=vr[key];
+        if(Array.isArray(marked)) versesDone+=marked.length;
+        else if(total && typeof isChapterDoneForBadge==='function' && isChapterDoneForBadge(bi,c)) versesDone+=total;
+      }
+    };
+    if(def.books==='all'){ for(let bi=0;bi<books.length;bi++) addBook(bi); }
+    else if(typeof def.bookIndex==='number') addBook(def.bookIndex);
+    else if(def.range){ for(let bi=def.range[0];bi<=def.range[1];bi++) addBook(bi); }
+    else if(def.chrono && typeof chronoRanges!=='undefined' && chronoRanges){
+      for(const r of chronoRanges){
+        const bi=r[0];
+        for(let c=r[1];c<=r[2];c++){
+          const key=(typeof verseKey==='function')?verseKey(bi,c):(bi+'/'+c);
+          const total=Number(vt[key])||0;
+          versesTotal+=total;
+          const marked=vr[key];
+          if(Array.isArray(marked)) versesDone+=marked.length;
+          else if(total && isChapterDoneForBadge(bi,c)) versesDone+=total;
+        }
+      }
+    }
+  }catch(e){}
+  return {
+    chaptersDone:prog.done||0,
+    chaptersTotal:prog.total||0,
+    versesDone:versesDone,
+    versesTotal:versesTotal,
+    pct:prog.pct||0
+  };
+}
+
+try{
+  window.checkBadgeAwards = checkBadgeAwards;
+}catch(e){}

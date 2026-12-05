@@ -34,7 +34,7 @@ const ctx = vm.createContext({
   window: {},
   chapterRead: {},
 });
-['js/data.js', 'js/certificate-assets.js', 'js/badges.js'].forEach(f => vm.runInContext(read(f), ctx));
+['js/data.js', 'js/certificate-assets.js', 'js/badge-definitions.js', 'js/badge-progress.js', 'js/certificate-issue.js', 'js/certificate-vault.js', 'js/certificate-share.js'].forEach(f => vm.runInContext(read(f), ctx));
 const run = code => vm.runInContext(code, ctx);
 
 // 1) 설정 입력란이 비어 있어도 저장된 이름이 지워지면 안 된다.

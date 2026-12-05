@@ -94,10 +94,10 @@ const ctx = vm.createContext({
   savedPlans: [],
   renderReadPlanPreview: () => { renderReadPlanCalls++; },
 });
-['js/data.js', 'js/certificate-assets.js', 'js/badges.js'].forEach(f => vm.runInContext(read(f), ctx));
+['js/data.js', 'js/certificate-assets.js', 'js/badge-definitions.js', 'js/badge-progress.js', 'js/certificate-issue.js', 'js/certificate-vault.js', 'js/certificate-share.js'].forEach(f => vm.runInContext(read(f), ctx));
 const run = code => vm.runInContext(code, ctx);
 const html = read('index.html');
-const badgesSrc = read('js/badges.js');
+const badgesSrc = read('js/certificate-vault.js');
 const swSrc = read('sw.js');
 const isHidden = id => els[id].classList.contains('hidden');
 
@@ -137,7 +137,9 @@ assert.ok(isHidden('badgeRestartBtn'), '다시 순례 중인 권에는 다시 �
 assert.ok(els.badgeIssueHint.textContent.includes('다시 순례한 권입니다'), '이미 다시 순례한 권에는 복구 안내가 있어야 합니다.');
 assert.ok(els.badgeIssueHint.textContent.includes('끝까지 다시 읽으면 인증서를 발급할 수 있습니다'), '복구 안내에는 다시 읽어 완독하라는 내용이 있어야 합니다.');
 // 발급 조건은 통독 기록 기준 그대로다: award만으로는 발급되지 않는다.
-const issueFn = badgesSrc.slice(badgesSrc.indexOf('function issueCertificateFromBadge(){'), badgesSrc.indexOf('function certificateDisplayTitle('));
+// issueCertificateFromBadge는 certificate-issue.js에 있다. 다음 함수까지가 발급 함수 본문이다.
+const issueSrc = read('js/certificate-issue.js');
+const issueFn = issueSrc.slice(issueSrc.indexOf('function issueCertificateFromBadge(){'), issueSrc.indexOf('function wrapBadgeText('));
 assert.ok(issueFn.includes('if(!isBadgeComplete(def)){'), '발급 시 통독 완료를 다시 확인해야 합니다.');
 assert.ok(issueFn.includes("toast('해당 범위의 본문을 모두 읽은 뒤에 인증서를 발급할 수 있습니다.')"), '미완독 시 다시 읽으라는 안내가 있어야 합니다.');
 
@@ -166,6 +168,6 @@ assert.ok(run("readBookCertHtml('book_0', 50, 50)").includes('인증서 보기')
 assert.ok(swSrc.includes('self.skipWaiting()'), 'sw.js install에서 skipWaiting이 있어야 합니다.');
 assert.ok(swSrc.includes('self.clients.claim()'), 'sw.js activate에서 clients.claim이 있어야 합니다.');
 assert.ok(swSrc.includes("k.startsWith('logos-shell-')"), 'sw.js activate에서 옛 캐시를 정리해야 합니다.');
-assert.ok(swSrc.includes("CACHE_VERSION = 'v108"), 'CACHE_VERSION이 v108이어야 합니다.');
+assert.ok(swSrc.includes("CACHE_VERSION = 'v109"), 'CACHE_VERSION이 v109이어야 합니다.');
 
 console.log('restart-guard tests: OK (restart gated until issued, recovery notice, cert view label, SW skipWaiting/claim)');

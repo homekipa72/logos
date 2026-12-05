@@ -21,7 +21,7 @@ const ctx = vm.createContext({
   document: { getElementById: () => null, querySelectorAll: () => [], addEventListener: () => {} },
   window: {},
 });
-['js/data.js', 'js/certificate-assets.js', 'js/badges.js'].forEach(f => vm.runInContext(read(f), ctx));
+['js/data.js', 'js/certificate-assets.js', 'js/badge-definitions.js', 'js/badge-progress.js', 'js/certificate-issue.js', 'js/certificate-vault.js', 'js/certificate-share.js'].forEach(f => vm.runInContext(read(f), ctx));
 const run = code => vm.runInContext(code, ctx);
 
 // 1) 증표 86개 ↔ 이미지 86장

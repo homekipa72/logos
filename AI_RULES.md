@@ -88,7 +88,7 @@ npm run test:e2e
 - `settings-ui.js`: 설정 컨트롤 초기화·적용·기존 `store` 키 쓰기 및 읽기 표시 조작을 소유합니다. localStorage 래퍼와 성경 본문 렌더링을 복제하지 않습니다.
 - `storage.js`: `store`/`jget`과 안전한 저장만 소유합니다. 테마·설정 UI 동작을 포함하지 않습니다.
 - `notes.js`, `cards.js`, `backup.js`: 각각 노트/선택, 표현용 공유 카드, 복구 가능한 데이터 이동 책임을 유지합니다.
-- `badges.js`, `stats.js`, `worker.js`: 인증 도메인/차트 표현/백그라운드 메시지 책임을 섞지 않습니다.
+- `badge-definitions.js`, `badge-progress.js`, `certificate-issue.js`, `certificate-vault.js`, `certificate-share.js`, `stats.js`, `worker.js`: 인증 도메인/차트 표현/백그라운드 메시지 책임을 섞지 않습니다.
 - `api/*.js`: 서버 요청·검증·프록시. service-role secret을 응답·브라우저 코드에 노출하지 않습니다.
 - `index.html`과 `app.js`: 화면 셸/라우팅/이벤트 연결만 담당하며 기능의 실제 계산/저장 처리를 중복하지 않습니다.
 - CSS는 현재 `css/app.css` 한 파일입니다. 기능 스타일 추출은 별도 작업으로 진행하며 selector·load 순서·CSS cascade 및 전 화면 회귀 검증 없이 대규모 이동하지 않습니다.

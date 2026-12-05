@@ -11,7 +11,9 @@ const context = vm.createContext({
   window: {},
 });
 vm.runInContext(fs.readFileSync(new URL('../js/data.js', import.meta.url), 'utf8'), context);
-vm.runInContext(fs.readFileSync(new URL('../js/badges.js', import.meta.url), 'utf8'), context);
+for (const f of ['badge-definitions.js', 'badge-progress.js', 'certificate-issue.js', 'certificate-vault.js', 'certificate-share.js']) {
+  vm.runInContext(fs.readFileSync(new URL('../js/' + f, import.meta.url), 'utf8'), context);
+}
 const bookCount = vm.runInContext('BOOK_BADGE_DEFS.length', context);
 const rangeDefs = vm.runInContext('BADGE_DEFS', context);
 assert.equal(bookCount, 73, '권별 증표는 가톨릭 성경 73권이어야 합니다.');

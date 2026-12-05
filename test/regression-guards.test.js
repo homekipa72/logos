@@ -33,7 +33,7 @@ vm.runInNewContext(
 assert.equal(store.verseShelf_v1, JSON.stringify([{ id: 'v1', type: 'bookmark' }]));
 
 // --- badges: onclick 금지, data-action 사용 ---
-const badgesSrc = read('js/badges.js');
+const badgesSrc = ['js/badge-definitions.js', 'js/badge-progress.js', 'js/certificate-issue.js', 'js/certificate-vault.js', 'js/certificate-share.js'].map(read).join('\n');
 assert.doesNotMatch(badgesSrc, /\sonclick\s*=/, 'badges.js must not emit onclick= attributes');
 assert.match(badgesSrc, /data-action="openBadgeDetail"/, 'badge tiles use data-action');
 assert.match(badgesSrc, /function\s+openBadgeDetail\s*\(/, 'openBadgeDetail defined');
@@ -80,6 +80,6 @@ for (const id of certSpecIds) {
 assert.ok(html.includes('id="badgeShareSaveBtn"'), 'certificate modal must have the combined #badgeShareSaveBtn');
 assert.doesNotMatch(html, /id="badgeShareBtn"/, 'old separate share button must be gone');
 assert.doesNotMatch(html, /id="badgeDownloadBtn"/, 'old separate download button must be gone');
-assert.doesNotMatch(read('js/badges.js'), /function\s+downloadBadgeCertificate\s*\(/, 'downloadBadgeCertificate must be removed (shareBadge covers download)');
+assert.doesNotMatch(badgesSrc, /function\s+downloadBadgeCertificate\s*\(/, 'downloadBadgeCertificate must be removed (shareBadge covers download)');
 
 console.log('regression-guards tests: OK (persistVerseShelf, badges data-action, no onclick attrs, E2E spec ids, single share-save button)');

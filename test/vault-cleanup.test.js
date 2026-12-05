@@ -74,11 +74,11 @@ const ctx = vm.createContext({
   savedPlans: [],
   renderReadPlanPreview: () => { renderReadPlanCalls++; },
 });
-['js/data.js', 'js/certificate-assets.js', 'js/badges.js'].forEach(f => vm.runInContext(read(f), ctx));
+['js/data.js', 'js/certificate-assets.js', 'js/badge-definitions.js', 'js/badge-progress.js', 'js/certificate-issue.js', 'js/certificate-vault.js', 'js/certificate-share.js'].forEach(f => vm.runInContext(read(f), ctx));
 const run = code => vm.runInContext(code, ctx);
 const html = read('index.html');
 const appSrc = read('js/app.js');
-const badgesSrc = read('js/badges.js');
+const badgesSrc = ['js/badge-definitions.js', 'js/badge-progress.js', 'js/certificate-issue.js', 'js/certificate-vault.js', 'js/certificate-share.js'].map(read).join('\n');
 
 // --- 1) 두 보관함에 검색 UI가 없다 (정적 검사) ---
 for (const id of ['badgeBookSearch', 'badgeBookStatus', 'certVaultSearch', 'certVaultStatus', 'badgeBookFilters']) {
@@ -180,7 +180,9 @@ for (const name of ['requestRestartPilgrimage', 'confirmRestartPilgrimage', 'can
 }
 assert.ok(badgesSrc.includes('function restartPilgrimage(defId)'), 'restartPilgrimage 함수가 있어야 합니다.');
 // 모달은 완독했고 증표가 있는 권(책)에만 버튼을 보인다.
-const modalFn = badgesSrc.slice(badgesSrc.indexOf('function showBadgeModal('), badgesSrc.indexOf('function storedCertificateIdentity'));
+// showBadgeModal은 certificate-vault.js에 있다. 다음 함수까지가 모달 함수 본문이다.
+const vaultSrc = read('js/certificate-vault.js');
+const modalFn = vaultSrc.slice(vaultSrc.indexOf('function showBadgeModal('), vaultSrc.indexOf('function viewBadgeFromCertificate'));
 assert.ok(modalFn.includes("badgeRestartBtn"), '모달에서 다시 순례 버튼을 다뤄야 합니다.');
 assert.ok(modalFn.includes('def.bookIndex!=null'), '다시 순례 버튼은 권별 증표에만 보여야 합니다.');
 assert.ok(modalFn.includes("badgeRestartConfirm"), '모달을 열 때 다시 순례 확인 박스를 초기화해야 합니다.');

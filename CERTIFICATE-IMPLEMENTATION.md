@@ -12,7 +12,7 @@
 
 ## 완료 판정
 
-기존 Logos 규칙을 그대로 사용합니다. 각 성경 권 또는 범위에 포함된 모든 장이 `chapterRead`에 완료로 기록되어야 합니다. 범위는 `js/badges.js`의 `BADGE_DEFS`, 개별 권은 `js/data.js`의 73권 목록을 기준으로 합니다.
+기존 Logos 규칙을 그대로 사용합니다. 각 성경 권 또는 범위에 포함된 모든 장이 `chapterRead`에 완료로 기록되어야 합니다. 범위는 `js/badge-definitions.js`의 `BADGE_DEFS`, 개별 권은 `js/data.js`의 73권 목록을 기준으로 합니다.
 
 ## 개인정보 및 저장
 
@@ -27,7 +27,9 @@
 
 ## 변경 파일
 
-- `js/badges.js`: 인증번호, 발급 메타데이터, 인증서 PNG 미리보기·저장·공유
+- `js/certificate-issue.js`: 인증번호, 발급 메타데이터, 인증서 PNG 미리보기
+- `js/certificate-vault.js`: 인증서함·모달
+- `js/certificate-share.js`: 인증서 저장·공유
 - `index.html`: 인증서 모달의 이미지 미리보기, 이름·세례명 입력, 저장·공유 버튼
 - `css/app.css`: 모바일 대응 증표 미리보기와 입력 UI
 - `sw.js`: 캐시 버전 `v46-certificate-share`
@@ -39,7 +41,7 @@
 다음 명령을 실행해 테스트했습니다.
 
 ```bash
-node --check js/badges.js
+node --check js/badge-definitions.js && node --check js/badge-progress.js && node --check js/certificate-issue.js && node --check js/certificate-vault.js && node --check js/certificate-share.js
 npm test
 npm run check:cache
 ```

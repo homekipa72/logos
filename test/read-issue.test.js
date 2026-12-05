@@ -47,7 +47,7 @@ const ctx = vm.createContext({
   toast: msg => toasts.push(String(msg)),
   view: id => views.push(String(id)),
 });
-['js/data.js', 'js/certificate-assets.js', 'js/badges.js'].forEach(f => vm.runInContext(read(f), ctx));
+['js/data.js', 'js/certificate-assets.js', 'js/badge-definitions.js', 'js/badge-progress.js', 'js/certificate-issue.js', 'js/certificate-vault.js', 'js/certificate-share.js'].forEach(f => vm.runInContext(read(f), ctx));
 const run = code => vm.runInContext(code, ctx);
 
 // --- 1) 미완료 권은 버튼이 없다 ---
@@ -138,7 +138,7 @@ assert.ok(css.includes('button.badge-cert-chip'), '알약 버튼 스타일이 �
 assert.ok(css.includes('background:transparent'), '알약 버튼은 배지처럼 투명 배경이어야 합니다.');
 
 // --- 11) 추가 발급 버튼이 모달에 없다 (정적 확인) ---
-const badgesSrc = read('js/badges.js');
+const badgesSrc = ['js/badge-definitions.js', 'js/badge-progress.js', 'js/certificate-issue.js', 'js/certificate-vault.js', 'js/certificate-share.js'].map(read).join('\n');
 assert.ok(!badgesSrc.includes('추가 발급 · '), '증표 모달에 추가 발급 버튼이 없어야 합니다.');
 assert.ok(!badgesSrc.includes('회차가 함께 표시됩니다'), '추가 발급 안내 문구가 없어야 합니다.');
 assert.ok(!html.includes('추가 발급'), '화면에 추가 발급 버튼이 없어야 합니다.');
