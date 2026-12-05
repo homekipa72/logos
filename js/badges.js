@@ -626,17 +626,28 @@ function badgeCertificateMeta(){
   };
 }
 function updateVaultCertificateIdentity(){
-  const nameInput=$('vaultCertificateName')||$('badgeIssueName');
-  const baptismInput=$('vaultCertificateBaptismName')||$('badgeIssueBaptism');
-  const n=String(nameInput?nameInput.value:(store.badgeCertificateName||'')).trim();
-  const b=String(baptismInput?baptismInput.value:(store.badgeCertificateBaptismName||'')).trim();
+  const vaultName=$('vaultCertificateName'), issueName=$('badgeIssueName');
+  const vaultBaptism=$('vaultCertificateBaptismName'), issueBaptism=$('badgeIssueBaptism');
+  // 빈 입력란은 저장된 성명을 지우지 않는다. 인증서함을 열지 않아 보관함 입력란이 비어 있는
+  // 상태에서 발급을 누르면 저장된 이름이 지워져 발급이 막혔었다. 값이 있는 입력란을 쓰고
+  // (입력 중인 칸 우선, 그 다음 모달, 그 다음 보관함), 둘 다 비어 있으면 저장값을 유지한다.
+  const active=document.activeElement;
+  const pick=(first,second,stored)=>{
+    if(first&&active===first&&first.value) return String(first.value).trim();
+    if(second&&active===second&&second.value) return String(second.value).trim();
+    if(first&&first.value) return String(first.value).trim();
+    if(second&&second.value) return String(second.value).trim();
+    return String(stored||'').trim();
+  };
+  const n=pick(issueName,vaultName,store.badgeCertificateName);
+  const b=pick(issueBaptism,vaultBaptism,store.badgeCertificateBaptismName);
   store.badgeCertificateName=n;
   store.badgeCertificateBaptismName=b;
   // 두 입력란 동기화
-  if($('vaultCertificateName')&&document.activeElement!==$('vaultCertificateName')) $('vaultCertificateName').value=n;
-  if($('badgeIssueName')&&document.activeElement!==$('badgeIssueName')) $('badgeIssueName').value=n;
-  if($('vaultCertificateBaptismName')&&document.activeElement!==$('vaultCertificateBaptismName')) $('vaultCertificateBaptismName').value=b;
-  if($('badgeIssueBaptism')&&document.activeElement!==$('badgeIssueBaptism')) $('badgeIssueBaptism').value=b;
+  if(vaultName&&active!==vaultName) vaultName.value=n;
+  if(issueName&&active!==issueName) issueName.value=n;
+  if(vaultBaptism&&active!==vaultBaptism) vaultBaptism.value=b;
+  if(issueBaptism&&active!==issueBaptism) issueBaptism.value=b;
 }
 function updateBadgeCertificateIdentity(){ updateVaultCertificateIdentity(); renderBadgeCertificatePreview(); }
 let certificatePreviewSeq=0;
