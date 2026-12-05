@@ -535,10 +535,12 @@ function showBadgeModal(def,count,opts){ ensureBadgeState();
     if($('badgeModalBar')) $('badgeModalBar').style.width=Math.min(100,prog.pct)+'%';
     const viewBtn=$('badgeViewCertBtn');
     if(viewBtn){ viewBtn.classList.toggle('hidden',!issued); viewBtn.setAttribute('data-arg',def.id); }
-    // 다시 순례하기: 완독했고 증표가 있는 권(책)에만 보인다. 범위/전체/계획 증표에는 없다.
+    // 다시 순례하기: 현재 완독의 인증서를 이미 발급받은 권(책)에만 보인다. 범위/전체/계획 증표에는 없다.
+    // 발급 대기 상태(완독은 했는데 인증서를 아직 안 받은 경우)에는 다시 순례하면
+    // 읽기 기록이 지워져 그 순례의 인증서를 발급할 수 없게 되므로 버튼을 숨긴다.
     const restartBtn=$('badgeRestartBtn');
     if(restartBtn){
-      const canRestart=def.bookIndex!=null && isBadgeComplete(def) && !!(award&&award.count>0);
+      const canRestart=def.bookIndex!=null && isBadgeComplete(def) && !!(award&&award.count>0) && issued>0;
       restartBtn.classList.toggle('hidden',!canRestart);
       restartBtn.setAttribute('data-arg',def.id);
     }
@@ -551,14 +553,19 @@ function showBadgeModal(def,count,opts){ ensureBadgeState();
     if(issueBtn){
       issueBtn.disabled=!canIssue;
       const kindLabel=def.bookIndex!=null?'권별 인증서':'범위 인증서';
-      // 추가 발급 없음: 이미 발급된 경우 발급 버튼을 숨기고 '발급된 인증서 보기'를 쓴다.
+      // 추가 발급 없음: 이미 발급된 경우 발급 버튼을 숨기고 '인증서 보기'를 쓴다.
       issueBtn.classList.toggle('hidden', !!issued);
       issueBtn.textContent=kindLabel+' 발급';
     }
     if($('badgeIssueHint')){
-      $('badgeIssueHint').textContent=canIssue
-        ? (issued?'이미 발급된 인증서입니다. 발급된 인증서 보기에서 확인할 수 있습니다.':'완독 증표만 받은 상태입니다. 환경 설정의 나의 정보에 입력한 성명으로 인증서를 발급해 보관함에 저장할 수 있습니다.')
-        : '이 증표를 아직 받지 않았습니다. 해당 범위를 모두 읽으면 증표가 발급됩니다.';
+      // 발급 대기 상태에서는 다시 순례하기를 막고, 이미 다시 순례한 권은 복구를 안내한다.
+      const kindWord=def.bookIndex!=null?'권':'범위';
+      let hint;
+      if(!canIssue) hint='이 증표를 아직 받지 않았습니다. 해당 범위를 모두 읽으면 증표가 발급됩니다.';
+      else if(issued) hint='이미 발급된 인증서입니다. 인증서 보기에서 확인할 수 있습니다.';
+      else if(!isBadgeComplete(def)) hint='다시 순례한 '+kindWord+'입니다. 끝까지 다시 읽으면 인증서를 발급할 수 있습니다.';
+      else hint='완독 증표만 받은 상태입니다. 환경 설정의 나의 정보에 입력한 성명으로 인증서를 발급해 보관함에 저장할 수 있습니다. 인증서를 먼저 발급해 주세요. 발급한 뒤에 다시 순례할 수 있습니다.';
+      $('badgeIssueHint').textContent=hint;
     }
   } else {
     renderBadgeCertificatePreview();
@@ -773,6 +780,12 @@ function cancelRestartPilgrimage(){
 function confirmRestartPilgrimage(){
   const def=currentBadgeShare&&currentBadgeShare.def;
   if(!def||typeof def.bookIndex!=='number'){ cancelRestartPilgrimage(); return; }
+  // 게이팅: 현재 완독의 인증서를 아직 발급받지 않았다면 다시 순례할 수 없다.
+  // 발급 대기 상태에서 기록을 지우면 그 순례의 인증서를 발급할 수 없게 된다.
+  if(certificateIssueCount(def.id)===0){
+    if(typeof toast==='function') toast('인증서를 먼저 발급해 주세요. 발급한 뒤에 다시 순례할 수 있습니다.');
+    cancelRestartPilgrimage(); return;
+  }
   restartPilgrimage(def.id);
 }
 /* 완독한 권을 처음부터 다시 읽을 수 있게 읽기 기록을 초기화한다.

@@ -126,11 +126,11 @@ const css = read('css/app.css');
 assert.ok(css.includes('button.badge-cert-chip'), '알약 버튼 스타일이 있어야 합니다.');
 assert.ok(css.includes('background:transparent'), '알약 버튼은 배지처럼 투명 배경이어야 합니다.');
 
-// --- 6) 모달의 발급된 인증서 보기 버튼은 닫기와 같은 형태(alt) + 닫기는 화면 유지 ---
+// --- 6) 모달의 인증서 보기 버튼은 닫기와 같은 형태(alt) + 닫기는 화면 유지 ---
 const viewBtn = html.match(/<button[^>]*id="badgeViewCertBtn"[^>]*>/);
-assert.ok(viewBtn, '모달에 발급된 인증서 보기 버튼이 있어야 합니다.');
-assert.ok(viewBtn[0].includes('class="alt'), '발급된 인증서 보기 버튼은 닫기와 같은 alt 형태여야 합니다.');
-assert.ok(!viewBtn[0].includes('badge-cert-chip'), '발급된 인증서 보기 버튼에 알약 클래스가 없어야 합니다.');
+assert.ok(viewBtn, '모달에 인증서 보기 버튼이 있어야 합니다.');
+assert.ok(viewBtn[0].includes('class="alt'), '인증서 보기 버튼은 닫기와 같은 alt 형태여야 합니다.');
+assert.ok(!viewBtn[0].includes('badge-cert-chip'), '인증서 보기 버튼에 알약 클래스가 없어야 합니다.');
 assert.ok(html.includes('data-action="closeBadgeModal">닫기</button>'), '닫기 버튼이 있어야 합니다.');
 const closeFn = badgesSrc.slice(badgesSrc.indexOf('function closeBadgeModal(){'), badgesSrc.indexOf('/* 인증서 삭제'));
 assert.ok(!closeFn.includes('openCertificateVaultForDef'), '닫기에서 인증서함으로 자동 이동하면 안 됩니다.');
@@ -171,7 +171,7 @@ assert.ok(restartBtn[0].includes('class="alt'), '다시 순례하기 버튼은 a
 assert.ok(html.includes('id="badgeRestartConfirm"'), '다시 순례 확인 박스가 있어야 합니다.');
 assert.ok(html.includes('data-action="confirmRestartPilgrimage"'), '다시 순례 확인 버튼이 있어야 합니다.');
 assert.ok(html.includes('data-action="cancelRestartPilgrimage"'), '다시 순례 취소 버튼이 있어야 합니다.');
-assert.ok(html.includes('증표 횟수와 발급된 인증서는 그대로 남습니다'), '확인 문구에 횟수·인증서 유지가 안내되어야 합니다.');
+assert.ok(html.includes('이번 순례의 인증서는 이미 발급되어 그대로 남습니다'), '확인 문구에 이번 순례 인증서 유지가 안내되어야 합니다.');
 for (const name of ['requestRestartPilgrimage', 'confirmRestartPilgrimage', 'cancelRestartPilgrimage']) {
   assert.ok(appSrc.includes(name + ': function'), 'ACTIONS에 ' + name + '이(가) 있어야 합니다.');
 }
