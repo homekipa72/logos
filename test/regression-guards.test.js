@@ -64,4 +64,14 @@ assert.doesNotMatch(cloudSrc, /https?:\/\/cdn\./, 'cloud-account.js must not loa
 assert.match(cloudSrc, /script\.src = '\/js\/vendor\/supabase\.umd\.js'/, 'supabase-js loads from the local vendor file');
 assert.match(read('server.js'), /req\.method !== 'GET' && req\.method !== 'HEAD'/, 'server allows GET and HEAD');
 
-console.log('regression-guards tests: OK (persistVerseShelf, badges data-action, no onclick attrs)');
+// --- E2E spec이 참조하는 id는 index.html에 있어야 한다 ---
+// #badgeDeleteCancelBtn이 index.html에 없어 E2E 삭제 테스트가 30초 타임아웃으로 실패했다.
+// (취소 버튼은 data-action만 있고 id가 없었다.) JS가 런타임에 만드는 id는 허용 목록에 둔다.
+const certSpecIds = [...new Set([...read('test/certificate-image.spec.js').matchAll(/locator\(['"]#([A-Za-z][A-Za-z0-9_-]+)['"]\)/g)].map(m => m[1]))];
+const dynamicIds = new Set([]); // 예: guideTopics는 js/guide.js가 런타임에 만든다
+for (const id of certSpecIds) {
+  if (dynamicIds.has(id)) continue;
+  assert.ok(html.includes(`id="${id}"`), `certificate-image.spec.js uses #${id} but index.html has no id="${id}"`);
+}
+
+console.log('regression-guards tests: OK (persistVerseShelf, badges data-action, no onclick attrs, E2E spec ids)');
