@@ -651,6 +651,7 @@ function updateVaultCertificateIdentity(){
 }
 function updateBadgeCertificateIdentity(){ updateVaultCertificateIdentity(); renderBadgeCertificatePreview(); }
 let certificatePreviewSeq=0;
+let issuingCertificate=false; // 발급 중 재진입 방지 (중복 발급 잠금)
 function renderBadgeCertificatePreview(){
   if(!currentBadgeShare) return;
   const img=$('badgeCertificatePreview');
@@ -841,20 +842,28 @@ function issueCertificateFromBadge(){
     // 인증서함 탭으로 유도하지 않고, 모달 내 입력란이 있으면 사용
     return;
   }
-  // 실제 범위 완독 재확인 (권별·범위 독립 판정)
-  if(!isBadgeComplete(def) && !(award&&award.count)){
+  // 실제 범위 완독 재확인 (권별·범위 독립 판정) — 통독 기록 기준. 증표만으로는 안 된다.
+  // (plans는 isBadgeComplete 안에서 계획 완료 기록이 없을 때 증표로 떨어진다.)
+  if(!isBadgeComplete(def)){
     if(typeof toast==='function') toast('해당 범위의 본문을 모두 읽은 뒤에 인증서를 발급할 수 있습니다.');
     return;
   }
-  const issueIndex=certificateIssueCount(def.id)+1;
-  const now=new Date().toISOString();
+  // 중복 발급 방지: 발급 중에 다시 들어오면 무시한다.
+  if(issuingCertificate) return;
+  issuingCertificate=true;
+  let no=null, issueIndex=0, seqNum=null, now='';
+  try{
+  issueIndex=certificateIssueCount(def.id)+1;
+  now=new Date().toISOString();
   const issued=makeBadgeCertificateNo(def.id,now,def);
-  const no=issued.certificateNo||issued;
-  const seqNum=typeof issued==='object'&&issued.seq!=null?issued.seq:null;
+  no=issued.certificateNo||issued;
+  seqNum=typeof issued==='object'&&issued.seq!=null?issued.seq:null;
   const stats=badgeReadStats(def);
   const extra=certificateExtraInfo(def,award);
   const kind=badgeCertificateKind(def);
   const category=certificateVaultCategory(def);
+  // 로그인 계정이 있으면 기록에 남긴다 (관리자 상세 보기에서 확인). 로컬 발급은 비워 둔다.
+  const account=(typeof window!=='undefined'&&window.cloudAccount&&window.cloudAccount.user)||null;
   // 이미 발급된 인증서 레코드는 수정하지 않음. 회차만 올린 새 번호로 재발급.
   certificateRecords[no]={
     certificateNo:no,
@@ -868,6 +877,8 @@ function issueCertificateFromBadge(){
     title:certificateDisplayTitle(def),
     memberName:id.memberName,
     baptismName:id.baptismName||'',
+    memberId:account&&account.id?String(account.id):'',
+    memberEmail:account&&account.email?String(account.email):'',
     chaptersDone:stats.chaptersDone,
     chaptersTotal:stats.chaptersTotal,
     versesDone:stats.versesDone,
@@ -877,6 +888,9 @@ function issueCertificateFromBadge(){
     immutable:true
   };
   saveBadgeState();
+  }finally{
+    issuingCertificate=false;
+  }
   if(typeof toast==='function'){
     const seqHint=seqNum!=null?(' · 발급 순번 #'+seqNum):'';
     toast(certificateDisplayTitle(def)+' · '+(issueIndex)+'회차'+seqHint);

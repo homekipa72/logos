@@ -392,7 +392,7 @@
   <div id="certificateVaultPanel" class="card parchment-card hidden">
     <div class="row row-between-base">
       <div><h3 class="m-0" id="certificateVaultTitle">나의 인증서함</h3><p class="small muted certificate-vault-desc" id="certificateVaultDesc">발급된 말씀의 길 인증서를 모아보고 다시 저장·공유할 수 있습니다.</p></div>
-      <span class="row gap-6"><span class="small muted" id="certificateVaultSummary">보관 0</span><button type="button" class="alt small" data-action="openCertAdmin">인증번호 관리</button></span>
+      <span class="row gap-6"><span class="small muted" id="certificateVaultSummary">보관 0</span><button type="button" class="alt small hidden" id="certAdminVaultButton" data-action="openCertAdmin">인증번호 관리</button></span>
     </div>
     <div class="row mt-12 gap-6 flex-wrap" id="certEraTabs" role="group" aria-label="성경 분류">
       <button type="button" class="alt chip on" data-cert-era="all" data-action="setCertEra" data-arg="all">전체</button>
@@ -664,17 +664,17 @@
 
   <div class="card mt-14">
     <div class="row row-between-center-wrap">
-      <h3 class="m-0">인증번호 관리 (이 기기)</h3>
+      <h3 class="m-0">인증번호 관리</h3>
       <button type="button" class="alt" data-action="openCertAdmin">인증번호 관리 열기</button>
     </div>
-    <p class="small muted m-8-0-0">이 기기에 저장된 발급 기록의 인증번호를 관리합니다. 로그인 없이 이 기기에서만 동작하는 로컬 관리자 기능입니다.</p>
+    <p class="small muted m-8-0-0">관리자 전용입니다. 이 기기에 저장된 발급 기록의 인증번호를 관리합니다. 무효화·재발급해도 기록은 삭제되지 않습니다.</p>
   </div>
 </section>
 
 <section id="certAdmin" class="hidden">
   <div class="eyebrow">CERTIFICATE NUMBERS</div>
   <h1 class="h1" tabindex="-1">인증번호 관리</h1>
-  <p class="muted">이 기기에 저장된 발급 기록의 인증번호를 관리합니다. 로그인 없이 이 기기에서만 동작하는 로컬 관리자 기능입니다. 무효화·재발급해도 기존 기록은 삭제되지 않습니다.</p>
+  <p class="muted">관리자 전용 화면입니다. 이 기기에 저장된 발급 기록의 인증번호를 관리합니다. 무효화·재발급해도 기존 기록은 삭제되지 않습니다.</p>
 
   <div class="row row justify-end-mb-10">
     <button type="button" class="alt" data-action="view" data-arg="badges">인증서함으로 돌아가기</button>

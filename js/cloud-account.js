@@ -175,6 +175,9 @@
 
     if (adminNav) adminNav.classList.toggle('hidden', !isAdmin);
 
+    const certAdminBtn = $('certAdminVaultButton');
+    if (certAdminBtn) certAdminBtn.classList.toggle('hidden', !isAdmin);
+
     const adminShortcut = $('adminAccountShortcut');
     if (adminShortcut) adminShortcut.classList.toggle('hidden', !isAdmin);
   }

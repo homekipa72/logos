@@ -136,6 +136,7 @@ function announceView(id){
 }
 function view(id,planId){
   if(id==='admin'&&!(window.cloudAccount&&window.cloudAccount.isAdmin)){ try{toast('관리자 화면 권한이 필요합니다.')}catch(e){} id='home'; }
+  if(id==='certAdmin'&&!(window.cloudAccount&&window.cloudAccount.isAdmin)){ try{toast('관리자 화면 권한이 필요합니다.')}catch(e){} id='home'; }
   if(id==='verseShelf') id='notes';
   if(id!=='read'&&noteVerseTarget==='today') noteVerseTarget='';
   if(id==='read') activeReadPlanId=planId||'';

@@ -24,6 +24,10 @@ test.describe('말씀의 길 인증서 이미지 연결', () => {
         plans: Object.assign({ lastPlan: { id: 'p1', name: '새해 통독', start: '2026-01-01' } }, award),
         book_0: award,
       }));
+      // 권별 인증서는 통독 기록 기준으로 발급한다. 창세기 50장을 모두 읽은 것으로 심는다.
+      const genesisRead = {};
+      for (let c = 1; c <= 50; c++) genesisRead['0:' + c] = true;
+      localStorage.setItem('chapterRead_v1', JSON.stringify(genesisRead));
     });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
   });

@@ -1,8 +1,9 @@
-/* 인증번호 관리 (로컬 관리자 화면)
+/* 인증번호 관리 (관리자 전용 화면)
  *
- * 이 앱에는 로그인 기반 관리자 인증이 없습니다. 이 화면은 이 기기에 저장된
- * 발급 기록(pathCertificates_v1)만 관리하는 로컬 관리자 기능입니다.
- * - 목록: 인증번호, 권/범위, 회원 이름, 발급일, 상태
+ * 관리자 전용이다. Supabase user_roles 테이블에서 role='admin'인 계정만 들어간다
+ * (js/cloud-account.js refreshRole, view('certAdmin')와 openCertAdmin()이 검사한다).
+ * 이 화면은 이 기기에 저장된 발급 기록(pathCertificates_v1)만 관리한다.
+ * - 목록: 인증번호, 권/범위, 회원 이름, 발급일, 상태, 회원 계정
  * - 검색/필터, 상세 보기, 무효화(기록은 남기고 상태만 무효로), 재발급(새 번호)
  * - 기존 발급 기록을 절대 삭제하지 않는다. 무효화·재발급도 상태만 바꾼다.
  */
@@ -63,7 +64,7 @@
     if(search){
       var q=search.toLowerCase();
       rows=rows.filter(function(r){
-        var hay=[r.certificateNo, r.memberName, r.baptismName, defName(r.defId), r.defId].join(' ').toLowerCase();
+        var hay=[r.certificateNo, r.memberName, r.baptismName, r.memberEmail, r.memberId, defName(r.defId), r.defId].join(' ').toLowerCase();
         return hay.indexOf(q)>=0;
       });
     }
@@ -106,6 +107,7 @@
       ['인증번호', r.certificateNo],
       ['구분', cat+' · '+defName(r.defId)],
       ['회원 이름', [r.memberName||'', r.baptismName||''].filter(Boolean).join(' ')||'—'],
+      ['회원 계정', [r.memberEmail||'', r.memberId||''].filter(Boolean).join(' · ')||'로컬 발급'],
       ['발급일', fmtDate(r.issuedAt)],
       ['완독일', fmtDate(r.completedAt)],
       ['회차', r.count!=null?String(r.count)+'회차':'—'],
@@ -147,6 +149,10 @@
     renderCertAdmin();
   }
   function openCertAdmin(){
+    if(!(typeof window!=='undefined'&&window.cloudAccount&&window.cloudAccount.isAdmin)){
+      if(typeof toast==='function') toast('관리자 화면 권한이 필요합니다.');
+      return;
+    }
     if(typeof view==='function') view('certAdmin');
     renderCertAdmin();
   }
