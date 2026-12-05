@@ -228,7 +228,7 @@ Authorization: Bearer <existing-session>
 아래는 초기 설계의 클래스 이름이 아니라 실제 구현·테스트 대상을 기준으로 한 목록입니다.
 
 - `js/guide.js`: 8개 콘텐츠, 필수 문안, 단계, 목적지 키 검증
-- `js/app.js`: 접속 시 안내 표시, `onboardHideUntil_v1` 자정 숨김, ESC·Tab·초점 복귀
+- `js/onboarding.js`: 접속 시 안내 표시, `onboardHideUntil_v1` 자정 숨김, ESC·Tab·초점 복귀
 - `openGuideDestination`: 목적지 키를 현재 앱 화면 ID로 매핑
 - `test/guide.test.js`: 콘텐츠·마크업·목적지·잘못된 목적지 대체 안내
 - `test/onboarding.test.js`: 접속 시 표시·오늘 하루 닫기·이동·저장소 차단·키보드 동작

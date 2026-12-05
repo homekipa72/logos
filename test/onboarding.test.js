@@ -1,18 +1,14 @@
 'use strict';
 // 환영 안내 단위 테스트: 접속 시 표시, 오늘 하루 닫기(자정까지), 동작별 이동,
-// ESC·Tab·포커스 복귀, 저장소 차단. app.js의 온보딩 구간과 storage.js를 가짜 DOM에서 실행합니다.
+// ESC·Tab·포커스 복귀, 저장소 차단. js/onboarding.js와 storage.js를 가짜 DOM에서 실행합니다.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
 const root = path.join(__dirname, '..');
-const appSrc = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
+const block = fs.readFileSync(path.join(root, 'js/onboarding.js'), 'utf8');
 const storageSrc = fs.readFileSync(path.join(root, 'js/storage.js'), 'utf8');
-const start = appSrc.indexOf("const ONBOARD_HIDE_KEY");
-const end = appSrc.indexOf('/** data-pct');
-assert.ok(start > 0 && end > start, 'onboarding block located in app.js');
-const block = appSrc.slice(start, end);
 
 function createEnv({ storageBroken = false, preset = {} } = {}) {
   const data = { ...preset };
@@ -45,7 +41,7 @@ function createEnv({ storageBroken = false, preset = {} } = {}) {
     $: (id) => document.getElementById(id), view: (id) => views.push(id)
   });
   vm.runInContext(storageSrc, ctx, { filename: 'storage.js' });
-  vm.runInContext(block, ctx, { filename: 'app.js#onboarding' });
+  vm.runInContext(block, ctx, { filename: 'onboarding.js' });
   const press = (key, extra = {}) => {
     const event = { key, shiftKey: false, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...extra };
     listeners.slice().forEach((fn) => fn(event));

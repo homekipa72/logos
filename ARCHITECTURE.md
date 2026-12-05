@@ -30,7 +30,11 @@
     ├── missa.js / guide.js    매일미사·사용 안내
     ├── cloud-account.js       선택적 Supabase 계정·동기화·관리자 기능
     ├── backup.js / calendar.js 백업·복원·캘린더 내보내기
-    └── app.js                 화면 전환·초기화·이벤트 위임 조정자
+    ├── navigation.js / dialogs.js / onboarding.js   화면 전환·대화상자·환영 안내
+    ├── verse-selection.js / verse-shelf.js / verse-note.js   구절 선택·보관함·묵상
+    ├── home.js / read-preview.js   홈·읽기 미리보기
+    ├── pwa-install.js   PWA 앱 설치
+    └── app.js                 초기화 조정자·이벤트 위임(ACTIONS)·첫 페인트
 
 서버 경계
 ├── api/*.js                   Vercel/Node API 라우트와 외부 원문 프록시
@@ -43,9 +47,9 @@
 
 ### 화면과 이벤트
 
-`index.html`은 `#home`, `#read`, `#plan`, `#notes`, `#badges`, `#stats`, `#missa`, `#guide`, `#settings` 등 화면을 한 문서 안에 둡니다. `app.js`의 `view()`가 화면 표시, 메뉴 상태, 제목, 초점을 조정합니다. 버튼과 입력은 주로 `data-action`, `data-change`, `data-input` 속성으로 선언되고 `app.js`의 위임 핸들러가 전역 함수에 연결합니다.
+`index.html`은 `#home`, `#read`, `#plan`, `#notes`, `#badges`, `#stats`, `#missa`, `#guide`, `#settings` 등 화면을 한 문서 안에 둡니다. `navigation.js`의 `view()`가 화면 표시, 메뉴 상태, 제목, 초점을 조정합니다. 버튼과 입력은 주로 `data-action`, `data-change`, `data-input` 속성으로 선언되고 `app.js`의 위임 핸들러(ACTIONS)가 전역 함수에 연결합니다.
 
-따라서 HTML의 ID/데이터 속성, `app.js` action 이름, 모듈 함수명은 현재의 연결 계약입니다. 모듈의 이름이나 경로를 바꿀 때 이 연결 지점과 테스트를 함께 갱신해야 합니다.
+따라서 HTML의 ID/데이터 속성, `app.js`의 ACTIONS 이름, 모듈 함수명은 현재의 연결 계약입니다. 모듈의 이름이나 경로를 바꿀 때 이 연결 지점과 테스트를 함께 갱신해야 합니다.
 
 ### classic script 로드 순서
 
@@ -54,15 +58,15 @@
 1. `storage.js`, `settings-domain.js`, `settings-ui.js`, `cloud-account.js`, `data.js`, `extract-verses.js`, `bible-content.js`
 2. `badge-definitions.js`, `badge-progress.js`, `certificate-issue.js`, `certificate-vault.js`, `certificate-share.js`, `plans-domain.js`, `plans-storage.js`, `plans-ui.js`
 3. `reader.js`, `missa.js`, `backup.js`, `notes-domain.js`, `notes.js`, `cards.js`, `calendar.js`
-4. `worker.js`, `stats.js`, `guide.js`, `app.js`
+4. `worker.js`, `stats.js`, `guide.js`, `navigation.js`, `dialogs.js`, `onboarding.js`, `verse-selection.js`, `verse-shelf.js`, `verse-note.js`, `home.js`, `read-preview.js`, `pwa-install.js`, `app.js`
 
 외부 모듈 시스템을 사용하지 않으므로 모듈들은 `window`/전역 함수와 상태를 공유하고 선행 스크립트가 먼저 로드되어야 합니다. 특히 `app.js`는 초기화 조정자이므로 마지막 로드 원칙을 유지합니다. 순서 변경은 관련 화면 진입·복귀 및 초기 복구 테스트로 검증합니다.
 
 ### 대표 데이터 흐름
 
-- **성경 읽기:** `app.js`가 `view('read')` 시 책/장 선택과 활성 계획을 준비하고 `reader.js`가 `bible-content.js`의 `BibleContent.getChapter()`를 호출합니다. 콘텐츠 모듈은 `/api/bible` 요청과 기존 IndexedDB 장 캐시(`logos-bible` v1 / `chapters`, `CBCK코드/장` 키)를 관리하며, 파싱 어댑터는 기존 공식 가톨릭 성경 파서를 사용합니다. `reader.js`는 반환된 절을 DOM에 표시하고 읽음·계획 상태를 기록합니다.
+- **성경 읽기:** `navigation.js`가 `view('read')` 시 책/장 선택과 활성 계획을 준비하고 `reader.js`가 `bible-content.js`의 `BibleContent.getChapter()`를 호출합니다. 콘텐츠 모듈은 `/api/bible` 요청과 기존 IndexedDB 장 캐시(`logos-bible` v1 / `chapters`, `CBCK코드/장` 키)를 관리하며, 파싱 어댑터는 기존 공식 가톨릭 성경 파서를 사용합니다. `reader.js`는 반환된 절을 DOM에 표시하고 읽음·계획 상태를 기록합니다.
 - **말씀의 길:** `plans-ui.js` 입력/렌더링 → `plans-domain.js` 일정·진도 계산 → `plans-storage.js` 지속 저장/완료 복구 순서가 기본 방향입니다. `reader.js`, `stats.js`, `calendar.js`도 이 계산 결과를 참조합니다.
-- **환경 설정:** `settings-ui.js`가 `settings-domain.js`의 검증/정규화 규칙을 사용하고 기존 `storage.js`의 `store` 키(`themePref`, `fontFamily`, `fontSize`, `lineHeight`, `hideNotes`)로 유지합니다. 테마와 읽기 표시 스타일은 설정 UI 모듈이 적용하며, 성경 본문의 실제 절/각주 마크업과 렌더링은 계속 `reader.js`가 담당합니다. `app.js`는 초기화·화면/이벤트 연결을 수행합니다.
+- **환경 설정:** `settings-ui.js`가 `settings-domain.js`의 검증/정규화 규칙을 사용하고 기존 `storage.js`의 `store` 키(`themePref`, `fontFamily`, `fontSize`, `lineHeight`, `hideNotes`)로 유지합니다. 테마와 읽기 표시 스타일은 설정 UI 모듈이 적용하며, 성경 본문의 실제 절/각주 마크업과 렌더링은 계속 `reader.js`가 담당합니다. `app.js`는 초기화·이벤트 연결을, `navigation.js`는 화면 전환을 수행합니다.
 - **묵상·구절 보관:** `reader.js`의 구절 선택 상태와 `notes.js`의 선택/노트 기능이 현재 성경 절 상태를 공유합니다. 묵상 분류·검색·필터·정렬 및 최근 구절 묵상 추출은 DOM·저장소 비의존 `notes-domain.js`가 제공하고, `notes.js`가 이를 호출합니다. `cards.js`가 노트나 구절의 공유 시각화를 수행합니다.
 - **통계·인증:** `stats.js`가 읽음·계획·노트 상태를 집계하고 Chart.js를 갱신합니다. 무거운 계산은 `worker.js`를 사용하며 Worker 실패 시 동기 계산 경로가 있습니다. `badge-progress.js`는 읽음 상태 및 계획 진도를 기준으로 증표를 계산합니다.
 - **계정·백업:** 게스트 기본 저장은 `storage.js`의 로컬 래퍼입니다. `backup.js`는 파일/동기화 코드 백업을 제공하고, 선택적 `cloud-account.js`는 명시된 허용 키를 계정과 동기화합니다. Supabase 설정이 없으면 게스트 기능을 유지해야 합니다.

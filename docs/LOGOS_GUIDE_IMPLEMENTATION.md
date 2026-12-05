@@ -198,7 +198,8 @@ guideTopic: {
 ```text
 index.html        # 사용방법 화면 호스트, 메뉴 진입점, 환영 안내 모달
 js/guide.js       # 8개 주제 데이터, 홈·상세 렌더링, 목적지 어댑터
-js/app.js         # 화면 전환, 온보딩 표시·자정 숨김, 초점·ESC 처리
+js/navigation.js    # 화면 전환
+js/onboarding.js    # 환영 안내 표시·자정 숨김·초점·ESC 처리
 css/app.css       # 가이드 레이아웃·반응형·모션 감소 스타일
 test/guide.test.js        # 콘텐츠·마크업·목적지 단위 테스트
 test/onboarding.test.js   # 최초 안내·저장·키보드 단위 테스트

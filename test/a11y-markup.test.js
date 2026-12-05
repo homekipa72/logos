@@ -51,7 +51,7 @@ for (const id of ['missa', 'home', 'plan', 'read', 'notes', 'badges', 'stats', '
 assert.match(css, /main:focus,h1\.h1:focus\{outline:none\}/, '프로그램 초점 대상의 윤곽선 처리');
 
 // --- 3) view()가 전환 후 제목·초점을 처리 ---
-const app = jsSrc['app.js'];
+const app = jsSrc['navigation.js'];
 const viewBody = app.slice(app.indexOf('function view('), app.indexOf('function view(') + 3000);
 assert.match(viewBody, /announceView\(id\)/, 'view()가 announceView를 호출한다');
 assert.match(app, /function announceView\(id\)[\s\S]*?document\.title[\s\S]*?\.focus\(/, 'announceView는 document.title을 바꾸고 초점을 옮긴다');

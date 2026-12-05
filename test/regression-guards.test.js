@@ -13,9 +13,10 @@ const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 // --- persistVerseShelf 정의·호출 ---
 const plansSrc = read('js/plans-storage.js') + '\n' + read('js/plans-ui.js');
 const appSrc = read('js/app.js');
+const verseShelfSrc = read('js/verse-shelf.js');
 const backupSrc = read('js/backup.js');
 assert.match(plansSrc, /function\s+persistVerseShelf\s*\(/, 'persistVerseShelf must be defined in plans-storage.js');
-assert.match(appSrc, /persistVerseShelf\s*\(/, 'app.js still calls persistVerseShelf');
+assert.match(verseShelfSrc, /persistVerseShelf\s*\(/, 'verse-shelf.js still calls persistVerseShelf');
 assert.match(backupSrc, /persistVerseShelf\s*\(/, 'backup.js still calls persistVerseShelf');
 
 // 동작: mock store에서 직렬화

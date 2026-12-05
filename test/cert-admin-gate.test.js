@@ -3,7 +3,7 @@
  * 인증번호 관리 관리자 전용 회귀 테스트 (브라우저 없이 실행)
  * - openCertAdmin()은 cloudAccount.isAdmin이 아니면 view를 부르지 않고 토스트를 띄운다.
  * - 관리자면 view('certAdmin')를 부른다.
- * - js/app.js의 view()에도 certAdmin 검사가 있어야 한다 (정적 확인).
+ * - js/navigation.js의 view()에도 certAdmin 검사가 있어야 한다 (정적 확인).
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -14,7 +14,7 @@ const root = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
 // 1) view() 검사 (정적): 'admin' 검사와 같은 패턴으로 certAdmin 검사도 있어야 한다.
-const appSrc = read('js/app.js');
+const appSrc = read('js/navigation.js');
 assert.match(appSrc, /id==='certAdmin'&&!\(window\.cloudAccount&&window\.cloudAccount\.isAdmin\)/, 'view() must gate certAdmin like admin');
 assert.match(appSrc, /id==='admin'&&!\(window\.cloudAccount&&window\.cloudAccount\.isAdmin\)/, 'view() must still gate admin');
 

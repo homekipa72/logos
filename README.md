@@ -46,7 +46,16 @@ logos/
 ├── index.html                  # 프론트엔드 셸
 ├── css/app.css                 # 스타일
 ├── js/
-│   ├── app.js                  # 화면 전환·이벤트 위임·초기화
+│   ├── navigation.js           # 화면 전환(view)·제목·초점·하단 네비
+│   ├── dialogs.js              # 알림·확인 대화상자
+│   ├── onboarding.js           # 첫 시작 환영 안내
+│   ├── verse-selection.js      # 구절 선택 모드·선택 바
+│   ├── verse-shelf.js          # 구절 보관함(책갈피·밑줄·메모)
+│   ├── verse-note.js           # 구절 묵상 입력·저장
+│   ├── home.js                 # 홈 화면
+│   ├── read-preview.js         # 읽기 화면 미리보기
+│   ├── pwa-install.js          # PWA 앱 설치
+│   ├── app.js                  # 초기화 조정자·이벤트 위임(ACTIONS)·첫 페인트
 │   ├── guide.js                # 사용방법 홈·8개 가이드·화면 연결
 │   ├── plans-domain.js         # 말씀의 길 일정·진도 계산
 │   ├── plans-storage.js        # 계획 상태·저장·아카이브
@@ -129,7 +138,16 @@ logos/
 | `js/stats.js` | 통계·Chart.js |
 | `js/guide.js` | 사용방법 홈·단계별 가이드·기존 앱 화면 연결 |
 | `js/cloud-account.js` | Supabase 계정(선택) |
-| `js/app.js` | 화면 전환·초기화·이벤트 위임 |
+| `js/navigation.js` | 화면 전환(view)·제목·초점 |
+| `js/dialogs.js` | 알림·확인 대화상자 |
+| `js/onboarding.js` | 첫 시작 환영 안내 |
+| `js/verse-selection.js` | 구절 선택 모드·선택 바 |
+| `js/verse-shelf.js` | 구절 보관함 |
+| `js/verse-note.js` | 구절 묵상 입력·저장 |
+| `js/home.js` | 홈 화면 |
+| `js/read-preview.js` | 읽기 화면 미리보기 |
+| `js/pwa-install.js` | PWA 앱 설치 |
+| `js/app.js` | 초기화 조정자·이벤트 위임(ACTIONS)·첫 페인트 |
 
 로드 순서는 `index.html`의 `<script defer>` 순서를 따릅니다. Chart.js는 `js/vendor/chart.umd.min.js`에, 로그인·동기화에 쓰는 supabase-js는 `js/vendor/supabase.umd.js`에 로컬로 둡니다. CSP는 외부 CDN을 허용하지 않으므로 `supabase.umd.js`가 없으면 로그인·동기화가 동작하지 않습니다. 만드는 법은 `README-ACCOUNT-SETUP.md`의 **로컬 테스트** 절을 참고하세요.
 

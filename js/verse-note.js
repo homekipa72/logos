@@ -1,0 +1,69 @@
+/* verse-note.js — 구절 묵상 입력·저장(오늘의 묵상·구절 묵상) */
+
+'use strict';
+
+let verseNoteTrigger=null, verseNotePreviousOverflow='', verseNoteText='';
+
+function openVerseNote(verseNo,trigger){
+  const nums=Array.isArray(verseNo)?verseNo:[verseNo];
+  const verses=currentVerses.filter(item=>nums.includes(item.n));
+  if(!verses.length){toast('먼저 성경 본문을 불러와 주세요.');return}
+  const modal=$('verseNoteModal'),input=$('verseNoteInput');
+  verseNoteTrigger=trigger||null;
+  $('verseNoteRef').textContent=verseRefLabel(selectedBook,selectedChapter,verses.map(v=>v.n));
+  $('verseNoteText').textContent=verses.map(v=>v.n+'. '+stripFootnotes(v.text)).join('\n');
+  input.value='';updateVerseNoteCount();
+  verseNotePreviousOverflow=document.body.style.overflow;
+  document.body.style.overflow='hidden';
+  modal.classList.remove('hidden');modal.setAttribute('aria-hidden','false');
+  modal._keyHandler=event=>{if(event.key==='Escape'){event.preventDefault();closeVerseNote()}else if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();saveVerseNote()}};
+  document.addEventListener('keydown',modal._keyHandler);input.focus();
+}
+
+function openSelectedVerseNote(){const nums=[...selectSel].sort((a,b)=>a-b);if(!nums.length){toast('구절을 먼저 선택해 주세요.');return}if(noteVerseTarget==='today'){const chosen=currentVerses.filter(v=>nums.includes(v.n));const ref=verseRefLabel(selectedBook,selectedChapter,nums);const body=chosen.map(v=>v.n+'. '+stripFootnotes(v.text)).join('\n');$('verse').value=ref;noteVerseText=body;if($('noteVersePreview'))$('noteVersePreview').textContent=ref+'\n'+body;noteVerseTarget='';clearSelectMode();view('notes');toast('오늘의 묵상에 성경 구절과 본문을 연결했습니다.');return}noteVerseTarget='verse';openVerseNote(nums);}
+
+function openSelectedVerseCard(){const nums=[...selectSel].sort((a,b)=>a-b);if(!nums.length){toast('구절을 먼저 선택해 주세요.');return}copySel.clear();nums.forEach(n=>copySel.add(n));openCard({type:'verse'});}
+
+function chooseVerseForNote(){noteVerseTarget='today';view('read');}
+
+let noteVerseTarget='', noteVerseText='';
+
+function chooseVerseForVerseMeditation(){noteVerseTarget='verse';view('read');}
+
+function updateVerseNoteCount(){
+  const input=$('verseNoteInput'),counter=$('verseNoteCount');
+  if(input&&counter)counter.textContent=input.value.length+'/200';
+}
+
+function closeVerseNote(){
+  const modal=$('verseNoteModal');
+  if(!modal)return;
+  modal.classList.add('hidden');modal.setAttribute('aria-hidden','true');
+  document.body.style.overflow=verseNotePreviousOverflow;
+  if(modal._keyHandler){document.removeEventListener('keydown',modal._keyHandler);delete modal._keyHandler}
+  if(verseNoteTrigger&&document.contains(verseNoteTrigger))verseNoteTrigger.focus();
+  verseNoteTrigger=null;
+}
+
+function saveVerseNote(){
+  const text=$('verseNoteInput').value.trim();
+  if(!text){toast('마음에 남은 한 줄을 입력해 주세요.');$('verseNoteInput').focus();return}
+  const ref=$('verseNoteRef').textContent;
+  const body=($('verseNoteText')&&$('verseNoteText').textContent||'').replace(/^[“"]|[”"]$/g,'').trim();
+  addNote({verse:ref, verseText:body, reflection:text, kind:'verse'});
+  closeVerseNote();
+  if(noteVerseTarget==='today'){ $('verse').value=ref; noteVerseText=body; if($('noteVersePreview'))$('noteVersePreview').textContent=ref+'\n'+body; noteVerseTarget=''; }
+  else if(noteVerseTarget==='verse'){ noteVerseTarget=''; }
+  clearSelectMode();
+  try{ renderVerseMeditations(); renderNotes(); }catch(e){}
+  toast('구절 묵상을 저장했습니다.');
+}
+
+function saveNote(){
+  const refl=$('reflection').value.trim(), res=$('resolution').value.trim();
+  if(!refl&&!res){ toast('묵상 내용을 입력해 주세요.'); return; }
+  addNote({kind:'note',date:$('ndate').value,verse:$('verse').value.trim(),verseText:noteVerseText||'',reflection:refl,resolution:res});
+  noteVerseText=''; if($('noteVersePreview'))$('noteVersePreview').textContent='아직 선택한 성경 구절이 없습니다.';
+  $('verse').value=$('reflection').value=$('resolution').value='';
+  renderNotes(); toast('묵상을 저장했습니다.');
+}

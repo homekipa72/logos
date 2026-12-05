@@ -44,7 +44,7 @@ async function main() {
     assert.equal(health.status, 200, 'health');
 
     for (const asset of [
-      '/js/app.js', '/js/plans-domain.js', '/js/plans-storage.js', '/js/plans-ui.js', '/js/reader.js', '/js/notes.js', '/js/cards.js', '/js/calendar.js', '/js/missa.js', '/js/backup.js',
+      '/js/navigation.js', '/js/dialogs.js', '/js/onboarding.js', '/js/verse-selection.js', '/js/verse-shelf.js', '/js/verse-note.js', '/js/home.js', '/js/read-preview.js', '/js/pwa-install.js', '/js/app.js', '/js/plans-domain.js', '/js/plans-storage.js', '/js/plans-ui.js', '/js/reader.js', '/js/notes.js', '/js/cards.js', '/js/calendar.js', '/js/missa.js', '/js/backup.js',
       '/js/storage.js', '/js/guide.js', '/css/app.css', '/'
     ]) {
       const r = await fetch(`${BASE}${asset}`);
@@ -77,7 +77,7 @@ async function main() {
     assert.match(html, /\/js\/guide\.js/);
     assert.match(html, /data-v="guide"/);
     assert.match(html, /<section id="guide"/);
-    assert.match(fs.readFileSync(path.join(root, 'js/app.js'), 'utf8'), /onboardHideUntil_v1/);
+    assert.match(fs.readFileSync(path.join(root, 'js/onboarding.js'), 'utf8'), /onboardHideUntil_v1/);
 
     const app = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
     assert.doesNotMatch(app, /onclick="/);
@@ -90,7 +90,8 @@ async function main() {
     const readerSrc = fs.readFileSync(path.join(root, 'js/reader.js'), 'utf8');
     assert.match(readerSrc, /function loadChapter|async function loadChapter|function renderChapter/);
     const appSrc = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
-    assert.match(appSrc, /function view\(/);
+    const navSrc = fs.readFileSync(path.join(root, 'js/navigation.js'), 'utf8');
+    assert.match(navSrc, /function view\(/);
     assert.match(appSrc, /openGuideTopic/);
     assert.match(fs.readFileSync(path.join(root, 'js/guide.js'), 'utf8'), /window\.logosGuideTopics\s*=\s*topics/);
 

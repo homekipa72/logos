@@ -78,6 +78,9 @@ const ctx = vm.createContext({
 const run = code => vm.runInContext(code, ctx);
 const html = read('index.html');
 const appSrc = read('js/app.js');
+const navSrc = read('js/navigation.js');
+const previewSrc = read('js/read-preview.js');
+const appAllSrc = ['js/navigation.js','js/dialogs.js','js/onboarding.js','js/verse-selection.js','js/verse-shelf.js','js/verse-note.js','js/home.js','js/read-preview.js','js/pwa-install.js','js/app.js'].map(read).join('\n');
 const badgesSrc = ['js/badge-definitions.js', 'js/badge-progress.js', 'js/certificate-issue.js', 'js/certificate-vault.js', 'js/certificate-share.js'].map(read).join('\n');
 
 // --- 1) 두 보관함에 검색 UI가 없다 (정적 검사) ---
@@ -95,18 +98,18 @@ assert.ok(html.includes('id="certificateVaultSummary"'), '인증서함 요약이
 // --- 2) 검색 함수·연결이 코드에 남지 않았다 ---
 for (const name of ['filterBookBadges', 'filterCertRecords', 'setCertVaultSearch', 'certVaultSearchTimer']) {
   assert.ok(!badgesSrc.includes(name), 'badges.js에 ' + name + '이(가) 없어야 합니다.');
-  assert.ok(!appSrc.includes(name), 'app.js에 ' + name + '이(가) 없어야 합니다.');
+  assert.ok(!appAllSrc.includes(name), '앱 모듈에 ' + name + '이(가) 없어야 합니다.');
 }
 assert.ok(!appSrc.includes('renderBadges: function'), 'ACTIONS에 renderBadges 항목이 없어야 합니다.');
 assert.ok(badgesSrc.includes('function renderBadges(){'), 'renderBadges() 함수 자체는 남아 있어야 합니다.');
-assert.ok(appSrc.includes("checkBadgeAwards();renderBadges();"), '화면 전환 시 직접 호출은 남아 있어야 합니다.');
+assert.ok(navSrc.includes("checkBadgeAwards();renderBadges();"), '화면 전환 시 직접 호출은 남아 있어야 합니다.');
 
 // --- 3) 통독 현황은 처음에 닫혀 있고, 연 뒤에는 상태가 유지된다 ---
-assert.ok(appSrc.includes("wasOpen('.read-books-details',false)"), '현황 섹션의 처음 상태는 닫혀 있어야 합니다.');
-assert.ok(appSrc.includes("wasOpen('.read-today-details',false)"), '오늘 분량의 처음 상태는 닫혀 있어야 합니다.');
-assert.ok(appSrc.includes("wasOpen('.read-backlog-details',false)"), '밀린 분량의 처음 상태는 닫혀 있어야 합니다.');
-assert.ok(appSrc.includes("booksOpen?' open':''"), '현황 섹션은 이전 상태대로 펼쳐지거나 접혀야 합니다.');
-assert.ok(!appSrc.includes('read-books-details mt-10" open'), '현황 섹션에 open이 고정되어 있으면 안 됩니다.');
+assert.ok(previewSrc.includes("wasOpen('.read-books-details',false)"), '현황 섹션의 처음 상태는 닫혀 있어야 합니다.');
+assert.ok(previewSrc.includes("wasOpen('.read-today-details',false)"), '오늘 분량의 처음 상태는 닫혀 있어야 합니다.');
+assert.ok(previewSrc.includes("wasOpen('.read-backlog-details',false)"), '밀린 분량의 처음 상태는 닫혀 있어야 합니다.');
+assert.ok(previewSrc.includes("booksOpen?' open':''"), '현황 섹션은 이전 상태대로 펼쳐지거나 접혀야 합니다.');
+assert.ok(!previewSrc.includes('read-books-details mt-10" open'), '현황 섹션에 open이 고정되어 있으면 안 됩니다.');
 
 // --- 4) 인증서 보기 버튼은 통독 완료 배지와 정확히 같은 클래스 ---
 run(`certificateRecords={'LOGOS-2026-0001':{certificateNo:'LOGOS-2026-0001',defId:'book_0',count:1,issuedAt:'2026-12-01T09:00:00.000Z',memberName:'김요한'}};`);
@@ -114,7 +117,7 @@ const doneHtml = run("readBookCertHtml('book_0', 50, 50)");
 assert.ok(doneHtml.includes('<span class="badge-cert-chip read-cert-done">발급 완료'), '발급 완료 배지가 있어야 합니다.');
 assert.ok(doneHtml.includes('<button type="button" class="badge-cert-chip read-cert-done"'), '인증서 보기 버튼은 통독 완료 배지와 정확히 같은 클래스여야 합니다.');
 assert.ok(!doneHtml.includes('class="chip '), '인증서 보기 버튼에 chip 클래스가 없어야 합니다.');
-assert.ok(appSrc.includes('<span class="badge-cert-chip read-cert-done">통독 완료</span>'), '통독 완료 배지가 같은 클래스여야 합니다.');
+assert.ok(previewSrc.includes('<span class="badge-cert-chip read-cert-done">통독 완료</span>'), '통독 완료 배지가 같은 클래스여야 합니다.');
 run(`certificateRecords={};`);
 
 // --- 5) 인증서 발급하기 버튼은 발급 가능 배지와 정확히 같은 클래스 ---

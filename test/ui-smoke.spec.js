@@ -104,7 +104,9 @@ test.describe('UI smoke after modularization', () => {
     for (const need of [
       '/js/plans-domain.js', '/js/plans-storage.js', '/js/plans-ui.js',
       '/js/settings-domain.js', '/js/settings-ui.js', '/js/reader.js', '/js/notes.js', '/js/cards.js', '/js/calendar.js',
-      '/js/missa.js', '/js/backup.js', '/js/guide.js', '/js/app.js'
+      '/js/missa.js', '/js/backup.js', '/js/guide.js',
+      '/js/navigation.js', '/js/dialogs.js', '/js/onboarding.js', '/js/verse-selection.js', '/js/verse-shelf.js',
+      '/js/verse-note.js', '/js/home.js', '/js/read-preview.js', '/js/pwa-install.js', '/js/app.js'
     ]) {
       expect(srcs.some(s => s === need || s.endsWith(need)), `script missing: ${need}; found: ${srcs.join(', ')}`).toBeTruthy();
     }

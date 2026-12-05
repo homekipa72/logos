@@ -7,7 +7,16 @@
 | 파일 | 현재 책임 | 주요 의존/연결 | 관련 검증 | 수정 경계 |
 |---|---|---|---|---|
 | `index.html` | 단일 페이지 셸, 화면 DOM, ID 및 `data-*` 이벤트 표식, 스크립트 순서 | `app.js` 위임 이벤트, 모든 화면별 DOM ID, CSS 선택자, `defer` 순서 | `test/ui-smoke.node.js`, `test/a11y-markup.test.js`, `test/ui-smoke.spec.js` | 요청 기능의 해당 section/표식만 변경. ID/action 이름이나 로드 순서는 검색·테스트 없이 바꾸지 않음 |
-| `js/app.js` | 화면 전환, 앱 초기화, 메뉴·action/change/input 이벤트 위임, 화면 간 조정 | 거의 모든 모듈의 전역 함수·상태, HTML ID/action 키 | `test/ui-smoke.node.js`, `test/onboarding.test.js`, `test/ui-smoke.spec.js` | 특정 기능의 도메인 로직을 여기에 복제하지 않음. 공통 조정 필요 시 최소 변경 후 화면 전환 E2E 실행 |
+| `js/navigation.js` | 화면 전환(`view`), 문서 제목·초점 이동, 하단 네비 바인딩 | 모든 화면 DOM ID, `announceView`, admin/certAdmin 게이팅 | `test/a11y-markup.test.js`, `test/cert-admin-gate.test.js`, `test/ui-smoke.spec.js` | view()의 게이팅·초점·제목 계약 유지. 화면별 렌더는 해당 모듈에 위임 |
+| `js/dialogs.js` | 알림·확인 대화상자(`appDialog`·`appAlert`·`appConfirm`) | `#appDialog` DOM, `window.confirm` 폴백 | `test/ui-smoke.spec.js` | 대화상자 DOM ID와 확인/취소 동작 유지 |
+| `js/onboarding.js` | 첫 시작 환영 안내(접속 시 표시·오늘 하루 닫기·ESC·Tab 순환·포커스 복귀) | `store`(`onboardHideUntil_v1`), `#onboardModal`, `view()` | `test/onboarding.test.js`, `test/ui-smoke.spec.js` | 자정 숨김 키와 키보드 동작 유지. 영구 닫기 플래그 부활 금지 |
+| `js/verse-selection.js` | 성경 구절 선택 모드·선택 바·절 토글 | `selectSel`/`selectMode`(notes.js 소유), `renderChapter` | `test/notes-workflow.test.js`, `test/ui-smoke.spec.js` | 선택 상태 소유는 notes.js. 선택 바 DOM ID 유지 |
+| `js/verse-shelf.js` | 구절 보관함(책갈피·밑줄·메모) 저장·표시·삭제 | `verseShelf`/`persistVerseShelf`(plans-storage.js 소유) | `test/notes-workflow.test.js`, `test/regression-guards.test.js` | 보관 기록 포맷과 저장 키 유지 |
+| `js/verse-note.js` | 구절 묵상 입력·저장(오늘의 묵상·구절 묵상), `saveNote` | `noteVerseTarget`/`noteVerseText` 상태, `addNote`, `view()` | `test/notes-workflow.test.js` | 묵상 입력 모달 DOM ID와 200자 카운터 유지 |
+| `js/home.js` | 홈 화면(오늘 분량·계획 요약·이어 읽기) | `savedPlans`, `renderHomePlans`, `renderHomeTodayCta` | `test/ui-smoke.spec.js` | 홈 CTA와 계획 요약 렌더 계약 유지 |
+| `js/read-preview.js` | 읽기 화면 미리보기(오늘·밀린 분량·통독 현황·일정) | `planProgress`, `checkBadgeAwards`, `readBookCertHtml` | `test/read-issue.test.js`, `test/vault-cleanup.test.js`, `test/schedule-range.test.js` | details 접힘 상태 보존 로직 유지. 통독 현황·인증서 버튼 클래스 유지 |
+| `js/pwa-install.js` | PWA 앱 설치 프롬프트·안내 | `window.promptPwaInstall`, `window.togglePwaInstallHelp`, `#pwaInstallBtn` | `test/ui-smoke.spec.js` | 설치 버튼·상태 DOM ID 유지 |
+| `js/app.js` | 최상위 초기화, ACTIONS 이벤트 위임(click/change/input), 첫 페인트, `safe`, `logosRehydrateFromStorage` | 거의 모든 모듈의 전역 함수, HTML ID/action 키 | `test/ui-smoke.node.js`, `test/settings-workflow.test.js`, `test/regression-guards.test.js`, `test/ui-smoke.spec.js` | 특정 기능의 도메인 로직을 여기에 복제하지 않음. ACTIONS 이름과 로드 순서(마지막) 유지 |
 | `js/storage.js` | 안전한 localStorage 래퍼, JSON 읽기/손상 처리, 저장 이벤트 | 모든 클라이언트 모듈의 `store`, `jget`, storage event | `test/account-config.test.js`, `test/account-schema.test.js`, `test/ui-smoke.node.js` 및 사용하는 기능 테스트 | 저장 키 의미/직렬화/실패 동작 변경은 마이그레이션 영향 분석과 복원 테스트 필요. 환경 설정 UI는 소유하지 않음 |
 | `js/data.js` | 가톨릭 성경 책 목록·인덱스·장 수·CBCK 코드, 시대/연대기 데이터 | `reader`, plans, badges, stats, worker, API 책 코드 | `test/extract-verses.test.js`, `test/badge-definitions.test.mjs`, 계획 테스트 | 권 순서/코드/장 수 변경 금지에 가깝게 취급. 데이터 변경은 계획 순서, 저장 키 및 배지 회귀를 확인 |
 | `js/extract-verses.js` | 브라우저 및 Node 공용 성경 본문 절 파서 | 공식 CBCK 원문 HTML, reader/API fixture | `test/extract-verses.test.js`, `test/bible-handler.test.js` | 입력 HTML 변형과 텍스트 폴백을 fixture로 추가하고 양쪽 런타임 API 유지 |

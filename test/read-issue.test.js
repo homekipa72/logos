@@ -109,7 +109,7 @@ assert.ok(setPlanFn.includes('mirrorChapterDoneGlobal(key'), '계획으로 장�
 assert.ok(plansStorage.includes('chapterRead[key]=true'), '전역 장 기록(chapterRead)이 함께 갱신되어야 합니다.');
 
 // --- 8) 통독 화면에 현황 섹션이 있다 (정적 확인) ---
-const appSrc = read('js/app.js');
+const appSrc = read('js/read-preview.js');
 assert.ok(appSrc.includes('나의 성경 통독 현황'), '통독 화면에 나의 성경 통독 현황 섹션이 있어야 합니다.');
 assert.ok(appSrc.includes('readBookCertHtml'), '통독 화면이 인증서 상태 표시를 재사용해야 합니다.');
 assert.ok(appSrc.includes('checkBadgeAwards()'), '통독 화면을 그릴 때 완료된 권의 증표가 먼저 수여되어야 합니다.');
