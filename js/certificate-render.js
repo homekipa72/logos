@@ -34,14 +34,42 @@ const CERT_FONT_SANS='"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-
 const CERT_FONT_SERIF='"Noto Serif KR","AppleMyungjo","Batang",serif';
 function certificateDrawField(ctx,field,text){
   const [cx,cy,cw,ch]=field.cover;
-  ctx.fillStyle=certificateCoverFill(ctx,cx,cy,cw,ch);
-  ctx.fillRect(cx,cy,cw,ch);
   const value=text||'—';
   const fam=field.font==='serif'?CERT_FONT_SERIF:CERT_FONT_SANS;
   const font=s=>(field.weight||600)+' '+s+'px '+fam;
   const lines=field.wrap?certificateSplitNumber(value):[value];
   const longest=lines.reduce((a,b)=>b.length>a.length?b:a,'');
-  const size=certificateFitSize((s,t)=>{ ctx.font=font(s); return ctx.measureText(t).width; },longest,field.size,field.maxW,field.min);
+  /* 제자리 교체: 실제 값을 박힌 크기로 그려야 하므로, 먼저 박힌 크기(field.size)로
+   * 실제 값의 폭을 재고 cover를 그 폭에 맞게 렌더링 시점에 넓힌다.
+   * - 가운데 정렬: field.x를 중심으로 좌우 대칭으로 넓힌다.
+   * - 왼쪽 정렬: 박힌 값 왼쪽 끝(cover 왼쪽)에서 시작해 오른쪽으로 넓힌다.
+   * 이렇게 해야 긴 실제 이름(예: 이철희 사도요한)도 박힌 크기로 그려지고, 박힌 샘플이 남지 않는다.
+   * cover가 이미지 폭의 85%를 넘으면 그때만 글자를 줄인다(극단적으로 긴 값 대비). */
+  ctx.font=font(field.size);
+  const realW=ctx.measureText(longest).width;
+  const PAD=6;
+  // cover는 원래 cover와 실제 텍스트가 차지할 영역을 모두 포함한다.
+  let left=cx, right=cx+cw;
+  if(field.align==='left'){
+    right=Math.max(right, field.x+realW+PAD);
+  }else{
+    left=Math.min(left, field.x-realW/2-PAD);
+    right=Math.max(right, field.x+realW/2+PAD);
+  }
+  let nx=Math.round(left), nw=Math.round(right-left);
+  const MAXW=Math.round(CERT_IMAGE_SIZE*0.85);
+  let size=field.size;
+  if(nw>MAXW){
+    size=certificateFitSize((s,t)=>{ ctx.font=font(s); return ctx.measureText(t).width; },longest,field.size,field.maxW,field.min);
+    ctx.font=font(size);
+    const w2=ctx.measureText(longest).width;
+    left=cx; right=cx+cw;
+    if(field.align==='left'){ right=Math.max(right, field.x+w2+PAD); }
+    else{ left=Math.min(left, field.x-w2/2-PAD); right=Math.max(right, field.x+w2/2+PAD); }
+    nx=Math.round(left); nw=Math.round(right-left);
+  }
+  ctx.fillStyle=certificateCoverFill(ctx,nx,cy,nw,ch);
+  ctx.fillRect(nx,cy,nw,ch);
   ctx.font=font(size);
   ctx.textAlign=field.align==='left'?'left':'center';
   ctx.textBaseline='middle';
@@ -49,8 +77,10 @@ function certificateDrawField(ctx,field,text){
   const lh=Math.round(size*1.25);
   lines.forEach((line,i)=>{
     let out=line;
-    if(ctx.measureText(out).width>field.maxW){
-      while(out.length>1&&ctx.measureText(out+'…').width>field.maxW) out=out.slice(0,-1);
+    // cover를 실제 값 폭에 맞게 넓혔으므로, 자를 기준은 넓힌 cover 폭(nw)이다.
+    // 박힌 값 폭(field.maxW)으로 자르면 긴 실제 값(이름·인증번호)이 '…'으로 잘린다.
+    if(ctx.measureText(out).width>nw){
+      while(out.length>1&&ctx.measureText(out+'…').width>nw) out=out.slice(0,-1);
       out+='…';
     }
     ctx.fillText(out,field.x,field.y+(i-(lines.length-1)/2)*lh);

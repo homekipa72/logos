@@ -1584,6 +1584,11 @@ main:focus,h1.h1:focus{outline:none}
 html[data-theme="dark"] .badge-cert-action{
   background:var(--surface);color:var(--text);border-color:var(--line);
 }
+.badge-cert-delete{color:#9b2c2c;border-color:#e2b3b3}
+.badge-cert-delete:hover{border-color:#9b2c2c;background:#fdf0f0}
+html[data-theme="dark"] .badge-cert-delete{color:#f6b8b8;border-color:#6b3a3a}
+.badge-delete-confirm{margin-top:12px;padding:12px;border:1px solid #e2b3b3;border-radius:10px;background:#fdf6f6;text-align:center}
+html[data-theme="dark"] .badge-delete-confirm{background:#2a1d1d;border-color:#6b3a3a}
 
 /* 말씀의 길 인증 — 증표↔인증서 디자인 연결 (certificate-assets.js 이미지) */
 .cert-design-thumb,.cert-vault-thumb{display:block;width:100%;aspect-ratio:1600/1100;object-fit:cover;object-position:top;border-radius:10px;background:#0f1a2e}
@@ -1592,3 +1597,14 @@ html[data-theme="dark"] .badge-cert-action{
 .cert-vault-thumb{margin:0 0 8px}
 .cert-vault-full{display:block;width:100%;height:auto;border-radius:10px;background:#0f1a2e;margin:0 0 8px}
 .badge-cert-chip{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;font-size:.72rem;line-height:1.5}
+.cert-status-invalid{color:#9b2c2c;border-color:#e2b3b3}
+.cert-status-reissued{color:#7a5a12;border-color:#d9c27a}
+.certificate-vault-card.cert-invalid{opacity:.75}
+
+/* 인증번호 관리 (로컬 관리자 화면) */
+.cert-admin-row{text-align:left}
+.cert-admin-row.selected{outline:2px solid var(--gold, #C9A227);outline-offset:2px}
+.cert-admin-detail{display:grid;gap:6px;margin:0}
+.cert-admin-detail-row{display:flex;gap:12px;align-items:baseline}
+.cert-admin-detail-row dt{min-width:96px;color:var(--muted, #6b6252);font-size:.85rem}
+.cert-admin-detail-row dd{margin:0;font-weight:600}

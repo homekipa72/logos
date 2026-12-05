@@ -1,0 +1,4455 @@
+[
+ {
+  "book": 0,
+  "key": "logos-books-pentateuch/01-창세기-청록",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     653,
+     1194,
+     301,
+     47
+    ],
+    "x": 804,
+    "y": 1218,
+    "align": "center",
+    "size": 36,
+    "ink": "#bdebf1",
+    "maxW": 289,
+    "_src": "tm",
+    "_tm_score": 0.717,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     611,
+     1257,
+     385,
+     46
+    ],
+    "x": 804,
+    "y": 1280,
+    "align": "center",
+    "size": 34,
+    "ink": "#baecf1",
+    "maxW": 373,
+    "_src": "tm",
+    "_tm_score": 0.636,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     545,
+     1320,
+     513,
+     45
+    ],
+    "x": 802,
+    "y": 1342,
+    "align": "center",
+    "size": 37,
+    "ink": "#b9edf1",
+    "maxW": 501,
+    "_src": "cl",
+    "_tm_score": 0.494,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 1,
+  "key": "logos-books-pentateuch/02-탈출기-빨강",
+  "family": "2col",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     443,
+     1192,
+     170,
+     56
+    ],
+    "x": 528,
+    "y": 1220,
+    "align": "center",
+    "size": 48,
+    "ink": "#f6fafc",
+    "maxW": 158,
+    "_src": "tm",
+    "_tm_score": 0.899,
+    "_family": "2col"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     885,
+     1192,
+     300,
+     56
+    ],
+    "x": 1035,
+    "y": 1220,
+    "align": "center",
+    "size": 48,
+    "ink": "#f8fbfd",
+    "maxW": 288,
+    "_src": "tm",
+    "_tm_score": 0.773,
+    "_family": "2col"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     602,
+     1299,
+     404,
+     37
+    ],
+    "x": 804,
+    "y": 1318,
+    "align": "center",
+    "size": 28,
+    "ink": "#f1f6fb",
+    "maxW": 392,
+    "_src": "tm",
+    "_tm_score": 0.575,
+    "_family": "2col"
+   }
+  ]
+ },
+ {
+  "book": 2,
+  "key": "logos-books-pentateuch/03-레위기-갈색",
+  "family": "3col",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     297,
+     1187,
+     158,
+     53
+    ],
+    "x": 376,
+    "y": 1214,
+    "align": "center",
+    "size": 46,
+    "ink": "#efd7b7",
+    "maxW": 146,
+    "_src": "tm",
+    "_tm_score": 0.944,
+    "_family": "3col"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     664,
+     1187,
+     268,
+     53
+    ],
+    "x": 798,
+    "y": 1214,
+    "align": "center",
+    "size": 44,
+    "ink": "#f0d1ad",
+    "maxW": 256,
+    "_src": "tm",
+    "_tm_score": 0.814,
+    "_family": "3col"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     1008,
+     1187,
+     416,
+     53
+    ],
+    "x": 1216,
+    "y": 1214,
+    "align": "center",
+    "size": 46,
+    "ink": "#f1d3af",
+    "maxW": 404,
+    "_src": "cl",
+    "_tm_score": 0.41,
+    "_family": "3col"
+   }
+  ]
+ },
+ {
+  "book": 3,
+  "key": "logos-books-pentateuch/04-민수기-갈색",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     527,
+     1193,
+     142,
+     47
+    ],
+    "x": 598,
+    "y": 1216,
+    "align": "center",
+    "size": 40,
+    "ink": "#e7dbc6",
+    "maxW": 130,
+    "_src": "tm",
+    "_tm_score": 0.647,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     875,
+     1193,
+     236,
+     47
+    ],
+    "x": 993,
+    "y": 1216,
+    "align": "center",
+    "size": 38,
+    "ink": "#ead9be",
+    "maxW": 224,
+    "_src": "tm",
+    "_tm_score": 0.693,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     606,
+     1266,
+     387,
+     64
+    ],
+    "x": 800,
+    "y": 1298,
+    "align": "center",
+    "size": 40,
+    "ink": "#ebd5b7",
+    "maxW": 375,
+    "_src": "tm",
+    "_tm_score": 0.702,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 4,
+  "key": "logos-books-pentateuch/05-신명기-갈색",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     741,
+     1110,
+     120,
+     40
+    ],
+    "x": 801,
+    "y": 1130,
+    "align": "center",
+    "size": 32,
+    "ink": "#f2f6fa",
+    "maxW": 108,
+    "_src": "tm",
+    "_tm_score": 0.894,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     710,
+     1189,
+     182,
+     52
+    ],
+    "x": 801,
+    "y": 1215,
+    "align": "center",
+    "size": 28,
+    "ink": "#f1f7fa",
+    "maxW": 170,
+    "_src": "tm",
+    "_tm_score": 0.858,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     661,
+     1265,
+     281,
+     52
+    ],
+    "x": 802,
+    "y": 1291,
+    "align": "center",
+    "size": 28,
+    "ink": "#f2f8fb",
+    "maxW": 269,
+    "_src": "tm",
+    "_tm_score": 0.56,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 5,
+  "key": "logos-books-history/01-여호수아기-초록",
+  "family": "2col",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     391,
+     1127,
+     148,
+     40
+    ],
+    "x": 465,
+    "y": 1147,
+    "align": "center",
+    "size": 32,
+    "ink": "#ecf0f5",
+    "maxW": 136,
+    "_src": "cl",
+    "_tm_score": 0.473,
+    "_family": "2col"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     1055,
+     1127,
+     151,
+     40
+    ],
+    "x": 1130,
+    "y": 1147,
+    "align": "center",
+    "size": 32,
+    "ink": "#ebeff6",
+    "maxW": 139,
+    "_src": "cl",
+    "_tm_score": 0.472,
+    "_family": "2col"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     973,
+     1180,
+     197,
+     67
+    ],
+    "x": 1072,
+    "y": 1214,
+    "align": "center",
+    "size": 48,
+    "ink": "#f6fafd",
+    "maxW": 185,
+    "_src": "cl",
+    "_tm_score": 0.489,
+    "_family": "2col"
+   }
+  ]
+ },
+ {
+  "book": 6,
+  "key": "logos-books-history/02-판관기-초록",
+  "family": "2col",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     354,
+     1171,
+     170,
+     74
+    ],
+    "x": 439,
+    "y": 1208,
+    "align": "center",
+    "size": 48,
+    "ink": "#acd5a5",
+    "maxW": 158,
+    "_src": "tm",
+    "_tm_score": 0.905,
+    "_family": "2col"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     995,
+     1173,
+     279,
+     70
+    ],
+    "x": 1134,
+    "y": 1208,
+    "align": "center",
+    "size": 46,
+    "ink": "#abd5a4",
+    "maxW": 267,
+    "_src": "tm",
+    "_tm_score": 0.868,
+    "_family": "2col"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     705,
+     1192,
+     334,
+     56
+    ],
+    "x": 872,
+    "y": 1220,
+    "align": "center",
+    "size": 34,
+    "ink": "#f7f4da",
+    "maxW": 322,
+    "_src": "tm",
+    "_tm_score": 0.831,
+    "_family": "2col"
+   }
+  ]
+ },
+ {
+  "book": 7,
+  "key": "logos-books-history/03-룻기-초록",
+  "family": "inline",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     719,
+     1215,
+     139,
+     46
+    ],
+    "x": 731,
+    "y": 1238,
+    "align": "left",
+    "size": 37,
+    "ink": "#b0daae",
+    "maxW": 127,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "inline"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     719,
+     1275,
+     222,
+     44
+    ],
+    "x": 731,
+    "y": 1297,
+    "align": "left",
+    "size": 35,
+    "ink": "#b2dab1",
+    "maxW": 210,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "inline"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     719,
+     1334,
+     349,
+     44
+    ],
+    "x": 731,
+    "y": 1356,
+    "align": "left",
+    "size": 35,
+    "ink": "#bae3b5",
+    "maxW": 337,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "inline"
+   }
+  ]
+ },
+ {
+  "book": 8,
+  "key": "logos-books-history/04-사무엘기-상권-보라",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     715,
+     1170,
+     171,
+     60
+    ],
+    "x": 800,
+    "y": 1200,
+    "align": "center",
+    "size": 48,
+    "ink": "#f9fcfe",
+    "maxW": 159,
+    "_src": "tm",
+    "_tm_score": 0.686,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     340,
+     1274,
+     225,
+     64
+    ],
+    "x": 452,
+    "y": 1306,
+    "align": "center",
+    "size": 36,
+    "ink": "#b185e6",
+    "maxW": 213,
+    "_src": "tm",
+    "_tm_score": 0.764,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     945,
+     1340,
+     370,
+     54
+    ],
+    "x": 1130,
+    "y": 1367,
+    "align": "center",
+    "size": 38,
+    "ink": "#ad84e0",
+    "maxW": 358,
+    "_src": "tm",
+    "_tm_score": 0.822,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 9,
+  "key": "logos-books-history/05-사무엘기-하권-보라",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     463,
+     1175,
+     158,
+     53
+    ],
+    "x": 542,
+    "y": 1202,
+    "align": "center",
+    "size": 46,
+    "ink": "#f6fafd",
+    "maxW": 146,
+    "_src": "tm",
+    "_tm_score": 0.921,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     929,
+     1175,
+     257,
+     53
+    ],
+    "x": 1058,
+    "y": 1202,
+    "align": "center",
+    "size": 42,
+    "ink": "#f9fcfe",
+    "maxW": 245,
+    "_src": "tm",
+    "_tm_score": 0.763,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     607,
+     1286,
+     387,
+     44
+    ],
+    "x": 800,
+    "y": 1308,
+    "align": "center",
+    "size": 40,
+    "ink": "#f8fbfe",
+    "maxW": 375,
+    "_src": "tm",
+    "_tm_score": 0.9,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 10,
+  "key": "logos-books-history/06-열왕기-상권-보라",
+  "family": "inline",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     448,
+     1133,
+     147,
+     49
+    ],
+    "x": 460,
+    "y": 1158,
+    "align": "left",
+    "size": 42,
+    "ink": "#e0cff5",
+    "maxW": 135,
+    "_src": "tm",
+    "_tm_score": 0.917,
+    "_family": "inline"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     949,
+     1197,
+     246,
+     51
+    ],
+    "x": 961,
+    "y": 1222,
+    "align": "left",
+    "size": 40,
+    "ink": "#cba2eb",
+    "maxW": 234,
+    "_src": "tm",
+    "_tm_score": 0.814,
+    "_family": "inline"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     606,
+     1230,
+     387,
+     64
+    ],
+    "x": 618,
+    "y": 1262,
+    "align": "left",
+    "size": 40,
+    "ink": "#ccb0ed",
+    "maxW": 375,
+    "_src": "tm",
+    "_tm_score": 0.625,
+    "_family": "inline"
+   }
+  ]
+ },
+ {
+  "book": 11,
+  "key": "logos-books-history/07-열왕기-하권-분열왕국",
+  "family": "3col",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     327,
+     1274,
+     142,
+     64
+    ],
+    "x": 398,
+    "y": 1306,
+    "align": "center",
+    "size": 40,
+    "ink": "#edf0f4",
+    "maxW": 130,
+    "_src": "tm",
+    "_tm_score": 0.922,
+    "_family": "3col"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     673,
+     1275,
+     246,
+     64
+    ],
+    "x": 796,
+    "y": 1307,
+    "align": "center",
+    "size": 40,
+    "ink": "#ecf0f4",
+    "maxW": 234,
+    "_src": "tm",
+    "_tm_score": 0.692,
+    "_family": "3col"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     983,
+     1275,
+     387,
+     64
+    ],
+    "x": 1176,
+    "y": 1307,
+    "align": "center",
+    "size": 40,
+    "ink": "#ecf0f4",
+    "maxW": 375,
+    "_src": "tm",
+    "_tm_score": 0.872,
+    "_family": "3col"
+   }
+  ]
+ },
+ {
+  "book": 12,
+  "key": "logos-books-history/08-역대기-상권-보라",
+  "family": "3col",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     348,
+     1239,
+     123,
+     45
+    ],
+    "x": 410,
+    "y": 1262,
+    "align": "center",
+    "size": 36,
+    "ink": "#320e62",
+    "maxW": 111,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "3col"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     685,
+     1241,
+     215,
+     40
+    ],
+    "x": 792,
+    "y": 1261,
+    "align": "center",
+    "size": 30,
+    "ink": "#320e62",
+    "maxW": 203,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "3col"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     1005,
+     1240,
+     346,
+     41
+    ],
+    "x": 1178,
+    "y": 1260,
+    "align": "center",
+    "size": 32,
+    "ink": "#320e62",
+    "maxW": 334,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "3col"
+   }
+  ]
+ },
+ {
+  "book": 13,
+  "key": "logos-books-history/09-역대기-하권-보라",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     569,
+     1154,
+     464,
+     46
+    ],
+    "x": 801,
+    "y": 1177,
+    "align": "center",
+    "size": 38,
+    "ink": "#e4d5f9",
+    "maxW": 452,
+    "_src": "tm",
+    "_tm_score": 0.627,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     525,
+     1229,
+     203,
+     44
+    ],
+    "x": 626,
+    "y": 1251,
+    "align": "center",
+    "size": 32,
+    "ink": "#e7d5fa",
+    "maxW": 191,
+    "_src": "tm",
+    "_tm_score": 0.668,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     959,
+     1216,
+     316,
+     56
+    ],
+    "x": 1117,
+    "y": 1244,
+    "align": "center",
+    "size": 32,
+    "ink": "#f4e9c2",
+    "maxW": 304,
+    "_src": "tm",
+    "_tm_score": 0.53,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 14,
+  "key": "logos-books-history/10-에즈라기-노랑",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     725,
+     1124,
+     148,
+     40
+    ],
+    "x": 799,
+    "y": 1144,
+    "align": "center",
+    "size": 32,
+    "ink": "#e7d5a2",
+    "maxW": 136,
+    "_src": "cl",
+    "_tm_score": 0.366,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     490,
+     1315,
+     214,
+     58
+    ],
+    "x": 597,
+    "y": 1344,
+    "align": "center",
+    "size": 34,
+    "ink": "#ded0a3",
+    "maxW": 202,
+    "_src": "tm",
+    "_tm_score": 0.818,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     823,
+     1315,
+     334,
+     58
+    ],
+    "x": 990,
+    "y": 1344,
+    "align": "center",
+    "size": 34,
+    "ink": "#e4ce91",
+    "maxW": 322,
+    "_src": "tm",
+    "_tm_score": 0.77,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 15,
+  "key": "logos-books-history/11-느헤미야기-노랑",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     613,
+     1154,
+     375,
+     59
+    ],
+    "x": 800,
+    "y": 1184,
+    "align": "center",
+    "size": 48,
+    "ink": "#e7cb7c",
+    "maxW": 363,
+    "_src": "cl",
+    "_tm_score": 0.408,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     390,
+     1274,
+     225,
+     60
+    ],
+    "x": 502,
+    "y": 1304,
+    "align": "center",
+    "size": 36,
+    "ink": "#d7cba1",
+    "maxW": 213,
+    "_src": "tm",
+    "_tm_score": 0.77,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     917,
+     1271,
+     370,
+     62
+    ],
+    "x": 1102,
+    "y": 1302,
+    "align": "center",
+    "size": 38,
+    "ink": "#f4e9c2",
+    "maxW": 358,
+    "_src": "tm",
+    "_tm_score": 0.768,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 16,
+  "key": "logos-books-history/12-토빗기-파랑",
+  "family": "2col",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     609,
+     1176,
+     385,
+     62
+    ],
+    "x": 802,
+    "y": 1207,
+    "align": "center",
+    "size": 48,
+    "ink": "#fafdff",
+    "maxW": 373,
+    "_src": "cl",
+    "_tm_score": 0.414,
+    "_family": "2col"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     472,
+     1334,
+     225,
+     41
+    ],
+    "x": 584,
+    "y": 1354,
+    "align": "center",
+    "size": 36,
+    "ink": "#f7fbff",
+    "maxW": 213,
+    "_src": "tm",
+    "_tm_score": 0.719,
+    "_family": "2col"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     813,
+     1312,
+     387,
+     64
+    ],
+    "x": 1006,
+    "y": 1344,
+    "align": "center",
+    "size": 40,
+    "ink": "#f8fbfe",
+    "maxW": 375,
+    "_src": "tm",
+    "_tm_score": 0.843,
+    "_family": "2col"
+   }
+  ]
+ },
+ {
+  "book": 17,
+  "key": "logos-books-history/13-유딧기-파랑",
+  "family": "2col",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     354,
+     1198,
+     365,
+     57
+    ],
+    "x": 536,
+    "y": 1226,
+    "align": "center",
+    "size": 48,
+    "ink": "#6ea8f3",
+    "maxW": 353,
+    "_src": "tm",
+    "_tm_score": 0.815,
+    "_family": "2col"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     930,
+     1198,
+     300,
+     57
+    ],
+    "x": 1080,
+    "y": 1226,
+    "align": "center",
+    "size": 48,
+    "ink": "#67a5f4",
+    "maxW": 288,
+    "_src": "tm",
+    "_tm_score": 0.818,
+    "_family": "2col"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     847,
+     1354,
+     459,
+     50
+    ],
+    "x": 1076,
+    "y": 1379,
+    "align": "center",
+    "size": 48,
+    "ink": "#f4e9c2",
+    "maxW": 447,
+    "_src": "tm",
+    "_tm_score": 0.693,
+    "_family": "2col"
+   }
+  ]
+ },
+ {
+  "book": 18,
+  "key": "logos-books-history/14-에스테르기-파랑",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     614,
+     1213,
+     371,
+     60
+    ],
+    "x": 800,
+    "y": 1243,
+    "align": "center",
+    "size": 48,
+    "ink": "#95b9f4",
+    "maxW": 359,
+    "_src": "tm",
+    "_tm_score": 0.532,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     460,
+     1305,
+     225,
+     46
+    ],
+    "x": 572,
+    "y": 1328,
+    "align": "center",
+    "size": 36,
+    "ink": "#f4e9c2",
+    "maxW": 213,
+    "_src": "tm",
+    "_tm_score": 0.873,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     841,
+     1341,
+     352,
+     60
+    ],
+    "x": 1017,
+    "y": 1371,
+    "align": "center",
+    "size": 36,
+    "ink": "#94b8f1",
+    "maxW": 340,
+    "_src": "tm",
+    "_tm_score": 0.657,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 19,
+  "key": "logos-books-history/15-마카베오기-상권-주황",
+  "family": "3col",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     281,
+     1255,
+     272,
+     60
+    ],
+    "x": 417,
+    "y": 1285,
+    "align": "center",
+    "size": 36,
+    "ink": "#d28973",
+    "maxW": 260,
+    "_src": "tm",
+    "_tm_score": 0.671,
+    "_family": "3col"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     690,
+     1256,
+     214,
+     58
+    ],
+    "x": 797,
+    "y": 1285,
+    "align": "center",
+    "size": 34,
+    "ink": "#d48873",
+    "maxW": 202,
+    "_src": "tm",
+    "_tm_score": 0.571,
+    "_family": "3col"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     1012,
+     1256,
+     334,
+     58
+    ],
+    "x": 1179,
+    "y": 1285,
+    "align": "center",
+    "size": 34,
+    "ink": "#ce8873",
+    "maxW": 322,
+    "_src": "tm",
+    "_tm_score": 0.531,
+    "_family": "3col"
+   }
+  ]
+ },
+ {
+  "book": 20,
+  "key": "logos-books-history/16-마카베오기-하권-주황",
+  "family": "inline",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     627,
+     1149,
+     351,
+     53
+    ],
+    "x": 639,
+    "y": 1176,
+    "align": "left",
+    "size": 48,
+    "ink": "#edecde",
+    "maxW": 339,
+    "_src": "tm",
+    "_tm_score": 0.545,
+    "_family": "inline"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     472,
+     1237,
+     193,
+     40
+    ],
+    "x": 484,
+    "y": 1257,
+    "align": "left",
+    "size": 30,
+    "ink": "#e7e7de",
+    "maxW": 181,
+    "_src": "tm",
+    "_tm_score": 0.606,
+    "_family": "inline"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     876,
+     1269,
+     299,
+     54
+    ],
+    "x": 888,
+    "y": 1296,
+    "align": "left",
+    "size": 30,
+    "ink": "#f4e9c2",
+    "maxW": 287,
+    "_src": "tm",
+    "_tm_score": 0.583,
+    "_family": "inline"
+   }
+  ]
+ },
+ {
+  "book": 21,
+  "key": "logos-books-wisdom/01-욥기-보라",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     624,
+     1191,
+     351,
+     54
+    ],
+    "x": 800,
+    "y": 1218,
+    "align": "center",
+    "size": 48,
+    "ink": "#e4cfaf",
+    "maxW": 339,
+    "_src": "tm",
+    "_tm_score": 0.557,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     378,
+     1312,
+     225,
+     60
+    ],
+    "x": 490,
+    "y": 1342,
+    "align": "center",
+    "size": 36,
+    "ink": "#cdc1ed",
+    "maxW": 213,
+    "_src": "tm",
+    "_tm_score": 0.59,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     866,
+     1312,
+     423,
+     60
+    ],
+    "x": 1078,
+    "y": 1342,
+    "align": "center",
+    "size": 36,
+    "ink": "#b87af7",
+    "maxW": 411,
+    "_src": "tm",
+    "_tm_score": 0.769,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 22,
+  "key": "logos-books-wisdom/02-시편-보라",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     651,
+     1139,
+     298,
+     45
+    ],
+    "x": 800,
+    "y": 1162,
+    "align": "center",
+    "size": 40,
+    "ink": "#eeebe1",
+    "maxW": 286,
+    "_src": "tm",
+    "_tm_score": 0.563,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     693,
+     1205,
+     214,
+     58
+    ],
+    "x": 800,
+    "y": 1234,
+    "align": "center",
+    "size": 34,
+    "ink": "#efece4",
+    "maxW": 202,
+    "_src": "tm",
+    "_tm_score": 0.751,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     616,
+     1279,
+     370,
+     62
+    ],
+    "x": 801,
+    "y": 1310,
+    "align": "center",
+    "size": 38,
+    "ink": "#f0ece1",
+    "maxW": 358,
+    "_src": "tm",
+    "_tm_score": 0.609,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 23,
+  "key": "logos-books-wisdom/03-잠언-보라",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     665,
+     1159,
+     272,
+     60
+    ],
+    "x": 801,
+    "y": 1189,
+    "align": "center",
+    "size": 36,
+    "ink": "#f4e9c2",
+    "maxW": 260,
+    "_src": "tm",
+    "_tm_score": 0.742,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     516,
+     1283,
+     193,
+     54
+    ],
+    "x": 612,
+    "y": 1310,
+    "align": "center",
+    "size": 30,
+    "ink": "#f4e9c2",
+    "maxW": 181,
+    "_src": "tm",
+    "_tm_score": 0.731,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     835,
+     1283,
+     299,
+     54
+    ],
+    "x": 984,
+    "y": 1310,
+    "align": "center",
+    "size": 30,
+    "ink": "#ded5f4",
+    "maxW": 287,
+    "_src": "tm",
+    "_tm_score": 0.747,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 24,
+  "key": "logos-books-wisdom/04-코헬렛-노랑",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     546,
+     1106,
+     511,
+     49
+    ],
+    "x": 802,
+    "y": 1130,
+    "align": "center",
+    "size": 44,
+    "ink": "#e7dfb0",
+    "maxW": 499,
+    "_src": "tm",
+    "_tm_score": 0.563,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     589,
+     1168,
+     419,
+     46
+    ],
+    "x": 798,
+    "y": 1191,
+    "align": "center",
+    "size": 38,
+    "ink": "#eaddab",
+    "maxW": 407,
+    "_src": "tm",
+    "_tm_score": 0.634,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     521,
+     1227,
+     562,
+     46
+    ],
+    "x": 802,
+    "y": 1250,
+    "align": "center",
+    "size": 40,
+    "ink": "#e9dca9",
+    "maxW": 550,
+    "_src": "tm",
+    "_tm_score": 0.592,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 25,
+  "key": "logos-books-wisdom/05-아가-보라",
+  "family": "2col",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     337,
+     1183,
+     298,
+     47
+    ],
+    "x": 486,
+    "y": 1206,
+    "align": "center",
+    "size": 40,
+    "ink": "#edf3fb",
+    "maxW": 286,
+    "_src": "tm",
+    "_tm_score": 0.644,
+    "_family": "2col"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     1030,
+     1183,
+     225,
+     47
+    ],
+    "x": 1142,
+    "y": 1206,
+    "align": "center",
+    "size": 36,
+    "ink": "#f0f5fc",
+    "maxW": 213,
+    "_src": "tm",
+    "_tm_score": 0.71,
+    "_family": "2col"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     1030,
+     1379,
+     299,
+     54
+    ],
+    "x": 1180,
+    "y": 1406,
+    "align": "center",
+    "size": 30,
+    "ink": "#f4e9c2",
+    "maxW": 287,
+    "_src": "tm",
+    "_tm_score": 0.549,
+    "_family": "2col"
+   }
+  ]
+ },
+ {
+  "book": 26,
+  "key": "logos-books-wisdom/06-지혜서-노랑",
+  "family": "split",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     780,
+     1191,
+     238,
+     48
+    ],
+    "x": 899,
+    "y": 1215,
+    "align": "center",
+    "size": 39,
+    "ink": "#d8d0ad",
+    "maxW": 226,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "split"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     534,
+     1269,
+     185,
+     40
+    ],
+    "x": 626,
+    "y": 1289,
+    "align": "center",
+    "size": 30,
+    "ink": "#ded1a8",
+    "maxW": 173,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "split"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     961,
+     1269,
+     310,
+     40
+    ],
+    "x": 1116,
+    "y": 1289,
+    "align": "center",
+    "size": 30,
+    "ink": "#dfd4a9",
+    "maxW": 298,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "split"
+   }
+  ]
+ },
+ {
+  "book": 27,
+  "key": "logos-books-wisdom/07-집회서-노랑",
+  "family": "2col",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     367,
+     1169,
+     351,
+     55
+    ],
+    "x": 542,
+    "y": 1196,
+    "align": "center",
+    "size": 48,
+    "ink": "#f2de9e",
+    "maxW": 339,
+    "_src": "tm",
+    "_tm_score": 0.777,
+    "_family": "2col"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     914,
+     1169,
+     289,
+     55
+    ],
+    "x": 1058,
+    "y": 1196,
+    "align": "center",
+    "size": 48,
+    "ink": "#f3dd99",
+    "maxW": 277,
+    "_src": "tm",
+    "_tm_score": 0.86,
+    "_family": "2col"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     586,
+     1382,
+     435,
+     38
+    ],
+    "x": 804,
+    "y": 1401,
+    "align": "center",
+    "size": 30,
+    "ink": "#e8d7a5",
+    "maxW": 423,
+    "_src": "tm",
+    "_tm_score": 0.826,
+    "_family": "2col"
+   }
+  ]
+ },
+ {
+  "book": 28,
+  "key": "logos-books-prophets/01-이사야서-파랑",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     746,
+     1187,
+     269,
+     47
+    ],
+    "x": 880,
+    "y": 1210,
+    "align": "center",
+    "size": 38,
+    "ink": "#e8f1fc",
+    "maxW": 257,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     782,
+     1251,
+     192,
+     39
+    ],
+    "x": 878,
+    "y": 1270,
+    "align": "center",
+    "size": 30,
+    "ink": "#ebf4fd",
+    "maxW": 180,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     701,
+     1304,
+     370,
+     67
+    ],
+    "x": 886,
+    "y": 1338,
+    "align": "center",
+    "size": 38,
+    "ink": "#f4f8ff",
+    "maxW": 358,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 29,
+  "key": "logos-books-prophets/02-예레미야서-파랑",
+  "family": "2col",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     332,
+     1217,
+     298,
+     64
+    ],
+    "x": 481,
+    "y": 1249,
+    "align": "center",
+    "size": 40,
+    "ink": "#ebedf6",
+    "maxW": 286,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "2col"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     1000,
+     1218,
+     236,
+     62
+    ],
+    "x": 1118,
+    "y": 1249,
+    "align": "center",
+    "size": 38,
+    "ink": "#edf2fa",
+    "maxW": 224,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "2col"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     671,
+     1434,
+     303,
+     47
+    ],
+    "x": 822,
+    "y": 1458,
+    "align": "center",
+    "size": 36,
+    "ink": "#f5f9fd",
+    "maxW": 291,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "2col"
+   }
+  ]
+ },
+ {
+  "book": 30,
+  "key": "logos-books-prophets/03-애가-파랑",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     555,
+     1227,
+     499,
+     51
+    ],
+    "x": 804,
+    "y": 1252,
+    "align": "center",
+    "size": 44,
+    "ink": "#e4edfc",
+    "maxW": 487,
+    "_src": "tm",
+    "_tm_score": 0.628,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     607,
+     1296,
+     392,
+     45
+    ],
+    "x": 803,
+    "y": 1318,
+    "align": "center",
+    "size": 36,
+    "ink": "#e8f0fd",
+    "maxW": 380,
+    "_src": "tm",
+    "_tm_score": 0.593,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     707,
+     1362,
+     353,
+     44
+    ],
+    "x": 884,
+    "y": 1384,
+    "align": "center",
+    "size": 36,
+    "ink": "#edf4ff",
+    "maxW": 341,
+    "_src": "tm",
+    "_tm_score": 0.5,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 31,
+  "key": "logos-books-prophets/04-바룩서-파랑",
+  "family": "2col",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     633,
+     1183,
+     338,
+     53
+    ],
+    "x": 802,
+    "y": 1210,
+    "align": "center",
+    "size": 46,
+    "ink": "#6aa6ec",
+    "maxW": 326,
+    "_src": "tm",
+    "_tm_score": 0.571,
+    "_family": "2col"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     496,
+     1304,
+     203,
+     56
+    ],
+    "x": 598,
+    "y": 1332,
+    "align": "center",
+    "size": 32,
+    "ink": "#dbeafe",
+    "maxW": 191,
+    "_src": "tm",
+    "_tm_score": 0.763,
+    "_family": "2col"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     830,
+     1303,
+     334,
+     58
+    ],
+    "x": 997,
+    "y": 1332,
+    "align": "center",
+    "size": 34,
+    "ink": "#dceafe",
+    "maxW": 322,
+    "_src": "tm",
+    "_tm_score": 0.557,
+    "_family": "2col"
+   }
+  ]
+ },
+ {
+  "book": 32,
+  "key": "logos-books-prophets/05-에제키엘서-파랑",
+  "family": "inline",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     726,
+     1152,
+     339,
+     54
+    ],
+    "x": 738,
+    "y": 1179,
+    "align": "left",
+    "size": 46,
+    "ink": "#76a8e7",
+    "maxW": 327,
+    "_src": "tm",
+    "_tm_score": 0.576,
+    "_family": "inline"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     390,
+     1243,
+     193,
+     38
+    ],
+    "x": 402,
+    "y": 1262,
+    "align": "left",
+    "size": 30,
+    "ink": "#7faee8",
+    "maxW": 181,
+    "_src": "tm",
+    "_tm_score": 0.66,
+    "_family": "inline"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     959,
+     1269,
+     316,
+     56
+    ],
+    "x": 971,
+    "y": 1297,
+    "align": "left",
+    "size": 32,
+    "ink": "#f4e9c2",
+    "maxW": 304,
+    "_src": "tm",
+    "_tm_score": 0.607,
+    "_family": "inline"
+   }
+  ]
+ },
+ {
+  "book": 33,
+  "key": "logos-books-prophets/06-다니엘서-파랑",
+  "family": "3col",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     218,
+     1278,
+     312,
+     50
+    ],
+    "x": 374,
+    "y": 1303,
+    "align": "center",
+    "size": 42,
+    "ink": "#f7fafe",
+    "maxW": 300,
+    "_src": "tm",
+    "_tm_score": 0.828,
+    "_family": "3col"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     672,
+     1278,
+     246,
+     50
+    ],
+    "x": 795,
+    "y": 1303,
+    "align": "center",
+    "size": 40,
+    "ink": "#f9fdff",
+    "maxW": 234,
+    "_src": "tm",
+    "_tm_score": 0.862,
+    "_family": "3col"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     993,
+     1278,
+     405,
+     50
+    ],
+    "x": 1196,
+    "y": 1303,
+    "align": "center",
+    "size": 42,
+    "ink": "#f9fcff",
+    "maxW": 393,
+    "_src": "tm",
+    "_tm_score": 0.879,
+    "_family": "3col"
+   }
+  ]
+ },
+ {
+  "book": 34,
+  "key": "logos-books-prophets/07-호세아서-파랑",
+  "family": "split",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     333,
+     1194,
+     398,
+     68
+    ],
+    "x": 532,
+    "y": 1228,
+    "align": "center",
+    "size": 48,
+    "ink": "#368bf4",
+    "maxW": 386,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "split"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     902,
+     1198,
+     334,
+     60
+    ],
+    "x": 1069,
+    "y": 1228,
+    "align": "center",
+    "size": 48,
+    "ink": "#368bf4",
+    "maxW": 322,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "split"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     496,
+     1343,
+     610,
+     64
+    ],
+    "x": 801,
+    "y": 1375,
+    "align": "center",
+    "size": 48,
+    "ink": "#368bf4",
+    "maxW": 598,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "split"
+   }
+  ]
+ },
+ {
+  "book": 35,
+  "key": "logos-books-prophets/08-요엘서-파랑",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     621,
+     1189,
+     365,
+     57
+    ],
+    "x": 804,
+    "y": 1218,
+    "align": "center",
+    "size": 48,
+    "ink": "#f3f8fe",
+    "maxW": 353,
+    "_src": "tm",
+    "_tm_score": 0.591,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     526,
+     1309,
+     171,
+     50
+    ],
+    "x": 612,
+    "y": 1334,
+    "align": "center",
+    "size": 26,
+    "ink": "#94b7e3",
+    "maxW": 159,
+    "_src": "tm",
+    "_tm_score": 0.6,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     861,
+     1323,
+     258,
+     32
+    ],
+    "x": 990,
+    "y": 1339,
+    "align": "center",
+    "size": 24,
+    "ink": "#f4e9c2",
+    "maxW": 246,
+    "_src": "cl",
+    "_tm_score": 0.423,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 36,
+  "key": "logos-books-prophets/09-아모스서-파랑",
+  "family": "inline",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     679,
+     1159,
+     338,
+     54
+    ],
+    "x": 691,
+    "y": 1186,
+    "align": "left",
+    "size": 46,
+    "ink": "#f9fcfe",
+    "maxW": 326,
+    "_src": "tm",
+    "_tm_score": 0.927,
+    "_family": "inline"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     426,
+     1265,
+     246,
+     64
+    ],
+    "x": 438,
+    "y": 1297,
+    "align": "left",
+    "size": 40,
+    "ink": "#f3f8fd",
+    "maxW": 234,
+    "_src": "tm",
+    "_tm_score": 0.803,
+    "_family": "inline"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     860,
+     1265,
+     387,
+     64
+    ],
+    "x": 872,
+    "y": 1297,
+    "align": "left",
+    "size": 40,
+    "ink": "#f7fbfe",
+    "maxW": 375,
+    "_src": "tm",
+    "_tm_score": 0.919,
+    "_family": "inline"
+   }
+  ]
+ },
+ {
+  "book": 37,
+  "key": "logos-books-prophets/10-오바드야서-파랑",
+  "family": "2col",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     772,
+     1122,
+     238,
+     63
+    ],
+    "x": 891,
+    "y": 1154,
+    "align": "center",
+    "size": 48,
+    "ink": "#f6fbfe",
+    "maxW": 226,
+    "_src": "cl",
+    "_tm_score": 0.383,
+    "_family": "2col"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     684,
+     1219,
+     236,
+     62
+    ],
+    "x": 802,
+    "y": 1250,
+    "align": "center",
+    "size": 38,
+    "ink": "#f7fbff",
+    "maxW": 224,
+    "_src": "tm",
+    "_tm_score": 0.642,
+    "_family": "2col"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     569,
+     1312,
+     459,
+     72
+    ],
+    "x": 798,
+    "y": 1348,
+    "align": "center",
+    "size": 48,
+    "ink": "#f9fdff",
+    "maxW": 447,
+    "_src": "tm",
+    "_tm_score": 0.68,
+    "_family": "2col"
+   }
+  ]
+ },
+ {
+  "book": 38,
+  "key": "logos-books-prophets/11-요나서-파랑",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     612,
+     1141,
+     378,
+     61
+    ],
+    "x": 801,
+    "y": 1172,
+    "align": "center",
+    "size": 48,
+    "ink": "#fafcfe",
+    "maxW": 366,
+    "_src": "tm",
+    "_tm_score": 0.5,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     677,
+     1243,
+     246,
+     64
+    ],
+    "x": 800,
+    "y": 1275,
+    "align": "center",
+    "size": 40,
+    "ink": "#f7fafe",
+    "maxW": 234,
+    "_src": "tm",
+    "_tm_score": 0.893,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     606,
+     1344,
+     387,
+     64
+    ],
+    "x": 800,
+    "y": 1376,
+    "align": "center",
+    "size": 40,
+    "ink": "#f8fbfe",
+    "maxW": 375,
+    "_src": "tm",
+    "_tm_score": 0.899,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 39,
+  "key": "logos-books-prophets/12-미카서-파랑",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     618,
+     1138,
+     367,
+     58
+    ],
+    "x": 802,
+    "y": 1167,
+    "align": "center",
+    "size": 48,
+    "ink": "#f0f9ff",
+    "maxW": 355,
+    "_src": "tm",
+    "_tm_score": 0.538,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     397,
+     1257,
+     214,
+     58
+    ],
+    "x": 504,
+    "y": 1286,
+    "align": "center",
+    "size": 34,
+    "ink": "#c8d9f4",
+    "maxW": 202,
+    "_src": "tm",
+    "_tm_score": 0.664,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     923,
+     1273,
+     336,
+     40
+    ],
+    "x": 1091,
+    "y": 1293,
+    "align": "center",
+    "size": 34,
+    "ink": "#ebf7ff",
+    "maxW": 324,
+    "_src": "tm",
+    "_tm_score": 0.525,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 40,
+  "key": "logos-books-prophets/13-나훔서-파랑",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     619,
+     1140,
+     365,
+     56
+    ],
+    "x": 802,
+    "y": 1168,
+    "align": "center",
+    "size": 48,
+    "ink": "#83b3f3",
+    "maxW": 353,
+    "_src": "tm",
+    "_tm_score": 0.79,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     485,
+     1239,
+     193,
+     54
+    ],
+    "x": 582,
+    "y": 1266,
+    "align": "center",
+    "size": 30,
+    "ink": "#9ab8e4",
+    "maxW": 181,
+    "_src": "tm",
+    "_tm_score": 0.663,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     856,
+     1236,
+     316,
+     56
+    ],
+    "x": 1014,
+    "y": 1264,
+    "align": "center",
+    "size": 32,
+    "ink": "#83afeb",
+    "maxW": 304,
+    "_src": "tm",
+    "_tm_score": 0.635,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 41,
+  "key": "logos-books-prophets/14-하바쿡서-파랑",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     309,
+     1157,
+     351,
+     56
+    ],
+    "x": 484,
+    "y": 1185,
+    "align": "center",
+    "size": 48,
+    "ink": "#99c3f6",
+    "maxW": 339,
+    "_src": "tm",
+    "_tm_score": 0.885,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     345,
+     1303,
+     279,
+     48
+    ],
+    "x": 484,
+    "y": 1327,
+    "align": "center",
+    "size": 46,
+    "ink": "#99c3f6",
+    "maxW": 267,
+    "_src": "tm",
+    "_tm_score": 0.844,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     870,
+     1138,
+     459,
+     72
+    ],
+    "x": 1100,
+    "y": 1174,
+    "align": "center",
+    "size": 48,
+    "ink": "#f4e9c2",
+    "maxW": 447,
+    "_src": "tm",
+    "_tm_score": 0.765,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 42,
+  "key": "logos-books-prophets/15-스바니야서-파랑",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     622,
+     1106,
+     365,
+     57
+    ],
+    "x": 804,
+    "y": 1134,
+    "align": "center",
+    "size": 48,
+    "ink": "#f9fcff",
+    "maxW": 353,
+    "_src": "tm",
+    "_tm_score": 0.857,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     456,
+     1243,
+     236,
+     42
+    ],
+    "x": 574,
+    "y": 1264,
+    "align": "center",
+    "size": 38,
+    "ink": "#f8fbfe",
+    "maxW": 224,
+    "_src": "tm",
+    "_tm_score": 0.791,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     844,
+     1223,
+     370,
+     62
+    ],
+    "x": 1029,
+    "y": 1254,
+    "align": "center",
+    "size": 38,
+    "ink": "#f4e9c2",
+    "maxW": 358,
+    "_src": "tm",
+    "_tm_score": 0.683,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 43,
+  "key": "logos-books-prophets/16-하까이서-노랑",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     412,
+     1224,
+     298,
+     48
+    ],
+    "x": 561,
+    "y": 1248,
+    "align": "center",
+    "size": 40,
+    "ink": "#e5d9a5",
+    "maxW": 286,
+    "_src": "tm",
+    "_tm_score": 0.695,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     457,
+     1323,
+     203,
+     56
+    ],
+    "x": 558,
+    "y": 1351,
+    "align": "center",
+    "size": 32,
+    "ink": "#d6ceac",
+    "maxW": 191,
+    "_src": "tm",
+    "_tm_score": 0.611,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     855,
+     1322,
+     334,
+     58
+    ],
+    "x": 1022,
+    "y": 1351,
+    "align": "center",
+    "size": 34,
+    "ink": "#e4d59e",
+    "maxW": 322,
+    "_src": "tm",
+    "_tm_score": 0.647,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 44,
+  "key": "logos-books-prophets/17-즈카르야서-노랑",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     253,
+     1299,
+     325,
+     68
+    ],
+    "x": 416,
+    "y": 1333,
+    "align": "center",
+    "size": 44,
+    "ink": "#f4e9c2",
+    "maxW": 313,
+    "_src": "tm",
+    "_tm_score": 0.865,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     1053,
+     1297,
+     279,
+     70
+    ],
+    "x": 1192,
+    "y": 1332,
+    "align": "center",
+    "size": 46,
+    "ink": "#f4e9c2",
+    "maxW": 267,
+    "_src": "tm",
+    "_tm_score": 0.791,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     741,
+     1425,
+     253,
+     30
+    ],
+    "x": 868,
+    "y": 1440,
+    "align": "center",
+    "size": 24,
+    "ink": "#e4ce81",
+    "maxW": 241,
+    "_src": "cl",
+    "_tm_score": 0.467,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 45,
+  "key": "logos-books-prophets/18-말라키서-노랑",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     583,
+     1088,
+     438,
+     67
+    ],
+    "x": 802,
+    "y": 1122,
+    "align": "center",
+    "size": 48,
+    "ink": "#edcf80",
+    "maxW": 426,
+    "_src": "cl",
+    "_tm_score": 0.364,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     693,
+     1183,
+     214,
+     58
+    ],
+    "x": 800,
+    "y": 1212,
+    "align": "center",
+    "size": 34,
+    "ink": "#ebd589",
+    "maxW": 202,
+    "_src": "tm",
+    "_tm_score": 0.774,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     631,
+     1268,
+     334,
+     58
+    ],
+    "x": 798,
+    "y": 1297,
+    "align": "center",
+    "size": 34,
+    "ink": "#e1d19d",
+    "maxW": 322,
+    "_src": "tm",
+    "_tm_score": 0.648,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 46,
+  "key": "logos-books-gospels/01-마태오-복음서-머스터드골드",
+  "family": "split",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     588,
+     1120,
+     429,
+     67
+    ],
+    "x": 802,
+    "y": 1154,
+    "align": "center",
+    "size": 48,
+    "ink": "#e9cd8d",
+    "maxW": 417,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "split"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     381,
+     1298,
+     199,
+     40
+    ],
+    "x": 480,
+    "y": 1318,
+    "align": "center",
+    "size": 30,
+    "ink": "#e9cd8d",
+    "maxW": 187,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "split"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     941,
+     1298,
+     330,
+     39
+    ],
+    "x": 1106,
+    "y": 1318,
+    "align": "center",
+    "size": 30,
+    "ink": "#e9cd8d",
+    "maxW": 318,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "split"
+   }
+  ]
+ },
+ {
+  "book": 47,
+  "key": "logos-books-gospels/02-마르코-복음서-머스터드골드",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     602,
+     1120,
+     398,
+     62
+    ],
+    "x": 801,
+    "y": 1151,
+    "align": "center",
+    "size": 48,
+    "ink": "#ecd6a0",
+    "maxW": 386,
+    "_src": "cl",
+    "_tm_score": 0.38,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     310,
+     1306,
+     246,
+     64
+    ],
+    "x": 433,
+    "y": 1338,
+    "align": "center",
+    "size": 40,
+    "ink": "#f4e9c2",
+    "maxW": 234,
+    "_src": "tm",
+    "_tm_score": 0.74,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     953,
+     1304,
+     405,
+     66
+    ],
+    "x": 1156,
+    "y": 1337,
+    "align": "center",
+    "size": 42,
+    "ink": "#f4e9c2",
+    "maxW": 393,
+    "_src": "tm",
+    "_tm_score": 0.657,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 48,
+  "key": "logos-books-gospels/03-루카-복음서-머스터드골드",
+  "family": "inline",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     749,
+     1122,
+     298,
+     46
+    ],
+    "x": 761,
+    "y": 1145,
+    "align": "left",
+    "size": 40,
+    "ink": "#e3d8b0",
+    "maxW": 286,
+    "_src": "tm",
+    "_tm_score": 0.598,
+    "_family": "inline"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     749,
+     1187,
+     214,
+     43
+    ],
+    "x": 761,
+    "y": 1208,
+    "align": "left",
+    "size": 34,
+    "ink": "#e4d4a6",
+    "maxW": 202,
+    "_src": "tm",
+    "_tm_score": 0.553,
+    "_family": "inline"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     755,
+     1251,
+     301,
+     41
+    ],
+    "x": 767,
+    "y": 1272,
+    "align": "left",
+    "size": 33,
+    "ink": "#e3d4a7",
+    "maxW": 289,
+    "_src": "cl",
+    "_tm_score": 0.463,
+    "_family": "inline"
+   }
+  ]
+ },
+ {
+  "book": 49,
+  "key": "logos-books-gospels/04-요한-복음서-머스터드골드",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     537,
+     1130,
+     530,
+     52
+    ],
+    "x": 802,
+    "y": 1156,
+    "align": "center",
+    "size": 44,
+    "ink": "#e8d5a3",
+    "maxW": 518,
+    "_src": "tm",
+    "_tm_score": 0.549,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     740,
+     1192,
+     225,
+     46
+    ],
+    "x": 852,
+    "y": 1215,
+    "align": "center",
+    "size": 36,
+    "ink": "#e5d09c",
+    "maxW": 213,
+    "_src": "tm",
+    "_tm_score": 0.631,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     736,
+     1248,
+     316,
+     45
+    ],
+    "x": 894,
+    "y": 1270,
+    "align": "center",
+    "size": 32,
+    "ink": "#e2d1a2",
+    "maxW": 304,
+    "_src": "tm",
+    "_tm_score": 0.626,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 50,
+  "key": "logos-books-acts/01-사도행전-은백",
+  "family": "2col",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     332,
+     1200,
+     338,
+     70
+    ],
+    "x": 501,
+    "y": 1235,
+    "align": "center",
+    "size": 46,
+    "ink": "#ecf1f7",
+    "maxW": 326,
+    "_src": "tm",
+    "_tm_score": 0.767,
+    "_family": "2col"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     970,
+     1201,
+     279,
+     70
+    ],
+    "x": 1110,
+    "y": 1236,
+    "align": "center",
+    "size": 46,
+    "ink": "#e9ecf4",
+    "maxW": 267,
+    "_src": "tm",
+    "_tm_score": 0.798,
+    "_family": "2col"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     1135,
+     1391,
+     245,
+     48
+    ],
+    "x": 1258,
+    "y": 1415,
+    "align": "center",
+    "size": 24,
+    "ink": "#f4e9c2",
+    "maxW": 233,
+    "_src": "tm",
+    "_tm_score": 0.517,
+    "_family": "2col"
+   }
+  ]
+ },
+ {
+  "book": 51,
+  "key": "logos-books-letters/01-로마서-은백",
+  "family": "inline",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     750,
+     1125,
+     282,
+     45
+    ],
+    "x": 762,
+    "y": 1148,
+    "align": "left",
+    "size": 37,
+    "ink": "#ebf4fc",
+    "maxW": 270,
+    "_src": "cl",
+    "_tm_score": 0.499,
+    "_family": "inline"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     746,
+     1197,
+     203,
+     41
+    ],
+    "x": 758,
+    "y": 1218,
+    "align": "left",
+    "size": 32,
+    "ink": "#edf6fc",
+    "maxW": 191,
+    "_src": "tm",
+    "_tm_score": 0.719,
+    "_family": "inline"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     751,
+     1265,
+     292,
+     41
+    ],
+    "x": 763,
+    "y": 1286,
+    "align": "left",
+    "size": 33,
+    "ink": "#edf5fc",
+    "maxW": 280,
+    "_src": "cl",
+    "_tm_score": 0.478,
+    "_family": "inline"
+   }
+  ]
+ },
+ {
+  "book": 52,
+  "key": "logos-books-letters/02-코린토-1서-은백",
+  "family": "inline",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     752,
+     1102,
+     285,
+     46
+    ],
+    "x": 764,
+    "y": 1125,
+    "align": "left",
+    "size": 38,
+    "ink": "#f0f4f8",
+    "maxW": 273,
+    "_src": "tm",
+    "_tm_score": 0.634,
+    "_family": "inline"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     754,
+     1172,
+     214,
+     42
+    ],
+    "x": 766,
+    "y": 1193,
+    "align": "left",
+    "size": 34,
+    "ink": "#f1f6f9",
+    "maxW": 202,
+    "_src": "tm",
+    "_tm_score": 0.626,
+    "_family": "inline"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     754,
+     1239,
+     316,
+     41
+    ],
+    "x": 766,
+    "y": 1260,
+    "align": "left",
+    "size": 32,
+    "ink": "#eff3f7",
+    "maxW": 304,
+    "_src": "tm",
+    "_tm_score": 0.595,
+    "_family": "inline"
+   }
+  ]
+ },
+ {
+  "book": 53,
+  "key": "logos-books-letters/03-코린토-2서-은백",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     603,
+     1076,
+     397,
+     61
+    ],
+    "x": 802,
+    "y": 1106,
+    "align": "center",
+    "size": 48,
+    "ink": "#f4f9fb",
+    "maxW": 385,
+    "_src": "cl",
+    "_tm_score": 0.373,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     411,
+     1217,
+     246,
+     64
+    ],
+    "x": 534,
+    "y": 1249,
+    "align": "center",
+    "size": 40,
+    "ink": "#e8edf3",
+    "maxW": 234,
+    "_src": "tm",
+    "_tm_score": 0.691,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     867,
+     1215,
+     405,
+     66
+    ],
+    "x": 1070,
+    "y": 1248,
+    "align": "center",
+    "size": 42,
+    "ink": "#f2f7fb",
+    "maxW": 393,
+    "_src": "tm",
+    "_tm_score": 0.66,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 54,
+  "key": "logos-books-letters/04-갈라티아서-은백",
+  "family": "inline",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     458,
+     1175,
+     312,
+     51
+    ],
+    "x": 470,
+    "y": 1200,
+    "align": "left",
+    "size": 42,
+    "ink": "#f4f7fa",
+    "maxW": 300,
+    "_src": "tm",
+    "_tm_score": 0.872,
+    "_family": "inline"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     1075,
+     1160,
+     236,
+     62
+    ],
+    "x": 1087,
+    "y": 1191,
+    "align": "left",
+    "size": 38,
+    "ink": "#f4e9c2",
+    "maxW": 224,
+    "_src": "tm",
+    "_tm_score": 0.72,
+    "_family": "inline"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     688,
+     1250,
+     370,
+     62
+    ],
+    "x": 700,
+    "y": 1281,
+    "align": "left",
+    "size": 38,
+    "ink": "#f4e9c2",
+    "maxW": 358,
+    "_src": "tm",
+    "_tm_score": 0.661,
+    "_family": "inline"
+   }
+  ]
+ },
+ {
+  "book": 55,
+  "key": "logos-books-letters/05-에페소서-은백",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     728,
+     1125,
+     142,
+     35
+    ],
+    "x": 799,
+    "y": 1142,
+    "align": "center",
+    "size": 26,
+    "ink": "#e3e7ef",
+    "maxW": 130,
+    "_src": "cl",
+    "_tm_score": 0.377,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     307,
+     1373,
+     236,
+     62
+    ],
+    "x": 425,
+    "y": 1404,
+    "align": "center",
+    "size": 38,
+    "ink": "#f4e9c2",
+    "maxW": 224,
+    "_src": "tm",
+    "_tm_score": 0.733,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     973,
+     1373,
+     370,
+     62
+    ],
+    "x": 1158,
+    "y": 1404,
+    "align": "center",
+    "size": 38,
+    "ink": "#f4e9c2",
+    "maxW": 358,
+    "_src": "tm",
+    "_tm_score": 0.627,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 56,
+  "key": "logos-books-letters/06-필리피서-은백",
+  "family": "2col",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     459,
+     1143,
+     141,
+     39
+    ],
+    "x": 530,
+    "y": 1162,
+    "align": "center",
+    "size": 30,
+    "ink": "#f1f4f9",
+    "maxW": 129,
+    "_src": "cl",
+    "_tm_score": 0.428,
+    "_family": "2col"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     997,
+     1143,
+     143,
+     39
+    ],
+    "x": 1068,
+    "y": 1162,
+    "align": "center",
+    "size": 30,
+    "ink": "#f1f3f7",
+    "maxW": 131,
+    "_src": "cl",
+    "_tm_score": 0.418,
+    "_family": "2col"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     910,
+     1189,
+     325,
+     63
+    ],
+    "x": 1072,
+    "y": 1220,
+    "align": "center",
+    "size": 48,
+    "ink": "#fcfdfe",
+    "maxW": 313,
+    "_src": "cl",
+    "_tm_score": 0.477,
+    "_family": "2col"
+   }
+  ]
+ },
+ {
+  "book": 57,
+  "key": "logos-books-letters/07-콜로새서-은백",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     668,
+     1110,
+     272,
+     45
+    ],
+    "x": 804,
+    "y": 1132,
+    "align": "center",
+    "size": 36,
+    "ink": "#e9edf3",
+    "maxW": 260,
+    "_src": "tm",
+    "_tm_score": 0.688,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     510,
+     1219,
+     193,
+     54
+    ],
+    "x": 606,
+    "y": 1246,
+    "align": "center",
+    "size": 30,
+    "ink": "#dbdfe7",
+    "maxW": 181,
+    "_src": "tm",
+    "_tm_score": 0.544,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     842,
+     1219,
+     299,
+     54
+    ],
+    "x": 992,
+    "y": 1246,
+    "align": "center",
+    "size": 30,
+    "ink": "#f3f6fa",
+    "maxW": 287,
+    "_src": "tm",
+    "_tm_score": 0.753,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 58,
+  "key": "logos-books-letters/08-테살로니카-1서-은백",
+  "family": "inline",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     839,
+     1118,
+     312,
+     48
+    ],
+    "x": 851,
+    "y": 1142,
+    "align": "left",
+    "size": 42,
+    "ink": "#f0f4fa",
+    "maxW": 300,
+    "_src": "tm",
+    "_tm_score": 0.563,
+    "_family": "inline"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     617,
+     1171,
+     203,
+     39
+    ],
+    "x": 629,
+    "y": 1190,
+    "align": "left",
+    "size": 32,
+    "ink": "#f0f4fa",
+    "maxW": 191,
+    "_src": "tm",
+    "_tm_score": 0.748,
+    "_family": "inline"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     618,
+     1204,
+     334,
+     58
+    ],
+    "x": 630,
+    "y": 1233,
+    "align": "left",
+    "size": 34,
+    "ink": "#f0f5fb",
+    "maxW": 322,
+    "_src": "tm",
+    "_tm_score": 0.659,
+    "_family": "inline"
+   }
+  ]
+ },
+ {
+  "book": 59,
+  "key": "logos-books-letters/09-테살로니카-2서-은백",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     594,
+     1130,
+     409,
+     63
+    ],
+    "x": 798,
+    "y": 1162,
+    "align": "center",
+    "size": 48,
+    "ink": "#f4f8fc",
+    "maxW": 397,
+    "_src": "cl",
+    "_tm_score": 0.316,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     346,
+     1263,
+     225,
+     60
+    ],
+    "x": 458,
+    "y": 1293,
+    "align": "center",
+    "size": 36,
+    "ink": "#f4e9c2",
+    "maxW": 213,
+    "_src": "tm",
+    "_tm_score": 0.619,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     970,
+     1263,
+     352,
+     60
+    ],
+    "x": 1146,
+    "y": 1293,
+    "align": "center",
+    "size": 36,
+    "ink": "#f4e9c2",
+    "maxW": 340,
+    "_src": "tm",
+    "_tm_score": 0.753,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 60,
+  "key": "logos-books-letters/10-티모테오-1서-은백",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     690,
+     1112,
+     219,
+     54
+    ],
+    "x": 800,
+    "y": 1139,
+    "align": "center",
+    "size": 47,
+    "ink": "#eaeaeb",
+    "maxW": 207,
+    "_src": "cl",
+    "_tm_score": 0.382,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     441,
+     1302,
+     214,
+     58
+    ],
+    "x": 548,
+    "y": 1331,
+    "align": "center",
+    "size": 34,
+    "ink": "#f4e9c2",
+    "maxW": 202,
+    "_src": "tm",
+    "_tm_score": 0.685,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     867,
+     1302,
+     334,
+     58
+    ],
+    "x": 1034,
+    "y": 1331,
+    "align": "center",
+    "size": 34,
+    "ink": "#f2f7fb",
+    "maxW": 322,
+    "_src": "tm",
+    "_tm_score": 0.86,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 61,
+  "key": "logos-books-letters/11-티모테오-2서-은백",
+  "family": "2col",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     333,
+     1185,
+     383,
+     59
+    ],
+    "x": 524,
+    "y": 1214,
+    "align": "center",
+    "size": 48,
+    "ink": "#f0f6fb",
+    "maxW": 371,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "2col"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     935,
+     1185,
+     300,
+     59
+    ],
+    "x": 1085,
+    "y": 1214,
+    "align": "center",
+    "size": 48,
+    "ink": "#eff3f7",
+    "maxW": 288,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "2col"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     605,
+     1324,
+     386,
+     65
+    ],
+    "x": 798,
+    "y": 1356,
+    "align": "center",
+    "size": 36,
+    "ink": "#e4ebf4",
+    "maxW": 374,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "2col"
+   }
+  ]
+ },
+ {
+  "book": 62,
+  "key": "logos-books-letters/12-티토서-은백",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     618,
+     1119,
+     365,
+     74
+    ],
+    "x": 800,
+    "y": 1156,
+    "align": "center",
+    "size": 48,
+    "ink": "#dadad9",
+    "maxW": 353,
+    "_src": "tm",
+    "_tm_score": 0.533,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     500,
+     1250,
+     171,
+     50
+    ],
+    "x": 586,
+    "y": 1275,
+    "align": "center",
+    "size": 26,
+    "ink": "#f4e9c2",
+    "maxW": 159,
+    "_src": "tm",
+    "_tm_score": 0.595,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     874,
+     1215,
+     281,
+     47
+    ],
+    "x": 1014,
+    "y": 1238,
+    "align": "center",
+    "size": 28,
+    "ink": "#dadad9",
+    "maxW": 269,
+    "_src": "tm",
+    "_tm_score": 0.523,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 63,
+  "key": "logos-books-letters/13-필레몬서-은백",
+  "family": "inline",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     742,
+     1102,
+     325,
+     51
+    ],
+    "x": 754,
+    "y": 1128,
+    "align": "left",
+    "size": 44,
+    "ink": "#edf2f7",
+    "maxW": 313,
+    "_src": "tm",
+    "_tm_score": 0.604,
+    "_family": "inline"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     781,
+     1170,
+     225,
+     44
+    ],
+    "x": 793,
+    "y": 1192,
+    "align": "left",
+    "size": 36,
+    "ink": "#f0f4f9",
+    "maxW": 213,
+    "_src": "tm",
+    "_tm_score": 0.713,
+    "_family": "inline"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     540,
+     1232,
+     527,
+     44
+    ],
+    "x": 552,
+    "y": 1254,
+    "align": "left",
+    "size": 36,
+    "ink": "#eef2f7",
+    "maxW": 515,
+    "_src": "tm",
+    "_tm_score": 0.636,
+    "_family": "inline"
+   }
+  ]
+ },
+ {
+  "book": 64,
+  "key": "logos-books-letters/14-히브리서-은백",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     598,
+     1103,
+     404,
+     63
+    ],
+    "x": 800,
+    "y": 1134,
+    "align": "center",
+    "size": 48,
+    "ink": "#f4f7fb",
+    "maxW": 392,
+    "_src": "cl",
+    "_tm_score": 0.331,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     490,
+     1224,
+     193,
+     54
+    ],
+    "x": 586,
+    "y": 1251,
+    "align": "center",
+    "size": 30,
+    "ink": "#dfe4ed",
+    "maxW": 181,
+    "_src": "tm",
+    "_tm_score": 0.666,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     855,
+     1224,
+     299,
+     54
+    ],
+    "x": 1004,
+    "y": 1251,
+    "align": "center",
+    "size": 30,
+    "ink": "#eff3f9",
+    "maxW": 287,
+    "_src": "tm",
+    "_tm_score": 0.688,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 65,
+  "key": "logos-books-letters/15-야고보서-은백",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     612,
+     1116,
+     378,
+     59
+    ],
+    "x": 801,
+    "y": 1146,
+    "align": "center",
+    "size": 48,
+    "ink": "#edf2f8",
+    "maxW": 366,
+    "_src": "cl",
+    "_tm_score": 0.37,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     423,
+     1249,
+     193,
+     54
+    ],
+    "x": 520,
+    "y": 1276,
+    "align": "center",
+    "size": 30,
+    "ink": "#d5dbe5",
+    "maxW": 181,
+    "_src": "tm",
+    "_tm_score": 0.656,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     929,
+     1249,
+     299,
+     54
+    ],
+    "x": 1078,
+    "y": 1276,
+    "align": "center",
+    "size": 30,
+    "ink": "#f4e9c2",
+    "maxW": 287,
+    "_src": "tm",
+    "_tm_score": 0.568,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 66,
+  "key": "logos-books-letters/16-베드로-1서-은백",
+  "family": "inline",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     380,
+     1155,
+     312,
+     49
+    ],
+    "x": 392,
+    "y": 1180,
+    "align": "left",
+    "size": 42,
+    "ink": "#f1f8fc",
+    "maxW": 300,
+    "_src": "tm",
+    "_tm_score": 0.557,
+    "_family": "inline"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     939,
+     1138,
+     246,
+     64
+    ],
+    "x": 951,
+    "y": 1170,
+    "align": "left",
+    "size": 40,
+    "ink": "#e6ecf5",
+    "maxW": 234,
+    "_src": "tm",
+    "_tm_score": 0.68,
+    "_family": "inline"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     614,
+     1239,
+     370,
+     62
+    ],
+    "x": 626,
+    "y": 1270,
+    "align": "left",
+    "size": 38,
+    "ink": "#f1f6fb",
+    "maxW": 358,
+    "_src": "tm",
+    "_tm_score": 0.626,
+    "_family": "inline"
+   }
+  ]
+ },
+ {
+  "book": 67,
+  "key": "logos-books-letters/17-베드로-2서-은백",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     590,
+     1110,
+     421,
+     64
+    ],
+    "x": 800,
+    "y": 1142,
+    "align": "center",
+    "size": 48,
+    "ink": "#edf1f8",
+    "maxW": 409,
+    "_src": "cl",
+    "_tm_score": 0.306,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     615,
+     1189,
+     372,
+     41
+    ],
+    "x": 801,
+    "y": 1210,
+    "align": "center",
+    "size": 32,
+    "ink": "#e6ebf6",
+    "maxW": 360,
+    "_src": "tm",
+    "_tm_score": 0.685,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     556,
+     1238,
+     495,
+     41
+    ],
+    "x": 804,
+    "y": 1258,
+    "align": "center",
+    "size": 34,
+    "ink": "#e7edf5",
+    "maxW": 483,
+    "_src": "tm",
+    "_tm_score": 0.654,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 68,
+  "key": "logos-books-letters/18-요한-1서-은백",
+  "family": "inline",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     748,
+     1104,
+     285,
+     46
+    ],
+    "x": 760,
+    "y": 1127,
+    "align": "left",
+    "size": 38,
+    "ink": "#edf0f4",
+    "maxW": 273,
+    "_src": "tm",
+    "_tm_score": 0.656,
+    "_family": "inline"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     748,
+     1176,
+     214,
+     45
+    ],
+    "x": 760,
+    "y": 1198,
+    "align": "left",
+    "size": 34,
+    "ink": "#ebeff4",
+    "maxW": 202,
+    "_src": "tm",
+    "_tm_score": 0.669,
+    "_family": "inline"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     557,
+     1243,
+     500,
+     53
+    ],
+    "x": 569,
+    "y": 1270,
+    "align": "left",
+    "size": 46,
+    "ink": "#edf0f5",
+    "maxW": 488,
+    "_src": "cl",
+    "_tm_score": 0.48,
+    "_family": "inline"
+   }
+  ]
+ },
+ {
+  "book": 69,
+  "key": "logos-books-letters/19-요한-2서-은백",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     614,
+     1147,
+     373,
+     58
+    ],
+    "x": 800,
+    "y": 1176,
+    "align": "center",
+    "size": 48,
+    "ink": "#f3f7fb",
+    "maxW": 361,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     707,
+     1259,
+     186,
+     37
+    ],
+    "x": 800,
+    "y": 1278,
+    "align": "center",
+    "size": 28,
+    "ink": "#e5e9ed",
+    "maxW": 174,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     641,
+     1354,
+     318,
+     37
+    ],
+    "x": 800,
+    "y": 1372,
+    "align": "center",
+    "size": 30,
+    "ink": "#cdcdce",
+    "maxW": 306,
+    "_src": "manual",
+    "_tm_score": null,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 70,
+  "key": "logos-books-letters/20-요한-3서-은백",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     373,
+     1125,
+     421,
+     44
+    ],
+    "x": 584,
+    "y": 1147,
+    "align": "center",
+    "size": 34,
+    "ink": "#e8edf3",
+    "maxW": 409,
+    "_src": "tm",
+    "_tm_score": 0.545,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     531,
+     1191,
+     193,
+     41
+    ],
+    "x": 628,
+    "y": 1212,
+    "align": "center",
+    "size": 30,
+    "ink": "#e8ecf1",
+    "maxW": 181,
+    "_src": "tm",
+    "_tm_score": 0.632,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     980,
+     1178,
+     299,
+     54
+    ],
+    "x": 1130,
+    "y": 1205,
+    "align": "center",
+    "size": 30,
+    "ink": "#f4e9c2",
+    "maxW": 287,
+    "_src": "tm",
+    "_tm_score": 0.506,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 71,
+  "key": "logos-books-letters/21-유다서-은백",
+  "family": "stacked",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     625,
+     1156,
+     351,
+     55
+    ],
+    "x": 800,
+    "y": 1184,
+    "align": "center",
+    "size": 48,
+    "ink": "#f2f6fb",
+    "maxW": 339,
+    "_src": "tm",
+    "_tm_score": 0.592,
+    "_family": "stacked"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     476,
+     1281,
+     182,
+     52
+    ],
+    "x": 567,
+    "y": 1307,
+    "align": "center",
+    "size": 28,
+    "ink": "#dadee8",
+    "maxW": 170,
+    "_src": "tm",
+    "_tm_score": 0.742,
+    "_family": "stacked"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     886,
+     1296,
+     281,
+     34
+    ],
+    "x": 1026,
+    "y": 1313,
+    "align": "center",
+    "size": 25,
+    "ink": "#e9eef5",
+    "maxW": 269,
+    "_src": "cl",
+    "_tm_score": 0.488,
+    "_family": "stacked"
+   }
+  ]
+ },
+ {
+  "book": 72,
+  "key": "logos-books-revelation/01-요한-묵시록-은백",
+  "family": "inline",
+  "fields": [
+   {
+    "kind": "name",
+    "cover": [
+     725,
+     1097,
+     351,
+     55
+    ],
+    "x": 737,
+    "y": 1124,
+    "align": "left",
+    "size": 48,
+    "ink": "#edf2f6",
+    "maxW": 339,
+    "_src": "tm",
+    "_tm_score": 0.621,
+    "_family": "inline"
+   },
+   {
+    "kind": "date",
+    "cover": [
+     602,
+     1174,
+     400,
+     45
+    ],
+    "x": 614,
+    "y": 1196,
+    "align": "left",
+    "size": 36,
+    "ink": "#ebeff4",
+    "maxW": 388,
+    "_src": "tm",
+    "_tm_score": 0.725,
+    "_family": "inline"
+   },
+   {
+    "kind": "no",
+    "cover": [
+     545,
+     1239,
+     515,
+     44
+    ],
+    "x": 557,
+    "y": 1261,
+    "align": "left",
+    "size": 36,
+    "ink": "#ecf1f6",
+    "maxW": 503,
+    "_src": "tm",
+    "_tm_score": 0.53,
+    "_family": "inline"
+   }
+  ]
+ }
+]

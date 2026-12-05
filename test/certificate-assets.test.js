@@ -63,12 +63,11 @@ for (const d of defs) {
   assert.ok(!/[가-힣 ]/.test(url), 'URL의 한글·공백은 인코딩되어야 합니다.');
 }
 
-// 4) 값 칸 규격
+// 4) 값 칸 규격 — 범위·최종 13종(CERT_IMAGE_LAYOUTS) + 권별 73권(CERT_BOOK_LAYOUTS)
 const layouts = run('CERT_IMAGE_LAYOUTS');
+const bookLayouts = run('CERT_BOOK_LAYOUTS');
 const kinds = new Set(['name', 'date', 'period', 'no', 'planName', 'footer']);
-for (const [id, layout] of Object.entries(layouts)) {
-  // 'book'은 권별 73권이 공유하는 공용 규격이라 이미지 키가 없습니다.
-  const keyId = id === 'book' ? 'book_0' : id;
+function checkLayout(id, layout, keyId) {
   assert.ok(run(`certificateImageKey('${keyId}')`), `규격의 증표 id가 이미지와 연결되지 않음: ${id}`);
   for (const f of layout.fields) {
     assert.ok(kinds.has(f.kind), `알 수 없는 칸 종류: ${f.kind}`);
@@ -83,12 +82,13 @@ for (const [id, layout] of Object.entries(layouts)) {
     const ox1 = Math.min(a[0] + a[2], b[0] + b[2]), oy1 = Math.min(a[1] + a[3], b[1] + b[3]);
     if (ox0 >= ox1 || oy0 >= oy1) return;
     // 덮개끼리 겹치는 건 배경 여백에만 허용됩니다. 다른 칸의 글자 기준점을 덮으면 안 됩니다.
-    // (권별 공용 규격은 date/no 덮개가 25px 겹치지만, 두 글자 기준점(1250/1327)은 겹친 구간 밖에 있습니다.)
     const fa = layout.fields[i], fb = layout.fields[i + 1 + j];
     const inside = f => f.x >= ox0 && f.x <= ox1 && f.y >= oy0 && f.y <= oy1;
     assert.ok(!inside(fa) && !inside(fb), `${id}: 값 칸 덮개가 다른 칸의 글자를 덮습니다.`);
   }));
 }
+for (const [id, layout] of Object.entries(layouts)) checkLayout(id, layout, id);
+for (const [id, layout] of Object.entries(bookLayouts)) checkLayout(id, layout, id);
 
 // 5) 표시값
 assert.equal(run("certificateDateText('2026-12-03','dot')"), '2026.12.03');
@@ -120,13 +120,17 @@ assert.equal(run("certificateFitSize((s,t)=>9999,'x',40,100,0.5)"), 20, '최소 
 assert.equal(JSON.stringify(run("certificateSplitNumber('LOG-P-PLAN-20261203-0008-B4C1-M')")), JSON.stringify(['LOG-P-PLAN-20261203', '0008-B4C1-M']));
 assert.equal(JSON.stringify(run("certificateSplitNumber('LOGOS')")), JSON.stringify(['LOGOS']), '하이픈이 없으면 나누지 않습니다.');
 
-// 7) 값 칸 규격: 86개 증표 전부
+// 7) 값 칸 규격: 86개 증표 전부 — 권별 73권은 권별 제자리 규격(공용 규격 폐기)
 defs.forEach(d => assert.ok(run(`certificateImageLayout(${JSON.stringify(d.id)})`), `규격이 없는 증표: ${d.id}`));
-const bookLayout = run("certificateImageLayout('book_0')");
+const bookLayoutsList = [];
 for (let bi = 0; bi < 73; bi++) {
-  assert.equal(run(`certificateImageLayout('book_${bi}')`), bookLayout, `book_${bi}는 공용 권별 규격을 써야 합니다.`);
+  const l = run(`certificateImageLayout('book_${bi}')`);
+  assert.ok(l, `book_${bi} 규격이 없습니다.`);
+  assert.equal(JSON.stringify(l.fields.map(f => f.kind)), JSON.stringify(['name', 'date', 'no']), `book_${bi} 규격은 이름·날짜·인증번호 3칸입니다.`);
+  bookLayoutsList.push(l);
 }
-assert.equal(JSON.stringify(bookLayout.fields.map(f => f.kind)), JSON.stringify(['name', 'date', 'no']), '권별 공용 규격은 이름·날짜·인증번호 3칸입니다.');
+assert.equal(new Set(bookLayoutsList.map(l => JSON.stringify(l))).size, 73, '권별 73권은 각각 다른 제자리 규격을 가져야 합니다.');
+const bookLayout = run("certificateImageLayout('book_0')");
 const rangeIds = ['pentateuch', 'history', 'wisdom', 'prophets', 'gospels', 'acts', 'epistles', 'revelation', 'chrono', 'ot', 'nt'];
 const rangeLayouts = rangeIds.map(id => run(`certificateImageLayout('${id}')`));
 rangeLayouts.forEach((l, i) => {

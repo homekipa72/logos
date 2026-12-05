@@ -1,7 +1,8 @@
 'use strict';
 /**
- * 인증서 이미지 연결 E2E: 증표 → 인증서 발급 → 미리보기(PNG) → 저장 → 증표/인증서 상호 이동.
- * 디자인 이미지 규격이 있는 증표(plans)는 이미지 인증서로, 없는 증표(book_0)는 기본 인증서로 발급됩니다.
+ * 인증서 이미지 연결 E2E: 증표 → 인증서 발급 → 미리보기(PNG) → 저장 → 삭제 확인.
+ * 86개 증표 전부 디자인 이미지 규격이 있어 이미지 인증서로 발급됩니다.
+ * (v93 재구축: 권별 73권도 제자리 규격으로 이미지 합성, 인증서 모달은 공유·저장·삭제·닫기)
  */
 const { test, expect } = require('@playwright/test');
 
@@ -47,25 +48,32 @@ test.describe('말씀의 길 인증서 이미지 연결', () => {
     expect(download.suggestedFilename()).toMatch(/^logos-.*\.png$/);
   });
 
-  test('디자인 규격이 없는 권별 증표는 기본 인증서로 발급되고 src가 비지 않는다', async ({ page }) => {
+  test('권별 증표도 이미지 인증서로 발급된다 (제자리 규격)', async ({ page }) => {
     await page.evaluate(() => { view('badges'); openBadgeDetail('book_0'); });
     await page.locator('#badgeIssueCertBtn').click();
     const preview = page.locator('#badgeCertificatePreview');
     await expect(preview).toHaveAttribute('src', PNG);
-    await expect(preview).not.toHaveAttribute('data-source', 'image');
+    await expect(preview).toHaveAttribute('data-source', 'image'); // 권별도 제자리 규격으로 이미지 합성
+    const size = await preview.evaluate(async img => { await img.decode(); return [img.naturalWidth, img.naturalHeight]; });
+    expect(size).toEqual([800, 800]);
   });
 
-  test('증표 ↔ 인증서를 서로 오갈 수 있다', async ({ page }) => {
+  test('인증서 모달에서 삭제는 확인 절차를 거친다', async ({ page }) => {
     await page.evaluate(() => { view('badges'); openBadgeDetail('plans'); });
     await page.locator('#badgeIssueCertBtn').click();
     await expect(page.locator('#badgeModalCertPanel')).toBeVisible();
+    await expect(page.locator('#badgeDeleteCertBtn')).toBeVisible();
 
-    await page.locator('#badgeViewBadgeBtn').click(); // 인증서 → 증표
-    await expect(page.locator('#badgeModalBadgePanel')).toBeVisible();
-    await expect(page.locator('#badgeViewCertBtn')).toBeVisible();
-
-    await page.locator('#badgeViewCertBtn').click(); // 증표 → 인증서
+    // 삭제 버튼 → 확인 박스가 뜨고, 취소하면 모달이 그대로 남는다.
+    await page.locator('#badgeDeleteCertBtn').click();
+    await expect(page.locator('#badgeDeleteConfirm')).toBeVisible();
+    await page.locator('#badgeDeleteCancelBtn').click();
+    await expect(page.locator('#badgeDeleteConfirm')).toBeHidden();
     await expect(page.locator('#badgeModalCertPanel')).toBeVisible();
-    await expect(page.locator('#badgeCertificatePreview')).toHaveAttribute('src', PNG);
+
+    // 삭제 확인 → 모달이 닫히고 인증서함에서 해당 기록이 사라진다.
+    await page.locator('#badgeDeleteCertBtn').click();
+    await page.locator('#badgeDeleteConfirmBtn').click();
+    await expect(page.locator('#badgeModal')).toBeHidden();
   });
 });

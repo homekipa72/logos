@@ -153,6 +153,7 @@ function view(id,planId){
   if(id==='notes'){renderNotes();try{renderVerseMeditations();}catch(e){}try{renderVerseShelf();}catch(e){}}
   if(id==='stats')stats();
   if(id==='admin'&&window.cloudAccount)window.cloudAccount.renderAdmin(false);
+  if(id==='certAdmin'&&window.renderCertAdmin)window.renderCertAdmin();
   if(id==='badges'){checkBadgeAwards();renderBadges();}
   if(id==='settings'){ try{ applyTextStyle(); }catch(e){} }
   if(id==='guide'&&window.renderGuide) window.renderGuide();
@@ -222,6 +223,7 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
     toggleSundaySkip: function(){ toggleSundaySkip(); },
     setNoteFilter: function(el){ setNoteFilter(el.dataset.arg || 'all'); },
     setBadgeTab: function(el){ setBadgeTab(el.dataset.arg || 'range'); },
+    setBadgeEra: function(el){ setBadgeEra(el.dataset.arg || 'all'); },
     doCopyVerses: function(){ doCopyVerses(); },
     openSelectedVerseCard: function(){ openSelectedVerseCard(); },
     openSelectedVerseNote: function(){ openSelectedVerseNote(); },
@@ -268,12 +270,28 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
     issueCertificateFromBadge: function(){ issueCertificateFromBadge(); },
     updateVaultCertificateIdentity: function(){ updateVaultCertificateIdentity(); },
     setCertificateFilter: function(el){ setCertificateFilter(el.dataset.arg || 'all'); },
+    setCertEra: function(el){ setCertEra(el.dataset.arg || 'all'); },
     updateBadgeCertificateIdentity: function(){ updateBadgeCertificateIdentity(); },
     setRecognitionTab: function(el){ setRecognitionTab(el.dataset.arg || 'badges'); },
     openCertificateRecord: function(el){ openCertificateRecord(el.dataset.arg || ''); },
     openLatestCertificate: function(el){ openLatestCertificate(el.dataset.arg || ''); },
     viewBadgeFromCertificate: function(){ viewBadgeFromCertificate(); },
-    viewCertificateVault: function(el){ view('badges'); const arg=(el&&el.dataset&&el.dataset.arg)||'certificates-range'; setRecognitionTab(arg==='book'||arg==='certificates-book'?'certificates-book':'certificates-range'); try{closeBadgeModal()}catch(e){} },
+    requestDeleteCertificateRecord: function(){ requestDeleteCertificateRecord(); },
+    confirmDeleteCertificateRecord: function(){ confirmDeleteCertificateRecord(); },
+    cancelDeleteCertificateRecord: function(){ cancelDeleteCertificateRecord(); },
+    // 인증번호 관리 (로컬 관리자)
+    openCertAdmin: function(){ openCertAdmin(); },
+    showCertAdminDetail: function(el){ showCertAdminDetail(el.dataset.arg || ''); },
+    requestCertAdminInvalidate: function(){ requestCertAdminInvalidate(); },
+    requestCertAdminReissue: function(){ requestCertAdminReissue(); },
+    cancelCertAdminConfirm: function(){ cancelCertAdminConfirm(); },
+    closeCertAdminDetail: function(){ closeCertAdminDetail(); },
+    confirmCertAdminInvalidate: function(){ confirmCertAdminInvalidate(); },
+    confirmCertAdminReissue: function(){ confirmCertAdminReissue(); },
+    setCertAdminSearch: function(el){ setCertAdminSearch(el.value || ''); },
+    setCertAdminStatusFilter: function(el){ setCertAdminStatusFilter(el.value || 'all'); },
+    setCertAdminCategoryFilter: function(el){ setCertAdminCategoryFilter(el.value || 'all'); },
+    viewCertificateVault: function(el){ view('badges'); const arg=(el&&el.dataset&&el.dataset.arg)||'certificates'; const era=(el&&el.dataset&&el.dataset.era)||null; if(era) setCertEra(era); else if(arg==='book'||arg==='certificates-book') setCertEra('all'); setRecognitionTab('certificates'); try{closeBadgeModal()}catch(e){} },
     // dynamic plan/read
     openPlanReading: function(el){ openPlanReading(el.dataset.planId || el.dataset.arg, el.dataset.mode || 'today'); },
     openReading: function(el){
