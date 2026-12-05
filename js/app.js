@@ -77,6 +77,7 @@ function applyDataStyles(root){
     closeAccount: function(){ if(window.cloudAccount) cloudAccount.closeAccount(); },
     finishOnboard: function(el){ finishOnboard(el.dataset.arg || 'home'); },
     dismissOnboardToday: function(){ dismissOnboardToday(); },
+    closeOnboardModal: function(){ closeOnboardModal(true); },
     hideOnboardForDay: function(){ hideOnboardForDay(); },
     saveCard: function(){ saveCard(); },
     editSavedPlan: function(el){ editSavedPlan(el.dataset.planId || el.dataset.arg); },

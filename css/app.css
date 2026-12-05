@@ -65,7 +65,7 @@ textarea{width:100%;min-height:90px}.row{display:flex;gap:9px;align-items:center
 .noteday{font-size:12px;color:var(--gold-text);letter-spacing:1px;margin:14px 0 6px;font-weight:700}
 /* 공유 카드 모달 */
 .modal{position:fixed;inset:0;background:#000000a6;z-index:100;display:flex;align-items:center;justify-content:center;padding:12px}
-.modal-box{background:var(--surface);border-radius:14px;padding:14px;max-width:460px;width:100%;max-height:96vh;overflow:auto}
+.modal-box{position:relative;background:var(--surface);border-radius:14px;padding:14px;max-width:460px;width:100%;max-height:96vh;overflow:auto}
 #cardCanvas{width:100%;height:auto;border-radius:8px;display:block;margin:10px 0;box-shadow:0 2px 14px #00000033}
 /* 하단 탭 · 읽기 고정 바 */
 .bottom-nav{display:none}
@@ -413,6 +413,8 @@ body:not(.read-mode) .read-typebar{display:none}
 .badge-card.badge-book .badge-name{font-size:12px}
 
 #onboardModal .modal-box button{width:100%}
+#onboardModal .modal-box button.modal-close{position:absolute;top:6px;right:6px;width:auto;min-width:0;padding:6px 10px;border:0;background:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
+#onboardModal .modal-box button.modal-close:hover{color:var(--navy)}
 
 .badge-svg{display:grid;place-items:center;width:40px;height:40px;color:var(--muted)}
 .badge-svg.on{color:var(--navy)}

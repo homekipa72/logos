@@ -72,7 +72,7 @@ function createEnv({ storageBroken = false, preset = {} } = {}) {
   assert.equal(env.data['logos.guide.welcomeDismissed.v1'], undefined, 'legacy key removed');
 }
 
-// 3) 오늘 하루 창 닫기: 자정까지 숨김, 이동 없음, 포커스 복귀, 같은 날 재표시 없음
+// 3) 오늘은 다시 보지 않기: 자정까지 숨김, 이동 없음, 포커스 복귀, 같은 날 재표시 없음
 {
   const env = createEnv();
   const trigger = { focus() { env.document.activeElement = this; }, detached: false };

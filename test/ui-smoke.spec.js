@@ -174,7 +174,7 @@ test.describe('UI smoke after modularization', () => {
     }
   });
 
-  test('첫 시작 안내는 접속할 때마다 표시되고 네 버튼이 정해진 순서로 동작한다', async ({ page }) => {
+  test('첫 시작 안내는 접속할 때마다 표시되고 다섯 버튼이 정해진 순서로 동작한다', async ({ page }) => {
     await page.evaluate(() => {
       localStorage.setItem('__testOnboardOverride', '1');
       localStorage.removeItem('onboardHideUntil_v1');
@@ -183,7 +183,7 @@ test.describe('UI smoke after modularization', () => {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#onboardModal')).toBeVisible();
     await expect(page.locator('#onboardModal button')).toHaveText([
-      '오늘의 말씀', '말씀의 길 시작하기', '사용방법 전체 보기', '오늘 하루 창 닫기'
+      '×', '오늘의 말씀', '말씀의 길 시작하기', '사용방법 전체 보기', '오늘은 다시 보지 않기'
     ]);
 
     await page.locator('#onboardModal [data-action="finishOnboard"][data-arg="missa"]').click();
@@ -200,7 +200,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#guide')).toBeVisible();
   });
 
-  test('오늘 하루 창 닫기는 자정까지 숨기고 다음 접속에서 다시 표시한다', async ({ page }) => {
+  test('오늘은 다시 보지 않기는 자정까지 숨기고 다음 접속에서 다시 표시한다', async ({ page }) => {
     await page.evaluate(() => {
       localStorage.setItem('__testOnboardOverride', '1');
       localStorage.removeItem('onboardHideUntil_v1');
@@ -219,6 +219,22 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#onboardModal')).toBeHidden();
 
     await page.evaluate(() => localStorage.removeItem('onboardHideUntil_v1'));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#onboardModal')).toBeVisible();
+  });
+
+  test('환영 모달 X 닫기는 닫기만 하고 자정 숨김을 저장하지 않는다', async ({ page }) => {
+    await page.evaluate(() => {
+      localStorage.setItem('__testOnboardOverride', '1');
+      localStorage.removeItem('onboardHideUntil_v1');
+      localStorage.removeItem('logos.guide.welcomeDismissed.v1');
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#onboardModal')).toBeVisible();
+    await page.locator('#onboardModal [data-action="closeOnboardModal"]').click();
+    await expect(page.locator('#onboardModal')).toBeHidden();
+    const hideUntil = await page.evaluate(() => Number(localStorage.getItem('onboardHideUntil_v1') || 0));
+    expect(hideUntil).toBe(0);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#onboardModal')).toBeVisible();
   });

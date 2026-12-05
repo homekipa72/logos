@@ -37,7 +37,8 @@ function maybeShowOnboard(){
 }
 
 // 환영 안내 대화상자: 열릴 때 첫 버튼으로 포커스 이동, Tab 순환, ESC 닫기.
-// 닫힌 뒤 원래 요소로 포커스 복귀. '오늘 하루 창 닫기'만 자정까지 숨김을 저장합니다.
+// 닫힌 뒤 원래 요소로 포커스 복귀. '오늘은 다시 보지 않기'만 자정까지 숨김을 저장합니다.
+// X 닫기(closeOnboardModal)는 닫기만 하고 숨김을 저장하지 않습니다.
 let onboardReturnFocus=null, onboardKeyHandler=null;
 
 function onboardFocusable(m){
