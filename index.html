@@ -377,15 +377,6 @@
       <button type="button" class="alt chip" data-badge-era="epistles" data-action="setBadgeEra" data-arg="epistles">서간</button>
       <button type="button" class="alt chip" data-badge-era="revelation" data-action="setBadgeEra" data-arg="revelation">묵시록</button>
     </div>
-    <div id="badgeBookFilters" class="row badge-book-filters mt-12 gap-6 flex-wrap hidden">
-      <input type="search" id="badgeBookSearch" aria-label="권별 증표 검색" placeholder="책 이름 검색" data-input="renderBadges" class="min-w-160 flex-1">
-      <select id="badgeBookStatus" aria-label="권별 증표 상태 필터" data-change="renderBadges">
-        <option value="all">전체 상태</option>
-        <option value="done">완료</option>
-        <option value="pilgrim">순례 중</option>
-        <option value="locked">미시작</option>
-      </select>
-    </div>
     <div id="badgeNear" class="badge-near hidden mt-12" ></div>
     <div id="badgeGrid" class="badge-grid mt-14" ></div>
   </div>
@@ -404,15 +395,6 @@
       <button type="button" class="alt chip" data-cert-era="acts" data-action="setCertEra" data-arg="acts">사도행전</button>
       <button type="button" class="alt chip" data-cert-era="epistles" data-action="setCertEra" data-arg="epistles">서간</button>
       <button type="button" class="alt chip" data-cert-era="revelation" data-action="setCertEra" data-arg="revelation">묵시록</button>
-    </div>
-    <div class="row badge-book-filters mt-12 gap-6 flex-wrap">
-      <input type="search" id="certVaultSearch" aria-label="인증서 검색" placeholder="인증서 검색 — 권·범위, 이름, 인증번호" data-input="setCertVaultSearch" class="min-w-160 flex-1">
-      <select id="certVaultStatus" aria-label="인증서 상태 필터" data-change="renderCertificateVault">
-        <option value="all">전체 상태</option>
-        <option value="valid">유효</option>
-        <option value="invalid">무효</option>
-        <option value="reissued">재발급됨</option>
-      </select>
     </div>
     <div id="certificateVaultGrid" class="badge-grid mt-14"></div>
     <p class="small muted mt-12">인증서는 이 기기의 앱 저장 공간에 보관됩니다. 한 증표당 하나의 인증서가 발급됩니다.</p>
@@ -852,7 +834,15 @@
       <div class="row badge-share-actions mt-14">
         <button type="button" class="badge-share-primary" id="badgeIssueCertBtn" data-action="issueCertificateFromBadge">인증서 발급</button>
 <button type="button" class="alt hidden" id="badgeViewCertBtn" data-action="openLatestCertificate">발급된 인증서 보기</button>
+        <button type="button" class="alt hidden" id="badgeRestartBtn" data-action="requestRestartPilgrimage">다시 순례하기</button>
         <button type="button" class="alt" data-action="closeBadgeModal">닫기</button>
+      </div>
+      <div class="badge-delete-confirm hidden" id="badgeRestartConfirm">
+        <p class="small m-0">다시 순례를 시작하면 이 권의 읽기 기록이 초기화되고 진도가 0%로 돌아갑니다. 증표 횟수와 발급된 인증서는 그대로 남습니다.</p>
+        <div class="row badge-share-actions mt-10">
+          <button type="button" class="badge-cert-action badge-cert-delete" id="badgeRestartConfirmBtn" data-action="confirmRestartPilgrimage">다시 순례하기</button>
+          <button type="button" class="alt" id="badgeRestartCancelBtn" data-action="cancelRestartPilgrimage">취소</button>
+        </div>
       </div>
       <p class="small muted mt-10 text-center" id="badgeIssueHint">증표는 자동으로 남고, 인증서는 환경 설정의 나의 정보에 입력한 성명으로 발급됩니다. 발급본은 수정되지 않으며 이미 발급된 인증서는 다시 발급되지 않습니다.</p>
     </div>

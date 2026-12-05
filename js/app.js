@@ -225,10 +225,8 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
     setNoteFilter: function(el){ setNoteFilter(el.dataset.arg || 'all'); },
     setBadgeTab: function(el){ setBadgeTab(el.dataset.arg || 'range'); },
     setBadgeEra: function(el){ setBadgeEra(el.dataset.arg || 'all'); },
-    // 증표함·인증서함 검색창·드롭다운 (data-input/data-change) — 없으면 입력이 아무 동작도 하지 않는다.
-    renderBadges: function(){ renderBadges(); },
+    // 증표함·인증서함 검색은 삭제됐다 (2026-12-04 직전 패키지의 되돌림). renderCertificateVault는 그대로 둔다.
     renderCertificateVault: function(){ renderCertificateVault(); },
-    setCertVaultSearch: function(){ setCertVaultSearch(); },
     doCopyVerses: function(){ doCopyVerses(); },
     openSelectedVerseCard: function(){ openSelectedVerseCard(); },
     openSelectedVerseNote: function(){ openSelectedVerseNote(); },
@@ -284,6 +282,9 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
     requestDeleteCertificateRecord: function(){ requestDeleteCertificateRecord(); },
     confirmDeleteCertificateRecord: function(){ confirmDeleteCertificateRecord(); },
     cancelDeleteCertificateRecord: function(){ cancelDeleteCertificateRecord(); },
+    requestRestartPilgrimage: function(){ requestRestartPilgrimage(); },
+    confirmRestartPilgrimage: function(){ confirmRestartPilgrimage(); },
+    cancelRestartPilgrimage: function(){ cancelRestartPilgrimage(); },
     // 인증번호 관리 (로컬 관리자)
     openCertAdmin: function(){ openCertAdmin(); },
     showCertAdminDetail: function(el){ showCertAdminDetail(el.dataset.arg || ''); },
@@ -504,7 +505,7 @@ function renderReadPlanPreview(){
   const wasOpen=(sel,def)=>{ const d=box.querySelector(sel); return d?d.open:def; };
   const todayOpen=wasOpen('.read-today-details',false);
   const backlogOpen=wasOpen('.read-backlog-details',false);
-  const booksOpen=wasOpen('.read-books-details',true);
+  const booksOpen=wasOpen('.read-books-details',false);
   const p=getActivePlan();
   if(!p){
     if(meta) meta.textContent='말씀의 길이 없습니다. 말씀의 길에서 「말씀의 길 만들기」로 저장해 주세요.';

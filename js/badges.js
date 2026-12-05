@@ -299,12 +299,9 @@ function saveBadgeState(){ ensureBadgeState();
 }
 function pilgrimageLabel(count){
   if(!count||count<1) return '';
-  // 게이미피케이션 톤: 순례 회차 단계 표기 (증표 판정 로직은 변경하지 않음)
-  if(count===1) return '첫 순례';
-  if(count===2) return '두 번째 순례';
-  if(count===3) return '세 번째 순례 · 꾸준한 발걸음';
-  if(count>=7 && count<12) return count+'번째 순례 · 인내의 길';
-  if(count>=12) return count+'번째 순례 · 오랜 동행';
+  if(count===1) return '첫번째 순례';
+  if(count===2) return '두번째 순례';
+  if(count===3) return '세번째 순례';
   return count+'번째 순례';
 }
 
@@ -538,6 +535,15 @@ function showBadgeModal(def,count,opts){ ensureBadgeState();
     if($('badgeModalBar')) $('badgeModalBar').style.width=Math.min(100,prog.pct)+'%';
     const viewBtn=$('badgeViewCertBtn');
     if(viewBtn){ viewBtn.classList.toggle('hidden',!issued); viewBtn.setAttribute('data-arg',def.id); }
+    // 다시 순례하기: 완독했고 증표가 있는 권(책)에만 보인다. 범위/전체/계획 증표에는 없다.
+    const restartBtn=$('badgeRestartBtn');
+    if(restartBtn){
+      const canRestart=def.bookIndex!=null && isBadgeComplete(def) && !!(award&&award.count>0);
+      restartBtn.classList.toggle('hidden',!canRestart);
+      restartBtn.setAttribute('data-arg',def.id);
+    }
+    // 다시 순례 확인 박스 초기화 (모달을 열 때마다 숨긴 상태)
+    const restartBox=$('badgeRestartConfirm'); if(restartBox) restartBox.classList.add('hidden');
     const seal=$('badgeModalSeal');
     if(seal){ seal.style.borderColor=def.accent||''; seal.style.boxShadow='0 0 0 6px '+(def.accent||'#C9A227')+'33, 0 8px 28px '+(def.accent||'#C9A227')+'55'; }
     const canIssue=!!(award&&award.count>0);
@@ -727,6 +733,7 @@ function viewBadgeFromCertificate(){
 function closeBadgeModal(){
   const m=$('badgeModal'); if(m) m.classList.add('hidden');
   const confirmBox=$('badgeDeleteConfirm'); if(confirmBox) confirmBox.classList.add('hidden');
+  const restartBox=$('badgeRestartConfirm'); if(restartBox) restartBox.classList.add('hidden');
   currentBadgeShare=null;
   // 닫기는 모달만 닫는다. 화면 전환은 하지 않는다 (인증서함으로 자동 이동하지 않음).
 }
@@ -751,6 +758,75 @@ function confirmDeleteCertificateRecord(){
   cancelDeleteCertificateRecord();
   closeBadgeModal();
   renderCertificateVault();
+}
+/* 다시 순례하기: 바로 초기화하지 않고 모달 안에서 한 번 더 확인한다 (삭제 확인과 같은 패턴). */
+function requestRestartPilgrimage(){
+  const box=$('badgeRestartConfirm');
+  if(box) box.classList.remove('hidden');
+  const btn=$('badgeRestartBtn'); if(btn) btn.classList.add('hidden');
+}
+function cancelRestartPilgrimage(){
+  const box=$('badgeRestartConfirm');
+  if(box) box.classList.add('hidden');
+  const btn=$('badgeRestartBtn'); if(btn) btn.classList.remove('hidden');
+}
+function confirmRestartPilgrimage(){
+  const def=currentBadgeShare&&currentBadgeShare.def;
+  if(!def||typeof def.bookIndex!=='number'){ cancelRestartPilgrimage(); return; }
+  restartPilgrimage(def.id);
+}
+/* 완독한 권을 처음부터 다시 읽을 수 있게 읽기 기록을 초기화한다.
+ * 왜 필요한가: 증표 수여는 badgeCompleteSnap[def.id]가 false→true로 바뀔 때만
+ * awardBadge()로 횟수를 올리는데, isBadgeComplete()가 보는 전역 기록(chapterRead_v1)은
+ * 완료되면 다시 미완료로 돌아가는 일이 없다. 계획을 해제해도 mirrorChapterDoneGlobal()은
+ * 전역 기록에 더하기만 하고 지우지 않는다. 다시 순례할 방법이 없어서 횟수는 ×1에서 멈춘다.
+ * 그래서 완독한 권에 한해 기록을 지우고, 다시 끝까지 읽으면 false→true 전이가 생겨
+ * 횟수가 1 오른다. 증표 횟수(badgeAwards)와 발급된 인증서 기록은 그대로 둔다.
+ * 참고: 책 한 권을 다시 걸으면 그 책이 속한 범위도 다시 완독 상태가 되어, 범위 증표
+ * 횟수도 함께 오를 수 있다. 기존 스냅샷 로직의 자연스러운 결과다. */
+function restartPilgrimage(defId){
+  ensureBadgeState();
+  const def=allBadgeDefs().find(b=>b.id===defId);
+  if(!def||typeof def.bookIndex!=='number') return;
+  const bi=def.bookIndex, total=(typeof books!=='undefined'&&books[bi])?books[bi][2]:0;
+  const keyFor=c=>(typeof verseKey==='function')?verseKey(bi,c):(bi+':'+c);
+  // 1) 해당 권의 전역 읽기 기록(장·구절)을 지우고 저장한다.
+  for(let c=1;c<=total;c++){
+    const key=keyFor(c);
+    if(typeof chapterRead!=='undefined'&&chapterRead) delete chapterRead[key];
+    if(typeof verseRead!=='undefined'&&verseRead) delete verseRead[key];
+  }
+  if(typeof saveVerseData==='function') saveVerseData();
+  // 2) 저장된 모든 계획에서 이 권의 장 표시를 지우고, 누적 통계도 함께 지운다.
+  let plansChanged=false;
+  try{
+    if(typeof savedPlans!=='undefined'&&Array.isArray(savedPlans)&&typeof planState==='function'){
+      for(const p of savedPlans){
+        const st=planState(p.id); if(!st) continue;
+        for(let c=1;c<=total;c++){
+          const key=keyFor(c);
+          if(st.chapters&&st.chapters[key]){ delete st.chapters[key]; plansChanged=true; }
+          if(st.verses&&st.verses[key]){ delete st.verses[key]; plansChanged=true; }
+          if(typeof cumulativeReading!=='undefined'&&cumulativeReading){
+            const uid=String(p.id)+'|'+key;
+            if(cumulativeReading[uid]){ delete cumulativeReading[uid]; plansChanged=true; }
+          }
+        }
+      }
+      if(plansChanged){
+        if(typeof savePlanReadingState==='function') savePlanReadingState();
+        if(typeof persistCumulativeReading==='function') persistCumulativeReading();
+      }
+    }
+  }catch(e){}
+  // 3) 완독 스냅샷만 false로 되돌린다. 증표 횟수와 발급된 인증서는 건드리지 않는다.
+  badgeCompleteSnap[def.id]=false;
+  saveBadgeState();
+  // 4) 모달을 닫고 증표함·읽기 화면을 다시 그린 뒤 안내한다.
+  closeBadgeModal();
+  try{ renderBadges(); }catch(e){}
+  try{ if(typeof renderReadPlanPreview==='function') renderReadPlanPreview(); }catch(e){}
+  if(typeof toast==='function') toast('다시 순례를 시작합니다. 처음부터 다시 읽어 주세요.');
 }
 /* ===== 인증서 상태 관리 (관리자용) =====
  * 상태는 pathCertificates_v1 기록에 저장한다. 무효화·재발급해도 기록 자체는 남는다.
@@ -815,7 +891,7 @@ function readBookCertHtml(defId, done, total){
   if(rec){
     const d=rec.issuedAt?new Date(rec.issuedAt).toLocaleDateString('ko-KR'):'';
     return '<div class="read-book-cert"><span class="badge-cert-chip read-cert-done">발급 완료'+(d?' · '+safe(d):'')+'</span>'+
-      '<button type="button" class="chip badge-cert-chip read-cert-done" data-action="openLatestCertificate" data-arg="'+safe(defId)+'">인증서 보기</button></div>';
+      '<button type="button" class="badge-cert-chip read-cert-done" data-action="openLatestCertificate" data-arg="'+safe(defId)+'">인증서 보기</button></div>';
   }
   return '<div class="read-book-cert"><span class="badge-cert-chip read-cert-ready">발급 가능</span>'+
     '<button type="button" class="badge-cert-chip read-cert-ready" data-action="issueCertificateFromRead" data-arg="'+safe(defId)+'">인증서 발급하기</button></div>';
@@ -1122,37 +1198,14 @@ function setBadgeTab(tab){ ensureBadgeState();
   // 구버전 호환: 범위/권별 탭은 이제 시대 탭으로 통합되어 전체 탭을 보여준다.
   setBadgeEra('all');
 }
-function filterBookBadges(list){
-  const q=(($('badgeBookSearch')&&$('badgeBookSearch').value)||'').trim().toLowerCase();
-  const status=(($('badgeBookStatus')&&$('badgeBookStatus').value)||'all');
-  // 구약/신약 그룹 필터(badgeBookGroup)는 시대 탭으로 대체되어 제거됨.
-  return list.filter(def=>{
-    if(q){
-      const hay=[def.name, def.sentence, def.ref].join(' ').toLowerCase();
-      if(!hay.includes(q)) return false;
-    }
-    if(status==='all') return true;
-    const prog=badgeProgress(def);
-    const award=badgeAwards[def.id];
-    const has=award&&award.count>0;
-    const complete=isBadgeComplete(def);
-    const inProgress=!complete && prog.done>0;
-    if(status==='done') return has && complete;
-    if(status==='pilgrim') return inProgress || (has && !complete);
-    if(status==='locked') return !has && prog.done===0;
-    return true;
-  });
-}
 function renderBadges(){ ensureBadgeState();
   setRecognitionTab(recognitionTab);
   const grid=$('badgeGrid'); if(!grid) return;
   const fullList=badgesForEra(badgeEra);
-  const filterBar=$('badgeBookFilters');
-  if(filterBar) filterBar.classList.remove('hidden');
-  // 권별 증표에만 검색·상태 필터를 적용한다. 범위 증표는 항상 보인다.
+  // 증표함 검색·상태 필터는 삭제됐다 (2026-12-04 직전 패키지의 되돌림). 범위·권별 모두 항상 보인다.
   const rangeList=fullList.filter(d=>d.bookIndex==null);
   const bookFull=fullList.filter(d=>d.bookIndex!=null);
-  const bookList=filterBookBadges(bookFull);
+  const bookList=bookFull;
   const list=rangeList.concat(bookList);
   let unlocked=0, total=fullList.length, shownUnlocked=0;
   const near=[];
@@ -1175,8 +1228,7 @@ function renderBadges(){ ensureBadgeState();
     const inProgress=!complete && prog.done>0;
     const isNear=!has && prog.pct>=80 && prog.pct<100;
     if(isNear) near.push({def,prog});
-    const countLabel=has?('×'+award.count):'';
-    const issuedN=has?certificateIssueCount(def.id):0;
+    const countLabel=has?pilgrimageLabel(award.count):'';
     // 상태 문구: 미시작 / 순례 중 / 완료(유지) / 재순례 — 인증서 문장(sentence)과 별도로 상태만 표시
     let line;
     if(has && complete) line=pilgrimageLabel(award.count)+' · 유지';
@@ -1194,18 +1246,13 @@ function renderBadges(){ ensureBadgeState();
       '<span class="badge-name">'+safe(def.name)+'</span>'+
       verseSnippet+
       '<span class="badge-line">'+line+'</span>'+
-      (issuedN?'<span class="badge-cert-chip">인증서 ×'+issuedN+'</span>':'')+
       '<span class="badge-mini-bar" aria-hidden="true"><span data-pct="'+prog.pct+'" class="progress-fill"></span></span>'+
       '<span class="small muted">'+prog.pct+'%</span>'+
       '</button>';
   }).join('');
-  grid.innerHTML=html||'<p class="muted small">'+(bookFull.length&&bookList.length!==bookFull.length?'검색·필터 조건에 맞는 증표가 없습니다.':'표시할 증표가 없습니다.')+'</p>';
+  grid.innerHTML=html||'<p class="muted small">표시할 증표가 없습니다.</p>';
   if($('badgeSummary')){
-    if(bookList.length!==bookFull.length){
-      $('badgeSummary').textContent='표시 '+list.length+' · 전체 '+total+' · 획득 '+unlocked+' ('+eraLabel+')';
-    } else {
-      $('badgeSummary').textContent='획득 '+unlocked+' · 전체 '+total+' ('+eraLabel+')';
-    }
+    $('badgeSummary').textContent='획득 '+unlocked+' · 전체 '+total+' ('+eraLabel+')';
   }
   const nearBox=$('badgeNear');
   if(nearBox){
@@ -1299,26 +1346,7 @@ function openCertificateVaultForDef(def){
   setCertEra(era);
   setRecognitionTab('certificates');
 }
-/* 인증서함 검색·상태 필터. 검색은 권/범위 이름·회원 이름·인증번호, 상태는 발급 상태. */
-function filterCertRecords(rows){
-  const q=(($('certVaultSearch')&&$('certVaultSearch').value)||'').trim().toLowerCase();
-  const status=(($('certVaultStatus')&&$('certVaultStatus').value)||'all');
-  return rows.filter(r=>{
-    if(q){
-      const def=allBadgeDefs().find(d=>d.id===r.defId);
-      const hay=[def?def.name:'', r.memberName||'', r.baptismName||'', r.certificateNo||''].join(' ').toLowerCase();
-      if(!hay.includes(q)) return false;
-    }
-    if(status==='all') return true;
-    return certificateStatus(r)===status;
-  });
-}
-/* 인증서함 검색 입력은 180ms 디바운스 후 다시 그린다 (카드마다 인증서 이미지를 그려서 매 키 입력 렌더링이 무겁다). */
-let certVaultSearchTimer=null;
-function setCertVaultSearch(){
-  if(certVaultSearchTimer) clearTimeout(certVaultSearchTimer);
-  certVaultSearchTimer=setTimeout(()=>{ try{ renderCertificateVault(); }catch(e){} },180);
-}
+/* 인증서함 검색·상태 필터는 삭제됐다 (2026-12-04 직전 패키지의 되돌림). 시대 탭 필터만 남는다. */
 function renderCertificateVault(){
   ensureBadgeState();
   const grid=$('certificateVaultGrid'); if(!grid) return;
@@ -1339,9 +1367,7 @@ function renderCertificateVault(){
       return def&&defEraId(def)===certEra;
     });
   }
-  // 검색·상태 필터 (인증서함 검색창·드롭다운)
   const totalRecords=rows.length;
-  rows=filterCertRecords(rows);
   // 범위 인증서가 먼저, 권별 인증서가 그 다음이다. 각 그룹 안에서는 최신 발급 순.
   const isRangeRow=r=>{ const def=allBadgeDefs().find(d=>d.id===r.defId); return def&&def.bookIndex==null; };
   rows.sort((a,b)=>{
@@ -1349,9 +1375,9 @@ function renderCertificateVault(){
     if(ra!==rb) return ra-rb;
     return new Date(b.issuedAt)-new Date(a.issuedAt);
   });
-  if($('certificateVaultSummary')) $('certificateVaultSummary').textContent=rows.length!==totalRecords?('표시 '+rows.length+' · 전체 '+totalRecords+'개'):('보관 '+totalRecords+'개');
+  if($('certificateVaultSummary')) $('certificateVaultSummary').textContent='보관 '+totalRecords+'개';
   if(!rows.length){
-    grid.innerHTML='<p class="small muted">'+(totalRecords?'검색·필터 조건에 맞는 인증서가 없습니다.':'아직 발급된 '+(certEra==='all'?'':'('+eraLabel+') ')+'인증서가 없습니다. 해당 증표를 받은 뒤 「인증서 발급」을 누르면 이곳에 보관됩니다.')+'</p>';
+    grid.innerHTML='<p class="small muted">아직 발급된 '+(certEra==='all'?'':'('+eraLabel+') ')+'인증서가 없습니다. 해당 증표를 받은 뒤 「인증서 발급」을 누르면 이곳에 보관됩니다.</p>';
     return;
   }
   grid.innerHTML=rows.map(r=>{
@@ -1409,7 +1435,6 @@ try{
   window.setCertEra = setCertEra;
   window.defEraId = defEraId;
   window.renderBadges = renderBadges;
-  window.filterBookBadges = filterBookBadges;
   window.checkBadgeAwards = checkBadgeAwards;
   window.shareBadge = shareBadge;
   window.updateBadgeCertificateIdentity = updateBadgeCertificateIdentity;
@@ -1428,6 +1453,10 @@ try{
   window.requestDeleteCertificateRecord = requestDeleteCertificateRecord;
   window.confirmDeleteCertificateRecord = confirmDeleteCertificateRecord;
   window.cancelDeleteCertificateRecord = cancelDeleteCertificateRecord;
+  window.requestRestartPilgrimage = requestRestartPilgrimage;
+  window.confirmRestartPilgrimage = confirmRestartPilgrimage;
+  window.cancelRestartPilgrimage = cancelRestartPilgrimage;
+  window.restartPilgrimage = restartPilgrimage;
   window.certificateStatus = certificateStatus;
   window.certificateStatusLabel = certificateStatusLabel;
   window.setCertificateStatus = setCertificateStatus;
@@ -1437,8 +1466,6 @@ try{
   window.certificateRecordCategory = certificateRecordCategory;
   window.certificateVaultCategory = certificateVaultCategory;
   window.renderCertificateVault = renderCertificateVault;
-  window.filterCertRecords = filterCertRecords;
-  window.setCertVaultSearch = setCertVaultSearch;
 }catch(e){}
 if(!window.__badgeClickBound){
   window.__badgeClickBound = true;
