@@ -1601,6 +1601,15 @@ html[data-theme="dark"] .badge-delete-confirm{background:#2a1d1d;border-color:#6
 .cert-status-reissued{color:#7a5a12;border-color:#d9c27a}
 .certificate-vault-card.cert-invalid{opacity:.75}
 
+/* 통독 화면 '나의 성경 통독 현황' — 책별 진도 행 + 인증서 상태 */
+.read-book-row{padding:10px 0;border-top:1px solid var(--line)}
+.read-book-row:first-child{border-top:0}
+.read-book-row .progress{margin-top:8px}
+.read-book-cert{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.read-book-cert .badge-cert-chip{margin-top:0}
+.read-cert-done{color:var(--ok-text)}
+.read-cert-ready{color:var(--gold-text)}
+
 /* 인증번호 관리 (로컬 관리자 화면) */
 .cert-admin-row{text-align:left}
 .cert-admin-row.selected{outline:2px solid var(--gold, #C9A227);outline-offset:2px}

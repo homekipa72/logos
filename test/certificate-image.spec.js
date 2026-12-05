@@ -32,11 +32,8 @@ test.describe('말씀의 길 인증서 이미지 연결', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
   });
 
-  test('증표 상세에 디자인 이미지가 보이고, 발급한 인증서가 PNG로 저장된다', async ({ page }) => {
+  test('증표 상세에서 발급한 인증서가 PNG로 저장된다', async ({ page }) => {
     await page.evaluate(() => { view('badges'); openBadgeDetail('plans'); });
-    const design = page.locator('#badgeModalDesign');
-    await expect(design).toBeVisible();
-    await expect.poll(() => design.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
 
     await page.locator('#badgeIssueCertBtn').click();
     const preview = page.locator('#badgeCertificatePreview');

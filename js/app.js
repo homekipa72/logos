@@ -269,6 +269,7 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
     viewAndCloseBadge: function(){ view('badges'); closeBadgeModal(); },
     downloadBadgeCertificate: function(){ downloadBadgeCertificate(); },
     issueCertificateFromBadge: function(){ issueCertificateFromBadge(); },
+    issueCertificateFromRead: function(el){ issueCertificateFromRead(el.dataset.arg || ''); },
     updateVaultCertificateIdentity: function(){ updateVaultCertificateIdentity(); },
     setCertificateFilter: function(el){ setCertificateFilter(el.dataset.arg || 'all'); },
     setCertEra: function(el){ setCertEra(el.dataset.arg || 'all'); },
@@ -545,7 +546,9 @@ function renderReadPlanPreview(){
     html+='</div></details>';
   }
 
-  // 책별 진도
+  // 나의 성경 통독 현황 — 책별 진도 + 인증서 발급
+  // 완료된 권의 증표가 먼저 수여되게 한다 (그래야 발급 버튼이 바로 동작한다).
+  try{ checkBadgeAwards(); }catch(e){}
   const seq=pr.seq||[];
   const byBook=new Map();
   for(const it of seq){
@@ -554,11 +557,17 @@ function renderReadPlanPreview(){
     if(planChapterDone(p.id,verseKey(it.book,it.chapter))) o.done++;
   }
   if(byBook.size){
-    html+='<details class="read-books-details mt-10"><summary class="read-progress-label">책별 진도</summary>';
-    html+='<div class="chapter-grid">';
+    html+='<details class="read-books-details mt-10" open><summary class="read-progress-label">나의 성경 통독 현황</summary>';
+    html+='<div class="mt-8">';
     for(const [bi,o] of [...byBook.entries()].sort((a,b)=>a[0]-b[0])){
       const done=o.done>=o.total;
-      html+='<div class="chapter-cell" data-border="1px solid '+(done?'var(--ok-border)':'var(--line)')+'" data-bg="'+(done?'var(--ok-bg)':'var(--soft)')+'"><b>'+safe(books[bi][0])+'</b><div class="muted">'+o.done+'/'+o.total+(done?' · 완료':' · 미완료')+'</div></div>';
+      const bp=o.total?Math.round(o.done/o.total*100):0;
+      html+='<div class="read-book-row">'+
+        '<div class="row justify-between"><span><b>'+safe(books[bi][0])+'</b>'+(done?' <span class="badge-cert-chip read-cert-done">통독 완료</span>':'')+'</span>'+
+        '<span class="muted">'+o.done+'/'+o.total+' · '+bp+'%</span></div>'+
+        '<div class="progress"><span data-pct="'+bp+'" class="progress-fill"></span></div>'+
+        (typeof readBookCertHtml==='function'?readBookCertHtml('book_'+bi,o.done,o.total):'')+
+        '</div>';
     }
     html+='</div></details>';
   }

@@ -67,8 +67,18 @@ function savePlanReadingState(){store.planReadingState_v1=JSON.stringify(planRea
 function persistCumulativeReading(){store.cumulativeReading_v1=JSON.stringify(cumulativeReading)}
 function recordCumulative(id,key,verses){if(!id)return;const uid=String(id)+'|'+String(key);const prior=cumulativeReading[uid]||{planId:String(id),key:String(key)};prior.verses=Array.isArray(verses)?[...new Set(verses)].sort((a,b)=>a-b):(prior.verses||[]);prior.done=!!(planState(id).chapters[key]);prior.updatedAt=new Date().toISOString();if(prior.done||prior.verses.length||cumulativeReading[uid])cumulativeReading[uid]=prior;persistCumulativeReading()}
 function backfillCumulative(){for(const [id,st] of Object.entries(planReadingState)){for(const key of new Set([...Object.keys(st.chapters||{}),...Object.keys(st.verses||{})]))recordCumulative(id,key,st.verses&&st.verses[key])}}
-function setPlanChapterDone(id,key,done,verseNumbers){if(!id)return;const st=planState(id);if(done)st.chapters[key]=true;else delete st.chapters[key];if(Array.isArray(verseNumbers)){if(verseNumbers.length)st.verses[key]=verseNumbers;else delete st.verses[key]}else if(!done)delete st.verses[key];savePlanReadingState();recordCumulative(id,key,st.verses[key]||[]);if(done){archiveIfComplete(id);setTimeout(()=>{dashboard();renderSavedPlans()},0)}}
-function togglePlanVerse(id,key,verseNo){const st=planState(id);let arr=Array.isArray(st.verses[key])?st.verses[key]:[];if(st.chapters[key]&&currentVerses.length)arr=currentVerses.map(v=>v.n);st.verses[key]=arr.includes(verseNo)?arr.filter(n=>n!==verseNo):[...arr,verseNo].sort((a,b)=>a-b);if(currentVerses.length&&st.verses[key].length===currentVerses.length)st.chapters[key]=true;else delete st.chapters[key];if(!st.verses[key].length)delete st.verses[key];savePlanReadingState();recordCumulative(id,key,st.verses[key]||[]);if(st.chapters[key]){archiveIfComplete(id);setTimeout(()=>{dashboard();renderSavedPlans();renderCompletedPlans()},0)}}
+/* 계획으로 장을 완료해도 전역 통독 기록(chapterRead_v1)에 반영한다.
+ * 증표·인증서 발급은 전역 기록을 기준으로 판단하므로, 계획 완료만으로는
+ * 발급이 막히는 일이 없게 한다. 해제는 전역 기록을 지우지 않는다(기존 동작 유지). */
+function mirrorChapterDoneGlobal(key,verseNumbers){
+  try{
+    if(typeof chapterRead!=='undefined'&&chapterRead) chapterRead[key]=true;
+    if(typeof verseRead!=='undefined'&&verseRead&&Array.isArray(verseNumbers)&&verseNumbers.length) verseRead[key]=verseNumbers.slice();
+    if(typeof saveVerseData==='function') saveVerseData();
+  }catch(e){}
+}
+function setPlanChapterDone(id,key,done,verseNumbers){if(!id)return;const st=planState(id);if(done)st.chapters[key]=true;else delete st.chapters[key];if(Array.isArray(verseNumbers)){if(verseNumbers.length)st.verses[key]=verseNumbers;else delete st.verses[key]}else if(!done)delete st.verses[key];savePlanReadingState();recordCumulative(id,key,st.verses[key]||[]);if(done){mirrorChapterDoneGlobal(key,verseNumbers);archiveIfComplete(id);setTimeout(()=>{dashboard();renderSavedPlans()},0)}}
+function togglePlanVerse(id,key,verseNo){const st=planState(id);let arr=Array.isArray(st.verses[key])?st.verses[key]:[];if(st.chapters[key]&&currentVerses.length)arr=currentVerses.map(v=>v.n);st.verses[key]=arr.includes(verseNo)?arr.filter(n=>n!==verseNo):[...arr,verseNo].sort((a,b)=>a-b);if(currentVerses.length&&st.verses[key].length===currentVerses.length)st.chapters[key]=true;else delete st.chapters[key];if(!st.verses[key].length)delete st.verses[key];savePlanReadingState();recordCumulative(id,key,st.verses[key]||[]);if(st.chapters[key]){mirrorChapterDoneGlobal(key,st.verses[key]);archiveIfComplete(id);setTimeout(()=>{dashboard();renderSavedPlans();renderCompletedPlans()},0)}}
 function setActivePlan(id){
   activePlanId=id||'';
   store.activePlanId=activePlanId;
