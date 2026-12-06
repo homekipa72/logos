@@ -70,7 +70,7 @@ assert.ok(spec.includes("['stats', '나의 순례 지도']"), 'E2E 제목 단언
 assert.ok(spec.includes('순례 지도'), 'E2E에 순례 지도 테스트가 있다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v118-malssumgil-step3-map'/, 'CACHE_VERSION은 v118-malssumgil-step3-map');
+assert.match(sw, /CACHE_VERSION = 'v119-malssumgil-step3b-map-polish'/, 'CACHE_VERSION은 v119-malssumgil-step3b-map-polish (3단계b에서 올림)');
 assert.ok(pkg.includes('node test/malssumgil-step3-map.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 6) 동작 테스트: vm으로 함수만 실행 ---

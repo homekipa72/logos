@@ -202,13 +202,33 @@ function pilgrimMapPositions(){
     const ltr=ri%2===0;
     for(let k=0;k<n;k++){
       const bi=era.range[0]+k;
-      const x=n===1?PILGRIM_MAP_W/2:28+(ltr?k:(n-1-k))*(304/(n-1));
+      /* 한 권짜리 줄(사도행전·요한 묵시록)은 가운데가 아니라 뱀이 들어오는
+       * 쪽 끝에 둔다. 가운데에 두면 앞뒤 행과 긴 대각선 두 개로 이어져
+       * 조잡해 보인다. 들어오는 쪽 끝에 두면 앞 행과는 수직으로 떨어지고,
+       * 다음 행으로만 한 번의 굽은 곡선으로 이어진다. */
+      const x=n===1?(ltr?28:PILGRIM_MAP_W-28):28+(ltr?k:(n-1-k))*(304/(n-1));
       pts.push({bi, x:Math.round(x*10)/10, y, era:era.id});
     }
   });
   return pts;
 }
-function pilgrimMapPath(pts){ return pts.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' '); }
+/* 금선 경로를 부드러운 곡선으로 그린다. 직선(L) 다각선이 아니라 Catmull-Rom을
+ * 3차 베지에 곡선으로 바꿔, 행과 행을 잇는 직각 꺾임과 긴 대각선을 굽이치는
+ * 금선으로 만든다(설계도 5쪽 "굽이치는 금선"). 곡선은 모든 점을 지난다.
+ * 지나온 길(실선)과 아직 길(점선)이 같은 경로를 쓰므로 둘 다 곡선이 된다. */
+function pilgrimMapPath(pts){
+  if(!pts.length) return '';
+  if(pts.length===1) return 'M'+pts[0].x+' '+pts[0].y;
+  const r=function(v){ return Math.round(v*10)/10; };
+  let d='M'+pts[0].x+' '+pts[0].y;
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[i-1]||pts[i], p1=pts[i], p2=pts[i+1], p3=pts[i+2]||p2;
+    const c1x=p1.x+(p2.x-p0.x)/6, c1y=p1.y+(p2.y-p0.y)/6;
+    const c2x=p2.x-(p3.x-p1.x)/6, c2y=p2.y-(p3.y-p1.y)/6;
+    d+=' C'+r(c1x)+' '+r(c1y)+' '+r(c2x)+' '+r(c2y)+' '+p2.x+' '+p2.y;
+  }
+  return d;
+}
 function pilgrimBookDone(bi){
   const total=books[bi]?books[bi][2]:0;
   let done=0;
@@ -275,10 +295,12 @@ function pilgrimMapInnerHtml(current,selected){
     +'<path class="pilgrim-route" d="'+pilgrimMapPath(pts)+'"/>'
     +'<path class="pilgrim-traveled" d="'+pilgrimMapPath(pts.slice(0,Math.max(upto,1)))+'"/>'
     +'</svg>';
+  /* 범위 라벨은 여덟 줄 모두 같은 자리(각 줄의 시작 쪽 왼쪽, 줄 위)에 둔다.
+   * 짝수·홀수 줄마다 왼쪽·오른쪽을 번갈아 쓰면 지도가 지그재그로 보여
+   * 조잡해진다. */
   html+=PILGRIM_MAP_ROWS.map((era,ri)=>{
     const y=52+ri*58;
-    const ltr=ri%2===0;
-    return '<span class="pilgrim-range'+(ltr?'':' is-right')+'" data-px="'+(ltr?8:PILGRIM_MAP_W-8)+'" data-py="'+(y-16)+'" data-era-color="'+era.line+'"><i data-era-dot="'+era.line+'"></i>'+safe(era.label)+'</span>';
+    return '<span class="pilgrim-range" data-px="8" data-py="'+(y-16)+'" data-era-color="'+era.line+'"><i data-era-dot="'+era.line+'"></i>'+safe(era.label)+'</span>';
   }).join('');
   html+=pts.map(p=>{
     const st=pilgrimBookState(p.bi,current);
@@ -328,6 +350,10 @@ function selectPilgrimBook(bi){
     });
   }
   renderPilgrimMapDetail(bi);
+  /* 상세 카드는 지도 바로 아래에 있다. 지도가 길어 화면 아래에 가려질 수
+   * 있으니, 점을 누르면 카드가 보이도록 필요할 때만 스크롤한다. */
+  const detail=$('pilgrimMapDetail');
+  if(detail&&typeof detail.scrollIntoView==='function') detail.scrollIntoView({block:'nearest'});
 }
 /* 상세 카드의 "이어서 읽기": 그 책의 첫 안 읽은 장으로 읽기 화면에 들어간다.
  * 그 책을 포함한 계획이 있으면 그 계획 범위로, 없으면 계획 없이 전체 범위로 읽는다.

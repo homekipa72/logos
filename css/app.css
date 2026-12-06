@@ -1686,9 +1686,8 @@ button.badge-cert-chip{min-height:0;padding:1px 8px;font-size:.72rem;line-height
 .pilgrim-route{fill:none;stroke:#d9c98f;stroke-width:2;stroke-linecap:round;stroke-dasharray:1 6}
 .pilgrim-traveled{fill:none;stroke:#b08a2e;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .pilgrim-range{position:absolute;transform:translateY(-50%);font-size:11px;font-weight:700;white-space:nowrap;color:#5c5540}
-.pilgrim-range.is-right{transform:translate(-100%,-50%)}
 .pilgrim-range i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
-.pilgrim-dot{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid;padding:0;cursor:pointer}
+.pilgrim-dot{position:absolute;width:20px;height:20px;aspect-ratio:1/1;box-sizing:border-box;flex:none;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid;padding:0;cursor:pointer}
 .pilgrim-dot.is-unread{opacity:.55}
 .pilgrim-dot.is-current{box-shadow:0 0 0 3px rgba(201,162,39,.35)}
 .pilgrim-dot.is-selected{outline:2px solid var(--navy);outline-offset:2px}
