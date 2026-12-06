@@ -55,6 +55,15 @@ function applyTextStyle() {
     text.style.fontSize = values.fontSize + 'px';
     text.style.lineHeight = values.lineHeight;
   }
+  // 말씀의 길 2단계: 오늘의 말씀 보기 본문도 읽기 화면(C)과 같은 글꼴 설정을 쓴다.
+  try {
+    document.querySelectorAll('#missaReadings .textpage').forEach(function(el){
+      el.style.fontFamily = values.fontFamily;
+      el.style.fontSize = values.fontSize + 'px';
+      el.style.lineHeight = values.lineHeight;
+    });
+  } catch (e) {}
+  syncReadingFontButtons(values.fontFamily);
   if (familySelect) store.fontFamily = values.fontFamily;
   if (sizeSelect) store.fontSize = values.fontSize;
   if (lineSelect) store.lineHeight = values.lineHeight;
@@ -102,6 +111,37 @@ function cycleLineHeight() {
   select.value = options[index];
   applyTextStyle();
   if (typeof toast === 'function') toast('줄 간격: ' + (select.selectedOptions[0] && select.selectedOptions[0].textContent || options[index]));
+}
+
+/* 말씀의 길 2단계 읽기(C): 글꼴 바에서 명조·고딕을 바로 바꾼다 (설정 화면으로 가지 않는다).
+ * 값은 기존 설정 키(fontFamily)와 같은 자리에 저장하므로 다음 장과 오늘의 말씀 보기에도 이어진다. */
+function isSerifReadingFont(family) {
+  const value = String(family || '');
+  return /serif/i.test(value) && !/sans-serif/i.test(value);
+}
+
+function syncReadingFontButtons(family) {
+  const current = family || store.fontFamily || settingsDomain.DEFAULT_READING_SETTINGS.fontFamily;
+  const serif = isSerifReadingFont(current);
+  const serifBtn = $('readingFontSerifBtn');
+  const sansBtn = $('readingFontSansBtn');
+  if (serifBtn) serifBtn.classList.toggle('on', serif);
+  if (sansBtn) sansBtn.classList.toggle('on', !serif);
+}
+
+function setReadingFont(kind) {
+  const select = $('fontFamily');
+  if (select) select.value = kind === 'sans' ? "'Noto Sans KR',sans-serif" : "'Noto Serif KR',serif";
+  applyTextStyle();
+  if (typeof toast === 'function') toast(kind === 'sans' ? '글꼴 고딕체' : '글꼴 명조체');
+}
+
+function resetFontSize() {
+  const select = $('fontSize');
+  if (!select) return;
+  select.value = settingsDomain.DEFAULT_READING_SETTINGS.fontSize;
+  applyTextStyle();
+  if (typeof toast === 'function') toast('글자 보통 크기');
 }
 
 function toggleNotes() {

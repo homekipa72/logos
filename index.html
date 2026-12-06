@@ -41,9 +41,13 @@
 </nav>
 </aside>
 <main id="main" tabindex="-1">
-<section id="missa" class="hidden"><div class="eyebrow">매일미사</div><h1 class="h1" tabindex="-1">오늘의 말씀</h1>
-<p class="muted">가톨릭인터넷 굿뉴스의 한국어 매일미사를 날짜별로 읽을 수 있습니다.</p>
-<div class="card">
+<section id="missa" class="hidden">
+<!-- 말씀의 길 2단계 오늘의 말씀 보기 (조합형 B 확장): 홈으로 돌아가기, 오늘의 말씀,
+     오늘의 전례독서와 복음 · 매일미사. 전례독서와 복음만 출처와 함께 표시한다. -->
+<div class="missa-back-row"><button type="button" class="alt" data-action="backFromMissa">← 홈으로 돌아가기</button></div>
+<div class="eyebrow">매일미사</div><h1 class="h1" tabindex="-1">오늘의 말씀</h1>
+<p class="muted missa-sub">오늘의 전례독서와 복음 · 매일미사</p>
+<div class="card missa-toolbar-card">
   <div class="missa-toolbar">
     <button type="button" class="alt" id="missaPrev" data-action="moveMissaDate" data-arg="-1" aria-label="이전 날짜">이전</button>
     <select id="missaDate" aria-label="매일미사 날짜 선택" data-change="loadMissa"><option>날짜 목록을 불러오는 중…</option></select>
@@ -51,12 +55,12 @@
     <button type="button" id="missaToday" data-action="loadMissa">오늘</button>
   </div>
   <p id="missaStatus" class="small missa-status m-10-0-0" role="status" aria-live="polite">매일미사를 불러오는 중…</p>
-  <button type="button" id="missaRetry" class="alt hidden mt-8"  data-action="loadMissa">다시 불러오기</button>
+  <button type="button" id="missaRetry" class="alt hidden mt-8" data-action="loadMissa">다시 불러오기</button>
 </div>
 <div id="missaContent" class="hidden">
-  <div class="card"><p id="missaDateLabel" class="small muted m-0-0-5" ></p><h2 id="missaHeading" class="missa-title"></h2></div>
+  <div class="card missa-heading-card"><p id="missaDateLabel" class="small muted m-0-0-5" ></p><h2 id="missaHeading" class="missa-title"></h2></div>
   <div id="missaReadings"></div>
-  <div class="card"><p class="small muted m-0" >본문 출처: <a href="https://maria.catholic.or.kr/mobile/missa/missa_list.asp" target="_blank" rel="noopener">가톨릭인터넷 굿뉴스 매일미사</a>. 본문은 온라인에서만 불러오며 이 앱에 저장하지 않습니다.</p></div>
+  <div class="card missa-source-card"><p class="small muted m-0" >본문 출처: <a href="https://maria.catholic.or.kr/mobile/missa/missa_list.asp" target="_blank" rel="noopener">가톨릭인터넷 굿뉴스 매일미사</a>. 본문은 온라인에서만 불러오며 이 앱에 저장하지 않습니다.</p></div>
 </div>
 </section>
 <section id="home">
@@ -123,6 +127,8 @@
     <button type="button" class="alt read-tool-btn" data-action="loadChapter">다시 불러오기</button>
     <button type="button" class="alt read-tool-btn" id="prefetchBtn" data-action="prefetchBook">이 책 내려받기</button>
     <button type="button" class="alt read-tool-btn" data-action="jumpToFirstUnread" id="btnJumpUnread">안 읽은 장으로</button>
+    <button type="button" class="alt read-tool-btn" id="focusModeBtn" data-action="toggleFocusMode">본문 집중</button>
+    <button type="button" class="alt read-tool-btn" id="selectModeBtn" data-action="toggleSelectMode">구절 선택</button>
   </div>
   <details class="ch-grid-fold" id="chapterGridFold">
     <summary class="ch-grid-summary">
@@ -148,12 +154,16 @@
   </div>
   <div id="chapterStatus" class="small read-status" role="status">본문을 불러올 준비가 되었습니다.</div>
 </div>
+<!-- 말씀의 길 2단계 읽기(C) 글꼴 바: 글자 크기(작게·보통·크게)와 글꼴(명조·고딕) 전환만 둔다.
+     읽는 동안 가라앉았다가 손대면 나타난다. 본문 집중·구절 선택은 위 선택 도구줄로 옮겼다. -->
 <div class="read-typebar" id="readTypeBar">
   <button type="button" class="alt typebar-btn typebar-font" data-action="nudgeFont" data-arg="-1" aria-label="글자 작게">A−</button>
+  <button type="button" class="alt typebar-btn typebar-font" data-action="resetFontSize" aria-label="글자 보통 크기">보통</button>
   <button type="button" class="alt typebar-btn typebar-font" data-action="nudgeFont" data-arg="1" aria-label="글자 크게">A+</button>
-  <button type="button" class="alt typebar-btn typebar-action" data-action="view" data-arg="settings" aria-label="글꼴 선택">글꼴 선택</button>
-  <button type="button" class="alt typebar-btn typebar-action" id="focusModeBtn" data-action="toggleFocusMode">본문 집중</button>
-  <button type="button" class="alt typebar-btn typebar-action" id="selectModeBtn" data-action="toggleSelectMode">구절 선택</button>
+  <span class="typebar-sep" aria-hidden="true"></span>
+  <button type="button" class="alt typebar-btn typebar-font" id="readingFontSerifBtn" data-action="setReadingFont" data-arg="serif" aria-label="글꼴 명조">명조</button>
+  <button type="button" class="alt typebar-btn typebar-font" id="readingFontSansBtn" data-action="setReadingFont" data-arg="sans" aria-label="글꼴 고딕">고딕</button>
+  <button type="button" class="alt typebar-btn typebar-action" data-action="hideReadTypebar" aria-label="글꼴 바 숨기기">숨기기</button>
 </div>
 <button type="button" id="exitFocusBtn" class="exit-focus-btn hidden" data-action="toggleFocusMode" data-arg="false" aria-label="본문 집중 종료">집중 종료 · 돌아가기</button>
 <div class="read-dock" id="readDock">
@@ -162,7 +172,8 @@
   <button type="button" class="alt" data-action="moveChapter" data-arg="1">다음</button>
 </div>
 <div class="card"><div class="row row-between-center" ><h3 id="chapterHeading" class="m-0">성경 본문</h3></div><div id="selectHint" class="notice hidden m-10-0" >본문의 구절을 눌러 선택한 뒤 전체 선택, 복사, 공유 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><label class="copy-nums small"><input type="checkbox" id="copyNums" checked> 절 번호</label><button type="button" class="alt" data-action="selectAllVerses">전체</button><button type="button" data-action="doCopyVerses">복사</button><button type="button" class="alt" data-action="openSelectedVerseCard">카드</button><button type="button" class="alt" data-action="saveSelectedShelf" data-arg="bookmark">책갈피</button><button type="button" class="alt" data-action="saveSelectedShelf" data-arg="highlight">밑줄</button><button type="button" class="alt" data-action="saveSelectedShelf" data-arg="note">메모</button><button type="button" class="alt" data-action="openSelectedVerseNote">구절 묵상</button><button type="button" class="alt" data-action="clearSelectMode">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
-<div id="bibleText" class="bible-text bible-verses"><p class="muted">성경의 책과 장을 선택하면 본문이 표시됩니다.</p></div><p class="small">절을 누르면 읽음 표시가 저장됩니다. 다시 누르면 표시가 해제됩니다. 본문은 장별로 이 기기의 브라우저에 보관됩니다.</p></div>
+<div id="bibleText" class="bible-text bible-verses"><p class="muted">성경의 책과 장을 선택하면 본문이 표시됩니다.</p></div></div>
+<p class="small read-note">절을 누르면 읽음 표시가 저장됩니다. 다시 누르면 표시가 해제됩니다. 본문은 장별로 이 기기의 브라우저에 보관됩니다.</p>
 <p class="small">성경 본문 출처: <a href="https://bible.cbck.or.kr/Knb" target="_blank" rel="noopener">한국천주교주교회의 성경</a>. 앱 내 본문 저장 및 이용은 승인된 사용 범위에 따라 운영합니다.</p></section>
 <section id="plan" class="hidden"><div class="eyebrow">READING PLAN</div><h1 class="h1" tabindex="-1">나만의 말씀의 길</h1>
 

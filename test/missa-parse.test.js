@@ -19,9 +19,34 @@ const sections = missa.parseSections(viewHtml);
 const titles = sections.map(s => s.title);
 assert.ok(titles.includes('입당송'));
 assert.ok(titles.includes('제1독서'));
+assert.ok(titles.includes('화답송'));
+assert.ok(titles.includes('제2독서'));
 assert.ok(titles.includes('복음'));
 assert.ok(titles.includes('오늘의 묵상'));
 assert.ok(!titles.includes('IGNORE ME'));
 assert.ok(sections.find(s => s.title === '복음').text.includes('예수님'));
+
+// 말씀의 길 2단계: 본문 앞줄의 출처(책·장·절)를 분리해 source로 내보내고, 본문에는 남기지 않는다.
+const byTitle = Object.fromEntries(sections.map(s => [s.title, s]));
+assert.equal(byTitle['입당송'].source, '이사 30,19.30 참조');
+assert.ok(byTitle['입당송'].text.startsWith('보라, 시온 백성아.'));
+assert.equal(byTitle['제1독서'].source, '이사야서 40,1-5.9-11');
+assert.ok(byTitle['제1독서'].text.startsWith('<너희는 주님의 길을 닦아라.>'));
+assert.ok(byTitle['제1독서'].text.includes('위로하여라'));
+assert.ok(!byTitle['제1독서'].text.includes('이사야서의 말씀입니다'));
+assert.equal(byTitle['화답송'].source, '시편 85(84),9ㄱㄴㄷ과 10.11-12.13-14(◎ 8 참조)');
+assert.ok(byTitle['화답송'].text.startsWith('◎ 주님, 저희에게 자비와 구원을 베풀어 주소서.'));
+assert.equal(byTitle['제2독서'].source, '베드로 2서 3,8-14');
+assert.equal(byTitle['복음'].source, '마르코복음 1,1-8');
+assert.ok(!byTitle['복음'].text.includes('마르코가 전한 거룩한 복음'));
+assert.equal(byTitle['본기도'].source, null, '출처 앞줄이 없는 기도문은 source 없이 본문 그대로');
+assert.equal(byTitle['오늘의 묵상'].source, null);
+assert.equal(byTitle['오늘의 묵상'].text, '오늘의 묵상 본문입니다.');
+
+// 출처 앞줄이 없는 한 줄 본문은 그대로 둔다 (옛 픽스처 형태).
+assert.deepEqual(
+  missa.extractMissaSource('요한 계시록의 말씀입니다. 나는 새 하늘과 새 땅을 보았습니다.'),
+  { source: null, body: '요한 계시록의 말씀입니다. 나는 새 하늘과 새 땅을 보았습니다.' }
+);
 
 console.log('missa parse tests: OK (' + items.length + ' dates, ' + sections.length + ' sections)');

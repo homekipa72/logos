@@ -95,6 +95,15 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#missaToday[data-action="loadMissa"]')).toHaveCount(1);
   });
 
+  test('말씀의 길 2단계: 오늘의 말씀 보기에서 홈으로 돌아가기로 홈에 돌아간다', async ({ page }) => {
+    await page.locator('.bottom-nav button[data-v="missa"]').click();
+    await expect(page.locator('#missa')).toBeVisible();
+    await expect(page.locator('#missa [data-action="backFromMissa"]')).toHaveText('← 홈으로 돌아가기');
+    await expect(page.locator('#missa .missa-sub')).toHaveText('오늘의 전례독서와 복음 · 매일미사');
+    await page.locator('#missa [data-action="backFromMissa"]').click();
+    await expect(page.locator('#home')).toBeVisible();
+  });
+
   test('정적 HTML에 인라인 이벤트·style 속성이 없고 실행 DOM에 이벤트 핸들러가 없다', async ({ page }) => {
     const html = await page.evaluate(async () => (await fetch('/')).text());
     expect(html).not.toMatch(/\son(?:click|change|input|submit)\s*=/i);
@@ -448,6 +457,25 @@ test.describe('UI smoke after modularization', () => {
     await books.locator('summary').click();
     await expect(books).not.toHaveAttribute('open', '');
     await expect(typebar).toBeVisible();
+  });
+
+  test('말씀의 길 2단계: 글꼴 바는 크기·글꼴 전환만 두고 본문 집중·구절 선택은 도구줄에 있다', async ({ page }) => {
+    await page.evaluate(() => view('read'));
+    const typebar = page.locator('#readTypeBar');
+    await expect(typebar).toBeVisible();
+    await expect(typebar.locator('[data-action="nudgeFont"]')).toHaveCount(2);
+    await expect(typebar.locator('[data-action="resetFontSize"]')).toHaveCount(1);
+    await expect(typebar.locator('[data-action="setReadingFont"]')).toHaveCount(2);
+    await expect(typebar.locator('[data-action="hideReadTypebar"]')).toHaveCount(1);
+    await expect(typebar.locator('#focusModeBtn')).toHaveCount(0);
+    await expect(typebar.locator('#selectModeBtn')).toHaveCount(0);
+    await expect(page.locator('.read-select-tools #focusModeBtn')).toHaveCount(1);
+    await expect(page.locator('.read-select-tools #selectModeBtn')).toHaveCount(1);
+    // 글꼴 바 숨기기 버튼을 누르면 바가 가라앉고, 화면을 손대면 다시 나타난다.
+    await typebar.locator('[data-action="hideReadTypebar"]').click();
+    await expect(typebar).toHaveCSS('opacity', '0');
+    await page.mouse.click(200, 300);
+    await expect(typebar).toHaveCSS('opacity', '1');
   });
 
   // ===== 접근성·반응형 회귀 테스트 =====

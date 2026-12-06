@@ -31,7 +31,27 @@ textarea{width:100%;min-height:90px}.row{display:flex;gap:9px;align-items:center
 .missa-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .missa-toolbar select{flex:1;min-width:min(190px,100%)}
 .missa-reading h3{color:var(--navy);margin:0 0 10px;font-size:17px}
-.missa-reading .textpage{text-align:left;line-height:1.9;margin:0;font-size:16px}
+/* 말씀의 길 2단계 읽기(C): 오늘의 말씀 본문도 읽기 화면과 같은 명조·넉넉한 줄 간격 */
+.missa-reading .textpage{text-align:left;line-height:2.05;margin:0;font-size:18px;font-family:"Noto Serif KR",Georgia,serif}
+
+/* ===== 말씀의 길 2단계 · 오늘의 말씀 보기 (B 확장) ===== */
+/* 홈과 같은 남색·금선 문법: 순례 남색 바탕, 금색 구분선, 종이빛 본문, 흐린 보조 글자 */
+#missa{background:#16233C;color:#FDFBF5;border-radius:16px;padding:20px}
+#missa .eyebrow{color:#C9A227}
+#missa .h1{color:#FDFBF5}
+#missa .missa-sub{color:#9AA8C0}
+#missa .missa-back-row{margin-bottom:12px}
+#missa .card{background:#ffffff0d;border-color:#ffffff26;color:#FDFBF5}
+#missa .card .muted,#missa .missa-status{color:#9AA8C0}
+#missa .missa-status.error{color:#f3b0b0}
+#missa a{color:#E6CF8F}
+#missa select,#missa input{background:#0f1a2c;color:#FDFBF5;border-color:#5b6b82}
+#missa button:not(.alt){background:#C9A227;color:#16233C}
+#missa .missa-title{color:#FDFBF5}
+#missaDateLabel{color:#9AA8C0}
+.missa-reading-label{color:#C9A227;font-size:12px;letter-spacing:2px;font-weight:700;margin:0 0 6px}
+.missa-reading-source{font-family:"Noto Serif KR",Georgia,serif;color:#E6CF8F;font-size:16px;margin:0 0 10px}
+#missa .missa-reading .textpage{color:#FDFBF5}
 .missa-title{font-size:22px;color:var(--navy);margin:0 0 6px}
 .missa-status{min-height:24px}
 .missa-status.error{color:var(--danger)}
@@ -407,10 +427,15 @@ body.focus-read #bibleText{font-size:inherit}
   padding:6px;margin:0 auto 6px;width:max-content;max-width:96%;
   background:color-mix(in srgb, var(--surface) 92%, transparent);
   border:1px solid var(--line);border-radius:999px;backdrop-filter:blur(8px);
+  transition:opacity .35s ease,transform .35s ease;
 }
 body:not(.read-mode) .read-typebar{display:none}
 /* 통독 현황이 펼쳐져 있는 동안에는 하단 글꼴 바가 현황 목록을 가리지 않게 숨긴다. 바 자체는 지우지 않는다. */
 body.read-books-open .read-typebar{display:none}
+/* 말씀의 길 2단계 읽기(C): 읽는 동안 글꼴 바는 투명하게 가라앉고, 화면을 손대거나
+   위로 올리면 다시 나타난다. 현황이 열렸을 때의 display:none(v113)은 그대로 둔다. */
+body.typebar-sunk .read-typebar{opacity:0;transform:translateY(10px);pointer-events:none}
+.typebar-sep{width:1px;align-self:stretch;background:var(--line);margin:2px}
 .badge-card.badge-book{min-height:120px;padding:12px 8px}
 .badge-card.badge-book .badge-name{font-size:12px}
 
@@ -850,9 +875,11 @@ html{
 .ch-dot.part{background:var(--read-part)}
 .ch-dot.todo{background:#b5aea2}
 
-/* Bible text */
+/* Bible text — 말씀의 길 2단계 읽기(C): 명조 기본, 넓은 여백, 넉넉한 줄 간격 */
 .bible-text, #bibleText.bible-text{
   margin-top:4px;
+  font-family:"Noto Serif KR",Georgia,serif;
+  padding:6px clamp(14px,4vw,40px) 16px;
 }
 .bible-verse{
   display:grid;
@@ -861,7 +888,8 @@ html{
   align-items:flex-start;
   padding:10px 8px;
   border-radius:10px;
-  line-height:1.65;
+  /* 줄 간격은 설정값(기본 2.05)을 그대로 쓴다. 고정 1.65는 설정을 덮어버렸다. */
+  line-height:inherit;
 }
 .bible-verse + .bible-verse{margin-top:2px}
 .bible-verse:hover{background:color-mix(in srgb, var(--soft) 80%, transparent)}

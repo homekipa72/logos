@@ -168,6 +168,7 @@ assert.ok(run("readBookCertHtml('book_0', 50, 50)").includes('인증서 보기')
 assert.ok(swSrc.includes('self.skipWaiting()'), 'sw.js install에서 skipWaiting이 있어야 합니다.');
 assert.ok(swSrc.includes('self.clients.claim()'), 'sw.js activate에서 clients.claim이 있어야 합니다.');
 assert.ok(swSrc.includes("k.startsWith('logos-shell-')"), 'sw.js activate에서 옛 캐시를 정리해야 합니다.');
-assert.ok(swSrc.includes("CACHE_VERSION = 'v115"), 'CACHE_VERSION이 v115이어야 합니다.');
+// CACHE_VERSION은 단계마다 한 번씩 올린다 (2단계에서 v116). v115 이후 단계 버전이면 된다.
+assert.match(swSrc, /CACHE_VERSION = 'v(11[5-9]|[2-9]\d\d)-/, 'CACHE_VERSION이 v115 이후여야 합니다.');
 
 console.log('restart-guard tests: OK (restart gated until issued, recovery notice, cert view label, SW skipWaiting/claim)');

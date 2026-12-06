@@ -98,7 +98,10 @@ function renderReadPlanPreview(){
 function syncBooksTypebar(){
   try{
     const d=document.querySelector('.read-books-details');
-    document.body.classList.toggle('read-books-open', !!(d&&d.open));
+    const open=!!(d&&d.open);
+    document.body.classList.toggle('read-books-open', open);
+    // 현황을 접으면 글꼴 바를 다시 보여준다 (가라앉아 있었다면 함께 해제).
+    if(!open&&typeof showReadTypebar==='function') showReadTypebar();
   }catch(e){}
 }
 

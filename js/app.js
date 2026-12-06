@@ -84,6 +84,15 @@ function applyDataStyles(root){
     deleteSavedPlan: function(el){ deleteSavedPlan(Number(el.dataset.arg)); },
     selectAllVerses: function(){ selectAllVerses(); },
     nudgeFont: function(el){ nudgeFont(Number(el.dataset.arg || 0)); },
+    // 말씀의 길 2단계 읽기(C): 글꼴 바의 크기 보통·명조/고딕·숨기기
+    setReadingFont: function(el){ setReadingFont(el.dataset.arg || 'serif'); },
+    resetFontSize: function(){ resetFontSize(); },
+    hideReadTypebar: function(){ hideReadTypebar(); },
+    // 말씀의 길 2단계 오늘의 말씀 보기: 뒤로 가기와 같은 동작으로 홈으로 돌아간다.
+    backFromMissa: function(){
+      try{ if(history.state && history.state.logosView === 'missa'){ history.back(); return; } }catch(e){}
+      view('home');
+    },
     prefetchBook: function(){ prefetchBook(); },
     jumpToFirstUnread: function(){ jumpToFirstUnread(); },
     loadChapter: function(){ loadChapter(true); },

@@ -90,6 +90,41 @@ function publicItems(items) {
   return items.map(({ date, title, color, dateLabel, active }) => ({ date, title, color, dateLabel, active }));
 }
 
+function extractMissaSource(text) {
+  // 전례 본문 앞줄에 붙은 출처(책·장·절)를 분리한다. 원문은 출처를 별도 필드로 주지 않고
+  // 본문 첫머리에 "▥ 이사야서의 말씀입니다.40,1-5.9-11", "시편 85(84),9ㄱㄴㄷ과 …"처럼
+  // 싣고 있으므로 앞줄에서만 찾고, 없으면 source=null로 본문을 그대로 둔다.
+  const lines = String(text || '').split('\n').map(line => line.trim());
+  for (let i = 0; i < Math.min(lines.length, 3); i++) {
+    const line = lines[i];
+    if (!line) continue;
+    let match = line.match(/^[▥✠]?\s*(.+?)의 말씀입니다\.?\s*([0-9][0-9,.\-–; ]*)?$/);
+    if (match) {
+      const rest = lines.slice();
+      rest.splice(i, 1);
+      return { source: (match[1].trim() + (match[2] ? ' ' + match[2].trim() : '')) || null, body: rest.join('\n').replace(/\n{3,}/g, '\n\n').trim() };
+    }
+    match = line.match(/^[✠]?\s*(.+?)가 전한 거룩한 복음(?:의 시작)?입니다\.?\s*([0-9][0-9,.\-–; ]*)?$/);
+    if (match) {
+      const rest = lines.slice();
+      rest.splice(i, 1);
+      return { source: (match[1].trim() + '복음' + (match[2] ? ' ' + match[2].trim() : '')) || null, body: rest.join('\n').replace(/\n{3,}/g, '\n\n').trim() };
+    }
+  }
+  const first = lines.find(line => line);
+  const isReferenceLine = first && first.length <= 60 && (
+    /^시편[ 0-9(]/.test(first) ||
+    /^[가-힣]{1,10}\s*\d+\s*[,.]/.test(first) ||
+    /참조$/.test(first)
+  );
+  if (isReferenceLine) {
+    const rest = lines.slice();
+    rest.splice(lines.indexOf(first), 1);
+    return { source: first, body: rest.join('\n').replace(/\n{3,}/g, '\n\n').trim() };
+  }
+  return { source: null, body: String(text || '').trim() };
+}
+
 function parseSections(html) {
   const block = html.match(/<div\b(?=[^>]*\bid\s*=\s*["']font_chg["'])(?=[^>]*\bclass\s*=\s*["'][^"']*\bmissa_view_content\b[^"']*["'])[^>]*>([\s\S]*?)<\/div\s*>/i);
   if (!block) throw new Error('매일미사 본문 영역을 찾지 못했습니다.');
@@ -104,7 +139,9 @@ function parseSections(html) {
     const body = rest.match(/<span\b(?=[^>]*\bclass\s*=\s*["'][^"']*\bb01\b[^"']*["'])[^>]*>([\s\S]*?)<\/span\s*>/i);
     if (!body) continue;
     const text = htmlText(body[1]);
-    if (text) sections.push({ title, text });
+    if (!text) continue;
+    const parsed = extractMissaSource(text);
+    sections.push({ title, text: parsed.body, source: parsed.source });
   }
   if (!sections.length) throw new Error('매일미사 한국어 본문을 찾지 못했습니다.');
   return sections;
@@ -258,5 +295,6 @@ module.exports = async function handler(req, res) {
 // 테스트·재사용용 파서 노출 (Vercel 핸들러는 module.exports 함수 유지)
 module.exports.parseMassItems = parseMassItems;
 module.exports.parseSections = parseSections;
+module.exports.extractMissaSource = extractMissaSource;
 module.exports.htmlText = htmlText;
 module.exports.SECTION_LABELS = SECTION_LABELS;
