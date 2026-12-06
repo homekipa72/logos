@@ -357,6 +357,50 @@ test.describe('UI smoke after modularization', () => {
     await expect(today).toHaveAttribute('open', '');
   });
 
+  test('범위 카드 펼치기 + 지도에서 보기 (통합 2단계)', async ({ page }) => {
+    const plan = {
+      id: 'pw-map-step2', name: '통합 2단계 검사', planType: 'customBooks',
+      customBookSet: [1], customPeriodSet: [],
+      start: await page.evaluate(() => {
+        const d = new Date();
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 10);
+      }),
+      days: 1, skipSundays: false, paceMode: 'fixed', catchUp: 'fixed'
+    };
+    await page.evaluate((fixture) => {
+      localStorage.setItem('savedPlans', JSON.stringify([fixture]));
+      localStorage.setItem('activePlanId', fixture.id);
+      localStorage.setItem('planReadingState_v1', JSON.stringify({}));
+      const cr = {};
+      for (let c = 1; c <= 50; c++) cr['0:' + c] = true; // 창세기 완독
+      localStorage.setItem('chapterRead_v1', JSON.stringify(cr));
+    }, plan);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => view('stats'));
+    // 창세기 완독 시드로 증표 수여 모달이 뜬다. 열려 있으면 닫고 진행한다.
+    // (수여는 한 번만 뜨고 닫은 뒤에는 다시 뜨지 않는다.)
+    const badgeClose = page.locator('#badgeModal [data-action="closeBadgeModal"]').first();
+    if (await badgeClose.isVisible()) await badgeClose.click();
+    // 진행 중 카드: 책별 행은 없고, 지도에서 보기가 있다.
+    await expect(page.locator('#planItemProgress .stats-book-row')).toHaveCount(0);
+    await expect(page.locator('#planItemProgress')).toContainText('지도에서 보기');
+    // 지도에서 보기: 해당 계획의 첫 미완독 책(탈출기)을 상세 카드에 표시한다.
+    await page.locator('#planItemProgress [data-action="viewPilgrimMapForPlan"]').click();
+    await expect(page.locator('#pilgrimMapDetail')).toContainText('탈출기');
+    // 모세오경 카드를 펼치면 책 5행이 보이고, 창세기 행에는 통독 완료·인증서 버튼이 있다.
+    const pentateuch = page.locator('.pilgrim-era-card[data-era="pentateuch"]');
+    await expect(pentateuch.locator('.pilgrim-book-list')).toHaveCount(0);
+    await pentateuch.locator('.pilgrim-era-toggle').click();
+    await expect(pentateuch.locator('.pilgrim-book-row')).toHaveCount(5);
+    await expect(pentateuch.locator('.pilgrim-book-row[data-book="0"]')).toContainText('통독 완료');
+    await expect(pentateuch.locator('.pilgrim-book-row[data-book="0"]')).toContainText('50/50 · 100%');
+    // 레위기 행을 누르면 상세 카드가 레위기로 바뀐다.
+    await pentateuch.locator('.pilgrim-book-row[data-book="2"] .pilgrim-book-row-btn').click();
+    await expect(page.locator('#pilgrimMapDetail')).toContainText('레위기');
+    await expect(page.locator('#pilgrimMapDetail .pilgrim-detail-state')).toContainText('0/27장 · 0%');
+  });
+
   test('책별 진도는 순례 지도 상세 카드에서 본다 (통합 1단계)', async ({ page }) => {
     const plan = {
       id: 'pw-read-typebar', name: '글꼴 바 검사', planType: 'customBooks',

@@ -583,21 +583,6 @@ function renderPlanItemProgress(){
     const todayDone=today.filter(x=>x.done).length;
     const stClass=pr.status.indexOf('완료')>=0?'done':(pr.backlog&&pr.backlog.length?'warn':'');
 
-    const byBook=new Map();
-    for(const it of (pr.seq||[])){
-      if(!byBook.has(it.book)) byBook.set(it.book,{done:0,total:0});
-      const row=byBook.get(it.book);
-      row.total++;
-      if(planChapterDone(p.id, verseKey(it.book,it.chapter))) row.done++;
-    }
-    const bookRows=[...byBook.entries()].sort((a,b)=>a[0]-b[0]).map(([bi,row])=>{
-      const bp=row.total?Math.round(row.done/row.total*100):0;
-      return '<div class="stats-book-row">'+
-        '<div class="row justify-between"><span>'+safe(books[bi][0])+'</span>'+
-        '<span class="muted">'+row.done+'/'+row.total+' · '+bp+'%</span></div>'+
-        '<div class="progress"><span data-pct="'+bp+'" class="progress-fill"></span></div></div>';
-    }).join('');
-
     return '<article class="stats-plan-card">'+
       '<div class="row row-between-start">'+
         '<div>'+
@@ -628,15 +613,31 @@ function renderPlanItemProgress(){
       '</div>'+
       '<div class="row mt-10 gap-8 flex-wrap">'+
         '<button type="button" data-plan-id="'+safe(p.id)+'" data-action="openPlanReading" data-mode="today" aria-label="'+safe(p.name)+' 성경 읽기">성경 읽기</button>'+
+        '<button type="button" class="alt" data-plan-id="'+safe(p.id)+'" data-action="viewPilgrimMapForPlan" aria-label="'+safe(p.name)+' 순례 지도에서 보기">지도에서 보기</button>'+
       '</div>'+
-      (bookRows
-        ? '<details class="mt-10"><summary class="small cursor-strong">책별 진도 · 오늘 목록</summary>'+
-          '<div class="mt-8">'+bookRows+
-          (today.length?'<div class="small mt-10"><b>오늘</b> · '+today.map(it=>safe(it.label)+(it.done?' ✓':'')).join(' · ')+'</div>':'')+
-          '</div></details>'
+      (today.length
+        ? '<details class="mt-10"><summary class="small cursor-strong">오늘 목록</summary>'+
+          '<div class="small mt-8"><b>오늘</b> · '+today.map(it=>safe(it.label)+(it.done?' ✓':'')).join(' · ')+'</div></details>'
         : '')+
     '</article>';
   }).join('');
+}
+/* 통합 2단계: 진행 중 카드의 "지도에서 보기" — 순례 지도로 이동해
+ * 해당 계획의 첫 미완독 책을 선택 상태로 표시한다. 책별 진도를 보는
+ * 자리는 지도 하나로 통일했기 때문이다. 계획 분량을 다 읽었거나
+ * 계획이 없으면 지금 위치(누적 기준 첫 미완독 책)를 보여준다. */
+function viewPilgrimMapForPlan(planId){
+  const p=savedPlans.find(x=>x.id===planId);
+  let bi=null;
+  try{
+    if(p){
+      const seq=buildSeqForPlan(p);
+      for(const it of seq){ if(!planChapterDone(p.id,verseKey(it.book,it.chapter))){ bi=+it.book; break; } }
+    }
+  }catch(e){}
+  if(bi==null){ try{ bi=pilgrimCurrentBook(); }catch(e){ bi=null; } }
+  if(bi!=null){ try{ selectPilgrimBook(bi); }catch(e){} }
+  view('stats');
 }
 function renderWeeklySummary(){
   const el=$('weeklySummary');if(!el)return;

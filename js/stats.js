@@ -189,6 +189,9 @@ const PILGRIM_MAP_ROWS = [
   { id:'epistles', label:'서간', color:'#d8d5cc', line:'#8f8a7d', range:[51,71] },
   { id:'revelation', label:'요한 묵시록', color:'#d8d5cc', line:'#8f8a7d', range:[72,72] },
 ];
+/* 통합 2단계: 펼쳐진 범위·시대 카드. 세션 동안만 유지한다(새로고침하면 접힌다). */
+let pilgrimExpandedRanges = new Set();
+let pilgrimExpandedPeriods = new Set();
 let pilgrimSelectedBook = null;
 
 function pilgrimEraForBook(bi){
@@ -339,11 +342,87 @@ function pilgrimRangeProgress(era){
   }
   return {doneBooks:doneBooks, totalBooks:era.range[1]-era.range[0]+1, nextBook:nextBook};
 }
+/* 통합 2단계: 범위·시대 카드 펼치기 — 책 목록 한 권 행. 통독 현황 행과
+ * 같은 형태다: 책 이름·n/m장 · %·막대·통독 완료 칩·인증서 버튼(다 읽은 책만).
+ * m은 getBookProgress 모델(범위 카드)이나 시대 분량 모델(시대 카드)이다.
+ * 행 전체가 버튼이라 누르면 상세 카드가 그 책을 표시한다(점과 같은 동작).
+ * 인증서 버튼은 행 버튼 밖에 둔다(버튼 안에 버튼을 넣을 수 없어서).
+ * 인증서 버튼은 누적 기준(cumDone/cumTotal)으로 그린다. */
+function pilgrimBookRowHtml(m, selected){
+  const done=m.state==='done';
+  const chip=done?' <span class="badge-cert-chip read-cert-done">통독 완료</span>':'';
+  const cert=(typeof readBookCertHtml==='function')?readBookCertHtml(m.certDefId,m.cumDone,m.cumTotal):'';
+  return '<div class="pilgrim-book-row'+(m.book===selected?' is-selected':'')+'" data-book="'+m.book+'">'
+    +'<button type="button" class="pilgrim-book-row-btn" data-action="selectPilgrimBook" data-book="'+m.book+'" aria-label="'+safe(books[m.book][0]+' · '+m.done+'/'+m.total+'장')+'">'
+    +'<span class="row justify-between"><span><b>'+safe(books[m.book][0])+'</b>'+chip+'</span>'
+    +'<span class="muted">'+m.done+'/'+m.total+' · '+m.pct+'%</span></span>'
+    +'<span class="progress"><span data-pct="'+m.pct+'" class="progress-fill"></span></span>'
+    +'</button>'
+    +cert
+    +'</div>';
+}
+/* 통합 2단계: 범위 카드의 책 목록. 모델은 호출하는 쪽에서 한 번 만들어
+ * 넘긴다(범위 진도와 같은 이유). 안 넘기면 여기서 한 번 만든다. */
+function pilgrimRangeBookListHtml(era, current, selected, planMap){
+  if(planMap===undefined){
+    try{ const p=typeof getActivePlan==='function'?getActivePlan():null; planMap=planBookMap(p); }catch(e){ planMap=new Map(); }
+  }
+  let rows='';
+  for(let bi=era.range[0];bi<=era.range[1];bi++){
+    rows+=pilgrimBookRowHtml(getBookProgress(bi,planMap,current), selected);
+  }
+  return '<div class="pilgrim-book-list">'+rows+'</div>';
+}
+/* 통합 2단계: 시대 안의 책별 분량. 시대는 장 단위라 책 전체가 아니라
+ * 그 시대에 든 장만 센다(예: 창세기 1–11장). 시대 카드 펼치기의 행 값이다. */
+function pilgrimChronoBookProgress(pid){
+  const map=new Map();
+  for(const r of chronoRanges){
+    if(r[3]!==pid) continue;
+    const bi=r[0], maxC=books[bi]?books[bi][2]:0;
+    if(!map.has(bi)) map.set(bi,{done:0,total:0});
+    const o=map.get(bi);
+    for(let c=r[1];c<=Math.min(r[2],maxC);c++){
+      o.total++;
+      if(chapterRead[verseKey(bi,c)]) o.done++;
+    }
+  }
+  return [...map.entries()].sort((a,b)=>a[0]-b[0]);
+}
+/* 통합 2단계: 시대 카드의 책 목록. n/m장·%는 시대 분량 기준이고,
+ * 통독 완료 칩도 시대 분량을 다 읽었을 때 뜬다. 인증서 버튼은 책 전체
+ * 누적 기준이라, 시대 분량을 다 읽어도 책을 다 읽은 게 아니면 안 뜬다. */
+function pilgrimChronoBookListHtml(period, selected, precomputed){
+  const rows=precomputed||pilgrimChronoBookProgress(period.id);
+  let html='';
+  for(const [bi,o] of rows){
+    const pct=o.total?Math.round(o.done/o.total*100):0;
+    const cum=pilgrimBookDone(bi);
+    html+=pilgrimBookRowHtml({book:bi, done:o.done, total:o.total, pct:pct,
+      state:(o.total>0&&o.done>=o.total)?'done':'unread',
+      inPlan:false, planDone:0, planTotal:0,
+      cumDone:cum.done, cumTotal:cum.total, certDefId:'book_'+bi}, selected);
+  }
+  return '<div class="pilgrim-book-list">'+html+'</div>';
+}
+/* 통합 2단계: 범위·시대 카드 펼치기·접기. 펼쳐진 채로 다시 그려도
+ * 펼쳐진 상태가 유지된다(모듈 수준 Set에 기억한다). */
+function togglePilgrimRange(eraId){
+  if(pilgrimExpandedRanges.has(eraId)) pilgrimExpandedRanges.delete(eraId);
+  else pilgrimExpandedRanges.add(eraId);
+  renderPilgrimMap();
+}
+function togglePilgrimPeriod(periodId){
+  periodId=+periodId;
+  if(pilgrimExpandedPeriods.has(periodId)) pilgrimExpandedPeriods.delete(periodId);
+  else pilgrimExpandedPeriods.add(periodId);
+  renderPilgrimMap();
+}
 /* 범위 카드 HTML: 이름 + 시대 색 점 + 진행 막대 + "n/m권 읽음 · 다음 책" +
- * 책 점 한 줄. 막대 채움은 시대 선 색(data-bg), 너비는 data-pct로 둔다.
- * data-pct·data-bg는 app.js의 applyDataStyles(MutationObserver)가
- * style로 바꿔 준다. */
-function pilgrimRangeCardHtml(era,current,selected){
+ * 책 점 한 줄 + 책 목록 보기 토글. 막대 채움은 시대 선 색(data-bg),
+ * 너비는 data-pct로 둔다. data-pct·data-bg는 app.js의
+ * applyDataStyles(MutationObserver)가 style로 바꿔 준다. */
+function pilgrimRangeCardHtml(era,current,selected,planMap){
   const pr=pilgrimRangeProgress(era);
   const pct=pr.totalBooks?Math.round(pr.doneBooks/pr.totalBooks*100):0;
   const nextText=pr.nextBook==null?'모두 읽음':'다음 책 '+books[pr.nextBook][0];
@@ -354,17 +433,21 @@ function pilgrimRangeCardHtml(era,current,selected){
     const label=books[bi][0]+' · '+(st==='done'?'다 읽음':st==='current'?'지금 읽는 책':'아직 안 읽음')+' · '+d.done+'/'+d.total+'장';
     dots+='<button type="button" class="pilgrim-dot is-'+st+(bi===selected?' is-selected':'')+'" data-action="selectPilgrimBook" data-book="'+bi+'" data-era-color="'+era.line+'" data-era-fill="'+era.color+'" aria-label="'+safe(label)+'" aria-pressed="'+(bi===selected)+'"></button>';
   }
+  const expanded=pilgrimExpandedRanges.has(era.id);
+  const toggle='<button type="button" class="alt btn-compact pilgrim-era-toggle" data-action="togglePilgrimRange" data-era="'+era.id+'" aria-expanded="'+expanded+'">'+(expanded?'책 목록 접기':'책 목록 보기')+' · '+pr.totalBooks+'권</button>';
   return '<article class="pilgrim-era-card" data-era="'+era.id+'">'
     +'<div class="pilgrim-era-head"><i class="pilgrim-era-dot" data-era-dot="'+era.line+'"></i>'
     +'<span class="pilgrim-era-name">'+safe(era.label)+'</span>'
     +'<span class="pilgrim-era-count">'+pr.doneBooks+'/'+pr.totalBooks+'권 읽음 · '+safe(nextText)+'</span></div>'
     +'<div class="progress pilgrim-era-bar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+safe(era.label)+' 진행률 '+pct+'%"><span data-pct="'+pct+'" data-bg="'+era.line+'" class="progress-fill"></span></div>'
     +'<div class="pilgrim-book-dots">'+dots+'</div>'
+    +toggle
+    +(expanded?pilgrimRangeBookListHtml(era,current,selected,planMap):'')
     +'</article>';
 }
 /* 범위별 지도 안쪽 HTML: 범위 카드 8개. */
-function pilgrimRangeMapInnerHtml(current,selected){
-  return PILGRIM_MAP_ROWS.map(function(era){ return pilgrimRangeCardHtml(era,current,selected); }).join('');
+function pilgrimRangeMapInnerHtml(current,selected,planMap){
+  return PILGRIM_MAP_ROWS.map(function(era){ return pilgrimRangeCardHtml(era,current,selected,planMap); }).join('');
 }
 /* 지도 종류: 활성 계획이 연대순 통독(chrono)이나 옛 시대 선택 연대기별(custom)이면
  * 연대순 지도, 그 외(전체통독·구약·신약·없음)는 범위별 지도가 기본이다. */
@@ -401,12 +484,15 @@ function pilgrimChronoPeriodLabel(pid){
   return parts.join(' · ');
 }
 /* 연대순 시대 카드 HTML: "시대 n · 이름" + 시대 색 점 + 진행 막대 +
- * 읽은 분량 + 다음 본문 + 이어서 읽기 버튼. */
-function pilgrimChronoCardHtml(period){
+ * 읽은 분량 + 다음 본문 + 이어서 읽기 버튼 + 책 목록 보기 토글. */
+function pilgrimChronoCardHtml(period,selected){
   const pr=pilgrimChronoPeriodProgress(period.id);
   const pct=pr.total?Math.round(pr.done/pr.total*100):0;
   const nextText=pr.next?('다음 본문: <b>'+safe(chLabel(pr.next.book,pr.next.chapter))+'</b>'):'이 시대 본문을 모두 읽었습니다';
   const cta=pr.next?'<div class="pilgrim-era-cta"><button type="button" class="pilgrim-detail-cta" data-action="openPilgrimBook" data-book="'+pr.next.book+'" aria-label="'+safe(chLabel(pr.next.book,pr.next.chapter))+' 이어서 읽기">이어서 읽기</button></div>':'';
+  const bookRows=pilgrimChronoBookProgress(period.id);
+  const expanded=pilgrimExpandedPeriods.has(period.id);
+  const toggle='<button type="button" class="alt btn-compact pilgrim-era-toggle" data-action="togglePilgrimPeriod" data-period="'+period.id+'" aria-expanded="'+expanded+'">'+(expanded?'책 목록 접기':'책 목록 보기')+' · '+bookRows.length+'권</button>';
   return '<article class="pilgrim-era-card" data-period="'+period.id+'">'
     +'<div class="pilgrim-era-head"><i class="pilgrim-era-dot" data-era-dot="'+period.color+'"></i>'
     +'<span class="pilgrim-era-name">'+period.id+'. '+safe(period.name)+'</span>'
@@ -414,15 +500,17 @@ function pilgrimChronoCardHtml(period){
     +'<div class="progress pilgrim-era-bar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+safe(period.name)+' 진행률 '+pct+'%"><span data-pct="'+pct+'" data-bg="'+period.color+'" class="progress-fill"></span></div>'
     +'<p class="pilgrim-era-next">'+safe(pilgrimChronoPeriodLabel(period.id))+' · '+nextText+'</p>'
     +cta
+    +toggle
+    +(expanded?pilgrimChronoBookListHtml(period,selected,bookRows):'')
     +'</article>';
 }
 /* 연대순 지도 안쪽 HTML: 12시대 카드를 순서대로. */
-function pilgrimChronoMapInnerHtml(){
-  return periods.map(function(p){ return pilgrimChronoCardHtml(p); }).join('');
+function pilgrimChronoMapInnerHtml(selected){
+  return periods.map(function(p){ return pilgrimChronoCardHtml(p,selected); }).join('');
 }
 /* 지도 안쪽 HTML: 종류에 따라 범위별 지도나 연대순 지도를 낸다. */
-function pilgrimMapInnerHtml(current,selected){
-  return pilgrimMapMode()==='chrono'?pilgrimChronoMapInnerHtml():pilgrimRangeMapInnerHtml(current,selected);
+function pilgrimMapInnerHtml(current,selected,planMap){
+  return pilgrimMapMode()==='chrono'?pilgrimChronoMapInnerHtml(selected):pilgrimRangeMapInnerHtml(current,selected,planMap);
 }
 function renderPilgrimMap(){
   const box=$('pilgrimMap'); if(!box) return;
@@ -433,7 +521,10 @@ function renderPilgrimMap(){
   const sub=$('pilgrimMapSubtitle');
   if(sub) sub.textContent=mode==='chrono'?'12시대 · 핵심 본문':'73권 · 여덟 범위';
   if(typeof box.setAttribute==='function') box.setAttribute('aria-label', mode==='chrono'?'연대순 순례 지도':'73권 순례 지도');
-  box.innerHTML=pilgrimMapInnerHtml(current,selected);
+  /* 책 목록(펼치기)도 같은 모델을 쓰게 계획 집계를 한 번만 만든다. */
+  let planMap=null;
+  try{ const p=typeof getActivePlan==='function'?getActivePlan():null; planMap=planBookMap(p); }catch(e){ planMap=new Map(); }
+  box.innerHTML=pilgrimMapInnerHtml(current,selected,planMap);
   // 색은 JS에서 입힌다(CSP: 인라인 style 속성을 쓰지 않는다).
   box.querySelectorAll('.pilgrim-era-dot').forEach(function(el){ el.style.background=el.getAttribute('data-era-dot')||''; });
   box.querySelectorAll('.pilgrim-dot').forEach(function(el){
@@ -467,6 +558,9 @@ function selectPilgrimBook(bi){
       const on=+el.getAttribute('data-book')===bi;
       el.classList.toggle('is-selected',on);
       el.setAttribute('aria-pressed',on?'true':'false');
+    });
+    box.querySelectorAll('.pilgrim-book-row').forEach(function(el){
+      el.classList.toggle('is-selected',+el.getAttribute('data-book')===bi);
     });
   }
   renderPilgrimMapDetail(bi);

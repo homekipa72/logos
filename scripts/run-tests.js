@@ -66,6 +66,7 @@ const TEST_FILES = [
   'test/pilgrim-create.test.js',
   'test/pilgrim-detail-pill-buttons.test.js',
   'test/map-integration-step1.test.js',
+  'test/map-integration-step2.test.js',
   'test/malssumgil-step1-home.test.js',
   'test/malssumgil-step2-reading.test.js',
   'test/malssumgil-step2b-home-button.test.js',
