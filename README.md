@@ -313,6 +313,7 @@ npm test              # Node 단위·서버 스모크·접근성 마크업·색 
 npm run test:list     # 실행할 테스트 파일 목록(48개)만 출력
 npm run lint          # 클라이언트 JavaScript ESLint
 npm run test:e2e      # Playwright 브라우저 테스트
+npm run test:rls      # Supabase RLS 통합 테스트 (Postgres 필요, 없으면 건너뜀)
 npm run check:cache   # 정적 자산 변경 시 CACHE_VERSION 무결성 검사
 npm run vendor:supabase # supabase-js 번들을 js/vendor/에 복사 (아래 참고)
 ```
@@ -321,7 +322,7 @@ npm run vendor:supabase # supabase-js 번들을 js/vendor/에 복사 (아래 참
 
 ### 가이드 테스트 현황 (2026-12-06 기준)
 
-`npm test`는 `scripts/run-tests.js` 실행기가 Node 단위·서버 스모크·접근성 마크업·색 대비 테스트 48개를 순서대로 실행합니다. 실행기는 실패해도 끝까지 돌린 뒤 요약을 보여주고, 실패가 하나라도 있으면 종료 코드 1로 끝냅니다. 새 테스트 파일을 추가하면 `scripts/run-tests.js`의 `TEST_FILES`에도 추가해야 합니다. 빼먹으면 실행기가 목록 불일치로 실패합니다. `test/vendor-supabase.test.js`는 `js/vendor/supabase.umd.js`가 있어야 통과하므로, 파일이 없으면 일부러 실패합니다(만드는 법: `npm install --no-save @supabase/supabase-js@2 && npm run vendor:supabase`). `A11Y-04`(axe)는 `@axe-core/playwright`가 devDependencies에 있고, 패키지가 없으면 실패합니다(건너뛰지 않습니다). Playwright E2E(`npm run test:e2e`)는 GitHub Actions CI에서 실행합니다. E2E-12는 아직 스펙에 없으므로, 통과 수가 12개 설계 시나리오 전체의 통과를 뜻하지 않습니다.
+`npm test`는 `scripts/run-tests.js` 실행기가 Node 단위·서버 스모크·접근성 마크업·색 대비 테스트 48개를 순서대로 실행합니다. RLS 통합 테스트(`test/integration/rls.test.js`)는 DB가 필요해서 `npm test`에 포함되지 않고 `npm run test:rls`로 따로 돌립니다. 실행기는 실패해도 끝까지 돌린 뒤 요약을 보여주고, 실패가 하나라도 있으면 종료 코드 1로 끝냅니다. 새 테스트 파일을 추가하면 `scripts/run-tests.js`의 `TEST_FILES`에도 추가해야 합니다. 빼먹으면 실행기가 목록 불일치로 실패합니다. `test/vendor-supabase.test.js`는 `js/vendor/supabase.umd.js`가 있어야 통과하므로, 파일이 없으면 일부러 실패합니다(만드는 법: `npm install --no-save @supabase/supabase-js@2 && npm run vendor:supabase`). `A11Y-04`(axe)는 `@axe-core/playwright`가 devDependencies에 있고, 패키지가 없으면 실패합니다(건너뛰지 않습니다). Playwright E2E(`npm run test:e2e`)는 GitHub Actions CI에서 실행합니다. E2E-12는 아직 스펙에 없으므로, 통과 수가 12개 설계 시나리오 전체의 통과를 뜻하지 않습니다.
 
 명세(`docs/LOGOS_GUIDE_FRONTEND_API_TESTS.md` §6) E2E 시나리오와 구현 현황:
 
@@ -341,6 +342,22 @@ npm run vendor:supabase # supabase-js 번들을 js/vendor/에 복사 (아래 참
 
 - `npm run deploy`는 `predeploy`로 단위 테스트와 캐시 버전 점검을 먼저 실행합니다. 점검 기준은 `.shell-hash.json`에 기록됩니다. 이 파일은 로컬 기준선이므로 팀 규칙에 따라 커밋 여부를 정하세요.
 - GitHub Actions(`.github/workflows/ci.yml`)가 push·PR마다 `npm test`, `npm run lint`, `npm run test:e2e`를 실행합니다.
+
+### RLS 통합 테스트
+
+`npm run test:rls`는 실제 PostgreSQL에 `supabase-schema.sql`을 적용하고 두 명의
+일반 사용자와 한 명의 관리자 계정으로 RLS 정책을 검증합니다. `service_role` 키는
+쓰지 않습니다. 스키마가 Supabase 전용 `auth.users`·`auth.uid()`를 쓰므로 테스트가
+먼저 최소한의 auth 스텁을 만듭니다. 로컬에서 돌리려면 Postgres를 띄우세요.
+
+```bash
+docker run --name logos-pg -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -p 5432:5432 -d postgres:16-alpine
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run test:rls
+```
+
+Postgres에 연결할 수 없으면 건너뜁니다(SKIP). GitHub Actions는 별도 `rls-integration`
+잡에서 Postgres 서비스를 띄우고 `RLS_TEST_REQUIRE_DB=1`로 실행해 테스트가 실제로
+돌았는지 보장합니다.
 
 ## 참고
 

@@ -9,6 +9,7 @@
     "dev:vercel": "vercel dev",
     "test": "node scripts/run-tests.js",
     "test:list": "node scripts/run-tests.js --list",
+    "test:rls": "node test/integration/rls.test.js",
     "check:cache": "node scripts/check-cache.js",
     "predeploy": "npm test && npm run check:cache",
     "deploy": "npm run predeploy && vercel --prod",
@@ -23,6 +24,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.49.0",
-    "eslint": "^9.0.0"
+    "eslint": "^9.0.0",
+    "pg": "^8.23.1"
   }
 }

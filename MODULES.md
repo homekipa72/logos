@@ -65,6 +65,7 @@
 | `sw.js`, `manifest.webmanifest`, `scripts/check-cache.js` | PWA 캐시·설치·정적 자산 | `npm run check:cache`, UI/PWA E2E | 정적 자산 추가/삭제 시 cache 목록과 `CACHE_VERSION` 검사 |
 | `.github/workflows/ci.yml`, `package.json`, `playwright.config.js` | CI 명령, 의존성, 테스트 탐색/서버 설정 | 전체 CI: `npm test`, lint, check-cache, E2E | 기존 전체 gate를 제거/완화하지 말 것. 신규 모듈 테스트를 CI에 연결 |
 | `scripts/run-tests.js` | `npm test` 실행기: 48개 Node 테스트 목록(TEST_FILES)·순서·전체 실행·요약 | `test/settings-workflow.test.js`, `test/malssumgil-step2-reading.test.js`가 목록 연결을 검사 | 새 테스트 파일은 TEST_FILES에도 추가. 목록과 test/ 폴더가 다르면 실행기가 실패한다. Playwright `*.spec.js`는 여기서 돌리지 않고 `npm run test:e2e`가 돌린다 |
+| `test/integration/rls.test.js` | Supabase RLS 통합 테스트: 실제 Postgres에 스키마 적용, 일반 사용자 2명·관리자 1명으로 정책 검증 | CI `rls-integration` 잡(Postgres 서비스) | DB가 필요해서 `npm test`에 포함되지 않음. `service_role` 키 사용 금지. 스키마 파일 자체는 이 테스트를 위해 바꾸지 않음 |
 
 ## 변경 시 모듈 영향도 확인
 
