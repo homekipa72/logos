@@ -44,7 +44,7 @@
 ```text
 logos/
 ├── index.html                  # 프론트엔드 셸
-├── css/app.css                 # 스타일
+├── css/                        # 스타일 13개 파일(모듈화 4차, 원래 app.css 순서대로 로드)
 ├── js/
 │   ├── navigation.js           # 화면 전환(view)·제목·초점·하단 네비
 │   ├── dialogs.js              # 알림·확인 대화상자

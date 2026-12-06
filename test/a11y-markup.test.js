@@ -10,7 +10,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const html = read('index.html');
-const css = read('css/app.css');
+const css = require('./css-all').readCss();
 const jsDir = path.join(root, 'js');
 const jsFiles = fs.readdirSync(jsDir).filter((n) => n.endsWith('.js'));
 const jsSrc = Object.fromEntries(jsFiles.map((n) => [n, read('js/' + n)]));

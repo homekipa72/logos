@@ -1,14 +1,14 @@
 'use strict';
 /**
  * 디자인 토큰 색 대비 회귀 테스트 (WCAG 2 AA, 본문 텍스트 4.5:1).
- * css/app.css의 :root(라이트)와 html[data-theme="dark"] 토큰을 읽어, 실제로 함께 쓰이는 글자색·배경색 조합을 검사합니다.
+ * css/*.css(4차 분리, test/css-all.js로 원래 순서대로 합친 것)의 :root(라이트)와 html[data-theme="dark"] 토큰을 읽어, 실제로 함께 쓰이는 글자색·배경색 조합을 검사합니다.
  * 브라우저·axe 없이 npm test에서 돌아가므로, 토큰을 바꿨을 때 대비가 깨지면 바로 잡힙니다.
  */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const css = fs.readFileSync(path.join(__dirname, '..', 'css', 'app.css'), 'utf8');
+const css = require('./css-all').readCss();
 
 function block(selector) {
   const start = css.indexOf(selector);

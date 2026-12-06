@@ -1,0 +1,93 @@
+'use strict';
+// 모듈화 4차(CSS 분리): css/app.css 1,557줄을 주제별 13개 파일로 나눈다.
+// - 나눈 파일들을 원래 순서대로 합치면 원래 app.css와 바이트 단위로 같다.
+//   (순서·규칙·값 변경 없음. 이 테스트가 SHA-256으로 고정한다.)
+// - index.html의 <link> 순서, sw.js 캐시 목록, server.js 허용 목록이
+//   13개 파일과 순서까지 같아야 한다.
+// - 전역 버튼 규칙과 컴포넌트 규칙의 우선순위 관계(원래 파일에서의
+//   앞뒤 순서)가 깨지지 않았는지 위치로 확인한다.
+// 해시를 새로 고쳐야 할 때(CSS 값을 일부러 바꿨을 때만):
+//   node -e "const c=require('./test/css-all').readCss();console.log(require('node:crypto').createHash('sha256').update(c).digest('hex'))"
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const { CSS_FILES, readCss } = require('./css-all');
+
+// 원래 css/app.css(f6aa75b)의 SHA-256. 분리 전후 바이트 동일성 핀.
+const ORIGINAL_APP_CSS_SHA256 = '2aee18b1ce3fcc630bb0f3edbffbec58d81edb850862985c057c8ed31d87fd07';
+
+const css = readCss();
+const html = read('index.html');
+const sw = read('sw.js');
+const server = read('server.js');
+const pkg = read('package.json');
+
+// --- 1) 13개 파일이 있고, 합치면 원래 app.css와 바이트 단위로 같다 ---
+assert.strictEqual(CSS_FILES.length, 13, 'CSS 파일은 13개');
+for (const f of CSS_FILES) {
+  assert.ok(fs.existsSync(path.join(root, f)), 'CSS 파일이 없다: ' + f);
+}
+assert.ok(!fs.existsSync(path.join(root, 'css', 'app.css')), 'css/app.css는 삭제되어야 한다');
+assert.strictEqual(
+  crypto.createHash('sha256').update(css).digest('hex'),
+  ORIGINAL_APP_CSS_SHA256,
+  '합친 CSS가 원래 app.css와 바이트 단위로 같아야 한다'
+);
+
+// --- 2) index.html <link> 순서가 파일 순서와 같다 ---
+const links = [...html.matchAll(/<link rel="stylesheet" href="\/css\/([^"]+)\.css">/g)].map((m) => 'css/' + m[1] + '.css');
+assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순서와 같아야 한다');
+assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
+
+// --- 3) sw.js 캐시 목록·버전 ---
+assert.match(sw, /CACHE_VERSION = 'v128-modular-4-css-split'/, 'CACHE_VERSION은 v128-modular-4-css-split');
+const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
+for (const f of CSS_FILES) {
+  assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);
+}
+assert.ok(!shell.includes('/css/app.css'), 'sw.js SHELL에 app.css가 남아 있으면 안 된다');
+
+// --- 4) server.js가 13개 파일을 서빙한다 ---
+for (const f of CSS_FILES) {
+  assert.ok(server.includes(`['/${f}', ['${f}', 'text/css; charset=utf-8']]`), 'server.js 허용 목록에 없어야 한다: ' + f);
+}
+assert.ok(!server.includes('/css/app.css'), 'server.js 허용 목록에 app.css가 남아 있으면 안 된다');
+
+// --- 5) 전역 버튼 규칙과 컴포넌트 규칙의 앞뒤 순서가 원래대로다 ---
+// (같은 명시도에서는 뒤에 오는 규칙이 이긴다. 이 순서가 깨지면
+// 순례 지도 점이 타원이 되거나, 글꼴 바·인증서 알약 크기가 깨진다.)
+function pos(rule) {
+  const i = css.indexOf(rule);
+  assert.ok(i >= 0, 'CSS 규칙이 없다: ' + rule);
+  return i;
+}
+const globalBtn = pos('main button:not(.alt):not(.chip){');
+const globalAlt = pos('main button.alt:not(.chip){');
+assert.ok(globalBtn < globalAlt, '전역 버튼 규칙이 보조 규칙보다 앞에 있어야 한다');
+for (const over of [
+  'main .note-actions button.note-btn{',
+  'main button.btn-compact{',
+  'main button.badge-cert-chip:not(.alt){',
+  'main .pilgrim-map button.pilgrim-dot{',
+  'main .read-typebar button.typebar-btn{',
+  'main button.alt.pad-2-8-sm{',
+  'main button.alt.danger-border{',
+]) {
+  assert.ok(globalBtn < pos(over), '전역 버튼 규칙보다 뒤에 있어야 한다: ' + over);
+}
+// 라이트 토큰이 다크 토큰보다 앞에 있어야 한다.
+assert.ok(pos(':root{') < pos('html[data-theme="dark"]{'), ':root 토큰이 다크 토큰보다 앞에 있어야 한다');
+// 순례 지도 점은 20×20 원 규칙 그대로다.
+assert.ok(css.includes('main .pilgrim-map button.pilgrim-dot{position:static;width:20px;height:20px;min-width:0;min-height:0;'), '순례 지도 점 20×20 규칙이 그대로 있어야 한다');
+// 글꼴 바·인증서 알약 핵심 규칙이 그대로 있다.
+assert.ok(css.includes('main button.badge-cert-chip:not(.alt){min-height:0;padding:1px 8px;'), '인증서 알약 규칙이 그대로 있어야 한다');
+assert.ok(css.includes('.read-typebar{'), '글꼴 바 규칙이 있어야 한다');
+
+// --- 6) npm test 체인에 연결 ---
+assert.ok(pkg.includes('node test/modular-4-css-split.test.js'), '신규 테스트를 npm test 체인에 연결한다');
+
+console.log('modular-4-css-split tests: OK (13 files, byte-identical concat, link/cache/server order, button override order)');

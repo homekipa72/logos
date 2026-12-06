@@ -10,7 +10,7 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const src = fs.readFileSync(path.join(root, 'js', 'guide.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const css = fs.readFileSync(path.join(root, 'css', 'app.css'), 'utf8');
+const css = require('./css-all').readCss();
 
 // ---------- 정적 셸 (index.html / CSS) ----------
 assert.match(html, /class="skip-link"[^>]*href="#main"/, 'skip link to #main');

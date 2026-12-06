@@ -12,7 +12,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const html = read('index.html');
-const css = read('css/app.css');
+const css = require('./css-all').readCss();
 const plansUi = read('js/plans-ui.js');
 const homeJs = read('js/home.js');
 const sw = read('sw.js');

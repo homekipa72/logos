@@ -1,0 +1,150 @@
+/* Badge / certificate — 말씀의 길 4단계(증표함·인증서함 지도 문법 · 설계도 5쪽):
+ * 순례 지도와 같은 문법. 평평한 종이빛 바탕에 얇은 선으로 나누고, 그림자·
+ * 금빛 그러데이션·큰 색 면을 쓰지 않는다. 시대 색은 점과 범위 라벨의 작은
+ * 지점(era-dot)에만 쓴다. */
+.parchment-card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  box-shadow:none;
+}
+html[data-theme="dark"] .parchment-card,
+html:not([data-theme="light"]) .parchment-card{
+  box-shadow:none;
+}
+.badge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:520px){.badge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.badge-book-filters{align-items:center}
+.badge-book-filters input[type="search"]{min-width:min(160px,100%);flex:1 1 140px}
+.badge-book-filters select{min-width:0;max-width:100%}
+.badge-card{
+  position:relative;border:1px solid var(--line);border-radius:16px;padding:16px 10px 14px;
+  text-align:center;background:var(--card);cursor:pointer;
+  transition:transform .18s ease, box-shadow .18s ease, border-color .18s;
+  min-height:148px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+}
+.badge-card:hover{transform:translateY(-2px)}
+.badge-card.locked{opacity:.62}
+.badge-card.locked .badge-ico{filter:grayscale(.5);opacity:.75}
+.badge-card.unlocked{
+  border-color:var(--gold);
+  background:var(--card);
+  box-shadow:none;
+}
+.badge-card.near:not(.unlocked){
+  border-color:color-mix(in srgb, var(--gold) 40%, var(--line));
+  box-shadow:none;
+}
+.badge-card.pilgrim:not(.unlocked){
+  opacity:1;
+  border-color:color-mix(in srgb, var(--navy) 35%, var(--line));
+  background:var(--card);
+}
+.badge-card.pilgrim:not(.unlocked) .badge-ico{filter:none;opacity:1}
+.badge-card.pilgrim:not(.unlocked) .badge-line{color:var(--navy);font-weight:600}
+.badge-card .badge-verse{display:block;max-width:12em;line-height:1.35;margin-top:2px}
+.badge-card .badge-ico{
+  font-size:26px;line-height:1;width:54px;height:54px;border-radius:50%;
+  display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%, #fff8e7, var(--soft) 55%, var(--alt-btn));
+  border:2px solid color-mix(in srgb, var(--gold) 30%, var(--line));
+  color:var(--navy);
+}
+.badge-card.unlocked .badge-ico{
+  border-color:var(--gold);
+  box-shadow:none;
+}
+.badge-card .badge-name{font-size:13px;font-weight:700;color:var(--navy);line-height:1.25}
+.badge-card .badge-line{font-size:11px;line-height:1.35;color:var(--muted);max-width:11em}
+.badge-card .badge-count{
+  position:absolute;top:8px;right:8px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;
+  background:var(--navy);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;
+}
+.badge-card.locked .badge-count{display:none}
+.badge-card .badge-mini-bar{width:70%;height:2px;border-radius:99px;background:var(--progress-bg);overflow:hidden;margin-top:2px}
+.badge-card .badge-mini-bar>span{display:block;height:100%;background:var(--gold);border-radius:99px}
+.badge-near{
+  padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb, var(--gold) 55%, var(--line));
+  background:var(--card);font-size:13px;line-height:1.45;color:var(--ink);
+}
+.badge-sentence{
+  font-size:16px;line-height:1.6;text-align:center;color:var(--ink);margin:0;padding:4px 12px;
+  font-family:Georgia,"Times New Roman",serif;font-style:italic;
+}
+.badge-modal-box{position:relative;overflow:hidden;text-align:center;max-width:420px}
+.badge-certificate-preview{
+  display:block;width:min(100%,330px);max-height:42vh;object-fit:contain;margin:8px auto 12px;
+  border:1px solid var(--line);border-radius:8px;
+  box-shadow:none;background:#f6f0e4;
+}
+.badge-certificate-preview:not([src]){display:none}
+.badge-certificate-identity{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:5px;text-align:left;max-width:330px;margin:0 auto 12px;
+}
+.badge-certificate-identity input{
+  width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;
+  background:var(--card);color:var(--ink);font:inherit;font-size:16px;
+}
+.recognition-tabs{gap:8px;flex-wrap:wrap;margin:14px 0}
+/* 말씀의 길 4단계: 범위 탭의 시대 색 점 — 순례 지도의 범위 라벨(.pilgrim-range)과
+ * 같은 문법. 색은 8px 점에만 쓰고, 탭 문구와 탭 바탕은 바꾸지 않는다.
+ * 색은 설계도 2쪽 시대 색 표와 같고, 은백은 지도 라벨과 같은 선 색(#8f8a7d)이다. */
+.era-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:0}
+.era-dot.era-pentateuch{background:#dc2626}
+.era-dot.era-history{background:#16a34a}
+.era-dot.era-wisdom{background:#7c3aed}
+.era-dot.era-prophets{background:#0ea5e9}
+.era-dot.era-gospels{background:#C9A227}
+.era-dot.era-acts{background:#8f8a7d}
+.era-dot.era-epistles{background:#8f8a7d}
+.era-dot.era-revelation{background:#8f8a7d}
+.certificate-vault-desc{margin:5px 0 0}
+.badge-share-actions button{flex:1 1 120px}
+.badge-seal{
+  width:84px;height:84px;margin:4px auto 0;border-radius:50%;
+  display:grid;place-items:center;font-size:36px;
+  background:var(--surface);
+  border:2px solid var(--gold);
+  box-shadow:none;
+  animation:badgePulse .9s ease;
+}
+.badge-award-glow{
+  display:none;
+}
+.badge-progress-bar{height:2px;border-radius:99px;background:var(--progress-bg);overflow:hidden}
+.badge-progress-bar>span{display:block;height:100%;width:0;background:var(--gold);border-radius:99px;transition:width .4s ease}
+@keyframes badgePulse{
+  0%{transform:scale(.85);opacity:.6}
+  60%{transform:scale(1.05)}
+  100%{transform:scale(1);opacity:1}
+}
+
+.read-typebar{
+  position:sticky;bottom:58px;z-index:34;display:flex;gap:6px;justify-content:center;
+  padding:6px;margin:0 auto 6px;width:max-content;max-width:96%;
+  background:color-mix(in srgb, var(--surface) 92%, transparent);
+  border:1px solid var(--line);border-radius:999px;backdrop-filter:blur(8px);
+  transition:opacity .35s ease,transform .35s ease;
+}
+body:not(.read-mode) .read-typebar{display:none}
+/* 통독 현황이 펼쳐져 있는 동안에는 하단 글꼴 바가 현황 목록을 가리지 않게 숨긴다. 바 자체는 지우지 않는다. */
+body.read-books-open .read-typebar{display:none}
+/* 말씀의 길 2단계 읽기(C): 읽는 동안 글꼴 바는 투명하게 가라앉고, 화면을 손대거나
+   위로 올리면 다시 나타난다. 현황이 열렸을 때의 display:none(v113)은 그대로 둔다. */
+body.typebar-sunk .read-typebar{opacity:0;transform:translateY(10px);pointer-events:none}
+/* 8단계: 글자 바가 하단 플로팅 바(장 이동 막대)와 겹치지 않게, 글자 바는 플로팅 바보다 위에 둔다. */
+body.read-mode .read-typebar{bottom:80px}
+.typebar-sep{width:1px;align-self:stretch;background:var(--line);margin:2px}
+.badge-card.badge-book{min-height:120px;padding:12px 8px}
+.badge-card.badge-book .badge-name{font-size:12px}
+
+.badge-svg{display:grid;place-items:center;width:40px;height:40px;color:var(--muted)}
+.badge-svg.on{color:var(--navy)}
+.badge-svg svg{width:40px;height:40px;display:block}
+.badge-ico{background:transparent !important;border:none !important;box-shadow:none !important;width:auto !important;height:auto !important}
+.badge-card.unlocked .badge-ico{box-shadow:none !important}
+#badgeModalIcon{display:grid;place-items:center}
+#badgeModalIcon .badge-svg svg{width:56px;height:56px}
+
+/* settings */
+#settings .card h3{margin-top:0}
+

@@ -10,7 +10,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const html = read('index.html');
-const css = read('css/app.css');
+const css = require('./css-all').readCss();
 const missaJs = read('js/missa.js');
 const missaApi = read('api/missa.js');
 const readerJs = read('js/reader.js');

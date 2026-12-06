@@ -11,7 +11,7 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const html = read('index.html');
-const css = read('css/app.css');
+const css = require('./css-all').readCss();
 const plansUi = read('js/plans-ui.js');
 const preview = read('js/read-preview.js');
 const statsJs = read('js/stats.js');
@@ -110,7 +110,7 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v127-modular-3-cloud-account'/, 'CACHE_VERSION은 v127-modular-3-cloud-account');
+assert.match(sw, /CACHE_VERSION = 'v128-modular-4-css-split'/, 'CACHE_VERSION은 v128-modular-4-css-split');
 assert.ok(pkg.includes('node test/malssumgil-step10-plan-fixes.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---

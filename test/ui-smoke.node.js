@@ -45,7 +45,7 @@ async function main() {
 
     for (const asset of [
       '/js/navigation.js', '/js/dialogs.js', '/js/verse-selection.js', '/js/verse-shelf.js', '/js/verse-note.js', '/js/home.js', '/js/read-preview.js', '/js/pwa-install.js', '/js/app.js', '/js/plans-domain.js', '/js/plans-storage.js', '/js/plans-ui.js', '/js/reader.js', '/js/notes.js', '/js/cards.js', '/js/calendar.js', '/js/missa.js', '/js/backup.js',
-      '/js/storage.js', '/js/guide.js', '/js/cloud-core.js', '/js/cloud-sync.js', '/js/cloud-auth.js', '/js/cloud-admin.js', '/js/cloud-account.js', '/css/app.css', '/'
+      '/js/storage.js', '/js/guide.js', '/js/cloud-core.js', '/js/cloud-sync.js', '/js/cloud-auth.js', '/js/cloud-admin.js', '/js/cloud-account.js', '/css/base.css', '/css/missa.css', '/css/overlays.css', '/css/theme.css', '/css/stats.css', '/css/vaults.css', '/css/home.css', '/css/read.css', '/css/read-text.css', '/css/buttons.css', '/css/utilities.css', '/css/guide.css', '/css/cert-map.css', '/'
     ]) {
       const r = await fetch(`${BASE}${asset}`);
       assert.equal(r.status, 200, asset + ' status');

@@ -1,0 +1,120 @@
+/* 좁은 화면 오버플로 방지: 차트·select·그리드 자식이 컨테이너를 넘지 않도록 */
+canvas{max-width:100%}
+select,input,textarea{max-width:100%}
+.chart-box,.chart-box-220,.chart-box-260{min-width:0;max-width:100%}
+.chart-box canvas,.chart-box-220 canvas,.chart-box-260 canvas{max-width:100%}
+.grid>*,.stats-metrics>*,.badge-grid>*,.stats-otnt-charts>*,.stats-otnt-mini>*{min-width:0}
+
+/* 화면 전환 시 프로그램으로 초점을 받는 대상(main, 화면 제목)에는 윤곽선을 그리지 않음 */
+main:focus,h1.h1:focus{outline:none}
+
+/* 인증서 모달 액션 버튼 — 동일 디자인 */
+.badge-cert-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.badge-cert-action{
+  flex:1 1 120px;min-width:110px;max-width:200px;
+  padding:12px 14px;border-radius:10px;font-weight:600;font-size:14px;
+  border:1px solid var(--line, #d9d0c0);background:var(--surface, #fffdf8);
+  color:var(--navy, #172b43);cursor:pointer;
+}
+.badge-cert-action:hover{border-color:var(--gold, #C9A227);background:#faf6ee}
+html[data-theme="dark"] .badge-cert-action{
+  background:var(--surface);color:var(--text);border-color:var(--line);
+}
+.badge-cert-delete{color:#9b2c2c;border-color:#e2b3b3}
+.badge-cert-delete:hover{border-color:#9b2c2c;background:#fdf0f0}
+html[data-theme="dark"] .badge-cert-delete{color:#f6b8b8;border-color:#6b3a3a}
+.badge-delete-confirm{margin-top:12px;padding:12px;border:1px solid #e2b3b3;border-radius:10px;background:#fdf6f6;text-align:center}
+html[data-theme="dark"] .badge-delete-confirm{background:#2a1d1d;border-color:#6b3a3a}
+
+/* 말씀의 길 인증 — 증표↔인증서 디자인 연결 (certificate-assets.js 이미지) */
+.cert-design-thumb,.cert-vault-thumb{display:block;width:100%;aspect-ratio:1600/1100;object-fit:cover;object-position:top;border-radius:10px;background:#0f1a2e}
+.cert-design-thumb{margin:12px auto 0;max-width:340px}
+.cert-design-thumb.hidden,.cert-vault-thumb.hidden{display:none}
+.cert-vault-thumb{margin:0 0 8px}
+.cert-vault-full{display:block;width:100%;height:auto;border-radius:10px;background:#0f1a2e;margin:0 0 8px}
+.badge-cert-chip{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;font-size:.72rem;line-height:1.5}
+/* 알약 버튼 — 배지(.badge-cert-chip)와 같은 크기·테두리. 통독 현황 행과 증표 모달의 발급/보기 버튼.
+ * 8단계: 발급/보기 버튼을 '통독 완료' 배지와 같은 크기·형태로 하되 노란색 테두리 알약으로 한다
+ * (7단계의 금색 채움 아님). span(상태 표시)은 초록 테두리 그대로, button(동작)은 노란색 테두리.
+ * 주의: 7단계 규칙 main button.badge-cert-chip(명시도 0,1,2)은 전역 main button 규칙
+ * (0,2,2)에 져서 min-height:40px·padding:10px 14px가 먹혔다. 그래서 금색 알약이
+ * 초록 테두리 배지보다 크게 보였다. :not(.alt)로 명시도를 0,2,2까지 올려 뒤에 두어 이긴다. */
+main button.badge-cert-chip:not(.alt){min-height:0;padding:1px 8px;font-size:.72rem;line-height:1.5;cursor:pointer}
+main button.badge-cert-chip.read-cert-ready,
+main button.badge-cert-chip.read-cert-done{background:transparent;border-color:currentColor;color:var(--gold-text)}
+/* 증표 모달 버튼 줄(.badge-share-actions)은 버튼을 늘이는데(flex:1 1 120px),
+ * 알약 버튼은 늘리지 않고 내용 크기대로 둔다. */
+.badge-share-actions button.badge-cert-chip{flex:0 0 auto;min-width:0}
+.cert-status-invalid{color:#9b2c2c;border-color:#e2b3b3}
+.cert-status-reissued{color:#7a5a12;border-color:#d9c27a}
+.certificate-vault-card.cert-invalid{opacity:.75}
+
+/* 통독 화면 '나의 성경 통독 현황' — 책별 진도 행 + 인증서 상태 */
+.read-book-row{padding:10px 0;border-top:1px solid var(--line)}
+.read-book-row:first-child{border-top:0}
+.read-book-row .progress{margin-top:8px}
+.read-book-cert{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.read-book-cert .badge-cert-chip{margin-top:0}
+.read-cert-done{color:var(--ok-text)}
+.read-cert-ready{color:var(--gold-text)}
+
+/* 인증번호 관리 (로컬 관리자 화면) */
+.cert-admin-row{text-align:left}
+.cert-admin-row.selected{outline:2px solid var(--gold, #C9A227);outline-offset:2px}
+.cert-admin-detail{display:grid;gap:6px;margin:0}
+.cert-admin-detail-row{display:flex;gap:12px;align-items:baseline}
+.cert-admin-detail-row dt{min-width:96px;color:var(--muted, #6b6252);font-size:.85rem}
+.cert-admin-detail-row dd{margin:0;font-weight:600}
+
+/* 말씀의 길 6단계 순례 지도 — 범위별 진도: 한 줄 뱀 연결(금선 곡선·뱀 방향)을
+ * 없애고 범위마다 카드(범위 이름 + 시대 색 점 + 진행 막대 + "n/m권 읽음 · 다음 책" +
+ * 책 점 한 줄)를 쌓는다. 연대순 계획이면 같은 카드 문법으로 12시대 카드를 보여준다.
+ * 긴 대각선·긴 빈 공간이 생길 자리가 없다. */
+.pilgrim-map-card{margin-bottom:14px}
+.pilgrim-milestone{font-family:Georgia,"Noto Serif KR",serif;font-size:17px;color:var(--navy);margin:10px 0 4px}
+.pilgrim-map{margin-top:6px}
+.pilgrim-era-card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--surface)}
+.pilgrim-era-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+/* 7단계 A11Y-01 방어: 범위 카드 머리줄의 자식이 flex 최소 크기에 갇혀 밖으로
+ * 나가지 않게 min-width:0. 320px에서 줄바꿈이 막힌 문자열이 오버플로를
+ * 만들었을 수 있어 유일한 nowrap 문자열(.pilgrim-era-count)의 줄바꿈을
+ * 허용한다. main{overflow-x:clip}은 범인을 가리는 것이므로 쓰지 않는다. */
+.pilgrim-era-head > *{min-width:0}
+.pilgrim-era-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.pilgrim-era-name{font-weight:700;color:var(--navy)}
+.pilgrim-era-count{margin-left:auto;font-size:13px;color:var(--muted);white-space:normal}
+.pilgrim-era-bar{margin-top:8px}
+.pilgrim-era-next{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.pilgrim-era-next b{color:var(--navy)}
+.pilgrim-era-cta{margin-top:10px}
+.pilgrim-book-dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+/* 점은 이제 흐름 안에 놓인다. main button 규칙(명시도 0,2,2)이 min-height:40px·
+ * padding을 입혀 세로 타원이 되지 않게, 같은 명시도에 뒤에 두어 20×20 원으로
+ * 못 박는다(5단계 교훈). */
+main .pilgrim-map button.pilgrim-dot{position:static;width:20px;height:20px;min-width:0;min-height:0;aspect-ratio:1/1;box-sizing:border-box;flex:none;margin:0;border-radius:50%;border:2px solid;padding:0;cursor:pointer}
+.pilgrim-dot.is-unread{opacity:.55}
+.pilgrim-dot.is-current{box-shadow:0 0 0 3px rgba(201,162,39,.35)}
+.pilgrim-dot.is-selected{outline:2px solid var(--navy);outline-offset:2px}
+.pilgrim-dot:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pilgrim-legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.pilgrim-legend-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.pilgrim-legend-done{background:#7c3aed}
+.pilgrim-legend-current{background:#FDFBF5;border:2px solid #C9A227}
+.pilgrim-legend-todo{background:#FDFBF5;border:1.5px solid #b8ab84}
+.pilgrim-detail{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.pilgrim-detail-era{font-size:12px;font-weight:700}
+.pilgrim-detail-book{margin:4px 0;font-size:20px;color:var(--navy)}
+.pilgrim-detail-state{margin:0 0 10px;color:var(--muted)}
+.pilgrim-detail-cta{background:var(--gold);color:var(--navy)}
+
+/* 9단계: 미발급 범위 인증서 자리 안내 문구는 보관함 그리드 한 줄을 차지한다. */
+.cert-placeholder-note{grid-column:1/-1;margin:0}
+
+/* 10단계: 읽기 화면 계획 카드 아랫줄(기간·종료일·진도·상태)은 윗줄보다 작고 가볍게 보인다. */
+.read-plan-sub{font-size:.82em;font-weight:400;color:var(--muted)}
+
+/* 10단계: 미발급 범위 인증서 자리 — 증표 아이콘이 아니라 인증서 이미지 자리(빈 틀)다.
+ * 발급된 인증서 카드의 이미지와 같은 자리·비율로 두고, 금선 테두리만 그린다. */
+.cert-placeholder-frame{display:grid;place-content:center;gap:4px;min-height:120px;border:1px dashed #C9A227;border-radius:8px;background:var(--soft);color:var(--muted);text-align:center;padding:12px}
+.cert-placeholder-frame-title{font-weight:700;color:var(--navy);font-size:13px}
+.cert-placeholder-frame-note{font-size:12px}

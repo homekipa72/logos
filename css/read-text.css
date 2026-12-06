@@ -1,0 +1,176 @@
+/* Chapter grid colors (unified) */
+.chaptergrid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(44px,1fr));
+  gap:8px;
+  margin-top:12px;
+}
+.chaptergrid .ch-btn{
+  min-width:44px;
+  min-height:44px;
+  border-radius:10px;
+  border:1px solid var(--read-todo-line);
+  background:var(--read-todo-bg);
+  color:var(--read-todo);
+  font-weight:600;
+  font-size:14px;
+}
+.chaptergrid .ch-btn.todo{
+  background:var(--read-todo-bg);
+  color:var(--read-todo);
+  border-color:var(--read-todo-line);
+}
+.chaptergrid .ch-btn.part{
+  background:var(--read-part-bg);
+  color:var(--read-part);
+  border-color:var(--read-part-line);
+}
+.chaptergrid .ch-btn.done{
+  background:var(--read-done-bg);
+  color:var(--read-done);
+  border-color:var(--read-done-line);
+}
+.chaptergrid .ch-btn.selected{
+  outline:2px solid var(--gold);
+  outline-offset:2px;
+  box-shadow:0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent);
+}
+.ch-legend{display:inline-flex;align-items:center;gap:4px;margin-left:6px}
+.ch-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.ch-dot.done{background:var(--read-done)}
+.ch-dot.part{background:var(--read-part)}
+.ch-dot.todo{background:#b5aea2}
+
+/* Bible text — 말씀의 길 2단계 읽기(C): 명조 기본, 넓은 여백, 넉넉한 줄 간격 */
+.bible-text, #bibleText.bible-text{
+  margin-top:4px;
+  font-family:"Noto Serif KR",Georgia,serif;
+  padding:6px clamp(14px,4vw,40px) 16px;
+  min-width:0;
+}
+.bible-verse{
+  display:grid;
+  /* 6단계: 세 번째 auto 열은 들어갈 자식이 없어(words·num만 있다) words 열을
+   * 조일 뿐이라 없앤다. min-width:0으로 열이 컨테이너를 넘지 않게 한다. */
+  grid-template-columns:36px minmax(0,1fr);
+  gap:8px 10px;
+  align-items:flex-start;
+  padding:10px 8px;
+  border-radius:10px;
+  /* 줄 간격은 설정값(기본 2.05)을 그대로 쓴다. 고정 1.65는 설정을 덮어버렸다. */
+  line-height:inherit;
+  min-width:0;
+}
+.bible-verse + .bible-verse{margin-top:2px}
+.bible-verse:hover{background:color-mix(in srgb, var(--soft) 80%, transparent)}
+.bible-verse.read{
+  background:var(--read-done-bg);
+}
+.bible-verse.read .num{color:var(--read-done);font-weight:700}
+.bible-verse .num{
+  color:var(--gold-text);
+  font-weight:700;
+  font-size:0.92em;
+  padding-top:2px;
+}
+.bible-verse .words{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.verse-note-action{
+  font-size:11px;
+  padding:4px 8px;
+  white-space:nowrap;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--surface, #fff);
+  color:var(--navy);
+}
+.verse-note-action:hover{
+  border-color:var(--gold);
+  color:#6a5510;
+}
+
+.chapter-complete-bar{
+  margin-top:12px;
+  padding:10px 12px;
+  border-radius:10px;
+  background:var(--read-done-bg);
+  border:1px solid var(--read-done-line);
+}
+
+.read-typebar{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  margin:10px 0;
+}
+@media(max-width:760px){
+  .read-header{margin-bottom:8px}
+  .bible-verse{grid-template-columns:28px minmax(0,1fr); grid-template-areas:"num words" ". note"}
+  .bible-verse .num{grid-area:num}
+  .bible-verse .words{grid-area:words}
+  .bible-verse .verse-note-action{grid-area:note; justify-self:start; margin-top:4px}
+}
+
+.read-select-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:4px;
+  cursor:default;
+  pointer-events:none;
+}
+.read-select-heading h3{pointer-events:none}
+.chaptergrid .ch-btn{cursor:pointer;pointer-events:auto}
+
+/* Read UI v31 */
+.ch-grid-fold{
+  margin-top:12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:8px 12px 12px;
+  background:var(--soft);
+}
+.ch-grid-summary{
+  cursor:pointer;
+  list-style:none;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  font-weight:600;
+  color:var(--navy);
+  padding:6px 0;
+  user-select:none;
+}
+.ch-grid-summary::-webkit-details-marker{display:none}
+.ch-grid-fold[open] .ch-grid-summary{margin-bottom:8px}
+
+.chapter-complete-bar{
+  margin:12px 0;
+  padding:12px 14px;
+  border-radius:12px;
+  background:var(--read-done-bg, #e6f2ea);
+  border:1px solid var(--read-done-line, #9ec9ad);
+}
+.chapter-complete-bar.hidden,
+.chapter-complete-bar[hidden]{display:none !important}
+.ccb-msg{margin:0 0 10px;color:var(--read-done, #2f6b45)}
+.ccb-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ccb-primary{
+  background:var(--navy);
+  color:#fff;
+  border:1px solid var(--navy);
+  min-height:44px;
+  padding:10px 14px;
+  border-radius:10px;
+  font-weight:600;
+}
+
+/* Header / card spacing tokens */
+#read .read-header{margin-bottom:14px}
+#read .card{margin-bottom:14px}
+#read .card:last-child{margin-bottom:0}
+#read .bible-verse{padding:12px 10px}
+body.verse-select-mode main{padding-bottom:130px}
+

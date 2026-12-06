@@ -1,0 +1,40 @@
+/* 말씀의 길 2단계 읽기(C): 오늘의 말씀 본문도 읽기 화면과 같은 명조·넉넉한 줄 간격 */
+.missa-reading .textpage{text-align:left;line-height:2.05;margin:0;font-size:18px;font-family:"Noto Serif KR",Georgia,serif}
+
+/* ===== 말씀의 길 2단계 · 오늘의 말씀 보기 (B 확장) ===== */
+/* 홈과 같은 남색·금선 문법: 순례 남색 바탕, 금색 구분선, 종이빛 본문, 흐린 보조 글자 */
+#missa{background:#16233C;color:#FDFBF5;border-radius:16px;padding:20px}
+#missa .eyebrow{color:#C9A227}
+#missa .h1{color:#FDFBF5}
+#missa .missa-sub{color:#9AA8C0}
+#missa .missa-back-row{margin-bottom:12px}
+#missa .card{background:#ffffff0d;border-color:#ffffff26;color:#FDFBF5}
+#missa .card .muted,#missa .missa-status{color:#9AA8C0}
+#missa .missa-status.error{color:#f3b0b0}
+#missa a{color:#E6CF8F}
+#missa select,#missa input{background:#0f1a2c;color:#FDFBF5;border-color:#5b6b82}
+#missa button:not(.alt){background:#C9A227;color:#16233C}
+#missa .missa-title{color:#FDFBF5}
+#missaDateLabel{color:#9AA8C0}
+.missa-reading-label{color:#C9A227;font-size:12px;letter-spacing:2px;font-weight:700;margin:0 0 6px}
+.missa-reading-source{font-family:"Noto Serif KR",Georgia,serif;color:#E6CF8F;font-size:16px;margin:0 0 10px}
+#missa .missa-reading .textpage{color:#FDFBF5}
+.missa-title{font-size:22px;color:var(--navy);margin:0 0 6px}
+.missa-status{min-height:24px}
+.missa-status.error{color:var(--danger)}
+.alt.on{background:var(--gold);color:var(--on-gold)}
+.small{font-size:12px;line-height:1.7;color:var(--muted)}.toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.toolbar label{font-size:13px}.toolbar select{padding:8px}
+.bookgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:260px;overflow:auto}
+.bookgrid button{background:var(--soft-2);color:var(--ink);text-align:left;font-size:12px}
+.bookgrid button:hover{outline:1px solid #b99a61}
+.chaptergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:7px;margin-top:12px}
+.chaptergrid button,.verse-list button{background:var(--soft-2);color:var(--ink)}
+.chaptergrid button.selected,.verse-list button.done{background:var(--navy);color:white}
+.bible-verses{font-size:18px;line-height:2.05;overflow-wrap:anywhere}.bible-verse .words{line-height:inherit}.bible-verse{display:flex;gap:12px;padding:10px 8px;border-bottom:1px solid var(--line);border-radius:7px;cursor:pointer}.bible-verse:hover{background:#f8f5ef}.bible-verse.read{background:#edf4ee}.bible-verse .num{flex:0 0 28px;color:var(--gold-text);font-weight:700;font-size:.85em;padding-top:3px}.bible-verse.read .num:after{content:" ✓";color:#2d7650}.bible-verse .words{flex:1;white-space:pre-wrap}
+.verse-note-action{flex:0 0 auto;align-self:center;padding:6px 9px!important;background:transparent!important;color:#526174!important;border:1px solid var(--line)!important;font-size:12px!important;white-space:nowrap}
+.verse-note-action:hover{border-color:var(--gold)!important;color:var(--navy)!important;background:#f8f2e5!important}
+.chaptergrid button.part{background:var(--sel-bg)}.chaptergrid button.done{background:var(--read-bg);color:var(--navy)}.chaptergrid button.selected{outline:2px solid var(--gold)}.fn{font-size:.62em;color:var(--muted);margin-left:1px;vertical-align:super;line-height:0}
+.verse-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.verse-list button{min-width:42px}.verse-list button.done:before{content:"✓ "}
+

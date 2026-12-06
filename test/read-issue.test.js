@@ -136,7 +136,7 @@ const pillDone = run("readBookCertHtml('book_0', 50, 50)");
 assert.ok(pillDone.includes('class="badge-cert-chip read-cert-done"'), '보기 버튼은 통독 완료 배지와 같은 클래스여야 합니다.');
 assert.ok(!pillDone.includes('btn-compact-sm'), '보기 버튼에 큰 직사각형 버튼 클래스가 없어야 합니다.');
 run(`certificateRecords={};`);
-const css = read('css/app.css');
+const css = require('./css-all').readCss();
 assert.ok(css.includes('button.badge-cert-chip'), '알약 버튼 스타일이 있어야 합니다.');
 assert.ok(css.includes('background:transparent'), '알약 버튼은 배지처럼 투명 배경이어야 합니다.');
 

@@ -1,0 +1,154 @@
+/* Skip link & focus */
+.skip-link{position:absolute;left:-999px;top:8px;z-index:1000;background:var(--navy);color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none}
+.skip-link:focus{left:8px;outline:3px solid var(--focus);outline-offset:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible),select:focus:not(:focus-visible),input:focus:not(:focus-visible),textarea:focus:not(:focus-visible){outline:none}
+.theme-toggle-removed{margin-top:auto;width:100%;text-align:left;background:#ffffff14;color:var(--brand);border:1px solid #ffffff22;border-radius:8px;padding:10px 12px;cursor:pointer;font-size:13px}
+.theme-toggle-removed:hover{background:#ffffff22}
+
+/* Dark theme (manual or system) */
+/* ===== 다크 모드 (대비 강화) ===== */
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"]{
+  --navy:#8eb4dc;
+  --gold:#c9a86c;
+  --ink:#e8e4dc;
+  --line:#3a4556;
+  --bg:#12161c;
+  --surface:#171c24;
+  --card:#1c2330;
+  --muted:#9aa3ad;
+  --gold-text:#c9a86c;
+  --on-gold:#12161c;
+  --paper:#1a212c;
+  --alt-btn:#2c3544;
+  --progress-bg:#2c3544;
+  --soft:#222a36;
+  --soft-2:#1c2430;
+  --ok-bg:#1a2a22;
+  --ok-border:#2d5a40;
+  --ok-text:#8fd0a4;
+  --today-bg:#3a3220;
+  --danger:#e8a0a0;
+  --notice-bg:#2a2418;
+  --read-bg:#1a2a22;
+  --sel-bg:#3a3220;
+  --btn-primary-bg:#3d5f8a;
+  --btn-primary-fg:#f5f7fa;
+  --btn-alt-bg:#2c3544;
+  --btn-alt-fg:#e8e4dc;
+  --btn-on-bg:#4a6f9a;
+  --btn-on-fg:#ffffff;
+}
+html[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
+html[data-theme="dark"] aside{background:#0f141b}
+html[data-theme="dark"] .nav .active,
+html[data-theme="dark"] .nav button[aria-current="page"],
+html[data-theme="dark"] .nav button:hover{background:#ffffff18;color:#e6d3a7}
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .modal-box{
+  background:var(--card);
+  color:var(--ink);
+  border-color:var(--line);
+}
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea{
+  background:#151b24;
+  color:var(--ink);
+  border:1px solid var(--line);
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder{color:#9aa3ad}
+
+/* 버튼: 밝은 배경+어두운 글자 조합 방지 */
+html[data-theme="dark"] button{
+  background:var(--btn-primary-bg);
+  color:var(--btn-primary-fg);
+  border:1px solid transparent;
+}
+html[data-theme="dark"] button.alt{
+  background:var(--btn-alt-bg);
+  color:var(--btn-alt-fg);
+  border:1px solid var(--line);
+}
+html[data-theme="dark"] button.alt:hover{
+  background:#364255;
+  color:#f0ebe3;
+}
+html[data-theme="dark"] button:hover{
+  filter:brightness(1.08);
+}
+html[data-theme="dark"] .chip{
+  background:var(--btn-alt-bg);
+  color:var(--btn-alt-fg);
+  border:1px solid var(--line);
+}
+html[data-theme="dark"] .chip.on,
+html[data-theme="dark"] .typebar-btn.on{
+  background:var(--btn-on-bg) !important;
+  color:var(--btn-on-fg) !important;
+  border-color:transparent;
+}
+html[data-theme="dark"] .chaptergrid button,
+html[data-theme="dark"] .chaptergrid .ch-btn{
+  background:var(--soft);
+  color:var(--ink);
+  border:1px solid var(--line);
+}
+html[data-theme="dark"] .chaptergrid button.done,
+html[data-theme="dark"] .chaptergrid .ch-btn.done{
+  background:#1e3a2e;
+  color:#b6e0c4;
+}
+html[data-theme="dark"] .chaptergrid button.selected,
+html[data-theme="dark"] .chaptergrid .ch-btn.selected,
+html[data-theme="dark"] .chaptergrid button.part{
+  background:#3a3220;
+  color:#f0e0c0;
+  outline-color:var(--gold);
+}
+html[data-theme="dark"] .bible-verse:hover{background:#243040}
+html[data-theme="dark"] .bible-verse.read{background:var(--read-bg)}
+html[data-theme="dark"] .bible-verse.sel{background:var(--sel-bg);outline-color:var(--gold)}
+html[data-theme="dark"] .bottom-nav{background:#0f141bee;border-top-color:var(--line)}
+html[data-theme="dark"] .bottom-nav button{color:#9aa3ad}
+html[data-theme="dark"] .bottom-nav button.active{color:#e6d3a7;background:#ffffff14}
+html[data-theme="dark"] .read-typebar{
+  background:color-mix(in srgb, var(--surface) 92%, transparent);
+  border-color:var(--line);
+}
+html[data-theme="dark"] .copybar{
+  background:color-mix(in srgb, var(--surface) 96%, transparent);
+  border-color:var(--line);
+  color:var(--ink);
+}
+html[data-theme="dark"] .copybar .cnt{color:var(--navy)}
+html[data-theme="dark"] .modal{background:#000000aa}
+html[data-theme="dark"] .notice{
+  background:var(--notice-bg);
+  border-color:#5a4a28;
+  color:var(--ink);
+}
+html[data-theme="dark"] .progress{background:var(--progress-bg)}
+html[data-theme="dark"] .home-plan-btn,
+html[data-theme="dark"] .note-btn{
+  background:var(--btn-alt-bg);
+  color:var(--btn-alt-fg);
+  border:1px solid var(--line);
+}
+html[data-theme="dark"] .note-btn-danger{
+  background:#3a2222 !important;
+  color:#f0b4b4 !important;
+  border-color:#6a4040 !important;
+}
+html[data-theme="dark"] .admin-table th{background:var(--soft);color:var(--navy)}
+html[data-theme="dark"] .admin-table td{border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] a{color:#9ec0e6}
+html[data-theme="dark"] .muted,
+html[data-theme="dark"] .small.muted{color:var(--muted)}
+
+/* 시스템 다크: data-theme을 JS가 dark로 설정하므로 위 규칙과 동일하게 동작 */
+
+
+

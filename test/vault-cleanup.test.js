@@ -129,7 +129,7 @@ assert.ok(!readyHtml.includes('발급 가능'), '발급 가능 상태 표시는 
 assert.ok(readyHtml.includes('<button type="button" class="badge-cert-chip read-cert-ready"'), '인증서 발급 버튼은 알약 클래스여야 합니다.');
 assert.ok(readyHtml.includes('>인증서 발급</button>'), '인증서 발급 버튼 라벨은 "인증서 발급"이다.');
 assert.ok(!readyHtml.includes('class="chip '), '인증서 발급 버튼에 chip 클래스가 없어야 합니다.');
-const css = read('css/app.css');
+const css = require('./css-all').readCss();
 assert.ok(css.includes('main button.badge-cert-chip'), '알약 버튼 스타일이 main button 규칙을 이겨야 합니다.');
 assert.ok(css.includes('main button.badge-cert-chip.read-cert-ready'), '알약 동작 버튼은 노란색 테두리로 상태 표시와 구분한다 (8단계, 금색 채움 아님).');
 
