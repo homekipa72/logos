@@ -64,6 +64,7 @@
 | `server.js`, `vercel.json`, `Dockerfile` | 로컬 서버 및 배포 라우팅·보안 헤더 | `test/server-routes.test.js`, `npm run check:cache` | CSP·라우트·proxy 설정은 API/클라이언트 요구와 함께 확인 |
 | `sw.js`, `manifest.webmanifest`, `scripts/check-cache.js` | PWA 캐시·설치·정적 자산 | `npm run check:cache`, UI/PWA E2E | 정적 자산 추가/삭제 시 cache 목록과 `CACHE_VERSION` 검사 |
 | `.github/workflows/ci.yml`, `package.json`, `playwright.config.js` | CI 명령, 의존성, 테스트 탐색/서버 설정 | 전체 CI: `npm test`, lint, check-cache, E2E | 기존 전체 gate를 제거/완화하지 말 것. 신규 모듈 테스트를 CI에 연결 |
+| `scripts/run-tests.js` | `npm test` 실행기: 48개 Node 테스트 목록(TEST_FILES)·순서·전체 실행·요약 | `test/settings-workflow.test.js`, `test/malssumgil-step2-reading.test.js`가 목록 연결을 검사 | 새 테스트 파일은 TEST_FILES에도 추가. 목록과 test/ 폴더가 다르면 실행기가 실패한다. Playwright `*.spec.js`는 여기서 돌리지 않고 `npm run test:e2e`가 돌린다 |
 
 ## 변경 시 모듈 영향도 확인
 

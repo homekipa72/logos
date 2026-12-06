@@ -90,6 +90,6 @@ for (const [fg, bg, label] of [
 // (모듈화 3차: 버전 이름이 malssumgil-step 형식이 아닐 수도 있어 접미사는 묻지 않는다.)
 const versionMatch = sw.match(/CACHE_VERSION = 'v(\d+)-/);
 assert.ok(versionMatch && +versionMatch[1] >= 115, 'CACHE_VERSION은 1단계(v115) 이후 단계 버전이어야 한다');
-assert.ok(pkg.includes('node test/malssumgil-step1-home.test.js'), '신규 테스트를 npm test 체인에 연결한다');
+assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step1-home.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('malssumgil-step1-home tests: OK (hero order, word buttons, single create entry, today pilgrimage, tokens, cache)');

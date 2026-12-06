@@ -39,7 +39,7 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
 
 // --- 0) 캐시 버전과 테스트 연결 ---
 assert.match(sw, /CACHE_VERSION = 'v130-logos-v2-brand'/, 'CACHE_VERSION은 v130-logos-v2-brand (7단계에서 올림)');
-assert.ok(pkg.includes('node test/malssumgil-step6-phone-map-create.test.js'), '신규 테스트를 npm test 체인에 연결한다');
+assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map-create.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 읽기 화면 폰 표시: 글자 바는 한 줄, 읽기 도구 버튼은 두 줄로 풀린다 ---
 // 원인: main button.alt 규칙(명시도 0,2,2)이 글꼴 바·도구 버튼 규칙(0,2,0)을

@@ -30,7 +30,7 @@ const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf(
 
 // --- 0) 캐시 버전과 테스트 연결 ---
 assert.match(sw, /CACHE_VERSION = 'v130-logos-v2-brand'/, 'CACHE_VERSION은 v130-logos-v2-brand');
-assert.ok(pkg.includes('node test/malssumgil-step8-cert-yellow-nav.test.js'), '신규 테스트를 npm test 체인에 연결한다');
+assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step8-cert-yellow-nav.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 인증서 발급·인증서 보기 버튼: 통독 완료 배지와 같은 크기·형태, 노란색 테두리 알약 ---
 {

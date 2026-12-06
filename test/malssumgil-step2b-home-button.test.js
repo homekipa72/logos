@@ -70,7 +70,7 @@ assert.ok(!newCode.includes('localStorage'), '새 코드는 localStorage를 직�
 
 // --- 5) 캐시 버전과 테스트 연결 ---
 assert.match(sw, /CACHE_VERSION = 'v130-logos-v2-brand'/, 'CACHE_VERSION은 v130-logos-v2-brand (7단계에서 올림)');
-assert.ok(pkg.includes('node test/malssumgil-step2b-home-button.test.js'), '신규 테스트를 npm test 체인에 연결한다');
+assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step2b-home-button.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 6) 동작 테스트: todayPortionPick (vm으로 함수만 실행) ---
 function extractFn(src, name) {

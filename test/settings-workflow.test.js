@@ -50,7 +50,7 @@ for (const file of ['/js/settings-domain.js', '/js/settings-ui.js', '/js/notes-d
 }
 assert.match(serviceWorker, /const CACHE_VERSION = 'v\d+[\w-]*'/);
 assert.ok(serviceWorker.includes("'/js/bible-content.js'"), 'bible-content.js remains in offline shell');
-assert.ok(packageJson.scripts.test.includes('node test/settings-domain.test.js'));
-assert.ok(packageJson.scripts.test.includes('node test/settings-workflow.test.js'));
+assert.ok(read('scripts/run-tests.js').includes('test/settings-domain.test.js'), 'npm test 실행기 목록에 설정 도메인 테스트를 연결한다');
+assert.ok(read('scripts/run-tests.js').includes('test/settings-workflow.test.js'), 'npm test 실행기 목록에 설정 워크플로 테스트를 연결한다');
 
 console.log('settings workflow tests: OK (contracts, ownership, load order, offline cache, npm test wiring)');

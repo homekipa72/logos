@@ -309,7 +309,8 @@ Vercel CLI 환경을 사용하려면 `vercel dev` 또는 `npm run dev:vercel`을
 ```bash
 npm ci                # lockfile 기준 개발 의존성 설치
 npx playwright install chromium # 첫 브라우저 테스트 전에 설치
-npm test              # Node 단위·서버 스모크·접근성 마크업·색 대비 테스트
+npm test              # Node 단위·서버 스모크·접근성 마크업·색 대비 테스트 (scripts/run-tests.js 실행기)
+npm run test:list     # 실행할 테스트 파일 목록(48개)만 출력
 npm run lint          # 클라이언트 JavaScript ESLint
 npm run test:e2e      # Playwright 브라우저 테스트
 npm run check:cache   # 정적 자산 변경 시 CACHE_VERSION 무결성 검사
@@ -320,7 +321,7 @@ npm run vendor:supabase # supabase-js 번들을 js/vendor/에 복사 (아래 참
 
 ### 가이드 테스트 현황 (2026-12-06 기준)
 
-`npm test`는 Node 단위·서버 스모크·접근성 마크업·색 대비 테스트를 실행합니다. `test/vendor-supabase.test.js`는 `js/vendor/supabase.umd.js`가 있어야 통과하므로, 파일이 없으면 일부러 실패합니다(만드는 법: `npm install --no-save @supabase/supabase-js@2 && npm run vendor:supabase`). `A11Y-04`(axe)는 `@axe-core/playwright`가 devDependencies에 있고, 패키지가 없으면 실패합니다(건너뛰지 않습니다). Playwright E2E(`npm run test:e2e`)는 GitHub Actions CI에서 실행합니다. E2E-12는 아직 스펙에 없으므로, 통과 수가 12개 설계 시나리오 전체의 통과를 뜻하지 않습니다.
+`npm test`는 `scripts/run-tests.js` 실행기가 Node 단위·서버 스모크·접근성 마크업·색 대비 테스트 48개를 순서대로 실행합니다. 실행기는 실패해도 끝까지 돌린 뒤 요약을 보여주고, 실패가 하나라도 있으면 종료 코드 1로 끝냅니다. 새 테스트 파일을 추가하면 `scripts/run-tests.js`의 `TEST_FILES`에도 추가해야 합니다. 빼먹으면 실행기가 목록 불일치로 실패합니다. `test/vendor-supabase.test.js`는 `js/vendor/supabase.umd.js`가 있어야 통과하므로, 파일이 없으면 일부러 실패합니다(만드는 법: `npm install --no-save @supabase/supabase-js@2 && npm run vendor:supabase`). `A11Y-04`(axe)는 `@axe-core/playwright`가 devDependencies에 있고, 패키지가 없으면 실패합니다(건너뛰지 않습니다). Playwright E2E(`npm run test:e2e`)는 GitHub Actions CI에서 실행합니다. E2E-12는 아직 스펙에 없으므로, 통과 수가 12개 설계 시나리오 전체의 통과를 뜻하지 않습니다.
 
 명세(`docs/LOGOS_GUIDE_FRONTEND_API_TESTS.md` §6) E2E 시나리오와 구현 현황:
 

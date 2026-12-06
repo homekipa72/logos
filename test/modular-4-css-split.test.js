@@ -98,6 +98,6 @@ assert.ok(css.includes('main button.badge-cert-chip:not(.alt){min-height:0;paddi
 assert.ok(css.includes('.read-typebar{'), '글꼴 바 규칙이 있어야 한다');
 
 // --- 6) npm test 체인에 연결 ---
-assert.ok(pkg.includes('node test/modular-4-css-split.test.js'), '신규 테스트를 npm test 체인에 연결한다');
+assert.ok(read('scripts/run-tests.js').includes('test/modular-4-css-split.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('modular-4-css-split tests: OK (13 files, pinned concat hash, link/cache/server order, button override order)');

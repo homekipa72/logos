@@ -71,6 +71,6 @@ const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexO
 for (const f of ['/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png', '/icons/logos-mark.png', '/icons/home-banner.png', '/icons/malssumgil-emblem.png', '/icons/og-image.png']) {
   assert.ok(shell.includes(`'${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);
 }
-assert.ok(pkg.includes('node test/logos-brand-v2.test.js'), '신규 테스트를 npm test 체인에 연결한다');
+assert.ok(read('scripts/run-tests.js').includes('test/logos-brand-v2.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('logos-brand-v2 tests: OK (icons, svg, manifest, html, css, cache)');
