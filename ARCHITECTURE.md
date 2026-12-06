@@ -104,7 +104,7 @@
 
 ## 테스트와 배포 경계
 
-GitHub Actions의 `.github/workflows/ci.yml`은 Node 22에서 `npm ci`, Supabase vendor 생성, `npm test`, `npm run lint`, `npm run check:cache`, Chromium 설치, `npm run test:e2e`를 실행합니다. `npm test`는 Node 단위·서버·정적 회귀 검사를 수행하고 `test/**/*.spec.js`는 Playwright E2E입니다.
+GitHub Actions의 `.github/workflows/ci.yml`은 Node 24에서 `npm ci`, Supabase vendor 생성, `npm test`, `npm run lint`, `npm run check:cache`, Chromium 설치, `npm run test:e2e`를 실행합니다. `npm test`는 Node 단위·서버·정적 회귀 검사를 수행하고 `test/**/*.spec.js`는 Playwright E2E입니다.
 
 모듈 분리 시 전용 단위 테스트를 추가하되 기존 전체 CI를 유지합니다. 설정 경계는 `test/settings-domain.test.js`, `test/settings-workflow.test.js`, 설정 브라우저 시나리오를 포함한 `test/ui-smoke.spec.js`가 검증합니다. 화면/API/CSS/JS 정적 자산 변경 시 `npm run check:cache` 지침에 따라 서비스 워커 캐시 버전 검토도 수행합니다.
 

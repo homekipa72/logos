@@ -208,7 +208,7 @@ TRUST_PROXY=1 node server.js
 
 API(`/api/bible`, `/api/missa`)가 필요하므로 `index.html`만 열면 본문·매일미사 불러오기가 동작하지 않습니다.
 
-Node.js 22 이상(`package.json`의 `engines` 기준)에서 별도 패키지 설치 없이 실행할 수 있습니다.
+Node.js 24 이상(`package.json`의 `engines` 기준)에서 별도 패키지 설치 없이 실행할 수 있습니다.
 
 ```bash
 npm start
