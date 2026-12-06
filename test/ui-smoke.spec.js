@@ -401,6 +401,40 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#pilgrimMapDetail .pilgrim-detail-state')).toContainText('0/27장 · 0%');
   });
 
+  test('계획 요약 공용 부품: 읽기 화면은 축소형 한 줄, 순례 지도는 전체형 (통합 3단계)', async ({ page }) => {
+    const plan = {
+      id: 'pw-plan-summary', name: '통합 3단계 검사', planType: 'customBooks',
+      customBookSet: [1], customPeriodSet: [],
+      start: await page.evaluate(() => {
+        const d = new Date();
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 10);
+      }),
+      days: 1, skipSundays: false, paceMode: 'fixed', catchUp: 'fixed'
+    };
+    await page.evaluate((fixture) => {
+      localStorage.setItem('savedPlans', JSON.stringify([fixture]));
+      localStorage.setItem('activePlanId', fixture.id);
+      localStorage.setItem('planReadingState_v1', JSON.stringify({}));
+      const read = {};
+      for (let c = 1; c <= 50; c++) read['0:' + c] = 1;
+      localStorage.setItem('chapterRead', JSON.stringify(read));
+    }, plan);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    // 읽기 화면: 축소형 한 줄 — 이름·진도가 보이고, 기간·아랫줄이 없다.
+    await page.evaluate(() => view('read'));
+    await expect(page.locator('#readPlanMeta')).toContainText('통합 3단계 검사');
+    await expect(page.locator('#readPlanMeta')).toContainText('0/40');
+    await expect(page.locator('#readPlanMeta br')).toHaveCount(0);
+    await expect(page.locator('#readPlanMeta [data-action="editSavedPlan"]')).toHaveCount(1);
+    // 순례 지도: 전체형 — 구약·신약 미니 막대와 오늘·밀림이 보인다.
+    await page.evaluate(() => view('stats'));
+    await expect(page.locator('#planItemProgress')).toContainText('구약');
+    await expect(page.locator('#planItemProgress')).toContainText('신약');
+    await expect(page.locator('#planItemProgress')).toContainText('오늘');
+    await expect(page.locator('#planItemProgress')).toContainText('지도에서 보기');
+  });
+
   test('책별 진도는 순례 지도 상세 카드에서 본다 (통합 1단계)', async ({ page }) => {
     const plan = {
       id: 'pw-read-typebar', name: '글꼴 바 검사', planType: 'customBooks',

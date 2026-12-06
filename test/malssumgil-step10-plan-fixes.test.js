@@ -53,12 +53,12 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
   assert.ok(readSection.includes('<h3 class="m-0">말씀의 길 걷기 계획</h3>'), '읽기 화면 위쪽 계획 카드에 제목이 있다');
   assert.ok(readSection.includes('id="readPlanMeta"'), '계획 요약 자리는 그대로 둔다');
   assert.ok(!preview.includes('class="read-books-details'), '읽기 화면 미리보기에는 통독 현황이 없어야 한다 (v113 글꼴 바 동기화 함수는 그대로 둔다)');
-  assert.ok(preview.includes("p.name!==rangeLabel"), '계획 이름이 범위와 같으면 한 번만 보인다');
-  assert.ok(preview.includes('read-plan-sub'), '계획 카드 아랫줄(기간·진도·상태)은 별도 줄로 보인다');
+  assert.ok(plansUi.includes("p.name!==rangeLabel"), '계획 이름이 범위와 같으면 한 번만 보인다 (공용 부품)');
+  assert.ok(!preview.includes('read-plan-sub'), '읽기 화면 계획 카드는 축소형 한 줄이라 아랫줄이 없다 (통합 3단계)');
   assert.ok(!statsSection.includes('id="statsBooksStatus"'), '통합 1단계: 순례 지도 화면에 통독 현황 자리가 없다');
   assert.ok(!statsJs.includes('function renderStatsBooksStatus(){'), '통합 1단계: 통독 현황 렌더링 함수는 없다');
   assert.ok(statsJs.includes('function getBookProgress('), '통합 1단계: 책별 진도 모델이 있다');
-  assert.ok(css.includes('.read-plan-sub{'), '계획 카드 아랫줄 CSS가 있다');
+  assert.ok(!css.includes('.read-plan-sub{'), '아랫줄 CSS는 삭제한다 (통합 3단계)');
 }
 
 // --- 3-2) 성경 본문 선택에서 절 읽음 표시 삭제 ---
@@ -110,7 +110,7 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v133-map-step2'/, 'CACHE_VERSION은 v133-map-step2');
+assert.match(sw, /CACHE_VERSION = 'v134-map-step3'/, 'CACHE_VERSION은 v134-map-step3');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step10-plan-fixes.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---
@@ -212,6 +212,7 @@ function extractFn(src, name) {
       safe: (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
     };
     vm.createContext(ctx);
+    vm.runInContext(extractFn(plansUi, 'planSummaryHtml'), ctx);
     vm.runInContext(extractFn(preview, 'renderReadPlanPreview'), ctx);
     vm.runInContext('renderReadPlanPreview()', ctx);
     return metaEl.innerHTML;
@@ -220,9 +221,10 @@ function extractFn(src, name) {
   let meta = runMeta({ id: 'p1', name: '연대기별', planType: 'chrono', start: '2026-12-06', days: 240, skipSundays: true });
   assert.equal((meta.match(/연대기별/g) || []).length, 1, '이름과 범위가 같으면 한 번만 보인다');
   assert.ok(meta.includes('2026-12-06 시작'), '계획 카드에 시작일이 보인다');
-  assert.ok(meta.includes('240일'), '계획 카드에 기간이 보인다');
+  assert.ok(!meta.includes('240일'), '축소형에는 기간이 없다 (전체형에서 본다)');
   assert.ok(meta.includes('0/379'), '계획 카드에 진도가 보인다');
-  assert.ok(meta.includes('read-plan-sub'), '기간·진도·상태는 아랫줄에 보인다');
+  assert.ok(!meta.includes('read-plan-sub'), '축소형은 한 줄이라 아랫줄이 없다');
+  assert.ok(!meta.includes('<br>'), '축소형은 한 줄이다');
   assert.ok(meta.includes('data-action="editSavedPlan"'), '계획 카드에 편집 버튼이 있다');
   // 이름이 따로 있으면 이름과 범위가 둘 다 보인다.
   meta = runMeta({ id: 'p2', name: '나의 첫 통독', planType: 'chrono', start: '2026-12-06', days: 240, skipSundays: true });

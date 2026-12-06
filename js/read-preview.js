@@ -19,19 +19,12 @@ function renderReadPlanPreview(){
     return;
   }
   const pr=planProgress(p);
-  // 9단계: 읽기 화면 위쪽 카드에 순례 계획의 내용을 함께 보인다 (이름·범위·
-  // 시작일·기간·진도). 순례 만들기 화면의 저장된 계획 목록과 같은 내용을
-  // 두 곳에 따로 두지 않고, 여기서 편집 버튼으로 바로 고칠 수 있다.
-  // 10단계: 위쪽 계획 카드를 '성경 본문 선택' 카드처럼 제목이 있는 섹션 카드로
-  // 보인다. 이름·범위·시작일을 윗줄, 기간·종료일·진도·상태를 아랫줄에 둔다.
-  // 계획 이름이 범위와 같으면(예: 이름 없이 저장한 연대기별 계획) 한 번만 보인다.
-  const rangeLabel=(typeof planTypeLabel==='function')?planTypeLabel(p.planType):'';
-  const namePart=(p.name&&p.name!==rangeLabel)?'<b class="color-navy">'+safe(p.name)+'</b> · ':'';
-  const durText=(p.days||'')+'일'+(p.skipSundays?' · 주일 제외':'');
-  const endText=pr.endStr?(' · '+pr.endStr+'까지'):'';
-  if(meta) meta.innerHTML=namePart+'<b class="color-navy">'+safe(rangeLabel)+'</b> · '+(p.start?safe(p.start)+' 시작':'')+
-    ' <button type="button" class="alt btn-compact-sm" data-action="editSavedPlan" data-plan-id="'+safe(p.id)+'">편집</button>'+
-    '<br><span class="read-plan-sub">'+safe(durText)+endText+' · '+pr.done+'/'+pr.total+' ('+pr.pct+'%) · '+safe(pr.status)+'</span>';
+  // 9단계: 읽기 화면 위쪽 카드에 순례 계획의 내용을 함께 보인다. 이름·범위·
+  // 시작일·진도·상태는 공용 부품(planSummaryHtml, 축소형)으로 그리고,
+  // 편집 버튼만 카드에 남긴다. 기간·종료일은 순례 지도 진행 중 카드(전체형)에서 본다.
+  // 10단계: 위쪽 계획 카드를 '성경 본문 선택' 카드처럼 제목이 있는 섹션 카드로 보인다.
+  if(meta) meta.innerHTML=planSummaryHtml(p,'compact')+
+    ' <button type="button" class="alt btn-compact-sm" data-action="editSavedPlan" data-plan-id="'+safe(p.id)+'">편집</button>';
 
   let html='';
 

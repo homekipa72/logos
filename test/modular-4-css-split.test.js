@@ -33,7 +33,7 @@ const { CSS_FILES, readCss } = require('./css-all');
 // (axe 단독 12f697d9…도, 로고 단독 54ab3c80…도 아닌, axe+로고를 합친 값이다.)
 // 알약 버튼(v131)에서 상세 카드 알약 줄·홈 오늘의 말씀 채움 규칙을 바꿔 아래
 // v131 기준값으로 다시 고정한다.
-const ORIGINAL_APP_CSS_SHA256 = '7c8bb5f09c72542475dad47eb1ed8f43cb2e20d173e01128df73928d867776e2';
+const ORIGINAL_APP_CSS_SHA256 = 'a6528e2e1b9a340bb66169840f642d40088168eb8d540b61bfcd97a929b19230';
 
 const css = readCss();
 const html = read('index.html');
@@ -59,7 +59,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v133-map-step2'/, 'CACHE_VERSION은 v133-map-step2');
+assert.match(sw, /CACHE_VERSION = 'v134-map-step3'/, 'CACHE_VERSION은 v134-map-step3');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);

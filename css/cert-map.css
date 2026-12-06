@@ -149,9 +149,6 @@ main button.pilgrim-book-row-btn{display:block;width:100%;padding:0;border:0;bac
 /* 9단계: 미발급 범위 인증서 자리 안내 문구는 보관함 그리드 한 줄을 차지한다. */
 .cert-placeholder-note{grid-column:1/-1;margin:0}
 
-/* 10단계: 읽기 화면 계획 카드 아랫줄(기간·종료일·진도·상태)은 윗줄보다 작고 가볍게 보인다. */
-.read-plan-sub{font-size:.82em;font-weight:400;color:var(--muted)}
-
 /* 10단계: 미발급 범위 인증서 자리 — 증표 아이콘이 아니라 인증서 이미지 자리(빈 틀)다.
  * 발급된 인증서 카드의 이미지와 같은 자리·비율로 두고, 금선 테두리만 그린다. */
 .cert-placeholder-frame{display:grid;place-content:center;gap:4px;min-height:120px;border:1px dashed #C9A227;border-radius:8px;background:var(--soft);color:var(--muted);text-align:center;padding:12px}

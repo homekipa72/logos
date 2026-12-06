@@ -560,6 +560,54 @@ function completeToday(){
   if(!p){ appAlert('저장된 말씀의 길이 없습니다.'); return; }
   completePlanToday(p.id);
 }
+/* 통합 3단계: 계획 요약 공용 부품. 순례 지도 진행 중 카드와 읽기 화면
+ * 계획 카드가 같은 요약을 쓴다.
+ * - 전체형(mode 생략·'full'): 계획 이름·범위·시작일·종료일·진도 n/m장 · %·
+ *   상태·오늘 n/m·밀림 n·건너뜀 n + 구약·신약 미니 막대.
+ * - 축소형(mode 'compact'): 계획 이름·범위·시작일·진도·상태 한 줄.
+ *   기간·종료일은 읽기 화면 카드에서 빼고, 전체형에서 본다.
+ * 계획 이름이 범위와 같으면(예: 이름 없이 저장한 연대기별 계획) 한 번만
+ * 보인다(읽기 화면 카드의 옛 규칙을 공용 부품으로 옮김). */
+function planSummaryHtml(p, mode){
+  const pr=planProgress(p);
+  const rangeLabel=(typeof planTypeLabel==='function')?planTypeLabel(p.planType):'';
+  const namePart=(p.name&&p.name!==rangeLabel)?'<b class="color-navy">'+safe(p.name)+'</b> · ':'';
+  if(mode==='compact'){
+    return namePart+'<b class="color-navy">'+safe(rangeLabel)+'</b> · '+(p.start?safe(p.start)+' 시작':'')+
+      ' · '+pr.done+'/'+pr.total+' ('+pr.pct+'%) · '+safe(pr.status);
+  }
+  const otnt=planOtNtProgress(p);
+  const today=todayItemsForPlan(p);
+  const todayDone=today.filter(x=>x.done).length;
+  const stClass=pr.status.indexOf('완료')>=0?'done':(pr.backlog&&pr.backlog.length?'warn':'');
+  return '<div class="row row-between-start">'+
+    '<div>'+
+      '<b class="color-navy">'+safe(p.name)+'</b>'+
+      '<div class="small muted mt-3">'+
+        safe(rangeLabel)+' · '+safe(p.start||'')+' 시작'+
+        (pr.endStr?' · '+pr.endStr+'까지':'')+(planPaceMode(p)==='flexible'?' · 여유 모드 · 기본 '+safe(pr.baseEndStr)+' → 예상 '+safe(pr.endStr)+(pr.extensionDays?' (+'+pr.extensionDays+'일)':' (일정 정상)'):'')+
+        (p.skipSundays?' · 주일 제외':'')+
+      '</div>'+
+    '</div>'+
+    '<span class="status '+stClass+'">'+safe(pr.status)+'</span>'+
+  '</div>'+
+  '<div class="row mt-10 justify-between">'+
+    '<span><b>'+pr.done+'</b><span class="muted"> / '+pr.total+'장</span></span>'+
+    '<span class="muted">'+pr.pct+'%</span>'+
+  '</div>'+
+  '<div class="progress mt-6" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+safe(p.name)+' '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>'+
+  '<div class="stats-otnt-mini">'+
+    '<div><span class="small">구약</span> <span class="muted">'+otnt.otD+'/'+otnt.otT+' · '+otnt.otP+'%</span>'+
+    '<div class="progress"><span data-pct="'+otnt.otP+'" class="progress-ot"></span></div></div>'+
+    '<div><span class="small">신약</span> <span class="muted">'+otnt.ntD+'/'+otnt.ntT+' · '+otnt.ntP+'%</span>'+
+    '<div class="progress"><span data-pct="'+otnt.ntP+'" class="progress-nt"></span></div></div>'+
+  '</div>'+
+  '<div class="row small mt-10 gap-8 flex-wrap">'+
+    '<span>오늘 <b>'+todayDone+'/'+today.length+'</b></span>'+
+    '<span>밀림 <b>'+(pr.backlog?pr.backlog.length:0)+'</b></span>'+
+    (pr.skipped?'<span>건너뜀 <b>'+pr.skipped+'</b></span>':'')+
+  '</div>';
+}
 function renderPlanItemProgress(){
   const box=$('planItemProgress');
   const label=$('planProgressLabel');
@@ -577,40 +625,10 @@ function renderPlanItemProgress(){
   }
 
   box.innerHTML=savedPlans.map(p=>{
-    const pr=planProgress(p);
-    const otnt=planOtNtProgress(p);
     const today=todayItemsForPlan(p);
-    const todayDone=today.filter(x=>x.done).length;
-    const stClass=pr.status.indexOf('완료')>=0?'done':(pr.backlog&&pr.backlog.length?'warn':'');
 
     return '<article class="stats-plan-card">'+
-      '<div class="row row-between-start">'+
-        '<div>'+
-          '<b class="color-navy">'+safe(p.name)+'</b>'+
-          '<div class="small muted mt-3">'+
-            safe(planTypeLabel(p.planType))+' · '+safe(p.start||'')+' 시작'+
-            (pr.endStr?' · '+pr.endStr+'까지':'')+(planPaceMode(p)==='flexible'?' · 여유 모드 · 기본 '+safe(pr.baseEndStr)+' → 예상 '+safe(pr.endStr)+(pr.extensionDays?' (+'+pr.extensionDays+'일)':' (일정 정상)'):'')+
-            (p.skipSundays?' · 주일 제외':'')+
-          '</div>'+
-        '</div>'+
-        '<span class="status '+stClass+'">'+safe(pr.status)+'</span>'+
-      '</div>'+
-      '<div class="row mt-10 justify-between">'+
-        '<span><b>'+pr.done+'</b><span class="muted"> / '+pr.total+'장</span></span>'+
-        '<span class="muted">'+pr.pct+'%</span>'+
-      '</div>'+
-      '<div class="progress mt-6" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+safe(p.name)+' '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>'+
-      '<div class="stats-otnt-mini">'+
-        '<div><span class="small">구약</span> <span class="muted">'+otnt.otD+'/'+otnt.otT+' · '+otnt.otP+'%</span>'+
-        '<div class="progress"><span data-pct="'+otnt.otP+'" class="progress-ot"></span></div></div>'+
-        '<div><span class="small">신약</span> <span class="muted">'+otnt.ntD+'/'+otnt.ntT+' · '+otnt.ntP+'%</span>'+
-        '<div class="progress"><span data-pct="'+otnt.ntP+'" class="progress-nt"></span></div></div>'+
-      '</div>'+
-      '<div class="row small mt-10 gap-8 flex-wrap">'+
-        '<span>오늘 <b>'+todayDone+'/'+today.length+'</b></span>'+
-        '<span>밀림 <b>'+(pr.backlog?pr.backlog.length:0)+'</b></span>'+
-        (pr.skipped?'<span>건너뜀 <b>'+pr.skipped+'</b></span>':'')+
-      '</div>'+
+      planSummaryHtml(p)+
       '<div class="row mt-10 gap-8 flex-wrap">'+
         '<button type="button" data-plan-id="'+safe(p.id)+'" data-action="openPlanReading" data-mode="today" aria-label="'+safe(p.name)+' 성경 읽기">성경 읽기</button>'+
         '<button type="button" class="alt" data-plan-id="'+safe(p.id)+'" data-action="viewPilgrimMapForPlan" aria-label="'+safe(p.name)+' 순례 지도에서 보기">지도에서 보기</button>'+
