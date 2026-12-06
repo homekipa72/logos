@@ -20,7 +20,7 @@ const pkg = read('package.json');
 
 // --- 1) 홈 히어로 고정 순서 ---
 const homeSection = html.slice(html.indexOf('<section id="home">'), html.indexOf('</section>', html.indexOf('<section id="home">')));
-const order = ['home-hero-icon', 'home-hero-title', 'home-hero-verse', 'home-word-pill', 'homeTodayCta', 'homeHeroPlanBtn'];
+const order = ['home-hero-icon', 'home-hero-title', 'home-hero-verse', 'homeTodayCta', 'homeHeroPlanBtn', 'home-guide-btn'];
 let prev = -1;
 for (const cls of order) {
   const idx = homeSection.indexOf(cls);
@@ -32,9 +32,11 @@ assert.match(homeSection, /당신 말씀은 제 발의 등불,<br>저의 길에 
 assert.match(homeSection, /시편 119,105/, '말씀 출처 시편 119,105');
 assert.match(homeSection, /id="today"/, '날짜(#today)는 히어로 안에 둔다');
 
-// --- 2) 오늘의 말씀 보기 버튼은 알약형 하나만 남긴다 (2단계b: 큰 금색 버튼은 중복이라 제거) ---
-const wordButtons = [...homeSection.matchAll(/<button type="button" class="home-word-pill" data-action="view" data-arg="missa">오늘의 말씀 보기<\/button>/g)];
-assert.equal(wordButtons.length, 1, '오늘의 말씀 보기 버튼은 알약형 하나만 남긴다');
+// --- 2) 오늘의 말씀 보기 버튼은 홈에 없다 (7단계: 홈 섹션을 숨기고 말씀 탭에서 연다) ---
+// 사용방법 안내 버튼은 히어로 하단 주 버튼 아래에 보조 버튼으로 둔다.
+assert.equal((homeSection.match(/오늘의 말씀 보기<\/button>/g) || []).length, 0, '홈에 오늘의 말씀 보기 버튼은 없어야 한다');
+assert.ok(!homeSection.includes('class="home-word-pill"'), '홈 오늘의 말씀 알약 버튼은 7단계에서 없앤다');
+assert.match(homeSection, /<button type="button" class="alt home-guide-btn" data-action="view" data-arg="guide">사용방법 안내<\/button>/, '홈 히어로 하단에 사용방법 안내 버튼이 있다');
 assert.ok(!homeSection.includes('class="home-word-main" data-action="view" data-arg="missa"'), '큰 금색 오늘의 말씀 보기 버튼은 없어져야 한다');
 assert.ok(!homeSection.includes('오늘의 기도'), '옛 문구 오늘의 기도는 홈에 남지 않아야 한다');
 
@@ -73,7 +75,6 @@ function ratio(a, b) {
   return (x + 0.05) / (y + 0.05);
 }
 for (const [fg, bg, label] of [
-  ['#E6CF8F', '#16233C', '알약 버튼 글자'],
   ['#C9A227', '#16233C', '금색 제목·진행선'],
   ['#FDFBF5', '#16233C', '말씀·오늘의 순례 글자'],
   ['#9AA8C0', '#16233C', '흐린 글자'],

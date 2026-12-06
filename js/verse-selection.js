@@ -1,14 +1,14 @@
-/* verse-selection.js — 성경 구절 선택 모드·선택 바 */
-
+/* verse-selection.js — 성경 구절 선택 모드·선택 바
+ * 7단계: 구절 선택 진입 버튼(도구줄)은 없앴다. toggleSelectMode 함수는
+ * E2E(test/ui-smoke.spec.js)가 복사 기능을 직접 구동할 때 쓰므로 둔다. */
 'use strict';
 
-function clearSelectMode(){selectSel.clear();selectMode=false;if($('selectBar'))$('selectBar').classList.add('hidden');if($('selectHint'))$('selectHint').classList.add('hidden');document.body.classList.remove('verse-select-mode');if($('selectModeBtn'))$('selectModeBtn').classList.remove('on');renderChapter()}
+function clearSelectMode(){selectSel.clear();selectMode=false;if($('selectBar'))$('selectBar').classList.add('hidden');if($('selectHint'))$('selectHint').classList.add('hidden');document.body.classList.remove('verse-select-mode');renderChapter()}
 
 function toggleSelectMode(force){
   selectMode=typeof force==='boolean'?force:!selectMode;selectSel.clear();
   copySel.clear();
   document.body.classList.toggle('verse-select-mode',selectMode);
-  $('selectModeBtn')?.classList.toggle('on',selectMode);
   $('selectBar')?.classList.toggle('hidden',!selectMode);
   $('selectHint')?.classList.toggle('hidden',!selectMode);
   updateSelectBar();renderChapter();

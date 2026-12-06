@@ -22,10 +22,11 @@ const pkg = read('package.json');
 
 const homeSection = html.slice(html.indexOf('<section id="home">'), html.indexOf('</section>', html.indexOf('<section id="home">')));
 
-// --- 1) 홈 히어로 하단 버튼은 하나뿐, 알약형 오늘의 말씀 보기는 그대로 ---
+// --- 1) 홈 히어로 하단 버튼은 하나뿐 — 7단계: 오늘의 말씀 보기 알약은 홈에서 없애고 사용방법 안내를 둔다 ---
 assert.match(homeSection, /<button type="button" class="home-word-main" id="homeHeroPlanBtn" data-action="homeHeroPlan">순례 만들기<\/button>/, '히어로 하단 버튼 하나(큰 금색, 기본 문구 순례 만들기)');
-assert.equal((homeSection.match(/오늘의 말씀 보기<\/button>/g) || []).length, 1, '오늘의 말씀 보기 버튼은 알약형 하나만 남긴다');
-assert.ok(homeSection.includes('class="home-word-pill"'), '알약형 오늘의 말씀 보기 버튼은 그대로 둔다');
+assert.equal((homeSection.match(/오늘의 말씀 보기<\/button>/g) || []).length, 0, '홈에 오늘의 말씀 보기 버튼은 없어야 한다 (7단계)');
+assert.ok(!homeSection.includes('class="home-word-pill"'), '알약형 오늘의 말씀 보기 버튼은 7단계에서 없앤다');
+assert.match(homeSection, /<button type="button" class="alt home-guide-btn" data-action="view" data-arg="guide">사용방법 안내<\/button>/, '사용방법 안내 버튼은 히어로 하단 주 버튼 아래에 둔다');
 assert.ok(!homeSection.includes('home-plan-create-btn'), '옛 순례 만들기 버튼은 없어져야 한다');
 assert.ok(!css.includes('.home-plan-create-btn'), '쓰지 않는 순례 만들기 버튼 CSS도 지운다');
 assert.ok(!homeSection.includes('data-action="view" data-arg="plan"'), '히어로 하단 버튼은 view/plan이 아니라 homeHeroPlan 액션을 쓴다');
@@ -67,7 +68,7 @@ assert.ok(!newCode.includes('store.'), '새 코드는 저장소를 만지지 않
 assert.ok(!newCode.includes('localStorage'), '새 코드는 localStorage를 직접 만지지 않는다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v122-malssumgil-step6-phone-map-create'/, 'CACHE_VERSION은 v122-malssumgil-step6-phone-map-create (6단계에서 올림)');
+assert.match(sw, /CACHE_VERSION = 'v123-malssumgil-step7-buttons-guide'/, 'CACHE_VERSION은 v123-malssumgil-step7-buttons-guide (7단계에서 올림)');
 assert.ok(pkg.includes('node test/malssumgil-step2b-home-button.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 6) 동작 테스트: todayPortionPick (vm으로 함수만 실행) ---

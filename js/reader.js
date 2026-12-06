@@ -100,22 +100,33 @@ function moveChapter(delta){
       if(idx<0) idx=0;
     }
     const next=idx+delta;
-    if(next<0||next>=seq.length) return;
+    if(next<0||next>=seq.length) return false;
     const it=seq[next];
     selectedBook=+it.book; selectedChapter=+it.chapter;
     refreshReadBookSelect(true);
     refreshReadChapterSelect(selectedChapter);
     rememberLastRead(selectedBook,selectedChapter);
-    loadChapter(false);
-    return;
+    const p=loadChapter(false);
+    if(p&&typeof p.then==='function') p.then(scrollToChapterTop);
+    return true;
   }
   let c=selectedChapter+delta,b=selectedBook;
-  if(c<1){if(b===0)return;b--;c=books[b][2]}
-  else if(c>books[b][2]){if(b===books.length-1)return;b++;c=1}
+  if(c<1){if(b===0)return false;b--;c=books[b][2]}
+  else if(c>books[b][2]){if(b===books.length-1)return false;b++;c=1}
   selectedBook=b;selectedChapter=c;
   refreshReadBookSelect(true);
   refreshReadChapterSelect(c);
-  rememberLastRead(b,c);loadChapter(false);
+  rememberLastRead(b,c);
+  const p=loadChapter(false);
+  if(p&&typeof p.then==='function') p.then(scrollToChapterTop);
+  return true;
+}
+/* 7단계: 장을 옮긴 뒤에는 넘어간 본문의 맨 위로 이동한다. */
+function scrollToChapterTop(){
+  const host=$('chapterHeading');
+  if(host&&host.scrollIntoView){
+    try{ host.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){ try{host.scrollIntoView(true);}catch(_){} }
+  }
 }
 function verseKey(b,c){return b+':'+c}
 function saveVerseData(){store.verseRead_v1=JSON.stringify(verseRead);store.chapterRead_v1=JSON.stringify(chapterRead);if(periodChart||otChart||ntChart||bookChart)updateCharts()}
@@ -203,19 +214,6 @@ function renderChapterGrid(){
   }).join('');
   try{ updateChapterGridFoldMeta(); }catch(e){}
 }
-function jumpToFirstUnread(){
-  const n=books[selectedBook][2];
-  let target=null;
-  for(let c=1;c<=n;c++){
-    if(chStatus(selectedBook,c)!=='done'){ target=c; break; }
-  }
-  if(target==null){
-    if(typeof toast==='function') toast('이 책은 모두 완료했습니다.');
-    return;
-  }
-  openChapterDetail(target);
-  if(typeof toast==='function') toast(chLabel(selectedBook,target)+'로 이동합니다.');
-}
 function readScrollKey(){
   return 'readScroll:'+selectedBook+':'+selectedChapter+(activeReadPlanId?':'+activeReadPlanId:'');
 }
@@ -293,52 +291,11 @@ function updateChapterGridFoldMeta(){
   }catch(e){ meta.textContent='펼쳐서 선택'; }
 }
 function fmtVerse(t){let h=safe(t),hide=store.hideNotes==='1';return h.replace(/(\d{1,3})\)/g,(m,d,off,str)=>{let p=str[off-1];if(!p||/[\s(\d]/.test(p))return m;return hide?'':'<sup class="fn">'+d+')</sup>'})}
-async function prefetchBook(){
-  let bi=selectedBook,b=books[bi],btn=$('prefetchBtn'),fail=0;
-  btn.disabled=true;
-  for(let c=1;c<=b[2];c++){
-    $('chapterStatus').textContent=b[0]+' 내려받는 중… '+c+' / '+b[2]+unit(selectedBook);
-    try{
-      const result=await window.BibleContent.getChapter({
-        bookCode:b[3],
-        chapter:c,
-        forceRefresh:false,
-        parseHtml:function(html){ return extractVerses(html,bi,c); }
-      });
-      // 네트워크로 받은 장만 원문 부하 완화를 위해 기존과 같이 짧은 대기
-      if(result.source==='network') await new Promise(o=>setTimeout(o,300));
-      verseTotal[verseKey(bi,c)]=(result.verses||[]).length;
-    }catch(e){ fail++; }
-  }
-  saveTotals();
-  btn.disabled=false;
-  $('chapterStatus').textContent=b[0]+' 내려받기 완료'+(fail?' · 실패 '+fail+unit(selectedBook)+' (다시 누르면 이어서 받습니다)':' · 오프라인에서도 읽을 수 있습니다.');
-  renderChapter();
-}
 function updateMarkButtons(){
   const key=verseKey(selectedBook,selectedChapter);
   const done=activeReadPlanId?planChapterDone(activeReadPlanId,key):!!chapterRead[key];
   const label=done?'완료 취소':'이 장 완료';
-  const short=done?'취소':'완료';
   if($('btnMarkCh')) $('btnMarkCh').textContent=label;
-  if($('btnMarkChDock')) $('btnMarkChDock').textContent=short;
-}
-function toggleFocusMode(force){
-  focusMode=typeof force==='boolean'?force:!focusMode;
-  document.body.classList.toggle('focus-read', focusMode);
-  const read=$('read');
-  if(read) read.classList.toggle('is-focus', focusMode);
-  const btn=$('focusModeBtn');
-  if(btn){
-    btn.textContent=focusMode?'선택 보이기':'본문 집중';
-    btn.classList.toggle('on', focusMode);
-  }
-  const exitBtn=$('exitFocusBtn');
-  if(exitBtn) exitBtn.classList.toggle('hidden', !focusMode);
-  if(focusMode){
-    const host=$('bibleText');
-    if(host&&host.scrollIntoView){ try{ host.scrollIntoView({block:'start'}); }catch(e){} }
-  }
 }
 function afterChapterMarked(done){
   // 장 완료 시 본문 사이 안내 창(구절 묵상·말씀의 길·닫기 등)은 표시하지 않고 토스트만 사용
@@ -395,6 +352,9 @@ function markChapter(){
     const key=verseKey(selectedBook,selectedChapter);
     const nowDone=activeReadPlanId?planChapterDone(activeReadPlanId,key):!!chapterRead[key];
     afterChapterMarked(nowDone);
+    // 7단계: 이 장 완료를 누르면 다음 장으로 바로 넘어간다(넘어간 본문 맨 위로 이동).
+    // 마지막 장이면 moveChapter가 false를 돌려주고 제자리에 남는다.
+    if(nowDone) moveChapter(1);
     if(activeReadPlanId){ const p=savedPlans.find(x=>x.id===activeReadPlanId); if(p&&planPaceMode(p)==='flexible'){ /* backlog checked on dashboard */ } }
   }catch(e){}
 }
@@ -425,9 +385,6 @@ function initReadTypebarSink(){
     const y=window.scrollY||document.documentElement.scrollTop||0;
     if(y>typebarLastScrollY&&y>140) hideReadTypebar();
     else if(y<typebarLastScrollY) showReadTypebar();
-    /* 아래로 스크롤해 본문을 읽을 때만 고정 읽기 독을 보인다. 맨 위에서는
-       글꼴 바가 독과 겹쳐 글꼴 버튼이 독 뒤에 가려지므로 독을 숨긴다. */
-    document.body.classList.toggle('read-dock-on', y>140);
     typebarLastScrollY=y;
   }, {passive:true});
   document.addEventListener('pointerdown', function(){

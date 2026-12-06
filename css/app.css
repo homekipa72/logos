@@ -89,7 +89,6 @@ textarea{width:100%;min-height:90px}.row{display:flex;gap:9px;align-items:center
 #cardCanvas{width:100%;height:auto;border-radius:8px;display:block;margin:10px 0;box-shadow:0 2px 14px #00000033}
 /* 하단 탭 · 읽기 고정 바 */
 .bottom-nav{display:none}
-.read-dock{display:none}
 .quick-reflect{margin-top:12px}
 @media(max-width:760px){
   .app{display:block;padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
@@ -114,22 +113,7 @@ textarea{width:100%;min-height:90px}.row{display:flex;gap:9px;align-items:center
   main{padding:14px 14px 24px}.reader{grid-template-columns:minmax(0,1fr)}
   .paper{min-height:320px;padding-bottom:88px}
   .bookgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .read-dock{
-    display:flex;position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));
-    z-index:35;background:color-mix(in srgb, var(--surface) 93%, transparent);backdrop-filter:blur(8px);
-    border-top:1px solid var(--line);padding:8px 10px;gap:8px;justify-content:center;
-    box-shadow:0 -2px 12px #00000014
-  }
-  .read-dock button{flex:1;max-width:140px;padding:12px 10px;font-size:14px}
-  /* 읽기 독(이전·완료·다음 고정 바)은 본문을 읽으러 아래로 스크롤했을 때만 보인다.
-     맨 위에서는 글꼴 바가 독과 같은 높이에 와서 글꼴 버튼이 독 뒤에 가려지므로,
-     스크롤 전에는 독을 숨기고 흐름 안의 이전·완료·다음 줄을 쓴다.
-     read-dock-on은 reader.js 스크롤 처리와 navigation.js 화면 진입에서 켜고 끈다. */
-  body:not(.read-dock-on) .read-dock{display:none}
   body.read-mode .bottom-nav{opacity:0.97}
-}
-@media(min-width:761px){
-  .read-dock{display:none !important}
 }
 
 
@@ -220,8 +204,6 @@ html[data-theme="dark"] .chip{
   border:1px solid var(--line);
 }
 html[data-theme="dark"] .chip.on,
-html[data-theme="dark"] #selectModeBtn.on,
-html[data-theme="dark"] #focusModeBtn.on,
 html[data-theme="dark"] .typebar-btn.on{
   background:var(--btn-on-bg) !important;
   color:var(--btn-on-fg) !important;
@@ -251,7 +233,6 @@ html[data-theme="dark"] .bible-verse.sel{background:var(--sel-bg);outline-color:
 html[data-theme="dark"] .bottom-nav{background:#0f141bee;border-top-color:var(--line)}
 html[data-theme="dark"] .bottom-nav button{color:#9aa3ad}
 html[data-theme="dark"] .bottom-nav button.active{color:#e6d3a7;background:#ffffff14}
-html[data-theme="dark"] .read-dock{background:#171c24ee;border-top-color:var(--line)}
 html[data-theme="dark"] .read-typebar{
   background:color-mix(in srgb, var(--surface) 92%, transparent);
   border-color:var(--line);
@@ -279,10 +260,6 @@ html[data-theme="dark"] .note-btn-danger{
   background:#3a2222 !important;
   color:#f0b4b4 !important;
   border-color:#6a4040 !important;
-}
-html[data-theme="dark"] .exit-focus-btn{
-  background:var(--btn-primary-bg);
-  color:var(--btn-primary-fg);
 }
 html[data-theme="dark"] .admin-table th{background:var(--soft);color:var(--navy)}
 html[data-theme="dark"] .admin-table td{border-color:var(--line);color:var(--ink)}
@@ -433,12 +410,6 @@ html:not([data-theme="light"]) .parchment-card{
   100%{transform:scale(1);opacity:1}
 }
 
-/* Focus reading mode */
-body.focus-read #readPlanBar,
-body.focus-read .card:has(#verseBook),
-body.focus-read #chapterGrid,
-body.focus-read #chapterProgress{display:none !important}
-body.focus-read #bibleText{font-size:inherit}
 .read-typebar{
   position:sticky;bottom:58px;z-index:34;display:flex;gap:6px;justify-content:center;
   padding:6px;margin:0 auto 6px;width:max-content;max-width:96%;
@@ -515,7 +486,6 @@ body.typebar-sunk .read-typebar{opacity:0;transform:translateY(10px);pointer-eve
 .home-hero-verse{font-family:Georgia,"Noto Serif KR",serif;font-size:21px;line-height:1.7;margin:0;color:#FDFBF5}
 .home-hero-verse-source{color:#9AA8C0;font-size:13px;margin:8px 0 0}
 .home-hero-date{color:#9AA8C0;font-size:13px;margin:6px 0 0}
-.home-word-pill{margin-top:18px;min-height:44px;padding:10px 22px;border:1px solid #C9A227;border-radius:999px;background:transparent;color:#E6CF8F;font-weight:600}
 .home-hero-divider{height:1px;background:color-mix(in srgb,#C9A227 45%,transparent);margin:22px 0 0}
 .home-today{text-align:left;margin-top:18px}
 .home-today-label{color:#9AA8C0;font-size:13px;letter-spacing:2px}
@@ -527,6 +497,8 @@ body.typebar-sunk .read-typebar{opacity:0;transform:translateY(10px);pointer-eve
 .home-today-progress{height:3px;background:#3a4556;border-radius:3px;overflow:hidden;margin-top:12px}
 .home-today-progress .progress-fill{background:#C9A227}
 .home-word-main{width:100%;min-height:52px;margin-top:20px;border:0;border-radius:12px;background:#C9A227;color:#16233C;font-size:17px;font-weight:700}
+/* 7단계: 홈 사용방법 안내 보조 버튼 — 히어로 하단 주 버튼 아래에 둔다. */
+.home-guide-btn{width:100%;min-height:44px;margin-top:10px;border-radius:12px}
 .home-hero button:focus-visible{outline:2px solid #E6CF8F;outline-offset:2px}
 
 /* ===== WCAG 2.2 보완 ===== */
@@ -538,8 +510,7 @@ html{
   min-width: 40px;
   min-height: 40px;
 }
-.bottom-nav button,
-.read-dock button{
+.bottom-nav button{
   min-height: 44px;
 }
 .read-today-block{
@@ -748,8 +719,7 @@ html{
   color:var(--navy);
 }
 .read-select-summary::-webkit-details-marker{display:none}
-.read-select-row label,
-.read-select-tools{
+.read-select-row label{
   gap:8px;
   flex-wrap:wrap;
 }
@@ -766,6 +736,10 @@ html{
   margin-top:12px;
   gap:8px;
   flex-wrap:wrap;
+}
+/* 7단계: 본문 아래 장 이동 줄 — 본문 카드와 떨어뜨려 본문과 같이 스크롤된다. */
+.read-nav-bottom{
+  margin:16px 2px 4px;
 }
 .read-nav-row #btnMarkCh{
   background:var(--navy);
@@ -874,15 +848,6 @@ html{
   color:#6a5510;
 }
 
-body.focus-read #readSelectCard,
-body.focus-read #readPlanBar,
-body.focus-read .read-header-actions{
-  display:none !important;
-}
-body.focus-read #bibleText{
-  font-size:1.05em;
-}
-
 .chapter-complete-bar{
   margin-top:12px;
   padding:10px 12px;
@@ -962,35 +927,12 @@ body.focus-read #bibleText{
   font-weight:600;
 }
 
-/* Focus: full width text only */
-body.focus-read .app{display:block}
-body.focus-read aside,
-body.focus-read .bottom-nav,
-body.focus-read #readPlanBar,
-body.focus-read #readSelectCard,
-body.focus-read .read-header-actions,
-body.focus-read .read-typebar,
-body.focus-read #readDock{display:none !important}
-body.focus-read #read{
-  max-width:42rem;
-  margin:0 auto;
-  padding:12px 16px 40px;
-}
-body.focus-read #read .read-header .h1{font-size:1.25rem}
-body.focus-read #bibleText{
-  font-size:1.08em;
-  max-width:none;
-}
-body.focus-read main{
-  padding-bottom:24px !important;
-}
-
 /* Header / card spacing tokens */
 #read .read-header{margin-bottom:14px}
 #read .card{margin-bottom:14px}
 #read .card:last-child{margin-bottom:0}
 #read .bible-verse{padding:12px 10px}
-body.verse-select-mode .read-dock{display:none!important}body.verse-select-mode main{padding-bottom:130px}#selectModeBtn.on{background:var(--gold);color:#fff}
+body.verse-select-mode main{padding-bottom:130px}
 
 /* Optional account and administrator surfaces */
 
@@ -1064,7 +1006,7 @@ button.chip,
   flex-wrap:wrap;
   gap:6px;
   align-items:center;
-  z-index:50; /* bottom-nav(40), read-dock(35)보다 위 */
+  z-index:50; /* bottom-nav(40)보다 위 */
 }
 #selectBar .cnt,
 .copybar .cnt{
@@ -1078,7 +1020,7 @@ button.chip,
 .copybar button{
   min-height:40px;
   padding:8px 12px;
-  font-size:13px;
+  font-size:14px;
   font-weight:600;
   flex:0 0 auto;
 }
@@ -1094,7 +1036,9 @@ button.chip,
   gap:6px;
   flex-shrink:0;
 }
-.note-actions .note-btn{
+/* 7단계: 묵상 노트 버튼도 main button.alt 규칙(명시도 0,2,2)에 져서
+ * 40px·14px로 커지던 문제를 같은 명시도로 뒤에 두어 고친다. */
+main .note-actions button.note-btn{
   min-height:36px;
   padding:8px 12px;
   font-size:13px;
@@ -1173,26 +1117,10 @@ button.chip,
   .copybar button{
     min-height:40px;
     padding:8px 11px;
-    font-size:13px;
+    font-size:14px;
   }
 }
 
-
-/* ===== 성경 읽기 도구 버튼 한 줄 배치 ===== */
-.read-select-tools{
-  display:flex;
-  flex-wrap:wrap;
-  gap:6px;
-  align-items:center;
-}
-.read-select-tools .read-tool-btn{
-  min-height:36px;
-  padding:8px 10px;
-  font-size:13px;
-  font-weight:600;
-  flex:0 1 auto;
-  white-space:nowrap;
-}
 
 .read-typebar{
   display:flex;
@@ -1213,40 +1141,17 @@ button.chip,
   white-space:nowrap;
   line-height:1.25;
 }
-.read-typebar .typebar-btn.on,
-#selectModeBtn.on,
-#focusModeBtn.on{
+.read-typebar .typebar-btn.on{
   background:var(--gold);
   color:#fff;
 }
 
 @media (max-width: 760px) {
-  /* 6단계: 다시 불러오기 / 이 책 내려받기 / 안 읽은 장으로 / 본문 집중 / 구절 선택 —
-   * 한 줄에 5개를 우겨넣어 말줄임(다시…, 이 책…, 안 읽…)이 되던 것을 두 줄로 푼다.
-   * main button.alt 규칙(명시도 0,2,2)이 이 규칙(0,2,0)을 이겨 14px 글자·좌우 14px
-   * 여백을 입히던 문제도, 같은 명시도에 뒤에 두어 이긴다. */
-  .read-select-tools{
-    flex-wrap:wrap;
-    gap:6px;
-  }
-  main .read-select-tools button.read-tool-btn{
-    flex:1 1 calc(33.333% - 4px);
-    min-width:0;
-    min-height:38px;
-    padding:8px 4px;
-    font-size:12px;
-    text-align:center;
-    white-space:normal;
-    overflow:visible;
-    text-overflow:clip;
-  }
-  /* 6단계: 글자 바(A−/보통/A+/명조/고딕/숨기기) — 한 줄에 6개를 우겨넣어
-   * 30px 버튼에 글자가 넘쳐 뭉쳐 보이던 것을 두 줄(3+3)로 푼다. 구분선은
-   * 줄이 바뀌면 의미가 없어 숨긴다. 여기도 main button.alt 규칙(0,2,2)을
-   * 같은 명시도에 뒤에 두어 이긴다. */
+  /* 7단계: 읽기 도구 버튼(다시 불러오기·이 책 내려받기·안 읽은 장으로·본문 집중·
+   * 구절 선택)은 없앴다. 글자 바(A−/보통/A+/명조/고딕/숨기기)는 한 줄에 둔다.
+   * main button.alt 규칙(명시도 0,2,2)을 같은 명시도에 뒤에 두어 이긴다. */
   /* 글자 바: 한 줄로 들어간다. 6개 버튼의 글자 수 합이 390px 안에 들어가므로
-   * 두 줄로 나누지 않는다 — 두 줄이면 바가 100px가 돼 아래 고정 읽기 독(731px~)과
-   * 겹쳐 2행째 버튼이 독 뒤에 가려진다. 버튼은 내용 크기대로 두고 여유를 나눠 갖는다.
+   * 두 줄로 나누지 않는다. 버튼은 내용 크기대로 두고 여유를 나눠 갖는다.
    * 구분선도 한 줄에서는 의미를 되찾으므로 다시 보인다. */
   .read-typebar{
     flex-wrap:nowrap;
@@ -1270,27 +1175,6 @@ button.chip,
   .read-typebar .typebar-sep{flex:0 0 auto}
 }
 
-
-/* 본문 집중 종료 버튼 */
-.exit-focus-btn{
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  z-index: 60;
-  min-height: 44px;
-  padding: 10px 18px;
-  font-size: 14px;
-  font-weight: 700;
-  border-radius: 999px;
-  background: var(--navy);
-  color: #fff;
-  border: 0;
-  box-shadow: 0 4px 18px #00000040;
-}
-body:not(.focus-read) .exit-focus-btn{ display: none !important; }
-body.focus-read .exit-focus-btn.hidden{ display: none !important; }
-body.focus-read .exit-focus-btn:not(.hidden){ display: inline-flex; align-items: center; justify-content: center; }
 
 /* 6단계: 홈 계획 카드 액션(성경 읽기·진도 카드·삭제) 규칙은 홈 계획 카드와
  * 함께 지운다. */
@@ -1319,9 +1203,11 @@ body.focus-read .exit-focus-btn:not(.hidden){ display: inline-flex; align-items:
 .row-between-base{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .row-between-start{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .label-strong{font-weight:600;color:var(--navy);margin-bottom:6px}
-.btn-compact{padding:7px 10px;font-size:13px}
-.btn-compact-sm{padding:6px 10px;font-size:12px}
-.btn-compact-xs{padding:5px 9px;font-size:12px}
+/* 7단계: 작은 버튼(btn-compact*)도 main button 규칙(명시도 0,2,2)에 져서
+ * 40px 주 버튼 크기로 커지던 문제를 같은 명시도로 뒤에 두어 고친다. */
+main button.btn-compact{min-height:32px;padding:7px 10px;font-size:13px}
+main button.btn-compact-sm{min-height:30px;padding:6px 10px;font-size:12px}
+main button.btn-compact-xs{min-height:28px;padding:5px 9px;font-size:12px}
 .metric-row{display:flex;justify-content:space-between;font-size:13px}
 .pre-wrap{white-space:pre-wrap}
 .plan-card-block{padding:12px;margin:8px 0;border-radius:10px;border:1px solid var(--line);background:var(--soft)}
@@ -1436,7 +1322,9 @@ html[data-theme="dark"] .period-12{color:#94a3b8}
 .mt-10-wrap-gap-8{margin-top:10px;flex-wrap:wrap;gap:8px}
 .file-chip{display:inline-block;padding:10px 14px;cursor:pointer;border-radius:8px;background:var(--soft-2)}
 .hidden-display{display:none}
-.pad-2-8-sm{padding:2px 8px;font-size:12px}
+/* 7단계: 작은 인라인 버튼도 main button.alt 규칙(명시도 0,2,2)에 져서
+ * 40px·14px로 커지던 문제를 같은 명시도로 뒤에 두어 고친다. */
+main button.alt.pad-2-8-sm{min-height:28px;padding:2px 8px;font-size:12px}
 .max-w-440{max-width:440px}
 .max-w-420{max-width:420px}
 .max-w-400{max-width:400px}
@@ -1445,7 +1333,9 @@ html[data-theme="dark"] .period-12{color:#94a3b8}
 .btn-kakao{width:100%;margin-top:8px;background:#FEE500;color:#191919;border:1px solid #FEE500;font-weight:700}
 .m-0-0-4{margin:0 0 4px}
 .m-5-0-0{margin:5px 0 0}
-.danger-border{color:#b42318;border-color:#b42318}
+/* 7단계: 위험 버튼도 button.alt 규칙에 져서 빨간색이 안 먹히던 문제를
+ * 같은 명시도로 뒤에 두어 고친다. */
+main button.alt.danger-border{color:#b42318;border-color:#b42318}
 .block-mb-5-label{display:block;margin-bottom:5px}
 .block-label-navy{display:block;margin-bottom:5px;color:var(--navy);font-weight:600}
 .divider-top{border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
@@ -1569,8 +1459,13 @@ html[data-theme="dark"] .badge-delete-confirm{background:#2a1d1d;border-color:#6
 .cert-vault-thumb{margin:0 0 8px}
 .cert-vault-full{display:block;width:100%;height:auto;border-radius:10px;background:#0f1a2e;margin:0 0 8px}
 .badge-cert-chip{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;font-size:.72rem;line-height:1.5}
-/* 알약 버튼 — 배지(.badge-cert-chip)와 같은 크기·테두리·색. 통독 현황 행과 증표 모달의 발급/보기 버튼. */
-button.badge-cert-chip{min-height:0;padding:1px 8px;font-size:.72rem;line-height:1.5;background:transparent;cursor:pointer}
+/* 알약 버튼 — 배지(.badge-cert-chip)와 같은 크기·테두리. 통독 현황 행과 증표 모달의 발급/보기 버튼.
+ * span(상태 표시)은 테두리만, button(동작)은 금색 채움으로 역할을 구분한다.
+ * 7단계: main button 규칙(명시도 0,2,2)이 이 규칙(0,1,1)을 이겨 알약 버튼이
+ * 40px 주 버튼 크기로 커지던 문제(5단계 점 타원과 같은 원인)를 같은 명시도로 뒤에 두어 고친다. */
+main button.badge-cert-chip{min-height:0;padding:1px 8px;font-size:.72rem;line-height:1.5;cursor:pointer}
+main button.badge-cert-chip.read-cert-ready,
+main button.badge-cert-chip.read-cert-done{background:var(--gold);border-color:var(--gold);color:#16233C}
 .cert-status-invalid{color:#9b2c2c;border-color:#e2b3b3}
 .cert-status-reissued{color:#7a5a12;border-color:#d9c27a}
 .certificate-vault-card.cert-invalid{opacity:.75}
@@ -1601,9 +1496,14 @@ button.badge-cert-chip{min-height:0;padding:1px 8px;font-size:.72rem;line-height
 .pilgrim-map{margin-top:6px}
 .pilgrim-era-card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--surface)}
 .pilgrim-era-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+/* 7단계 A11Y-01 방어: 범위 카드 머리줄의 자식이 flex 최소 크기에 갇혀 밖으로
+ * 나가지 않게 min-width:0. 320px에서 줄바꿈이 막힌 문자열이 오버플로를
+ * 만들었을 수 있어 유일한 nowrap 문자열(.pilgrim-era-count)의 줄바꿈을
+ * 허용한다. main{overflow-x:clip}은 범인을 가리는 것이므로 쓰지 않는다. */
+.pilgrim-era-head > *{min-width:0}
 .pilgrim-era-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
 .pilgrim-era-name{font-weight:700;color:var(--navy)}
-.pilgrim-era-count{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap}
+.pilgrim-era-count{margin-left:auto;font-size:13px;color:var(--muted);white-space:normal}
 .pilgrim-era-bar{margin-top:8px}
 .pilgrim-era-next{margin:8px 0 0;font-size:13px;color:var(--muted)}
 .pilgrim-era-next b{color:var(--navy)}

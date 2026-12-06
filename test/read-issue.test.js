@@ -54,10 +54,10 @@ const run = code => vm.runInContext(code, ctx);
 assert.equal(run("readBookCertHtml('book_0', 48, 50)"), '', '미완료 권에는 인증서 발급 버튼이 없어야 합니다.');
 assert.equal(run("readBookCertHtml('book_0', 0, 50)"), '', '읽지 않은 권에는 인증서 발급 버튼이 없어야 합니다.');
 
-// --- 2) 완료 권(미발급)은 발급 가능 + 발급하기 버튼 ---
+// --- 2) 완료 권(미발급)은 발급 버튼 하나만 둔다 (7단계: 발급 가능 상태 표시는 없앴다) ---
 const readyHtml = run("readBookCertHtml('book_0', 50, 50)");
-assert.ok(readyHtml.includes('발급 가능'), '완료된 권에는 발급 가능 표시가 있어야 합니다.');
-assert.ok(readyHtml.includes('인증서 발급하기'), '완료된 권에는 인증서 발급하기 버튼이 있어야 합니다.');
+assert.ok(!readyHtml.includes('발급 가능'), '완료된 권에는 발급 가능 상태 표시가 없어야 합니다.');
+assert.ok(readyHtml.includes('인증서 발급'), '완료된 권에는 인증서 발급 버튼이 있어야 합니다.');
 assert.ok(readyHtml.includes('data-action="issueCertificateFromRead"'), '발급 버튼은 통독 화면 발급 동작이어야 합니다.');
 assert.ok(readyHtml.includes('data-arg="book_0"'), '발급 버튼에 권 ID가 있어야 합니다.');
 
@@ -66,7 +66,7 @@ run(`certificateRecords={'LOGOS-2026-0001':{certificateNo:'LOGOS-2026-0001',defI
 const doneHtml = run("readBookCertHtml('book_0', 50, 50)");
 assert.ok(doneHtml.includes('발급 완료'), '이미 발급된 권에는 발급 완료 표시가 있어야 합니다.');
 assert.ok(doneHtml.includes('2026'), '발급 완료 표시에는 발급일이 있어야 합니다.');
-assert.ok(!doneHtml.includes('인증서 발급하기'), '이미 발급된 권에는 발급하기 버튼이 없어야 합니다.');
+assert.ok(!doneHtml.includes('인증서 발급'), '이미 발급된 권에는 발급 버튼이 없어야 합니다.');
 assert.ok(doneHtml.includes('인증서 보기'), '이미 발급된 권에는 인증서 보기 버튼이 있어야 합니다.');
 run(`certificateRecords={};`);
 
@@ -126,7 +126,7 @@ assert.ok(html.includes('id="settingsMemberName"'), '환경 설정에 성명 입
 
 // --- 10) 통독 화면 발급/보기 버튼은 알약 형태다 ---
 const pillReady = run("readBookCertHtml('book_0', 50, 50)");
-assert.ok(pillReady.includes('class="badge-cert-chip read-cert-ready"'), '발급하기 버튼은 발급 가능 배지와 같은 클래스여야 합니다.');
+assert.ok(pillReady.includes('class="badge-cert-chip read-cert-ready"'), '발급 버튼은 알약 클래스여야 합니다.');
 assert.ok(!pillReady.includes('btn-compact-sm'), '발급하기 버튼에 큰 직사각형 버튼 클래스가 없어야 합니다.');
 run(`certificateRecords={'LOGOS-2026-0001':{certificateNo:'LOGOS-2026-0001',defId:'book_0',count:1,issuedAt:'2026-12-01T09:00:00.000Z',memberName:'김요한'}};`);
 const pillDone = run("readBookCertHtml('book_0', 50, 50)");

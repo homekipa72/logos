@@ -55,11 +55,6 @@ function applyDataStyles(root){
     exitReading: function(el){ exitReading(el.dataset.arg || 'home'); },
     loadMissa: function(el){ loadMissa(el.dataset.arg || undefined); },
     moveMissaDate: function(el){ moveMissaDate(Number(el.dataset.arg || 0)); },
-    toggleFocusMode: function(el){
-      if(el.dataset.arg === 'false') toggleFocusMode(false);
-      else toggleFocusMode();
-    },
-    toggleSelectMode: function(){ toggleSelectMode(); },
     closeCard: function(){ closeCard(); },
     closeVerseNote: function(){ closeVerseNote(); },
     saveVerseNote: function(){ saveVerseNote(); },
@@ -91,9 +86,6 @@ function applyDataStyles(root){
       try{ if(history.state && history.state.logosView === 'missa'){ history.back(); return; } }catch(e){}
       view('home');
     },
-    prefetchBook: function(){ prefetchBook(); },
-    jumpToFirstUnread: function(){ jumpToFirstUnread(); },
-    loadChapter: function(){ loadChapter(true); },
     selectAllCustomBooks: function(el){
       const a = el.dataset.arg;
       if(a === 'true') selectAllCustomBooks(true);
@@ -283,8 +275,6 @@ function applyDataStyles(root){
 })();
 
 initSettingsControls();
-
-let focusMode=false;
 
 function safe(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 

@@ -120,14 +120,15 @@ assert.ok(!doneHtml.includes('class="chip '), '인증서 보기 버튼에 chip �
 assert.ok(previewSrc.includes('<span class="badge-cert-chip read-cert-done">통독 완료</span>'), '통독 완료 배지가 같은 클래스여야 합니다.');
 run(`certificateRecords={};`);
 
-// --- 5) 인증서 발급하기 버튼은 발급 가능 배지와 정확히 같은 클래스 ---
+// --- 5) 인증서 발급 버튼은 알약 형태다 — 상태 표시(발급 가능)는 7단계에서 빼고 동작 버튼 하나만 둔다 ---
 const readyHtml = run("readBookCertHtml('book_0', 50, 50)");
-assert.ok(readyHtml.includes('<span class="badge-cert-chip read-cert-ready">발급 가능</span>'), '발급 가능 배지가 있어야 합니다.');
-assert.ok(readyHtml.includes('<button type="button" class="badge-cert-chip read-cert-ready"'), '인증서 발급하기 버튼은 발급 가능 배지와 정확히 같은 클래스여야 합니다.');
-assert.ok(!readyHtml.includes('class="chip '), '인증서 발급하기 버튼에 chip 클래스가 없어야 합니다.');
+assert.ok(!readyHtml.includes('발급 가능'), '발급 가능 상태 표시는 7단계에서 없앤다 (버튼 하나만 남긴다).');
+assert.ok(readyHtml.includes('<button type="button" class="badge-cert-chip read-cert-ready"'), '인증서 발급 버튼은 알약 클래스여야 합니다.');
+assert.ok(readyHtml.includes('>인증서 발급</button>'), '인증서 발급 버튼 라벨은 "인증서 발급"이다.');
+assert.ok(!readyHtml.includes('class="chip '), '인증서 발급 버튼에 chip 클래스가 없어야 합니다.');
 const css = read('css/app.css');
-assert.ok(css.includes('button.badge-cert-chip'), '알약 버튼 스타일이 있어야 합니다.');
-assert.ok(css.includes('background:transparent'), '알약 버튼은 배지처럼 투명 배경이어야 합니다.');
+assert.ok(css.includes('main button.badge-cert-chip'), '알약 버튼 스타일이 main button 규칙을 이겨야 합니다.');
+assert.ok(css.includes('main button.badge-cert-chip.read-cert-ready'), '알약 동작 버튼은 금색 채움으로 상태 표시와 구분한다.');
 
 // --- 6) 모달의 인증서 보기 버튼은 닫기와 같은 형태(alt) + 닫기는 화면 유지 ---
 const viewBtn = html.match(/<button[^>]*id="badgeViewCertBtn"[^>]*>/);

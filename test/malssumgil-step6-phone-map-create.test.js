@@ -38,7 +38,7 @@ const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf(
 const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexOf('</section>', html.indexOf('<section id="stats"')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v122-malssumgil-step6-phone-map-create'/, 'CACHE_VERSION은 v122-malssumgil-step6-phone-map-create');
+assert.match(sw, /CACHE_VERSION = 'v123-malssumgil-step7-buttons-guide'/, 'CACHE_VERSION은 v123-malssumgil-step7-buttons-guide (7단계에서 올림)');
 assert.ok(pkg.includes('node test/malssumgil-step6-phone-map-create.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 1) 읽기 화면 폰 표시: 글자 바는 한 줄, 읽기 도구 버튼은 두 줄로 풀린다 ---
@@ -58,19 +58,17 @@ assert.ok(pkg.includes('node test/malssumgil-step6-phone-map-create.test.js'), '
   assert.ok(typebarRule.includes('flex:1 0 auto'), '글자 바 버튼은 내용 크기대로 한 줄에 들어간다');
   assert.ok(typebarRule.includes('font-size:13px'), '글자 바 버튼 글자는 13px로 보인다');
   assert.ok(typebarRule.includes('padding:8px 10px'), '글자 바 버튼 여백은 한 줄에 들어가게 줄인다');
-  // 고정 읽기 독은 아래로 스크롤했을 때만 보인다. 맨 위에서는 글꼴 바가 독과
-  // 같은 높이에 와서 글꼴 버튼이 독 뒤에 가려지므로 독을 숨긴다.
-  assert.ok(css.includes('body:not(.read-dock-on) .read-dock{display:none}'), '읽기 독은 스크롤 전에는 숨긴다');
-  assert.ok(readerJs.includes("document.body.classList.toggle('read-dock-on', y>140)"), '스크롤 140px을 넘으면 읽기 독을 보인다');
-  assert.ok(navJs.includes("document.body.classList.remove('read-dock-on')"), '읽기 화면에 들어갈 때는 읽기 독을 끈다');
+  // 7단계: 고정 읽기 독은 없앴다. 장 이동 버튼은 본문 아래에 두고 본문과 같이 스크롤된다.
+  assert.ok(!html.includes('id="readDock"'), '고정 읽기 독은 화면에 남지 않는다');
+  assert.ok(!html.includes('read-dock-on'), '읽기 독 표시 상태(read-dock-on)도 남지 않는다');
+  assert.ok(!readerJs.includes("classList.toggle('read-dock-on'"), '스크롤 시 읽기 독을 보이는 로직은 지운다');
+  assert.ok(!navJs.includes("classList.remove('read-dock-on')"), '읽기 화면 진입 시 읽기 독을 끄는 로직은 지운다');
+  assert.ok(!css.includes('.read-dock{'), '읽기 독 CSS는 지운다');
   assert.ok(!/\.read-typebar \.typebar-font\{\s*flex: 0 0 auto;/.test(css), '한 줄로 우겨넣던 옛 글꼴 버튼 규칙(30px 고정)은 남지 않는다');
-  // 읽기 도구 버튼: 두 줄로 감싸고 말줄임을 없앤다.
-  assert.ok(css.includes('main .read-select-tools button.read-tool-btn{'), '읽기 도구 버튼 규칙도 main button 규칙과 같은 명시도로 뒤에 둔다');
-  const toolsRule = css.slice(css.indexOf('main .read-select-tools button.read-tool-btn{'), css.indexOf('}', css.indexOf('main .read-select-tools button.read-tool-btn{')) + 1);
-  assert.ok(toolsRule.includes('flex:1 1 calc(33.333% - 4px)'), '읽기 도구 버튼은 한 줄에 3개씩 들어간다');
-  assert.ok(toolsRule.includes('white-space:normal'), '읽기 도구 버튼은 줄바꿈을 허용한다');
-  assert.ok(!toolsRule.includes('text-overflow:ellipsis'), '읽기 도구 버튼에 말줄임을 두지 않는다');
-  assert.ok(!/\.read-select-tools\{\s*flex-wrap:nowrap;/.test(css), '읽기 도구줄 한 줄 고정(nowrap)은 남지 않는다');
+  // 7단계: 읽기 도구 버튼 5개는 없앴다. 도구줄 CSS도 함께 지운다.
+  assert.ok(!html.includes('class="row read-select-tools'), '읽기 도구줄은 화면에 남지 않는다');
+  assert.ok(!css.includes('.read-select-tools{'), '읽기 도구줄 CSS는 지운다');
+  assert.ok(!css.includes('main .read-select-tools button.read-tool-btn{'), '읽기 도구 버튼 CSS는 지운다');
   // 본문: 한글 단어 단위 줄바꿈 + words 열이 컨테이너를 넘지 않게 한다.
   const wordsRule = (css.match(/\.bible-verse \.words\{[^}]*\}/g) || []).find((r) => r.includes('word-break')) || '';
   assert.ok(wordsRule.includes('word-break:keep-all'), '본문은 한글 단어 단위로 줄을 바꾼다');

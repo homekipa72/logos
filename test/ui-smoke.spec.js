@@ -32,15 +32,24 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#home')).toBeVisible();
   });
 
-  test('홈 2단계b: 오늘의 말씀 보기는 알약형 하나, 하단 버튼 하나는 계획 없으면 순례 만들기로 간다', async ({ page }) => {
+  test('홈 7단계: 오늘의 말씀 보기는 홈에 없고, 하단 버튼 하나는 계획 없으면 순례 만들기로 간다', async ({ page }) => {
     await expect(page.locator('#home .home-hero-title')).toHaveText('말씀의 길');
-    await expect(page.locator('#home .home-word-pill')).toHaveCount(1);
+    await expect(page.locator('#home .home-word-pill')).toHaveCount(0);
     await expect(page.locator('#home #homeHeroPlanBtn')).toHaveCount(1);
     await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('순례 만들기');
     await expect(page.locator('#home .home-today-label')).toHaveText('오늘의 순례');
+    await expect(page.locator('#home .home-guide-btn')).toHaveCount(1);
 
-    await page.locator('#home .home-word-pill').click();
+    // 오늘의 말씀은 홈이 아니라 말씀 탭(하단 네비)에서 연다.
+    await page.locator('.bottom-nav button[data-v="missa"]').click();
     await expect(page.locator('#missa')).toBeVisible();
+
+    await page.locator('.bottom-nav button[data-v="home"]').click();
+    await expect(page.locator('#home')).toBeVisible();
+
+    // 사용방법 안내 버튼은 사용방법 화면으로 간다.
+    await page.locator('#home .home-guide-btn').click();
+    await expect(page.locator('#guide')).toBeVisible();
 
     await page.locator('.bottom-nav button[data-v="home"]').click();
     await expect(page.locator('#home')).toBeVisible();
@@ -478,7 +487,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(typebar).toBeVisible();
   });
 
-  test('말씀의 길 2단계: 글꼴 바는 크기·글꼴 전환만 두고 본문 집중·구절 선택은 도구줄에 있다', async ({ page }) => {
+  test('말씀의 길 7단계: 글꼴 바는 크기·글꼴 전환만 두고 읽기 도구 버튼 5개는 없다', async ({ page }) => {
     await page.evaluate(() => view('read'));
     const typebar = page.locator('#readTypeBar');
     await expect(typebar).toBeVisible();
@@ -486,10 +495,19 @@ test.describe('UI smoke after modularization', () => {
     await expect(typebar.locator('[data-action="resetFontSize"]')).toHaveCount(1);
     await expect(typebar.locator('[data-action="setReadingFont"]')).toHaveCount(2);
     await expect(typebar.locator('[data-action="hideReadTypebar"]')).toHaveCount(1);
-    await expect(typebar.locator('#focusModeBtn')).toHaveCount(0);
-    await expect(typebar.locator('#selectModeBtn')).toHaveCount(0);
-    await expect(page.locator('.read-select-tools #focusModeBtn')).toHaveCount(1);
-    await expect(page.locator('.read-select-tools #selectModeBtn')).toHaveCount(1);
+    await expect(page.locator('.read-select-tools')).toHaveCount(0);
+    await expect(page.locator('#focusModeBtn')).toHaveCount(0);
+    await expect(page.locator('#selectModeBtn')).toHaveCount(0);
+    await expect(page.locator('#prefetchBtn')).toHaveCount(0);
+    await expect(page.locator('#btnJumpUnread')).toHaveCount(0);
+    await expect(page.locator('[data-action="loadChapter"]')).toHaveCount(0);
+    await expect(page.locator('#readDock')).toHaveCount(0);
+    // 장 이동 버튼은 본문 아래에 있고, 본문과 같이 스크롤된다.
+    const navRow = page.locator('.read-nav-bottom');
+    await expect(navRow).toHaveCount(1);
+    await expect(navRow.locator('#btnPrevCh')).toHaveCount(1);
+    await expect(navRow.locator('#btnMarkCh')).toHaveCount(1);
+    await expect(navRow.locator('#btnNextCh')).toHaveCount(1);
     // 글꼴 바 숨기기 버튼을 누르면 바가 가라앉고, 화면을 손대면 다시 나타난다.
     await typebar.locator('[data-action="hideReadTypebar"]').click();
     await expect(typebar).toHaveCSS('opacity', '0');
@@ -505,14 +523,41 @@ test.describe('UI smoke after modularization', () => {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => view('stats'));
       await expect(page.locator('#stats')).toBeVisible();
-      expect(await hOverflow(page), `${width}px 문서 가로 오버플로`).toBeLessThanOrEqual(0);
-      const escaped = await page.evaluate(() => {
-        const limit = document.documentElement.clientWidth + 1;
-        return [...document.querySelectorAll('#stats .stats-metrics > *, #stats .chart-box, #stats .chart-box-220, #stats .chart-box-260, #stats canvas, #stats .pilgrim-map *')]
+      // 진단: 오버플로 단언 전에 화면 밖으로 나간 요소를 클래스·태그·좌표와
+      // 함께 수집한다. 6단계 회귀 — CI run 129(8ff0c08)·130(9fe9bbc)에서
+      // 320px 5px 오버플로, run 128(v121)은 통과. 로컬에서 "통과" 보고는
+      // playwright.config.js의 reuseExistingServer 때문에 3000번 포트 낡은
+      // 서버를 재사용했을 수 있어 믿을 수 없다. 그래서 A11Y-01만 따로 돌리지
+      // 않고 CI=true로 전체 E2E를 돌려 확인할 것.
+      const diag = await page.evaluate(() => {
+        const de = document.documentElement;
+        const limit = de.clientWidth + 1;
+        const describe = (el) => {
+          const r = el.getBoundingClientRect();
+          const cls = (typeof el.className === 'string' ? el.className : '').trim();
+          return `${el.tagName.toLowerCase()}${cls ? '.' + cls.split(/\s+/).join('.') : ''}`
+            + ` right=${Math.round(r.right)} left=${Math.round(r.left)} w=${Math.round(r.width)}`;
+        };
+        const inStats = [...document.querySelectorAll('#stats *')]
           .filter((el) => el.getClientRects().length && el.getBoundingClientRect().right > limit)
-          .map((el) => el.className || el.tagName);
+          .map(describe);
+        const fixed = [...document.querySelectorAll('.bottom-nav, .read-dock, .copybar, .toast, .modal')]
+          .filter((el) => el.getClientRects().length && el.getBoundingClientRect().right > limit)
+          .map(describe);
+        return {
+          scrollWidth: de.scrollWidth,
+          clientWidth: de.clientWidth,
+          innerWidth: window.innerWidth,
+          overflow: de.scrollWidth - de.clientWidth,
+          inStats,
+          fixed,
+        };
       });
-      expect(escaped, `${width}px에서 화면 밖으로 나간 요소`).toEqual([]);
+      const detail = `scrollWidth=${diag.scrollWidth} clientWidth=${diag.clientWidth} innerWidth=${diag.innerWidth}; `
+        + `#stats 밖 요소: ${diag.inStats.join(' | ') || '없음'}; 고정 요소: ${diag.fixed.join(' | ') || '없음'}`;
+      expect(diag.overflow, `${width}px 문서 가로 오버플로 (${detail})`).toBeLessThanOrEqual(0);
+      expect(diag.inStats, `${width}px에서 화면 밖으로 나간 #stats 안 요소 (${detail})`).toEqual([]);
+      expect(diag.fixed, `${width}px에서 화면 밖으로 나간 고정 요소 (${detail})`).toEqual([]);
     }
   });
 

@@ -65,10 +65,11 @@
 </section>
 <section id="home">
 <!-- 말씀의 길 2단계b 홈 버튼 단일화: 고정 순서 — 금선 성경 아이콘, 말씀의 길, 시편 119,105,
-     알약 버튼 오늘의 말씀 보기, 오늘의 순례와 얇은 진행선, 히어로 하단 버튼 하나.
+     오늘의 순례와 얇은 진행선, 히어로 하단 버튼 하나.
      하단 버튼은 하나뿐이다. 계획이 없으면 "순례 만들기"(계획 생성으로 이동),
      계획이 있으면 "순례의 길 걷기"(오늘의 순례 분량으로 이동)로 문구가 바뀐다.
-     큰 금색 "오늘의 말씀 보기" 버튼은 알약형과 중복이라 없앤다. -->
+     7단계: 홈의 오늘의 말씀 알약 버튼은 숨긴다. 매일미사는 말씀 탭(네비)에서
+     들어갈 수 있다. 사용방법 안내는 히어로 하단 보조 버튼으로 둔다. -->
 <div class="home-hero">
   <svg class="home-hero-icon" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
     <path d="M60 4 V14 M54 8 H66" fill="none" stroke="#E6CF8F" stroke-width="2.5" stroke-linecap="round"/>
@@ -79,11 +80,11 @@
   <p class="home-hero-verse">“당신 말씀은 제 발의 등불,<br>저의 길에 빛이옵니다.”</p>
   <p class="home-hero-verse-source">시편 119,105</p>
   <p class="home-hero-date" id="today"></p>
-  <button type="button" class="home-word-pill" data-action="view" data-arg="missa">오늘의 말씀 보기</button>
   <div class="home-hero-divider" aria-hidden="true"></div>
   <!-- 오늘의 순례: renderHomeTodayCta()가 실제 통독 기록으로 채운다 -->
   <div class="home-today" id="homeTodayCta"></div>
   <button type="button" class="home-word-main" id="homeHeroPlanBtn" data-action="homeHeroPlan">순례 만들기</button>
+  <button type="button" class="alt home-guide-btn" data-action="view" data-arg="guide">사용방법 안내</button>
 </div>
 
 <!-- ④ 출처 고지 -->
@@ -99,8 +100,8 @@
     <p class="muted m-0" id="readerTitle">한국천주교주교회의 성경 본문</p>
   </div>
   <div class="read-header-actions">
-    <button type="button" class="alt" id="btnBackHome" data-action="exitReading" data-arg="home">말씀의 길</button>
-    <button type="button" class="alt" id="btnBackPlan" data-action="exitReading" data-arg="plan">말씀의 길</button>
+    <button type="button" class="alt" id="btnBackHome" data-action="exitReading" data-arg="home">홈으로</button>
+    <button type="button" class="alt" id="btnBackPlan" data-action="exitReading" data-arg="plan">계획으로</button>
   </div>
 </div>
 
@@ -119,13 +120,6 @@
     <label>성경 <select id="verseBook" data-change="selectBook"></select></label>
     <label id="chapterUnitLabel">장 <select id="verseChapter" data-change="selectChapter"></select></label>
   </div>
-  <div class="row read-select-tools mt-8" >
-    <button type="button" class="alt read-tool-btn" data-action="loadChapter">다시 불러오기</button>
-    <button type="button" class="alt read-tool-btn" id="prefetchBtn" data-action="prefetchBook">이 책 내려받기</button>
-    <button type="button" class="alt read-tool-btn" data-action="jumpToFirstUnread" id="btnJumpUnread">안 읽은 장으로</button>
-    <button type="button" class="alt read-tool-btn" id="focusModeBtn" data-action="toggleFocusMode">본문 집중</button>
-    <button type="button" class="alt read-tool-btn" id="selectModeBtn" data-action="toggleSelectMode">구절 선택</button>
-  </div>
   <details class="ch-grid-fold" id="chapterGridFold">
     <summary class="ch-grid-summary">
       <span>장 목록 (완료·미완료)</span>
@@ -143,15 +137,11 @@
     <div class="small" id="chapterProgress"></div>
     <div class="progress read-ch-progress" id="readChProgressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="progress-fill"></span></div>
   </div>
-  <div class="row read-nav-row">
-    <button type="button" class="alt" id="btnPrevCh" data-action="moveChapter" data-arg="-1">← 이전 장</button>
-    <button type="button" id="btnMarkCh" data-action="markChapter">이 장 완료</button>
-    <button type="button" class="alt" id="btnNextCh" data-action="moveChapter" data-arg="1">다음 장 →</button>
-  </div>
   <div id="chapterStatus" class="small read-status" role="status">본문을 불러올 준비가 되었습니다.</div>
 </div>
 <!-- 말씀의 길 2단계 읽기(C) 글꼴 바: 글자 크기(작게·보통·크게)와 글꼴(명조·고딕) 전환만 둔다.
-     읽는 동안 가라앉았다가 손대면 나타난다. 본문 집중·구절 선택은 위 선택 도구줄로 옮겼다. -->
+     읽는 동안 가라앉았다가 손대면 나타난다. 7단계에서 본문 집중·구절 선택·다시 불러오기·
+     이 책 내려받기·안 읽은 장으로 도구 버튼을 없앴다. -->
 <div class="read-typebar" id="readTypeBar">
   <button type="button" class="alt typebar-btn typebar-font" data-action="nudgeFont" data-arg="-1" aria-label="글자 작게">A−</button>
   <button type="button" class="alt typebar-btn typebar-font" data-action="resetFontSize" aria-label="글자 보통 크기">보통</button>
@@ -161,14 +151,15 @@
   <button type="button" class="alt typebar-btn typebar-font" id="readingFontSansBtn" data-action="setReadingFont" data-arg="sans" aria-label="글꼴 고딕">고딕</button>
   <button type="button" class="alt typebar-btn typebar-action" data-action="hideReadTypebar" aria-label="글꼴 바 숨기기">숨기기</button>
 </div>
-<button type="button" id="exitFocusBtn" class="exit-focus-btn hidden" data-action="toggleFocusMode" data-arg="false" aria-label="본문 집중 종료">집중 종료 · 돌아가기</button>
-<div class="read-dock" id="readDock">
-  <button type="button" class="alt" data-action="moveChapter" data-arg="-1">이전</button>
-  <button type="button" id="btnMarkChDock" data-action="markChapter">완료</button>
-  <button type="button" class="alt" data-action="moveChapter" data-arg="1">다음</button>
-</div>
 <div class="card"><div class="row row-between-center" ><h3 id="chapterHeading" class="m-0">성경 본문</h3></div><div id="selectHint" class="notice hidden m-10-0" >본문의 구절을 눌러 선택한 뒤 전체 선택, 복사 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><label class="copy-nums small"><input type="checkbox" id="copyNums" checked> 절 번호</label><button type="button" class="alt" data-action="selectAllVerses">전체</button><button type="button" data-action="doCopyVerses">복사</button><button type="button" class="alt" data-action="openSelectedVerseNote">구절 묵상</button><button type="button" class="alt" data-action="clearSelectMode">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
 <div id="bibleText" class="bible-text bible-verses"><p class="muted">성경의 책과 장을 선택하면 본문이 표시됩니다.</p></div></div>
+<!-- 7단계: 장 이동 버튼은 본문 아래에 둔다. 본문과 같이 스크롤되고, 고정 독은 없앤다.
+     이 장 완료를 누르면 다음 장으로 넘어가 넘어간 본문의 맨 위로 이동한다. -->
+<div class="row read-nav-row read-nav-bottom">
+  <button type="button" class="alt" id="btnPrevCh" data-action="moveChapter" data-arg="-1">← 이전 장</button>
+  <button type="button" id="btnMarkCh" data-action="markChapter">이 장 완료</button>
+  <button type="button" class="alt" id="btnNextCh" data-action="moveChapter" data-arg="1">다음 장 →</button>
+</div>
 <p class="small read-note">절을 누르면 읽음 표시가 저장됩니다. 다시 누르면 표시가 해제됩니다. 본문은 장별로 이 기기의 브라우저에 보관됩니다.</p>
 <p class="small">성경 본문 출처: <a href="https://bible.cbck.or.kr/Knb" target="_blank" rel="noopener">한국천주교주교회의 성경</a>. 앱 내 본문 저장 및 이용은 승인된 사용 범위에 따라 운영합니다.</p></section>
 <section id="plan" class="hidden"><div class="eyebrow">READING PLAN</div><h1 class="h1" tabindex="-1">나만의 말씀의 길</h1>
@@ -798,7 +789,7 @@
         <button type="button" data-action="syncNow">지금 동기화</button>
         <button type="button" class="alt hidden" id="adminAccountShortcut" data-action="closeAccountAndAdmin">관리자 화면</button>
         <button type="button" class="alt" data-action="signOut">로그아웃</button>
-        <button type="button" class="alt" data-action="deleteAccount" class="danger-border">회원 탈퇴</button>
+        <button type="button" class="alt danger-border" data-action="deleteAccount">회원 탈퇴</button>
       </div>
       <p class="small muted mt-10" >로그아웃해도 이 기기에 저장된 기록은 삭제되지 않습니다.</p>
       

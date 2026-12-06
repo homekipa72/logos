@@ -33,10 +33,6 @@ const typebar = readSection.slice(
   readSection.indexOf('<div class="read-typebar"'),
   readSection.indexOf('</div>', readSection.indexOf('<div class="read-typebar"'))
 );
-const selectTools = readSection.slice(
-  readSection.indexOf('read-select-tools'),
-  readSection.indexOf('</div>', readSection.indexOf('read-select-tools'))
-);
 
 // --- 1) 읽기(C): 명조 본문, 넓은 여백, 넉넉한 줄 간격 ---
 assert.match(css, /\.bible-text, #bibleText\.bible-text\{[^}]*font-family:"Noto Serif KR",Georgia,serif/, '본문은 명조 기본');
@@ -58,10 +54,13 @@ for (const action of ['data-action="nudgeFont" data-arg="-1"', 'data-action="res
 assert.ok(!typebar.includes('focusModeBtn'), '본문 집중은 글꼴 바에 두지 않는다');
 assert.ok(!typebar.includes('selectModeBtn'), '구절 선택은 글꼴 바에 두지 않는다');
 assert.ok(!typebar.includes('글꼴 선택'), '설정 화면으로 가는 글꼴 선택 버튼은 글꼴 바에 두지 않는다');
-assert.ok(selectTools.includes('id="focusModeBtn"'), '본문 집중은 선택 도구줄에 둔다');
-assert.ok(selectTools.includes('id="selectModeBtn"'), '구절 선택은 선택 도구줄에 둔다');
-assert.ok(selectTools.includes('data-action="toggleFocusMode"'), '본문 집중 동작은 그대로 둔다');
-assert.ok(selectTools.includes('data-action="toggleSelectMode"'), '구절 선택 동작은 그대로 둔다');
+// 7단계: 읽기 도구 버튼 5개(다시 불러오기·이 책 내려받기·안 읽은 장으로·본문 집중·구절 선택)는 없앴다.
+assert.ok(!html.includes('class="row read-select-tools'), '읽기 도구줄은 화면에 남지 않는다');
+assert.ok(!html.includes('data-action="loadChapter"'), '다시 불러오기 버튼은 남지 않는다');
+assert.ok(!html.includes('data-action="prefetchBook"'), '이 책 내려받기 버튼은 남지 않는다');
+assert.ok(!html.includes('data-action="jumpToFirstUnread"'), '안 읽은 장으로 버튼은 남지 않는다');
+assert.ok(!html.includes('data-action="toggleFocusMode"'), '본문 집중 버튼은 남지 않는다');
+assert.ok(!html.includes('data-action="toggleSelectMode"'), '구절 선택 버튼은 남지 않는다');
 // v113 동작 유지: 통독 현황이 열리면 글꼴 바가 나타나지 않는다.
 assert.ok(css.includes('body.read-books-open .read-typebar{display:none}'), '현황이 열리면 글꼴 바를 숨기는 v113 동작을 유지한다');
 assert.match(css, /body\.typebar-sunk \.read-typebar\{[^}]*opacity:0/, '읽는 동안 글꼴 바는 투명하게 가라앉는다');

@@ -263,8 +263,8 @@ function readBookCertHtml(defId, done, total){
     return '<div class="read-book-cert"><span class="badge-cert-chip read-cert-done">발급 완료'+(d?' · '+safe(d):'')+'</span>'+
       '<button type="button" class="badge-cert-chip read-cert-done" data-action="openLatestCertificate" data-arg="'+safe(defId)+'">인증서 보기</button></div>';
   }
-  return '<div class="read-book-cert"><span class="badge-cert-chip read-cert-ready">발급 가능</span>'+
-    '<button type="button" class="badge-cert-chip read-cert-ready" data-action="issueCertificateFromRead" data-arg="'+safe(defId)+'">인증서 발급하기</button></div>';
+  return '<div class="read-book-cert">' +
+    '<button type="button" class="badge-cert-chip read-cert-ready" data-action="issueCertificateFromRead" data-arg="'+safe(defId)+'">인증서 발급</button></div>';
 }
 
 function setBadgeEra(era){ ensureBadgeState();
