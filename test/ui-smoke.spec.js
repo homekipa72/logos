@@ -231,7 +231,7 @@ test.describe('UI smoke after modularization', () => {
     });
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#onboardModal')).toBeVisible();
-    await page.locator('#onboardModal [data-action="closeOnboardModal"]').click();
+    await page.locator('#onboardModal .modal-close[data-action="closeOnboardModal"]').click();
     await expect(page.locator('#onboardModal')).toBeHidden();
     const hideUntil = await page.evaluate(() => Number(localStorage.getItem('onboardHideUntil_v1') || 0));
     expect(hideUntil).toBe(0);
