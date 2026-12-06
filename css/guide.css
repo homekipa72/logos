@@ -4,6 +4,7 @@
 .welcome-guide-steps li b{font-size:13px;color:var(--navy)}
 .welcome-guide-steps li span{font-size:12px;color:var(--muted)}
 #guide{max-width:1040px;margin-inline:auto}
+.guide-emblem{display:block;width:150px;height:auto;margin:4px auto 18px;border-radius:12px}
 .guide-page{max-width:960px;margin:0 auto;padding:4px 0 28px}
 .guide-hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(220px,.8fr);min-height:250px;border-radius:14px;overflow:hidden;background:linear-gradient(120deg,#f1f0e8,#e7ede7);border:1px solid var(--line)}
 .guide-hero-copy{padding:clamp(22px,5vw,48px);align-self:center}

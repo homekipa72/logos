@@ -11,7 +11,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,Bl
 .app{max-width:1160px;margin:auto;min-height:100vh;display:grid;grid-template-columns:220px minmax(0,1fr);background:var(--surface)}
 aside{background:var(--navy);color:white;padding:22px 15px;display:flex;flex-direction:column;gap:14px}
 aside .muted,aside .small{color:var(--brand-sub)}
-.brand{font:25px Georgia;color:var(--brand)}.brand small{display:block;font:11px sans-serif;letter-spacing:2px;color:var(--brand-sub);margin-top:5px}
+.brand{display:flex;align-items:center;gap:10px;font:25px Georgia;color:var(--brand)}.brand-mark{width:32px;height:32px;flex:0 0 auto}.brand-text{display:block}.brand small{display:block;font:11px sans-serif;letter-spacing:2px;color:var(--brand-sub);margin-top:5px}
 .nav button{display:block;width:100%;text-align:left;background:none;color:var(--aside-text);border:0;padding:12px;border-radius:8px;cursor:pointer}
 .nav .active,.nav button:hover,.nav button[aria-current="page"]{background:#ffffff1c;color:white}
 main{padding:26px;min-width:0}.eyebrow{color:var(--gold-text);font-size:12px;letter-spacing:2px}

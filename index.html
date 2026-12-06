@@ -7,6 +7,10 @@
 <meta property="og:title" content="Logos — 가톨릭 성경 통독">
 <meta property="og:description" content="말씀의 길, 순례의 증표, 매일미사, 말씀의 길 노트">
 <meta property="og:type" content="website">
+<meta property="og:image" content="/icons/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -33,7 +37,7 @@
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
 <div class="app"><aside>
 <div class="aside-top">
-  <div class="brand">Logos<small>가톨릭 성경 통독</small></div>
+  <div class="brand"><img class="brand-mark" src="/icons/logos-mark.png" alt="" aria-hidden="true"><span class="brand-text">Logos<small>가톨릭 성경 통독</small></span></div>
   <div class="account-entry">
     <button type="button" id="accountButton" class="alt account-button" data-action="openAccount" aria-label="기록 동기화 및 로그인">
       <span id="accountButtonLabel">기록 동기화 · 로그인</span>
@@ -84,15 +88,12 @@
      들어가고, 사이드·하단 네비의 오늘의 말씀 항목은 숨긴다. 사용방법 안내는
      히어로 하단 보조 버튼으로 둔다. -->
 <div class="home-hero">
-  <svg class="home-hero-icon" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
-    <path d="M60 4 V14 M54 8 H66" fill="none" stroke="#E6CF8F" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M60 18 C46 8 28 8 12 14 V66 C28 60 46 60 60 68 C74 60 92 60 108 66 V14 C92 8 74 8 60 18 Z" fill="none" stroke="#C9A227" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M60 18 V68" fill="none" stroke="#C9A227" stroke-width="2.5"/>
-  </svg>
+  <img class="home-hero-icon" src="/icons/logos-mark.png" alt="" aria-hidden="true">
   <h1 class="h1 home-hero-title" tabindex="-1">말씀의 길</h1>
   <p class="home-hero-verse">“당신 말씀은 제 발의 등불,<br>저의 길에 빛이옵니다.”</p>
   <p class="home-hero-verse-source">시편 119,105</p>
   <p class="home-hero-date" id="today"></p>
+  <img class="home-hero-banner" src="/icons/home-banner.png" alt="" aria-hidden="true">
   <!-- 10단계: 오늘의 말씀 보기 알약 버튼을 날짜 바로 아래로 옮긴다.
        순서는 날짜 → 오늘의 말씀 보기(노란 알약) → 오늘의 순례 →
        말씀의 길 걷기 버튼 → 사용방법 안내. -->
@@ -546,6 +547,7 @@
 <section id="guide" class="hidden" aria-labelledby="guidePageTitle">
   <div class="eyebrow">LOGOS GUIDE</div>
   <h1 class="h1" tabindex="-1" id="guidePageTitle">사용 안내</h1>
+  <img class="guide-emblem" src="/icons/malssumgil-emblem.png" width="524" height="1172" alt="말씀의 길 엠블럼 — 작은 성경에서 시작해 굽이치는 순례의 길이 십자가로 이어집니다">
   <div id="guideContent"></div>
 </section>
 

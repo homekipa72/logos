@@ -108,7 +108,8 @@ assert.ok(!navigationJs.includes('순례 지도'), '3단계 순례 지도 문구
 
 // --- 5) 배포: 캐시 버전은 2단계용으로 올린다 (2단계b v117처럼 뒤 단계에서 또 올려도 된다) ---
 // (모듈화 3차: 버전 이름이 malssumgil-step 형식이 아닐 수도 있어 접미사는 묻지 않는다.)
-assert.match(sw, /const CACHE_VERSION = 'v(1[12]\d|[2-9]\d\d)-/, 'CACHE_VERSION은 2단계(v116) 이후 단계 버전이어야 한다');
+// v130부터 13x대라 패턴을 1[12]에서 1[23]으로 넓혔다 (v120-v139 허용).
+assert.match(sw, /const CACHE_VERSION = 'v(1[23]\d|[2-9]\d\d)-/, 'CACHE_VERSION은 2단계(v116) 이후 단계 버전이어야 한다');
 assert.ok(pkg.scripts.test.includes('node test/malssumgil-step2-reading.test.js'), 'npm test에 2단계 테스트를 연결한다');
 
 console.log('malssumgil step2 reading tests: OK');

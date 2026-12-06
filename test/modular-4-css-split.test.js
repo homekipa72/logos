@@ -5,6 +5,9 @@
 // - 진단 2번(axe 대비 수정, v129)에서 CSS 값을 일부러 바꿨다.
 //   이후 해시는 원래 app.css가 아니라 v129 기준값을 고정한다.
 //   (값 변경 없이 파일이 바뀌면 이 테스트가 잡는다.)
+// - 로고 v2 전체 적용(v130)에서 브랜드 CSS(base .brand-mark, home 히어로 배너,
+//   guide 엠블럼)를 일부러 추가해 해시가 다시 바뀌었다.
+//   axe v129 값(12f697d9…) + 로고 CSS를 합친 v130 기준값으로 다시 고정한다.
 // - index.html의 <link> 순서, sw.js 캐시 목록, server.js 허용 목록이
 //   13개 파일과 순서까지 같아야 한다.
 // - 전역 버튼 규칙과 컴포넌트 규칙의 우선순위 관계(원래 파일에서의
@@ -22,8 +25,10 @@ const { CSS_FILES, readCss } = require('./css-all');
 
 // 합친 CSS의 SHA-256. 원래는 css/app.css(f6aa75b)와 바이트 동일성 핀
 // (2aee18b1ce3fcc630bb0f3edbffbec58d81edb850862985c057c8ed31d87fd07)이었으나,
-// 진단 2번(axe 대비 수정, v129)에서 값을 바꿔 아래 v129 기준값으로 다시 고정했다.
-const ORIGINAL_APP_CSS_SHA256 = '12f697d959ddb0e6796d5a4944f946d94ec6563f26b18aa6e410140f7f03dba7';
+// 진단 2번(axe 대비 수정, v129)에서 값을 바꿔 12f697d959ddb0e6796d5a4944f946d94ec6563f26b18aa6e410140f7f03dba7로 고정했고,
+// 로고 v2 전체 적용(v130)에서 브랜드 CSS를 추가해 아래 v130 기준값으로 다시 고정했다.
+// (axe 단독 12f697d9…도, 로고 단독 54ab3c80…도 아닌, axe+로고를 합친 값이다.)
+const ORIGINAL_APP_CSS_SHA256 = 'aee5bd9225af491f310f02efda91d98244906ccf573071d52bcedeebf4eb0ef9';
 
 const css = readCss();
 const html = read('index.html');
@@ -40,7 +45,7 @@ assert.ok(!fs.existsSync(path.join(root, 'css', 'app.css')), 'css/app.css는 삭
 assert.strictEqual(
   crypto.createHash('sha256').update(css).digest('hex'),
   ORIGINAL_APP_CSS_SHA256,
-  '합친 CSS가 v129 기준값과 바이트 단위로 같아야 한다'
+  '합친 CSS가 v130 기준값과 바이트 단위로 같아야 한다'
 );
 
 // --- 2) index.html <link> 순서가 파일 순서와 같다 ---
@@ -49,7 +54,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v129-diagnosis-2-axe'/, 'CACHE_VERSION은 v129-diagnosis-2-axe');
+assert.match(sw, /CACHE_VERSION = 'v130-logos-v2-brand'/, 'CACHE_VERSION은 v130-logos-v2-brand');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);

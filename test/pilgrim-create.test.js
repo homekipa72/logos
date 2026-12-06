@@ -49,7 +49,8 @@ assert.match(html, /id="badgeViewCertBtn" data-action="openLatestCertificate">�
 const sw = read('sw.js');
 // CACHE_VERSION은 단계마다 한 번씩 올린다 (2단계에서 v116). v115 이후 단계 버전이면 된다.
 // (모듈화 3차: 버전 이름이 malssumgil-step 형식이 아닐 수도 있어 접미사는 묻지 않는다.)
-assert.match(sw, /CACHE_VERSION = 'v(1[12]\d|[2-9]\d\d)-/, '서비스 워커 캐시 버전이 올라가 배포 시 옛 캐시가 정리된다');
+// v130부터 13x대라 패턴을 1[12]에서 1[23]으로 넓혔다 (v120-v139 허용).
+assert.match(sw, /CACHE_VERSION = 'v(1[23]\d|[2-9]\d\d)-/, '서비스 워커 캐시 버전이 올라가 배포 시 옛 캐시가 정리된다');
 
 // --- 4) 통독 현황: 현황이 펼쳐져 있을 때만 글꼴 바 숨김, 바 자체는 유지 ---
 // 10단계: 통독 현황은 읽기 화면에서 순례 지도 화면으로 옮겼으므로, 읽기 화면의

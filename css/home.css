@@ -35,7 +35,8 @@
  * 밝은 금색 글자 #E6CF8F, 종이빛 #FDFBF5, 흐린 글자(남색 위) #9AA8C0.
  * 전역 토큰은 건드리지 않고 홈 히어로 안에서만 쓴다. 시대 색은 이 화면에서 쓰지 않는다. */
 .home-hero{background:#16233C;color:#FDFBF5;text-align:center;padding:28px 20px 24px;border-radius:16px}
-.home-hero-icon{width:96px;height:64px;display:block;margin:0 auto 10px}
+.home-hero-icon{width:96px;height:auto;display:block;margin:0 auto 10px}
+.home-hero-banner{width:100%;height:44px;object-fit:cover;object-position:center;display:block;margin-top:18px;border-radius:8px}
 .home-hero-title{color:#C9A227;letter-spacing:.35em;text-indent:.35em;font-size:26px;margin:0 0 18px}
 .home-hero-verse{font-family:Georgia,"Noto Serif KR",serif;font-size:21px;line-height:1.7;margin:0;color:#FDFBF5}
 .home-hero-verse-source{color:#9AA8C0;font-size:13px;margin:8px 0 0}
