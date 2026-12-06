@@ -435,6 +435,62 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#planItemProgress')).toContainText('지도에서 보기');
   });
 
+  test('밀린 분량 항상 표시 + 재분배 모드 토글 (통합 4단계)', async ({ page }) => {
+    const plan = {
+      id: 'pw-catchup', name: '통합 4단계 검사', planType: 'customBooks',
+      customBookSet: [1], customPeriodSet: [],
+      start: await page.evaluate(() => {
+        const d = new Date();
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 10);
+      }),
+      days: 1, skipSundays: false, paceMode: 'fixed', catchUp: 'date'
+    };
+    await page.evaluate((fixture) => {
+      localStorage.setItem('savedPlans', JSON.stringify([fixture]));
+      localStorage.setItem('activePlanId', fixture.id);
+      localStorage.setItem('planReadingState_v1', JSON.stringify({}));
+      localStorage.setItem('chapterRead', JSON.stringify({}));
+    }, plan);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => view('read'));
+    // 밀린 분량이 없어도 섹션이 있다. 모드는 날짜 고정이다.
+    await expect(page.locator('#readPlanPreview .read-backlog-details')).toHaveCount(1);
+    await expect(page.locator('#readPlanPreview .read-backlog-details summary')).toContainText('밀린 분량 없음');
+    await expect(page.locator('#readPlanMeta')).toContainText('날짜 고정');
+    // 자동 재배분 켜기를 누르면 모드가 바뀌고, 밀린 분량 문구도 바뀐다.
+    await page.locator('#readPlanMeta [data-action="setCatchUp"]').click();
+    await expect(page.locator('#readPlanMeta')).toContainText('자동 재배분 중');
+    await expect(page.locator('#readPlanPreview .read-backlog-details summary')).toContainText('밀린 분량 없음 · 자동 재배분 중입니다');
+  });
+
+  test('오늘 배정이 없으면 이유를 표시한다 (통합 4단계)', async ({ page }) => {
+    const plan = {
+      id: 'pw-today-reason', name: '건너뜀 검사', planType: 'customBooks',
+      customBookSet: [1], customPeriodSet: [],
+      start: await page.evaluate(() => {
+        const d = new Date();
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 10);
+      }),
+      days: 30, skipSundays: false, paceMode: 'fixed', catchUp: 'follow',
+      // 탈출기 40장을 모두 건너뛰면 오늘 배정이 비고, 계획은 완료가 아니라
+      // 보관함으로 안 옮겨진다.
+      skipped: Object.fromEntries(Array.from({ length: 40 }, (_, i) => ['1:' + (i + 1), true]))
+    };
+    await page.evaluate((fixture) => {
+      localStorage.setItem('savedPlans', JSON.stringify([fixture]));
+      localStorage.setItem('activePlanId', fixture.id);
+      localStorage.setItem('planReadingState_v1', JSON.stringify({}));
+      localStorage.setItem('chapterRead', JSON.stringify({}));
+    }, plan);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => view('read'));
+    await expect(page.locator('#readPlanPreview .read-today-details summary')).toContainText('배정 없음');
+    await page.locator('#readPlanPreview .read-today-details summary').click();
+    await expect(page.locator('#readPlanPreview .read-today-details')).toContainText('오늘 배정된 분량이 없습니다.');
+  });
+
   test('책별 진도는 순례 지도 상세 카드에서 본다 (통합 1단계)', async ({ page }) => {
     const plan = {
       id: 'pw-read-typebar', name: '글꼴 바 검사', planType: 'customBooks',

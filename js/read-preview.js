@@ -3,6 +3,18 @@
 
 'use strict';
 
+/* 통합 4단계: 오늘 배정이 없을 때 이유를 함께 표시한다. 지금 앱에서 오늘 배정이
+ * 비는 경우는 주일 제외(일요일)뿐이다. 계획 시작 전에는 1일차로 잡혀 비지 않고
+ * (dayIndexForPlan이 1로 고정), 계획을 다 읽으면 보관함으로 옮겨져
+ * (recoverCompletedPlans) 읽기 화면에 계획 자체가 안 보인다. 그 밖의 경우
+ * (예: 남은 분량을 모두 건너뜀)는 배정 없음으로 둔다.
+ * now는 테스트용으로만 받는다(없으면 오늘). */
+function todayEmptyReason(p, now){
+  const t=now||new Date(); t.setHours(0,0,0,0);
+  if(p.skipSundays && t.getDay()===0) return '주일 제외로 오늘 배정이 없습니다.';
+  return '오늘 배정된 분량이 없습니다.';
+}
+
 function renderReadPlanPreview(){
   const meta=$('readPlanMeta');
   const box=$('readPlanPreview');
@@ -15,7 +27,6 @@ function renderReadPlanPreview(){
   if(!p){
     if(meta) meta.textContent='말씀의 길이 없습니다. 홈에서 「순례 만들기」로 저장해 주세요.';
     box.innerHTML='';
-    syncBooksTypebar();
     return;
   }
   const pr=planProgress(p);
@@ -45,16 +56,18 @@ function renderReadPlanPreview(){
       safe(it.label)+(it.done?' ✓':'')+'</button>'
     ).join('')+'</div>';
   } else {
-    html+='<p class="small muted m-0">오늘 배정된 분량이 없습니다.</p>';
+    html+='<p class="small muted m-0">'+safe(todayEmptyReason(p))+'</p>';
   }
   html+='</div></details>';
 
-  // 밀린 분량 — 클릭(접기/펼치기)으로 상세
-  if(pr.backlog && pr.backlog.length){
-    html+='<details class="read-backlog-details mt-12"'+(backlogOpen?' open':'')+'>';
-    html+='<summary class="read-progress-label">밀린 분량 '+pr.backlog.length+'개 · 자세히</summary>';
+  // 밀린 분량 — 클릭(접기/펼치기)으로 상세. 통합 4단계: 밀린 분량이 없어도
+  // 섹션을 항상 표시한다. 없으면 모드와 함께 없고, 있으면 목록 + 3개 버튼을 보인다.
+  const backlog=(pr.backlog&&pr.backlog.length)?pr.backlog:[];
+  html+='<details class="read-backlog-details mt-12"'+(backlogOpen?' open':'')+'>';
+  html+='<summary class="read-progress-label">'+(backlog.length?'밀린 분량 '+backlog.length+'개 · 자세히':(p.catchUp==='follow'?'밀린 분량 없음 · 자동 재배분 중입니다':'밀린 분량 없음'))+'</summary>';
+  if(backlog.length){
     html+='<div class="read-backlog-list mt-8">';
-    html+=pr.backlog.map(it=>
+    html+=backlog.map(it=>
       '<button type="button" class="alt chip-margin-gold" data-action="selectBookChapter" data-book="'+it.book+'" data-chapter="'+it.chapter+'">'+
       safe(it.label)+'</button>'
     ).join('');
@@ -63,23 +76,15 @@ function renderReadPlanPreview(){
     html+='<button type="button" class="btn-compact" data-action="readBacklog" data-plan-id="'+p.id+'">밀린 분량부터 읽기</button>';
     html+='<button type="button" class="alt btn-compact" data-action="setCatchUp" data-plan-id="'+p.id+'" data-mode="follow">남은 기간에 다시 배분</button>';
     html+='<button type="button" class="alt btn-compact" data-action="skipBacklog" data-plan-id="'+p.id+'">건너뛰기</button>';
-    html+='</div></details>';
+    html+='</div>';
+  } else {
+    html+='<p class="small muted mt-8 m-0">밀린 분량이 없습니다.'+(p.catchUp==='follow'?' 남은 분량은 자동으로 다시 배분 중입니다.':'')+'</p>';
   }
+  html+='</details>';
 
   // 10단계: '나의 성경 통독 현황'은 읽기 화면에서 빼서 순례 지도 화면으로
   // 옮겼다 (js/stats.js renderStatsBooksStatus). 내용은 그대로 둔다.
   box.innerHTML=html;
-  syncBooksTypebar();
-}
-
-function syncBooksTypebar(){
-  try{
-    const d=document.querySelector('.read-books-details');
-    const open=!!(d&&d.open);
-    document.body.classList.toggle('read-books-open', open);
-    // 현황을 접으면 글꼴 바를 다시 보여준다 (가라앉아 있었다면 함께 해제).
-    if(!open&&typeof showReadTypebar==='function') showReadTypebar();
-  }catch(e){}
 }
 
 function renderPlanSchedulePreview(){

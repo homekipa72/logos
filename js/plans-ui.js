@@ -572,9 +572,14 @@ function planSummaryHtml(p, mode){
   const pr=planProgress(p);
   const rangeLabel=(typeof planTypeLabel==='function')?planTypeLabel(p.planType):'';
   const namePart=(p.name&&p.name!==rangeLabel)?'<b class="color-navy">'+safe(p.name)+'</b> · ':'';
+  // 통합 4단계: 재분배 모드 표시 + 켜기/끄기 버튼. follow면 '자동 재배분 중' +
+  // '끄기'(date로 바꿈), date면 '날짜 고정' + '자동 재배분 켜기'(follow로 바꿈).
+  const modeHtml=(p.catchUp==='follow')
+    ? '<span>자동 재배분 중</span><button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="date">끄기</button>'
+    : '<span>날짜 고정</span><button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="follow">자동 재배분 켜기</button>';
   if(mode==='compact'){
     return namePart+'<b class="color-navy">'+safe(rangeLabel)+'</b> · '+(p.start?safe(p.start)+' 시작':'')+
-      ' · '+pr.done+'/'+pr.total+' ('+pr.pct+'%) · '+safe(pr.status);
+      ' · '+pr.done+'/'+pr.total+' ('+pr.pct+'%) · '+safe(pr.status)+' · '+modeHtml;
   }
   const otnt=planOtNtProgress(p);
   const today=todayItemsForPlan(p);
@@ -606,7 +611,8 @@ function planSummaryHtml(p, mode){
     '<span>오늘 <b>'+todayDone+'/'+today.length+'</b></span>'+
     '<span>밀림 <b>'+(pr.backlog?pr.backlog.length:0)+'</b></span>'+
     (pr.skipped?'<span>건너뜀 <b>'+pr.skipped+'</b></span>':'')+
-  '</div>';
+  '</div>'+
+  '<div class="row small mt-10 gap-8 flex-wrap">'+modeHtml+'</div>';
 }
 function renderPlanItemProgress(){
   const box=$('planItemProgress');
@@ -667,13 +673,13 @@ function renderWeeklySummary(){
   let weekTotal=0,weekDone=0;for(let d=new Date(monday);d<=sunday;d.setDate(d.getDate()+1)){const items=map.get(ymdLocal(d))||[];weekTotal+=items.length;weekDone+=items.filter(it=>planChapterDone(p.id,verseKey(it.book,it.chapter))).length;}
   let streak=0;const byDate=new Map(map);for(let i=0;i<366;i++){const d=new Date(today);d.setDate(today.getDate()-i);const items=byDate.get(ymdLocal(d))||[];if(!items.length)continue;if(items.every(it=>planChapterDone(p.id,verseKey(it.book,it.chapter))))streak++;else break;}
   const needs=weekTotal>weekDone;
-  el.innerHTML='<label>계획 <select data-change="weeklyPlan">'+savedPlans.map(x=>'<option value="'+safe(x.id)+'" '+(x.id===p.id?'selected':'')+'>'+safe(x.name)+'</option>').join('')+'</select></label><div class="grid mt-10"><div class="card soft-card">이번 주 완료<div class="metric">'+weekDone+' / '+weekTotal+'</div></div><div class="card soft-card">연속 달성 읽기일<div class="metric">'+streak+'일</div></div></div><div class="progress"><span data-pct="'+(weekTotal?Math.round(weekDone/weekTotal*100):0)+'" class="progress-fill"></span></div><p class="small muted">이번 주 일정 기준으로 계산합니다. '+(planPaceMode(p)==='flexible'?'여유 모드 종료일 조정과는 별도 표기입니다.':'')+'</p>'+(needs&&p.catchUp!=='follow'?'<button type="button" class="alt" data-plan-id="'+safe(p.id)+'" data-action="rebalanceRemainingPlan">남은 기간에 부족분 자동 재배분</button>':p.catchUp==='follow'?'<div class="small color-navy">남은 분량을 자동 재배분 중입니다.</div>':'');
+  el.innerHTML='<label>계획 <select data-change="weeklyPlan">'+savedPlans.map(x=>'<option value="'+safe(x.id)+'" '+(x.id===p.id?'selected':'')+'>'+safe(x.name)+'</option>').join('')+'</select></label><div class="grid mt-10"><div class="card soft-card">이번 주 완료<div class="metric">'+weekDone+' / '+weekTotal+'</div></div><div class="card soft-card">연속 달성 읽기일<div class="metric">'+streak+'일</div></div></div><div class="progress"><span data-pct="'+(weekTotal?Math.round(weekDone/weekTotal*100):0)+'" class="progress-fill"></span></div><p class="small muted">이번 주 일정 기준으로 계산합니다. '+(planPaceMode(p)==='flexible'?'여유 모드 종료일 조정과는 별도 표기입니다.':'')+'</p>'+(needs&&p.catchUp!=='follow'?'<button type="button" class="alt" data-plan-id="'+safe(p.id)+'" data-action="setCatchUp" data-mode="follow">남은 기간에 다시 배분</button>':p.catchUp==='follow'?'<div class="small color-navy">남은 분량을 자동 재배분 중입니다.</div>':'');
 }
-function rebalanceRemainingPlan(planId){const p=savedPlans.find(x=>x.id===planId);if(!p)return;p.catchUp='follow';p.snap=null;persistPlans();dashboard();stats();}
 /* 6단계: catchUpHtml은 홈 계획 카드 안에서만 쓰던 밀린 분량 안내 HTML이라
  * 홈 계획 카드와 함께 지운다. 밀린 분량 동작(readBacklog·setCatchUp·
  * skipBacklog·unskipPlan) 자체는 읽기 화면 미리보기(read-preview.js)에서도
- * 쓰므로 남긴다. */
+ * 쓰므로 남긴다. 통합 4단계: rebalanceRemainingPlan은 setCatchUp과 같은
+ * 동작이라 삭제하고, 이번 주 요약의 재분배 버튼도 setCatchUp 하나로 합쳤다. */
 function readBacklog(planId){
   const p=savedPlans.find(x=>x.id===planId); if(!p) return;
   const items=backlogForPlan(p);

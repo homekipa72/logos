@@ -138,7 +138,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v134-map-step3'/, 'CACHE_VERSION은 v134-map-step3');
+assert.match(sw, /CACHE_VERSION = 'v135-map-step4'/, 'CACHE_VERSION은 v135-map-step4');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step9-plan-restore.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---
@@ -229,11 +229,12 @@ function extractFn(src, name) {
     planTypeLabel: () => '전체통독',
     todayItemsForPlan: () => [],
     checkBadgeAwards: () => {},
-    syncBooksTypebar: () => {},
+
     safe: (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
   };
   vm.createContext(ctx);
   vm.runInContext(extractFn(plansUi, 'planSummaryHtml'), ctx);
+  vm.runInContext(extractFn(preview, 'todayEmptyReason'), ctx);
   vm.runInContext(extractFn(preview, 'renderReadPlanPreview'), ctx);
   vm.runInContext('renderReadPlanPreview()', ctx);
   assert.ok(metaEl.innerHTML.includes('전체통독'), '계획 카드에 계획 이름이 보인다');

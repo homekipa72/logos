@@ -54,13 +54,16 @@ assert.match(sw, /CACHE_VERSION = 'v(1[23]\d|[2-9]\d\d)-/, '서비스 워커 캐
 
 // --- 4) 통독 현황: 현황이 펼쳐져 있을 때만 글꼴 바 숨김, 바 자체는 유지 ---
 // 10단계: 통독 현황은 읽기 화면에서 순례 지도 화면으로 옮겼으므로, 읽기 화면의
-// details 토글 동기화는 없어졌다. 글꼴 바·숨김 규칙·동기화 함수 자체는 그대로 둔다.
+// details 토글 동기화는 없어졌다. 글꼴 바·숨김 규칙은 그대로 둔다.
+// 통합 4단계: 읽기 화면에 .read-books-details가 없어 동작하지 않던 동기화 함수
+// (syncBooksTypebar)는 삭제한다. 읽기 화면에 들어갈 때 글꼴 바를 보이는 일은
+// navigation.js가 직접 한다.
 assert.match(html, /id="readTypeBar"/, '글꼴 바(#readTypeBar)는 지우지 않는다');
 assert.match(html, /data-action="nudgeFont"/, '글자 크기 버튼은 그대로 있다');
 assert.match(css, /body\.read-books-open \.read-typebar\{display:none\}/, '현황 열림 시 글꼴 바 숨김 규칙');
-assert.match(preview, /function syncBooksTypebar\(\)/, '현황 열림 상태를 body 클래스로 동기화한다');
+assert.ok(!preview.includes('function syncBooksTypebar'), '통합 4단계: 동기화 함수는 삭제한다');
 assert.ok(!preview.includes("addEventListener('toggle',syncBooksTypebar)"), '읽기 화면에는 통독 현황 details가 없어 토글 동기화가 없어야 한다');
-assert.match(preview, /classList\.toggle\('read-books-open'/, 'body.read-books-open 토글');
+assert.ok(!preview.includes("classList.toggle('read-books-open'"), '통합 4단계: body.read-books-open 토글도 함께 사라진다');
 assert.ok(read('js/stats.js').includes('function getBookProgress('), '책별 진도는 순례 지도의 getBookProgress 모델로 본다(통합 1단계: 통독 현황은 삭제)');
 
 console.log('pilgrim-create tests: OK (welcome footer, pilgrim naming, certificate buttons, typebar hide)');

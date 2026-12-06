@@ -200,7 +200,7 @@ assert.ok(statsJs.includes('function planBookMap('), '계획 책별 집계 함�
 assert.ok(css.includes('.pilgrim-detail-plan{'), '계획/누적 둘 다 표시 줄 CSS가 있다');
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v134-map-step3'/, 'CACHE_VERSION은 v134-map-step3');
+assert.match(sw, /CACHE_VERSION = 'v135-map-step4'/, 'CACHE_VERSION은 v135-map-step4');
 assert.ok(read('scripts/run-tests.js').includes('test/map-integration-step1.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('map-integration-step1 tests: OK (model, detail absorb, range sum, status removed)');

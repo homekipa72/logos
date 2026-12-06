@@ -183,7 +183,6 @@ function applyDataStyles(root){
     setCatchUp: function(el){ setCatchUp(el.dataset.planId || el.dataset.arg, el.dataset.mode || 'follow'); },
     skipBacklog: function(el){ skipBacklog(el.dataset.planId || el.dataset.arg); },
     unskipPlan: function(el){ unskipPlan(el.dataset.planId || el.dataset.arg); },
-    rebalanceRemainingPlan: function(el){ rebalanceRemainingPlan(el.dataset.planId || el.dataset.arg); },
     deleteCompletedPlan: function(el){ deleteCompletedPlan(el.dataset.planId || el.dataset.arg); },
     openCard: function(el){
       const t = el.dataset.cardType || 'progress';

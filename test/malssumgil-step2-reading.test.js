@@ -71,7 +71,7 @@ assert.ok(readerJs.includes('function initReadTypebarSink()'), '가라앉기 초
 assert.ok(readerJs.includes("addEventListener('scroll'"), '아래로 스크롤하면 가라앉는다');
 assert.ok(readerJs.includes("addEventListener('pointerdown'"), '화면을 손대면 다시 나타난다');
 assert.ok(navigationJs.includes('showReadTypebar()'), '읽기 화면에 들어가면 글꼴 바를 보여준다');
-assert.ok(readPreviewJs.includes("if(!open&&typeof showReadTypebar==='function') showReadTypebar();"), '현황을 접으면 글꼴 바를 다시 보여준다');
+assert.ok(!readPreviewJs.includes('showReadTypebar'), '통합 4단계: 삭제한 동기화 함수와 함께 글꼴 바 다시 보이기 호출도 읽기 미리보기에서 사라진다 (읽기 화면 진입은 navigation.js가 맡는다)');
 // 글꼴 전환은 기존 설정 키를 그대로 쓴다 (다음 장과 오늘의 말씀 보기에도 이어진다).
 assert.ok(settingsUi.includes('function setReadingFont(kind)'), '명조·고딕 전환');
 assert.ok(settingsUi.includes('function resetFontSize()'), '글자 보통 크기');
