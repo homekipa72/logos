@@ -79,7 +79,7 @@ assert.ok(spec.includes("['stats', '나의 순례 지도']"), 'E2E 제목 단언
 assert.ok(spec.includes('순례 지도'), 'E2E에 순례 지도 테스트가 있다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v130-logos-v2-brand'/, 'CACHE_VERSION은 v130-logos-v2-brand (7단계에서 올림)');
+assert.match(sw, /CACHE_VERSION = 'v131-pill-buttons'/, 'CACHE_VERSION은 v131-pill-buttons');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step3-map.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 6) 동작 테스트: vm으로 함수만 실행 ---

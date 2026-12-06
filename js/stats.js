@@ -240,18 +240,28 @@ function pilgrimFirstUnreadChapter(bi){
   for(let c=1;c<=total;c++){ if(!chapterRead[verseKey(bi,c)]) return c; }
   return 1;
 }
-/* 상세 카드 HTML. 범위 이름·읽기 상태·이어서 읽기 버튼을 보여준다(설계도 5쪽).
- * 다 읽은 책은 1장부터 다시 읽는다. */
+/* 상세 카드 HTML. 범위 이름·책 이름·읽기 상태·장 수를 보여준다(설계도 5쪽).
+ * 책 이름 옆에 알약 버튼을 둔다 — 이어서 읽기/통독 완료(읽기 상태) +
+ * 인증서 발급/인증서 보기(발급 상태). 네 알약은 통독 현황 행의 알약
+ * (.badge-cert-chip)과 같은 크기·형태다. 다 읽은 책의 '통독 완료'
+ * 버튼도 이어서 읽기 액션을 쓴다(다 읽은 책은 1장부터 다시 읽는다).
+ * 인증서 알약은 통독 현황 행과 같은 readBookCertHtml을 쓴다(완독
+ * 책만 발급/보기 버튼이 생긴다). */
 function pilgrimDetailHtml(bi){
   const era=typeof eraLabelForBook==='function'?eraLabelForBook(bi):pilgrimEraForBook(bi).label;
   const d=pilgrimBookDone(bi);
   const cur=pilgrimCurrentBook();
   const st=pilgrimBookState(bi,cur);
   const stateText=st==='done'?'다 읽었습니다':st==='current'?'지금 읽는 책입니다':'아직 읽지 않았습니다';
+  const bookName=safe(books[bi][0]);
+  const readBtn=st==='done'
+    ?'<button type="button" class="pilgrim-detail-cta badge-cert-chip read-cert-done pilgrim-pill-done" data-action="openPilgrimBook" data-book="'+bi+'" aria-label="'+bookName+' 통독 완료 — 1장부터 다시 읽기">통독 완료</button>'
+    :'<button type="button" class="pilgrim-detail-cta badge-cert-chip read-cert-ready" data-action="openPilgrimBook" data-book="'+bi+'" aria-label="'+bookName+' 이어서 읽기">이어서 읽기</button>';
+  const certHtml=(typeof readBookCertHtml==='function')?readBookCertHtml('book_'+bi,d.done,d.total):'';
   return '<div class="pilgrim-detail-era" data-era-color="'+pilgrimEraForBook(bi).line+'">'+safe(era)+'</div>'
-    +'<h3 class="pilgrim-detail-book">'+safe(books[bi][0])+'</h3>'
-    +'<p class="pilgrim-detail-state">'+stateText+' · '+d.done+'/'+d.total+'장</p>'
-    +'<button type="button" class="pilgrim-detail-cta" data-action="openPilgrimBook" data-book="'+bi+'" aria-label="'+safe(books[bi][0])+' 이어서 읽기">이어서 읽기</button>';
+    +'<div class="pilgrim-detail-head"><h3 class="pilgrim-detail-book">'+bookName+'</h3>'
+    +'<div class="pilgrim-detail-actions">'+readBtn+certHtml+'</div></div>'
+    +'<p class="pilgrim-detail-state">'+stateText+' · '+d.done+'/'+d.total+'장</p>';
 }
 /* 범위 하나 진도: 다 읽은 책 수와, 아직 안 읽은 첫 책(없으면 null).
  * 책별 완료는 기존 pilgrimBookDone을 쓴다. 새로 진도를 계산하지 않는다. */
@@ -376,6 +386,9 @@ function renderPilgrimMap(){
 }
 function renderPilgrimMapDetail(bi){
   const el=$('pilgrimMapDetail'); if(!el) return;
+  /* 통독 현황 행과 같이, 상세 카드의 인증서 발급 버튼이 바로 동작하게
+   * 완료된 권의 증표가 먼저 수여되게 한다. */
+  try{ if(typeof checkBadgeAwards==='function') checkBadgeAwards(); }catch(e){}
   el.innerHTML=pilgrimDetailHtml(bi);
   const era=el.querySelector('.pilgrim-detail-era');
   if(era) era.style.color=era.getAttribute('data-era-color')||'';

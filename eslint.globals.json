@@ -1165,6 +1165,8 @@
   "PILGRIM_MAP_ROWS": "writable",
   "pilgrimSelectedBook": "writable",
   "stateText": "writable",
+  "readBtn": "writable",
+  "certHtml": "writable",
   "doneBooks": "writable",
   "nextBook": "writable",
   "nextText": "writable",

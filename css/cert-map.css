@@ -119,6 +119,16 @@ html[data-theme="dark"] .pilgrim-detail-era[data-era-color="#7c3aed"]{color:#c4b
 .pilgrim-detail-book{margin:4px 0;font-size:20px;color:var(--navy)}
 .pilgrim-detail-state{margin:0 0 10px;color:var(--muted)}
 .pilgrim-detail-cta{background:var(--gold);color:var(--navy)}
+/* 순례 지도 상세 카드: 책 이름 옆 알약 버튼 줄 — 이어서 읽기/통독 완료 +
+ * 인증서 발급/보기. 알약 자체는 통독 현황 행의 .badge-cert-chip을
+ * 그대로 쓰므로 크기·색이 같다. 아래는 줄 배치만 정한다. */
+.pilgrim-detail-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.pilgrim-detail-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pilgrim-detail-actions .read-book-cert{margin-top:0}
+/* 상세 카드의 '통독 완료' 알약은 통독 현황 행의 초록 배지와 같은 색이다.
+ * 인증서 보기 버튼과 같은 .read-cert-done을 쓰지만, 알약 버튼 규칙이
+ * 금색을 주므로 여기서 초록으로 돌린다. */
+main button.badge-cert-chip.read-cert-done.pilgrim-pill-done{color:var(--ok-text)}
 
 /* 9단계: 미발급 범위 인증서 자리 안내 문구는 보관함 그리드 한 줄을 차지한다. */
 .cert-placeholder-note{grid-column:1/-1;margin:0}
