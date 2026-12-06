@@ -37,7 +37,9 @@
     ├── notes-domain.js        묵상 분류·검색·정렬 규칙(순수 도메인 API)
     ├── notes.js / cards.js    묵상 UI·구절 보관·공유 카드
     ├── badge-definitions.js / badge-progress.js   증표 정의·판정·수여
+    ├── certificate-assets.js / certificate-render.js   인증서 이미지 연결·값 그리기
     ├── certificate-issue.js / certificate-vault.js / certificate-share.js   인증서 발급·보관함·공유
+    ├── cert-admin.js   인증번호 관리 화면(관리자 전용)
     ├── stats.js   통계
     ├── worker.js              통계·계획 계산·백업 문자열 Worker 작업
     ├── missa.js / guide.js    매일미사·사용 안내
@@ -72,8 +74,8 @@
 
 `index.html`의 `defer` 스크립트 순서는 현재 다음과 같습니다.
 
-1. `storage.js`, `settings-domain.js`, `settings-ui.js`, `cloud-core.js`, `cloud-sync.js`, `cloud-auth.js`, `cloud-admin.js`, `cloud-account.js`, `data.js`, `extract-verses.js`, `bible-content.js`
-2. `badge-definitions.js`, `badge-progress.js`, `certificate-issue.js`, `certificate-vault.js`, `certificate-share.js`, `plans-domain.js`, `plans-storage.js`, `plans-ui.js`
+1. `storage.js`, `settings-domain.js`, `settings-ui.js`, `cloud-core.js`, `cloud-sync.js`, `cloud-auth.js`, `cloud-admin.js`, `cloud-account.js`, `data.js`, `extract-verses.js`, `bible-content.js`, `certificate-assets.js`, `certificate-render.js`
+2. `badge-definitions.js`, `badge-progress.js`, `certificate-issue.js`, `certificate-vault.js`, `certificate-share.js`, `cert-admin.js`, `plans-domain.js`, `plans-storage.js`, `plans-ui.js`
 3. `reader.js`, `missa.js`, `backup.js`, `notes-domain.js`, `notes.js`, `cards.js`, `calendar.js`
 4. `worker.js`, `stats.js`, `guide.js`, `navigation.js`, `dialogs.js`, `verse-selection.js`, `verse-shelf.js`, `verse-note.js`, `home.js`, `read-preview.js`, `pwa-install.js`, `app.js`
 
