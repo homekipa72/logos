@@ -539,6 +539,7 @@ function stats(){
   if($('chartDetails')) $('chartDetails').open = window.innerWidth >= 760;
   updateCharts();
   renderPlanItemProgress();
+  renderWeeklySummary();
 
   const total = Math.max(1, books.reduce((n,b)=>n+(Number(b[2])||0),0));
   const doneKeys = Object.keys(chapterRead).filter(k => {

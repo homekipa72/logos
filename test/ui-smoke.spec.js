@@ -22,6 +22,8 @@ test.describe('UI smoke after modularization', () => {
 
     await page.locator('.bottom-nav button[data-v="stats"]').click();
     await expect(page.locator('#stats')).toBeVisible();
+    // 설계 2-5번: 계획이 없어도 이번 주 요약이 그려진다 (계산 중 문구가 아니다).
+    await expect(page.locator('#weeklySummary')).toHaveText('저장된 말씀의 길이 없습니다.');
 
     await page.locator('.bottom-nav button[data-v="home"]').click();
     await expect(page.locator('#home')).toBeVisible();
@@ -381,6 +383,9 @@ test.describe('UI smoke after modularization', () => {
     // (수여는 한 번만 뜨고 닫은 뒤에는 다시 뜨지 않는다.)
     const badgeClose = page.locator('#badgeModal [data-action="closeBadgeModal"]').first();
     if (await badgeClose.isVisible()) await badgeClose.click();
+    // 설계 2-5번: 계획이 있으면 이번 주 요약이 그려진다 (계산 중 문구가 아니다).
+    await expect(page.locator('#weeklySummary')).not.toContainText('기록을 계산하는 중입니다.');
+    await expect(page.locator('#weeklySummary')).toContainText('이번 주 완료');
     // 진행 중 카드: 책별 행은 없고, 지도에서 보기가 있다.
     await expect(page.locator('#planItemProgress .stats-book-row')).toHaveCount(0);
     await expect(page.locator('#planItemProgress')).toContainText('지도에서 보기');

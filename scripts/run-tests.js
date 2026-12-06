@@ -85,6 +85,7 @@ const TEST_FILES = [
   'test/vendor-supabase.test.js',
   'test/badge-definitions.test.mjs',
   'test/logos-brand-v2.test.js',
+  'test/design2-5-weekly-summary.test.js',
 ];
 
 function isTestFile(name) {
