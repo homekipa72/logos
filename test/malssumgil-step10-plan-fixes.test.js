@@ -82,7 +82,7 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
   assert.ok(!html.includes('id="badgeEraTabs"'), '옛 시대 탭 줄은 없어야 한다');
   const rowStart = html.indexOf('id="badgeFilterTabs"');
   const row = html.slice(rowStart, html.indexOf('</div>', rowStart));
-  const order = ['범위', '전체', '모세오경', '역사서', '지혜서', '예언서', '복음서', '사도행전', '서간', '묵시록', '권별'];
+  const order = ['전체', '범위', '모세오경', '역사서', '지혜서', '예언서', '복음서', '사도행전', '서간', '묵시록', '권별'];
   let last = -1;
   for (const label of order) {
     const at = row.indexOf('>' + label + '<');
@@ -110,7 +110,7 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v135-map-step4'/, 'CACHE_VERSION은 v135-map-step4');
+assert.match(sw, /CACHE_VERSION = 'v136-map-fixes'/, 'CACHE_VERSION은 v136-map-fixes');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step10-plan-fixes.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---

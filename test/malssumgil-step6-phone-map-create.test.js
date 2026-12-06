@@ -38,7 +38,7 @@ const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf(
 const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexOf('</section>', html.indexOf('<section id="stats"')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v135-map-step4'/, 'CACHE_VERSION은 v135-map-step4');
+assert.match(sw, /CACHE_VERSION = 'v136-map-fixes'/, 'CACHE_VERSION은 v136-map-fixes');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map-create.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 읽기 화면 폰 표시: 글자 바는 한 줄, 읽기 도구 버튼은 두 줄로 풀린다 ---
@@ -103,9 +103,9 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map
   assert.ok(statsJs.includes('function pilgrimRangeProgress('), '범위 진도 계산이 있다');
   assert.ok(!css.includes('.pilgrim-svg{') && !css.includes('.pilgrim-route{') && !css.includes('.pilgrim-traveled{'), '뱀 금선 CSS가 없다');
   assert.ok(css.includes('.pilgrim-era-card{'), '범위 카드 CSS가 있다');
-  assert.ok(css.includes('.pilgrim-book-dots{'), '책 점 한 줄 CSS가 있다');
+  assert.ok(!css.includes('.pilgrim-book-dots{'), '책 점 한 줄 CSS는 없어야 한다');
   assert.ok(statsSection.includes('id="pilgrimMapSubtitle"'), '지도 부제 자리가 있다');
-  assert.ok(statsSection.includes('id="pilgrimMapLegend"'), '범례 자리가 있다');
+  assert.ok(!statsSection.includes('id="pilgrimMapLegend"'), '범례 자리는 없어야 한다(점이 없어져서)');
   // 이정표 문구는 전체 기준 그대로 둔다.
   assert.ok(statsJs.includes("function pilgrimMilestone(current){"), '이정표 문구 함수는 그대로 둔다');
   assert.ok(statsJs.includes("return '다음 이정표 · '"), '이정표 문구는 그대로 둔다');

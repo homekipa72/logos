@@ -23,38 +23,27 @@ const pkg = read('package.json');
 
 const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexOf('</section>', html.indexOf('<section id="stats"')));
 
-// --- 1) 점은 원이다: 너비와 높이가 같고, aspect-ratio 1로 고정한다 ---
-// 5단계: v119의 aspect-ratio만으로는 원이 안 됐다. main button 규칙
-// (min-height:40px·padding:10px 14px, 명시도 (0,2,2))이 .pilgrim-dot(0,1,0)을
-// 이겨 실제 크기가 32×40이 됐다. 같은 명시도에 뒤에 두어 이기고
-// min-width·min-height·padding을 0으로 못 박아야 진짜 원(20×20)이 된다.
+// --- 1) 책 점은 없앤다: 점 CSS·점 선택 규칙이 남지 않는다 ---
+// 5단계의 20×20 원 규칙은 점 자체를 없애면서 함께 지운다. 책 선택은
+// 펼쳐진 책 목록 행으로 한다.
 {
-  const ruleStart = css.indexOf('.pilgrim-dot{');
-  const rule = css.slice(ruleStart, css.indexOf('}', ruleStart) + 1);
-  const selector = css.slice(css.lastIndexOf('\n', ruleStart) + 1, ruleStart + '.pilgrim-dot'.length);
-  assert.equal(selector.trim(), 'main .pilgrim-map button.pilgrim-dot', '점 규칙 선택자는 main button 규칙과 같은 명시도(0,2,2)로 뒤에 둔다');
-  assert.ok(rule.includes('width:20px'), '점은 너비 20px');
-  assert.ok(rule.includes('height:20px'), '점은 높이 20px — 너비와 같아야 원이다');
-  assert.ok(rule.includes('min-width:0'), '점은 min-width를 0으로 못 박는다');
-  assert.ok(rule.includes('min-height:0'), '점은 min-height를 0으로 못 박는다');
-  assert.ok(rule.includes('padding:0'), '점은 padding을 0으로 못 박는다');
-  assert.ok(/aspect-ratio:\s*1\/1/.test(rule), '점은 aspect-ratio 1/1로 어떤 화면 너비에서도 원을 유지한다');
-  assert.ok(rule.includes('border-radius:50%'), '점은 border-radius 50%');
-  assert.ok(/main button:not\(\.alt\):not\(\.chip\)\{\s*min-height:40px;/.test(css), 'main button 전역 규칙은 그대로 둔다(점만 국소적으로 이긴다)');
+  assert.ok(!css.includes('.pilgrim-dot{'), '점 CSS가 없어야 한다');
+  assert.ok(!css.includes('.pilgrim-book-dots{'), '점 한 줄 CSS가 없어야 한다');
+  assert.ok(!statsJs.includes('pilgrim-dot'), '점 색을 입히는 코드가 없어야 한다');
+  assert.ok(/main button:not\(\.alt\):not\(\.chip\)\{\s*min-height:40px;/.test(css), 'main button 전역 규칙은 그대로 둔다');
   assert.ok(!statsJs.includes('is-right'), '라벨 오른쪽 정렬(is-right)은 쓰지 않는다');
 }
 
-// --- 2) 상세 카드는 지도 바로 아래에 있다: 지도 → 상세 카드 → 범례 순서 ---
+// --- 2) 상세 카드는 지도 바로 아래에 있다: 지도 → 상세 카드 순서 (범례는 없다) ---
 {
   const mapAt = statsSection.indexOf('id="pilgrimMap"');
   const detailAt = statsSection.indexOf('id="pilgrimMapDetail"');
-  const legendAt = statsSection.indexOf('pilgrim-legend');
   assert.ok(mapAt >= 0 && detailAt > mapAt, '상세 카드는 지도 뒤에 있다');
-  assert.ok(legendAt > detailAt, '상세 카드가 범례보다 먼저, 지도 바로 아래에 있다');
+  assert.ok(!statsSection.includes('pilgrim-legend'), '범례 자리는 없어야 한다(점이 없어져서)');
 }
 
 // --- 3) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v135-map-step4'/, 'CACHE_VERSION은 v135-map-step4');
+assert.match(sw, /CACHE_VERSION = 'v136-map-fixes'/, 'CACHE_VERSION은 v136-map-fixes');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step3b-map-polish.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 4) 동작 테스트: vm으로 함수만 실행 (3단계 테스트와 같은 방식) ---
@@ -149,11 +138,11 @@ const mapFns = loadMapFns(baseCtx());
 }
 
 // 4b) 6단계: 범위 카드 8개가 순서대로 쌓인다. 긴 대각선·긴 빈 공간이 생길
-// 자리가 없다 — 카드는 흐름대로 쌓이고, 점은 각 카드 안에서 한 줄로 나열된다.
+// 자리가 없다 — 카드는 흐름대로 쌓인다. 책 점은 없앤다.
 {
   const inner = mapFns.pilgrimMapInnerHtml(1, 1);
   assert.equal((inner.match(/class="pilgrim-era-card"/g) || []).length, 8, '범위 카드 8개');
-  assert.equal((inner.match(/data-book="/g) || []).length, 73, '점은 73개 그대로');
+  assert.equal((inner.match(/data-book="/g) || []).length, 0, '책 점이 없어야 한다');
   const order = ['모세오경', '역사서', '시서와 지혜서', '예언서', '복음서', '사도행전', '서간', '요한 묵시록'];
   let prev = -1;
   for (const label of order) {
@@ -161,11 +150,10 @@ const mapFns = loadMapFns(baseCtx());
     assert.ok(at > prev, '범위 카드 순서: ' + label);
     prev = at;
   }
-  // 각 범위 카드의 점 수는 그 범위 책 수와 같다.
+  // 각 범위 카드에 책 점이 없어야 한다.
   const cards = inner.split('<article class="pilgrim-era-card"').slice(1);
   assert.equal(cards.length, 8, '카드 8개');
-  const expected = [5, 16, 7, 18, 4, 1, 21, 1];
-  cards.forEach((c, i) => assert.equal((c.match(/data-book="/g) || []).length, expected[i], order[i] + ' 카드의 점 수'));
+  cards.forEach((c, i) => assert.equal((c.match(/data-book="/g) || []).length, 0, order[i] + ' 카드에 책 점이 없어야 한다'));
 }
 
 // 4c) 범위 카드마다 진도 문구·진행 막대·시대 색 점이 있다.

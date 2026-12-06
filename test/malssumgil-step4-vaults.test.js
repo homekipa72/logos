@@ -56,7 +56,7 @@ const ERA_LABELS = {
   {
     const rowStart = html.indexOf('id="badgeFilterTabs"');
     const row = html.slice(rowStart, html.indexOf('</div>', rowStart));
-    const tabOrder = ['범위', '전체', '모세오경', '역사서', '지혜서', '예언서', '복음서', '사도행전', '서간', '묵시록', '권별'];
+    const tabOrder = ['전체', '범위', '모세오경', '역사서', '지혜서', '예언서', '복음서', '사도행전', '서간', '묵시록', '권별'];
     let at = -1;
     for (const label of tabOrder) {
       const i = row.indexOf('>' + label + '</button>', at + 1);
@@ -129,7 +129,7 @@ const ERA_LABELS = {
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v135-map-step4'/, 'CACHE_VERSION은 v135-map-step4');
+assert.match(sw, /CACHE_VERSION = 'v136-map-fixes'/, 'CACHE_VERSION은 v136-map-fixes');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step4-vaults.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 8) 동작 테스트: vm으로 renderBadges를 실행한다 (vault-cleanup 테스트와 같은 방식) ---

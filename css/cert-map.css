@@ -42,9 +42,6 @@ html[data-theme="dark"] .badge-delete-confirm{background:#2a1d1d;border-color:#6
 main button.badge-cert-chip:not(.alt){min-height:0;padding:1px 8px;font-size:.72rem;line-height:1.5;cursor:pointer}
 main button.badge-cert-chip.read-cert-ready,
 main button.badge-cert-chip.read-cert-done{background:transparent;border-color:currentColor;color:var(--gold-text)}
-/* 증표 모달 버튼 줄(.badge-share-actions)은 버튼을 늘이는데(flex:1 1 120px),
- * 알약 버튼은 늘리지 않고 내용 크기대로 둔다. */
-.badge-share-actions button.badge-cert-chip{flex:0 0 auto;min-width:0}
 .cert-status-invalid{color:#9b2c2c;border-color:#e2b3b3}
 .cert-status-reissued{color:#7a5a12;border-color:#d9c27a}
 .certificate-vault-card.cert-invalid{opacity:.75}
@@ -67,9 +64,10 @@ main button.badge-cert-chip.read-cert-done{background:transparent;border-color:c
 .cert-admin-detail-row dd{margin:0;font-weight:600}
 
 /* 말씀의 길 6단계 순례 지도 — 범위별 진도: 한 줄 뱀 연결(금선 곡선·뱀 방향)을
- * 없애고 범위마다 카드(범위 이름 + 시대 색 점 + 진행 막대 + "n/m권 읽음 · 다음 책" +
- * 책 점 한 줄)를 쌓는다. 연대순 계획이면 같은 카드 문법으로 12시대 카드를 보여준다.
- * 긴 대각선·긴 빈 공간이 생길 자리가 없다. */
+ * 없애고 범위마다 카드(범위 이름 + 시대 색 점 + 진행 막대 + "n/m권 읽음 · 다음 책")를
+ * 쌓는다. 연대순 계획이면 같은 카드 문법으로 12시대 카드를 보여준다.
+ * 긴 대각선·긴 빈 공간이 생길 자리가 없다. 막대 밑의 책 점 한 줄은 없앤다
+ * (책 선택은 펼쳐진 책 목록 행으로 한다). */
 .pilgrim-map-card{margin-bottom:14px}
 .pilgrim-milestone{font-family:Georgia,"Noto Serif KR",serif;font-size:17px;color:var(--navy);margin:10px 0 4px}
 .pilgrim-map{margin-top:6px}
@@ -86,21 +84,6 @@ main button.badge-cert-chip.read-cert-done{background:transparent;border-color:c
 .pilgrim-era-bar{margin-top:8px}
 .pilgrim-era-next{margin:8px 0 0;font-size:13px;color:var(--muted)}
 .pilgrim-era-next b{color:var(--navy)}
-.pilgrim-era-cta{margin-top:10px}
-.pilgrim-book-dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-/* 점은 이제 흐름 안에 놓인다. main button 규칙(명시도 0,2,2)이 min-height:40px·
- * padding을 입혀 세로 타원이 되지 않게, 같은 명시도에 뒤에 두어 20×20 원으로
- * 못 박는다(5단계 교훈). */
-main .pilgrim-map button.pilgrim-dot{position:static;width:20px;height:20px;min-width:0;min-height:0;aspect-ratio:1/1;box-sizing:border-box;flex:none;margin:0;border-radius:50%;border:2px solid;padding:0;cursor:pointer}
-.pilgrim-dot.is-unread{opacity:.55}
-.pilgrim-dot.is-current{box-shadow:0 0 0 3px rgba(201,162,39,.35)}
-.pilgrim-dot.is-selected{outline:2px solid var(--navy);outline-offset:2px}
-.pilgrim-dot:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.pilgrim-legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.pilgrim-legend-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
-.pilgrim-legend-done{background:#7c3aed}
-.pilgrim-legend-current{background:#FDFBF5;border:2px solid #C9A227}
-.pilgrim-legend-todo{background:#FDFBF5;border:1.5px solid #b8ab84}
 .pilgrim-detail{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
 .pilgrim-detail-era{font-size:12px;font-weight:700}
 /* A11Y-04(진단 2번): 상세 카드 시대 이름은 JS(js/stats.js)가 data-era-color를
@@ -117,8 +100,9 @@ html:not([data-theme="dark"]) .pilgrim-detail-era[data-era-color="#8f8a7d"]{colo
 html[data-theme="dark"] .pilgrim-detail-era[data-era-color="#dc2626"]{color:#fca5a5 !important}
 html[data-theme="dark"] .pilgrim-detail-era[data-era-color="#7c3aed"]{color:#c4b5fd !important}
 .pilgrim-detail-book{margin:4px 0;font-size:20px;color:var(--navy)}
-.pilgrim-detail-state{margin:0 0 10px;color:var(--muted)}
-.pilgrim-detail-plan{margin:8px 0 0;color:var(--muted)}
+/* 읽기 상태 문구는 책 이름 줄(위의 열)에 들어간다. 별도 줄이 아니라
+ * 머리줄 안의 span이라 아래 여백을 두지 않는다. */
+.pilgrim-detail-head .pilgrim-detail-state{margin:0;color:var(--muted)}
 .pilgrim-detail-cta{background:var(--gold);color:var(--navy)}
 /* 순례 지도 상세 카드: 책 이름 옆 알약 버튼 줄 — 이어서 읽기/통독 완료 +
  * 인증서 발급/보기. 알약 자체는 통독 현황 행의 .badge-cert-chip을
@@ -126,6 +110,9 @@ html[data-theme="dark"] .pilgrim-detail-era[data-era-color="#7c3aed"]{color:#c4b
 .pilgrim-detail-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .pilgrim-detail-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pilgrim-detail-actions .read-book-cert{margin-top:0}
+/* 웹에서는 통독 완료·발급 완료·인증서 보기가 한 줄에 들어간다.
+ * (좁은 화면에서는 줄바꿈을 허용한다.) */
+@media(min-width:761px){.pilgrim-detail-actions{flex-wrap:nowrap}}
 /* 상세 카드의 '통독 완료' 알약은 통독 현황 행의 초록 배지와 같은 색이다.
  * 인증서 보기 버튼과 같은 .read-cert-done을 쓰지만, 알약 버튼 규칙이
  * 금색을 주므로 여기서 초록으로 돌린다. */
@@ -136,15 +123,17 @@ main button.badge-cert-chip.read-cert-done.pilgrim-pill-done{color:var(--ok-text
  * 전역 button 규칙(남색 채움)을 지우고 행 모양으로 만든다. */
 .pilgrim-era-toggle{margin-top:10px}
 .pilgrim-book-list{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
-.pilgrim-book-row{padding:8px 0;border-bottom:1px solid var(--line)}
+/* 책 행: 행 버튼과 인증서 상태가 한 줄을 이룬다. 다 읽은 책의
+ * 통독 완료 칩·발급 완료·인증서 보기 버튼이 같은 줄에 보인다. */
+.pilgrim-book-row{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
 .pilgrim-book-row:last-child{border-bottom:0}
 .pilgrim-book-row.is-selected{outline:2px solid var(--navy);outline-offset:2px;border-radius:8px}
 /* 다크의 html[data-theme="dark"] button(0,1,1)이 단일 클래스 규칙을 이겨
  * 행 버튼에 남색 채움을 주는 것을 막으려 main button(0,2,2)으로 올린다.
  * (알약 패키지의 .home-word-pill과 같은 이유.) */
-main button.pilgrim-book-row-btn{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit}
+main button.pilgrim-book-row-btn{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit;flex:1;min-width:0}
 .pilgrim-book-row-btn .progress{display:block;margin-top:8px}
-.pilgrim-book-row .read-book-cert{margin-top:8px}
+.pilgrim-book-row .read-book-cert{margin-top:0;flex-shrink:0}
 
 /* 9단계: 미발급 범위 인증서 자리 안내 문구는 보관함 그리드 한 줄을 차지한다. */
 .cert-placeholder-note{grid-column:1/-1;margin:0}

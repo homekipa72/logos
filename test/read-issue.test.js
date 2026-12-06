@@ -112,7 +112,7 @@ assert.ok(plansStorage.includes('chapterRead[key]=true'), '전역 장 기록(cha
 // 인증서 상태 표시(readBookCertHtml) 재사용과 증표 먼저 수여(checkBadgeAwards)는 그대로 둔다.
 const appSrc = read('js/stats.js');
 assert.ok(appSrc.includes('function getBookProgress('), '순례 지도에 책별 진도 모델이 있어야 합니다.');
-assert.ok(appSrc.includes('pilgrim-detail-plan'), '상세 카드에 계획/누적 둘 다 표시가 있어야 합니다.');
+assert.ok(!appSrc.includes('pilgrim-detail-plan'), '상세 카드에 계획/누적 둘 다 표시 줄이 없어야 합니다.');
 assert.ok(appSrc.includes('readBookCertHtml'), '통독 현황이 인증서 상태 표시를 재사용해야 합니다.');
 assert.ok(appSrc.includes('checkBadgeAwards()'), '통독 현황을 그릴 때 완료된 권의 증표가 먼저 수여되어야 합니다.');
 assert.ok(!read('js/read-preview.js').includes('class="read-books-details'), '읽기 화면 미리보기에는 통독 현황이 없어야 한다');

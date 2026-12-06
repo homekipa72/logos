@@ -55,15 +55,16 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#plan')).toBeVisible();
   });
 
-  test('홈 3단계: 순례 지도에 73개 점이 있고, 점을 누르면 상세 카드가 바뀐다', async ({ page }) => {
+  test('홈 3단계: 순례 지도에 책 점이 없고, 책 목록 행을 누르면 상세 카드가 바뀐다', async ({ page }) => {
     await page.locator('.bottom-nav button[data-v="stats"]').click();
     await expect(page.locator('#stats')).toBeVisible();
     await expect(page.locator('#stats h1')).toHaveText('나의 순례 지도');
     await expect(page.locator('#pilgrimMapMilestone')).toHaveText('다음 이정표 · 창세기에서 탈출기로');
-    await expect(page.locator('#pilgrimMap .pilgrim-dot')).toHaveCount(73);
+    await expect(page.locator('#pilgrimMap .pilgrim-dot')).toHaveCount(0);
     await expect(page.locator('#pilgrimMapDetail .pilgrim-detail-book')).toHaveText('창세기');
 
-    await page.locator('#pilgrimMap .pilgrim-dot[data-book="2"]').click();
+    await page.locator('[data-era="pentateuch"] .pilgrim-era-toggle').click();
+    await page.locator('.pilgrim-book-row-btn[data-book="2"]').click();
     await expect(page.locator('#pilgrimMapDetail .pilgrim-detail-book')).toHaveText('레위기');
     await expect(page.locator('#pilgrimMapDetail .pilgrim-detail-state')).toContainText('아직 읽지 않았습니다');
 
@@ -462,6 +463,35 @@ test.describe('UI smoke after modularization', () => {
     await page.locator('#readPlanMeta [data-action="setCatchUp"]').click();
     await expect(page.locator('#readPlanMeta')).toContainText('자동 재배분 중');
     await expect(page.locator('#readPlanPreview .read-backlog-details summary')).toContainText('밀린 분량 없음 · 자동 재배분 중입니다');
+  });
+
+  test('통계 화면 진행 중인 말씀의 길에서 자동 재배분 켜기가 동작한다 (지도 다듬기 6번)', async ({ page }) => {
+    const plan = {
+      id: 'pw-catchup-stats', name: '통계 토글 검사', planType: 'customBooks',
+      customBookSet: [1], customPeriodSet: [],
+      start: await page.evaluate(() => {
+        const d = new Date();
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 10);
+      }),
+      days: 1, skipSundays: false, paceMode: 'fixed', catchUp: 'date'
+    };
+    await page.evaluate((fixture) => {
+      localStorage.setItem('savedPlans', JSON.stringify([fixture]));
+      localStorage.setItem('activePlanId', fixture.id);
+      localStorage.setItem('planReadingState_v1', JSON.stringify({}));
+      localStorage.setItem('chapterRead', JSON.stringify({}));
+    }, plan);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.locator('.bottom-nav button[data-v="stats"]').click();
+    await expect(page.locator('#stats')).toBeVisible();
+    // 통계 화면 계획 카드에 날짜 고정 + 자동 재배분 켜기 버튼이 있다.
+    await expect(page.locator('#planItemProgress')).toContainText('날짜 고정');
+    await expect(page.locator('#planItemProgress [data-action="setCatchUp"]')).toContainText('자동 재배분 켜기');
+    // 켜기를 누르면 통계 화면이 다시 그려져 모드가 바뀐다.
+    await page.locator('#planItemProgress [data-action="setCatchUp"]').click();
+    await expect(page.locator('#planItemProgress')).toContainText('자동 재배분 중');
+    await expect(page.locator('#planItemProgress [data-action="setCatchUp"]')).toContainText('끄기');
   });
 
   test('오늘 배정이 없으면 이유를 표시한다 (통합 4단계)', async ({ page }) => {

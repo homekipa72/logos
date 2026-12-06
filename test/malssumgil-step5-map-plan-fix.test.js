@@ -42,23 +42,18 @@ const cloudJs = read('js/cloud-sync.js'); // 모듈화 3차: 세 갈래 병합�
 const sw = read('sw.js');
 const pkg = read('package.json');
 
-// --- 1) 점은 진짜 원이다: main button 규칙을 이기는 선택자 + 0 고정 ---
+// --- 1) 책 점은 없앤다: 점 CSS·점 선택 규칙이 남지 않는다 ---
+// 5단계의 20×20 원 규칙은 점 자체를 없애면서 함께 지운다. 책 선택은
+// 펼쳐진 책 목록 행으로 한다.
 {
-  const ruleStart = css.indexOf('.pilgrim-dot{');
-  assert.ok(ruleStart >= 0, '점 규칙이 있다');
-  const rule = css.slice(ruleStart, css.indexOf('}', ruleStart) + 1);
-  const selector = css.slice(css.lastIndexOf('\n', ruleStart) + 1, ruleStart + '.pilgrim-dot'.length).trim();
-  assert.equal(selector, 'main .pilgrim-map button.pilgrim-dot', '점 규칙 선택자는 main button 규칙과 같은 명시도(0,2,2)');
-  assert.ok(css.indexOf(selector) > css.indexOf('main button:not(.alt):not(.chip)'), '점 규칙이 main button 규칙보다 뒤에 있어 동점(同點)에서 이긴다');
-  assert.ok(rule.includes('width:20px') && rule.includes('height:20px'), '점은 20×20');
-  assert.ok(rule.includes('min-width:0') && rule.includes('min-height:0'), '점은 min을 0으로 못 박는다');
-  assert.ok(rule.includes('padding:0'), '점은 padding을 0으로 못 박는다');
-  assert.ok(/aspect-ratio:\s*1\/1/.test(rule), '점은 aspect-ratio 1/1');
+  assert.ok(!css.includes('.pilgrim-dot{'), '점 CSS가 없어야 한다');
+  assert.ok(!css.includes('.pilgrim-book-dots{'), '점 한 줄 CSS가 없어야 한다');
+  assert.ok(!statsJs.includes('pilgrim-dot'), '점 색을 입히는 코드가 없어야 한다');
   assert.ok(/main button:not\(\.alt\):not\(\.chip\)\{\s*min-height:40px;/.test(css), 'main button 전역 규칙은 그대로 둔다');
 }
 
 // --- 2) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v135-map-step4'/, 'CACHE_VERSION은 v135-map-step4');
+assert.match(sw, /CACHE_VERSION = 'v136-map-fixes'/, 'CACHE_VERSION은 v136-map-fixes');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step5-map-plan-fix.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 3) 동작 테스트: 지도 기하 (6단계: 뱀 구조가 없어지고 범위 카드가 된다) ---
@@ -146,11 +141,10 @@ function loadMapFns(ctx) {
   assert.ok(!inner.includes('<svg'), '지도에 금선 svg가 없다');
   assert.ok(!inner.includes('data-px='), '지도에 절대 위치가 없다');
   assert.equal((inner.match(/class="pilgrim-era-card"/g) || []).length, 8, '범위 카드 8개');
-  assert.equal((inner.match(/data-book="/g) || []).length, 73, '점은 73개');
-  // 점은 여전히 진짜 원이다: 5단계의 점 규칙은 6단계에서도 그대로 둔다.
+  assert.equal((inner.match(/data-book="/g) || []).length, 0, '접힌 지도에는 책 선택 버튼이 없다(책 점은 없앤다)');
+  // 책 점은 없앤다: 카드마다 점이 아니라 책 목록 행으로 선택한다.
   const cards = inner.split('<article class="pilgrim-era-card"').slice(1);
-  const expected = [5, 16, 7, 18, 4, 1, 21, 1];
-  cards.forEach((c, i) => assert.equal((c.match(/data-book="/g) || []).length, expected[i], rows[i].label + ' 카드의 점 수'));
+  cards.forEach((c, i) => assert.equal((c.match(/data-book="/g) || []).length, 0, rows[i].label + ' 카드에 책 점이 없어야 한다'));
 }
 
 // --- 4) 동작 테스트: 계획 삭제 뒤 다시 들어와도 되살아나지 않는다 ---

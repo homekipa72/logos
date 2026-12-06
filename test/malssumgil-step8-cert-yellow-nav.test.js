@@ -29,7 +29,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf('</section>', html.indexOf('<section id="plan"')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v135-map-step4'/, 'CACHE_VERSION은 v135-map-step4');
+assert.match(sw, /CACHE_VERSION = 'v136-map-fixes'/, 'CACHE_VERSION은 v136-map-fixes');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step8-cert-yellow-nav.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 인증서 발급·인증서 보기 버튼: 통독 완료 배지와 같은 크기·형태, 노란색 테두리 알약 ---
@@ -54,12 +54,12 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step8-cert-yell
   assert.ok(vaultJs.includes('class="badge-cert-chip read-cert-ready" data-action="issueCertificateFromRead"'), '책 행 인증서 발급 버튼 클래스는 그대로이다');
   assert.ok(vaultJs.includes('class="badge-cert-chip read-cert-done" data-action="openLatestCertificate"'), '책 행 인증서 보기 버튼 클래스는 그대로이다');
   assert.ok(vaultJs.includes('class="badge-cert-chip read-cert-done">발급 완료'), '발급 완료 표시는 span 그대로이다');
-  // 증표 모달의 두 버튼도 같은 알약 클래스로 바꾼다.
-  assert.ok(html.includes('id="badgeIssueCertBtn"') && html.includes('class="badge-cert-chip read-cert-ready" id="badgeIssueCertBtn"'), '모달 인증서 발급 버튼은 노란 알약이다');
-  assert.ok(html.includes('class="badge-cert-chip read-cert-done hidden" id="badgeViewCertBtn"'), '모달 인증서 보기 버튼은 노란 알약이다');
-  assert.ok(!html.includes('id="badgeIssueCertBtn"') || !html.includes('class="badge-share-primary" id="badgeIssueCertBtn"'), '모달 발급 버튼은 큰 주 버튼 클래스가 아니다');
-  // 모달 버튼 줄은 알약 버튼을 늘이지 않는다.
-  assert.ok(css.includes('.badge-share-actions button.badge-cert-chip{flex:0 0 auto'), '모달 알약 버튼은 늘리지 않는다');
+  // 증표 모달의 두 버튼도 닫기와 같은 alt 형태로 바꾼다(8단계의 알약 결정을 뒤집는다).
+  assert.ok(html.includes('id="badgeIssueCertBtn"') && html.includes('class="alt" id="badgeIssueCertBtn"'), '모달 인증서 발급 버튼은 닫기와 같은 alt 형태다');
+  assert.ok(html.includes('class="alt hidden" id="badgeViewCertBtn"'), '모달 인증서 보기 버튼은 닫기와 같은 alt 형태다');
+  assert.ok(!html.includes('class="badge-share-primary" id="badgeIssueCertBtn"'), '모달 발급 버튼은 큰 주 버튼 클래스가 아니다');
+  // 모달에 알약 버튼이 없어졌으니 알약 예외 규칙도 지운다.
+  assert.ok(!css.includes('.badge-share-actions button.badge-cert-chip{'), '모달 알약 예외 규칙은 없어야 한다');
   // 발급 기능·조건은 건드리지 않는다.
   assert.ok(vaultJs.includes('data-action="issueCertificateFromRead"'), '발급 동작은 그대로이다');
   assert.ok(vaultJs.includes('data-action="openLatestCertificate"'), '보기 동작은 그대로이다');

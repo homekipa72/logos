@@ -105,11 +105,12 @@ function loadMapFns(ctx) {
   const fns = loadMapFns(baseCtx());
   const card = fns.pilgrimRangeCardHtml(fns.__rows[0], 1, 1);
   assert.ok(card.includes('1/5권 읽음 · 다음 책 탈출기'), '카드에 n/m권 읽음 · 다음 책');
-  assert.equal((card.match(/data-book="/g) || []).length, 5, '모세오경 카드에 책 점 5개');
+  assert.equal((card.match(/data-book="/g) || []).length, 0, '접힌 범위 카드에 책 점이 없다');
   assert.ok(card.includes('책 목록 보기 · 5권'), '처음에는 책 목록 보기 토글');
   assert.ok(card.includes('data-action="togglePilgrimRange"'), '토글은 펼치기 액션');
   assert.ok(card.includes('aria-expanded="false"'), '처음에는 접힌 상태');
   assert.ok(!card.includes('pilgrim-book-list'), '처음에는 책 목록이 없다');
+  assert.ok(!card.includes('data-book="'), '접힌 범위 카드에는 책 선택 버튼이 없다(책 점은 없앤다)');
 }
 
 // --- 2) 토글하면 책 목록이 펼쳐진다. 행은 현황 행과 같은 형태 ---
@@ -238,7 +239,7 @@ assert.ok(css.includes('.pilgrim-book-list{'), '책 목록 CSS가 있다');
 assert.ok(css.includes('main button.pilgrim-book-row-btn{'), '책 행 버튼 CSS가 있다(다크 버튼 규칙을 이기는 명시도)');
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v135-map-step4'/, 'CACHE_VERSION은 v135-map-step4');
+assert.match(sw, /CACHE_VERSION = 'v136-map-fixes'/, 'CACHE_VERSION은 v136-map-fixes');
 assert.ok(read('scripts/run-tests.js').includes('test/map-integration-step2.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('map-integration-step2 tests: OK (range/period expand, plan card, view map)');

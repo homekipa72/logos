@@ -33,7 +33,7 @@ const { CSS_FILES, readCss } = require('./css-all');
 // (axe 단독 12f697d9…도, 로고 단독 54ab3c80…도 아닌, axe+로고를 합친 값이다.)
 // 알약 버튼(v131)에서 상세 카드 알약 줄·홈 오늘의 말씀 채움 규칙을 바꿔 아래
 // v131 기준값으로 다시 고정한다.
-const ORIGINAL_APP_CSS_SHA256 = 'a6528e2e1b9a340bb66169840f642d40088168eb8d540b61bfcd97a929b19230';
+const ORIGINAL_APP_CSS_SHA256 = '76b3bf87bbd3fa97c4b179c0089f8369ccef4ab3957359045bc3b0ecd4fabb09';
 
 const css = readCss();
 const html = read('index.html');
@@ -59,7 +59,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v135-map-step4'/, 'CACHE_VERSION은 v135-map-step4');
+assert.match(sw, /CACHE_VERSION = 'v136-map-fixes'/, 'CACHE_VERSION은 v136-map-fixes');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);
@@ -87,7 +87,6 @@ for (const over of [
   'main .note-actions button.note-btn{',
   'main button.btn-compact{',
   'main button.badge-cert-chip:not(.alt){',
-  'main .pilgrim-map button.pilgrim-dot{',
   'main .read-typebar button.typebar-btn{',
   'main button.alt.pad-2-8-sm{',
   'main button.alt.danger-border{',
@@ -96,8 +95,8 @@ for (const over of [
 }
 // 라이트 토큰이 다크 토큰보다 앞에 있어야 한다.
 assert.ok(pos(':root{') < pos('html[data-theme="dark"]{'), ':root 토큰이 다크 토큰보다 앞에 있어야 한다');
-// 순례 지도 점은 20×20 원 규칙 그대로다.
-assert.ok(css.includes('main .pilgrim-map button.pilgrim-dot{position:static;width:20px;height:20px;min-width:0;min-height:0;'), '순례 지도 점 20×20 규칙이 그대로 있어야 한다');
+// 순례 지도 책 점은 없앤다. 점 20×20 규칙도 함께 지운다.
+assert.ok(!css.includes('main .pilgrim-map button.pilgrim-dot{'), '순례 지도 점 규칙이 없어야 한다');
 // 글꼴 바·인증서 알약 핵심 규칙이 그대로 있다.
 assert.ok(css.includes('main button.badge-cert-chip:not(.alt){min-height:0;padding:1px 8px;'), '인증서 알약 규칙이 그대로 있어야 한다');
 assert.ok(css.includes('.read-typebar{'), '글꼴 바 규칙이 있어야 한다');

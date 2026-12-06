@@ -704,7 +704,7 @@ function unskipPlan(planId){
 function setCatchUp(planId,mode){
   const p=savedPlans.find(x=>x.id===planId); if(!p) return;
   p.catchUp=(mode==='follow')?'follow':'date';
-  p.snap=null; persistPlans(); dashboard(); renderReadPlanPreview();
+  p.snap=null; persistPlans(); dashboard(); stats(); renderReadPlanPreview();
 }
 
 rebuildPlanSeq();

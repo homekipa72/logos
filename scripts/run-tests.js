@@ -69,6 +69,7 @@ const TEST_FILES = [
   'test/map-integration-step2.test.js',
   'test/map-integration-step3.test.js',
   'test/map-integration-step4.test.js',
+  'test/map-fixes.test.js',
   'test/malssumgil-step1-home.test.js',
   'test/malssumgil-step2-reading.test.js',
   'test/malssumgil-step2b-home-button.test.js',

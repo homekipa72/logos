@@ -278,7 +278,7 @@
 <div id="autoPlanResult" class="small mt-8" ></div>
 <details id="schedulePreviewDetails" class="mt-10"><summary class="cursor-strong">저장 전 7일 일정 미리보기</summary><div id="planSchedulePreview" class="small mt-8" ></div></details>
 <div class="row flex-wrap-gap-8-mt-12" >
-<button type="button" id="planSaveBtn" data-action="savePlan">계획 저장</button><button type="button" id="cancelPlanEditBtn" class="alt hidden" data-action="cancelPlanEdit">편집 취소</button>
+<button type="button" id="planSaveBtn" data-action="savePlan">계획 저장</button><button type="button" class="alt" data-action="view" data-arg="read">말씀의 길 걷기</button><button type="button" id="cancelPlanEditBtn" class="alt hidden" data-action="cancelPlanEdit">편집 취소</button>
 </div>
 </div>
 </div>
@@ -394,8 +394,8 @@
          함께 전체로 되돌린다). 범위·권별은 보기 방식만 바꾸고, 시대 칩은 해당
          시대만 필터한다. 인증서함의 시대 탭은 건드리지 않는다. -->
     <div class="row mt-12 gap-6 flex-wrap" id="badgeFilterTabs" role="group" aria-label="증표 보기와 성경 분류">
-      <button type="button" class="alt chip" data-badge-view="range" data-action="setBadgeView" data-arg="range">범위</button>
       <button type="button" class="alt chip on" data-badge-view="all" data-action="resetBadgeFilters">전체</button>
+      <button type="button" class="alt chip" data-badge-view="range" data-action="setBadgeView" data-arg="range">범위</button>
       <button type="button" class="alt chip" data-badge-era="pentateuch" data-action="setBadgeEra" data-arg="pentateuch"><i class="era-dot era-pentateuch" aria-hidden="true"></i>모세오경</button>
       <button type="button" class="alt chip" data-badge-era="history" data-action="setBadgeEra" data-arg="history"><i class="era-dot era-history" aria-hidden="true"></i>역사서</button>
       <button type="button" class="alt chip" data-badge-era="wisdom" data-action="setBadgeEra" data-arg="wisdom"><i class="era-dot era-wisdom" aria-hidden="true"></i>지혜서</button>
@@ -449,12 +449,6 @@
   <p class="pilgrim-milestone" id="pilgrimMapMilestone" aria-live="polite"></p>
   <div class="pilgrim-map" id="pilgrimMap" role="group" aria-label="73권 순례 지도"></div>
   <div class="pilgrim-detail" id="pilgrimMapDetail" aria-live="polite"></div>
-  <div class="pilgrim-legend small muted" id="pilgrimMapLegend">
-    <span><i class="pilgrim-legend-dot pilgrim-legend-done"></i>다 읽음</span>
-    <span><i class="pilgrim-legend-dot pilgrim-legend-current"></i>지금 여기</span>
-    <span><i class="pilgrim-legend-dot pilgrim-legend-todo"></i>아직</span>
-    <span>점 테두리 색 = 그 책의 시대 색</span>
-  </div>
 </div>
 
 <div class="card stats-section">
@@ -860,8 +854,8 @@
       <p class="small muted" id="badgeModalMeta" class="text-center-mt-10"></p>
 <div class="badge-progress-bar mt-14" id="badgeModalBarWrap"><span id="badgeModalBar"></span></div>
       <div class="row badge-share-actions mt-14">
-        <button type="button" class="badge-cert-chip read-cert-ready" id="badgeIssueCertBtn" data-action="issueCertificateFromBadge">인증서 발급</button>
-<button type="button" class="badge-cert-chip read-cert-done hidden" id="badgeViewCertBtn" data-action="openLatestCertificate">인증서 보기</button>
+        <button type="button" class="alt" id="badgeIssueCertBtn" data-action="issueCertificateFromBadge">인증서 발급</button>
+<button type="button" class="alt hidden" id="badgeViewCertBtn" data-action="openLatestCertificate">인증서 보기</button>
         <button type="button" class="alt hidden" id="badgeRestartBtn" data-action="requestRestartPilgrimage">다시 순례하기</button>
         <button type="button" class="alt" data-action="closeBadgeModal">닫기</button>
       </div>
