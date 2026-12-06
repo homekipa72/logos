@@ -103,6 +103,19 @@ main .pilgrim-map button.pilgrim-dot{position:static;width:20px;height:20px;min-
 .pilgrim-legend-todo{background:#FDFBF5;border:1.5px solid #b8ab84}
 .pilgrim-detail{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
 .pilgrim-detail-era{font-size:12px;font-weight:700}
+/* A11Y-04(진단 2번): 상세 카드 시대 이름은 JS(js/stats.js)가 data-era-color를
+ * 인라인 글자색으로 그린다. 시대 색 그대로는 테마별 카드 바탕 위에서
+ * WCAG 2 AA 4.5:1에 못 미치는 시대가 있다. 그 시대만 테마에 맞는 밝기로 덮는다.
+ * 라이트(흰 카드): 역사서·예언서·복음서·은백은 더 진하게.
+ * 다크(짙은 카드): 모세오경·지혜서는 더 밝게. 나머지 시대는 원래 색 그대로 둔다.
+ * 라이트 규칙은 [data-theme="dark"]가 아닐 때만 적용한다(진한 글자가 다크에서
+ * 어두운 바탕에 묻히지 않게). */
+html:not([data-theme="dark"]) .pilgrim-detail-era[data-era-color="#16a34a"]{color:#15803d !important}
+html:not([data-theme="dark"]) .pilgrim-detail-era[data-era-color="#0ea5e9"]{color:#0369a1 !important}
+html:not([data-theme="dark"]) .pilgrim-detail-era[data-era-color="#C9A227" i]{color:var(--gold-text) !important}
+html:not([data-theme="dark"]) .pilgrim-detail-era[data-era-color="#8f8a7d"]{color:#57534e !important}
+html[data-theme="dark"] .pilgrim-detail-era[data-era-color="#dc2626"]{color:#fca5a5 !important}
+html[data-theme="dark"] .pilgrim-detail-era[data-era-color="#7c3aed"]{color:#c4b5fd !important}
 .pilgrim-detail-book{margin:4px 0;font-size:20px;color:var(--navy)}
 .pilgrim-detail-state{margin:0 0 10px;color:var(--muted)}
 .pilgrim-detail-cta{background:var(--gold);color:var(--navy)}

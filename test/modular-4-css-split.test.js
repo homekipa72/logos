@@ -1,7 +1,10 @@
 'use strict';
 // 모듈화 4차(CSS 분리): css/app.css 1,557줄을 주제별 13개 파일로 나눈다.
-// - 나눈 파일들을 원래 순서대로 합치면 원래 app.css와 바이트 단위로 같다.
-//   (순서·규칙·값 변경 없음. 이 테스트가 SHA-256으로 고정한다.)
+// - 나눈 파일들을 원래 순서대로 합치면 원래 app.css와 바이트 단위로 같았다.
+//   (분리 당시 순서·규칙·값 변경 없음.)
+// - 진단 2번(axe 대비 수정, v129)에서 CSS 값을 일부러 바꿨다.
+//   이후 해시는 원래 app.css가 아니라 v129 기준값을 고정한다.
+//   (값 변경 없이 파일이 바뀌면 이 테스트가 잡는다.)
 // - index.html의 <link> 순서, sw.js 캐시 목록, server.js 허용 목록이
 //   13개 파일과 순서까지 같아야 한다.
 // - 전역 버튼 규칙과 컴포넌트 규칙의 우선순위 관계(원래 파일에서의
@@ -17,8 +20,10 @@ const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const { CSS_FILES, readCss } = require('./css-all');
 
-// 원래 css/app.css(f6aa75b)의 SHA-256. 분리 전후 바이트 동일성 핀.
-const ORIGINAL_APP_CSS_SHA256 = '2aee18b1ce3fcc630bb0f3edbffbec58d81edb850862985c057c8ed31d87fd07';
+// 합친 CSS의 SHA-256. 원래는 css/app.css(f6aa75b)와 바이트 동일성 핀
+// (2aee18b1ce3fcc630bb0f3edbffbec58d81edb850862985c057c8ed31d87fd07)이었으나,
+// 진단 2번(axe 대비 수정, v129)에서 값을 바꿔 아래 v129 기준값으로 다시 고정했다.
+const ORIGINAL_APP_CSS_SHA256 = '12f697d959ddb0e6796d5a4944f946d94ec6563f26b18aa6e410140f7f03dba7';
 
 const css = readCss();
 const html = read('index.html');
@@ -35,7 +40,7 @@ assert.ok(!fs.existsSync(path.join(root, 'css', 'app.css')), 'css/app.css는 삭
 assert.strictEqual(
   crypto.createHash('sha256').update(css).digest('hex'),
   ORIGINAL_APP_CSS_SHA256,
-  '합친 CSS가 원래 app.css와 바이트 단위로 같아야 한다'
+  '합친 CSS가 v129 기준값과 바이트 단위로 같아야 한다'
 );
 
 // --- 2) index.html <link> 순서가 파일 순서와 같다 ---
@@ -44,7 +49,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v128-modular-4-css-split'/, 'CACHE_VERSION은 v128-modular-4-css-split');
+assert.match(sw, /CACHE_VERSION = 'v129-diagnosis-2-axe'/, 'CACHE_VERSION은 v129-diagnosis-2-axe');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);
@@ -90,4 +95,4 @@ assert.ok(css.includes('.read-typebar{'), '글꼴 바 규칙이 있어야 한다
 // --- 6) npm test 체인에 연결 ---
 assert.ok(pkg.includes('node test/modular-4-css-split.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
-console.log('modular-4-css-split tests: OK (13 files, byte-identical concat, link/cache/server order, button override order)');
+console.log('modular-4-css-split tests: OK (13 files, pinned concat hash, link/cache/server order, button override order)');

@@ -492,9 +492,8 @@ test.describe('UI smoke after modularization', () => {
   });
 
   test('A11Y-04 axe: 라이트·다크 모두 critical 위반과 색 대비 위반이 없다', async ({ page }) => {
-    let AxeBuilder = null;
-    try { const mod = require('@axe-core/playwright'); AxeBuilder = mod.default || mod.AxeBuilder; } catch (_) { /* 미설치 */ }
-    test.skip(!AxeBuilder, '@axe-core/playwright가 설치되지 않았습니다: npm i -D @axe-core/playwright');
+    // @axe-core/playwright는 devDependencies에 있다. 없으면 여기서 실패한다(건너뛰지 않는다).
+    const { AxeBuilder } = require('@axe-core/playwright');
     for (const theme of ['light', 'dark']) {
       await page.evaluate((t) => { document.documentElement.setAttribute('data-theme', t); }, theme);
       for (const id of ['home', 'missa', 'plan', 'read', 'notes', 'badges', 'stats', 'guide', 'settings']) {

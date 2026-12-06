@@ -84,6 +84,8 @@ for (let i = 1; i <= 12; i++) {
 // 예전 저대비 하드코딩 색이 돌아오지 않도록
 assert.doesNotMatch(css, /\.fn\{[^}]*color:#9aa0a6/, '각주 번호에 저대비 회색을 쓰지 않는다');
 assert.doesNotMatch(css, /\.alt\.on\{[^}]*color:#fff/, '금색 배경 위에 흰 글자를 쓰지 않는다');
+assert.doesNotMatch(css, /\.typebar-btn\.on\{[^}]*color:#fff/, '글꼴 바 선택 버튼에 금색 배경 위 흰 글자를 쓰지 않는다 (A11Y-04)');
+assert.doesNotMatch(css, /\.badge-card\.locked\{[^}]*opacity:/, '잠긴 증표 카드 전체를 흐리게 하지 않는다 (A11Y-04: 글자 대비가 깨진다)');
 assert.doesNotMatch(css, /(?<![-\w])color:\s*var\(--gold\)/, '글자색에는 --gold 대신 --gold-text를 쓴다');
 
 assert.deepEqual(failures, [], '\n' + failures.join('\n'));

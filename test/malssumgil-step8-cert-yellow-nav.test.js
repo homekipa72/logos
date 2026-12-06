@@ -29,7 +29,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf('</section>', html.indexOf('<section id="plan"')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v128-modular-4-css-split'/, 'CACHE_VERSION은 v128-modular-4-css-split');
+assert.match(sw, /CACHE_VERSION = 'v129-diagnosis-2-axe'/, 'CACHE_VERSION은 v129-diagnosis-2-axe');
 assert.ok(pkg.includes('node test/malssumgil-step8-cert-yellow-nav.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 1) 인증서 발급·인증서 보기 버튼: 통독 완료 배지와 같은 크기·형태, 노란색 테두리 알약 ---

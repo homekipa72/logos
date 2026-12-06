@@ -90,6 +90,21 @@ html[data-theme="dark"] .typebar-btn.on{
   color:var(--btn-on-fg) !important;
   border-color:transparent;
 }
+/* A11Y-04(진단 2번): 위의 전역 다크 button 규칙이 <button> 요소인 증표 카드·
+ * 안내 카드까지 파란 배경(--btn-primary-bg)으로 칠해서 글자 대비가 깨진다.
+ * 카드 바탕은 var(--card)로 되돌린다. */
+html[data-theme="dark"] .badge-card,
+html[data-theme="dark"] .guide-topic-card{
+  background:var(--card);
+}
+/* A11Y-04(진단 2번): 이 장 완료 버튼은 var(--navy) 배경이라 다크에서
+ * 흰 글자가 안 보인다(--navy가 다크에서는 밝은 파랑 #8eb4dc, 2.16:1).
+ * 다크에서는 기본 버튼 색(--btn-primary-bg/#f5f7fa, 6.11:1)으로 그린다. */
+html[data-theme="dark"] .read-nav-row #btnMarkCh{
+  background:var(--btn-primary-bg);
+  border-color:var(--btn-primary-bg);
+  color:var(--btn-primary-fg);
+}
 html[data-theme="dark"] .chaptergrid button,
 html[data-theme="dark"] .chaptergrid .ch-btn{
   background:var(--soft);
@@ -112,7 +127,10 @@ html[data-theme="dark"] .bible-verse:hover{background:#243040}
 html[data-theme="dark"] .bible-verse.read{background:var(--read-bg)}
 html[data-theme="dark"] .bible-verse.sel{background:var(--sel-bg);outline-color:var(--gold)}
 html[data-theme="dark"] .bottom-nav{background:#0f141bee;border-top-color:var(--line)}
-html[data-theme="dark"] .bottom-nav button{color:#9aa3ad}
+/* A11Y-04(진단 2번): 전역 다크 button 규칙이 하단 내비 버튼까지 파란 배경으로
+ * 칠해서 라벨 대비가 2.56:1까지 떨어진다. 버튼 배경을 없애 내비 바탕(#0f141b)
+ * 위 라벨(7.23:1)로 되돌린다. */
+html[data-theme="dark"] .bottom-nav button{color:#9aa3ad;background:transparent;border-color:transparent}
 html[data-theme="dark"] .bottom-nav button.active{color:#e6d3a7;background:#ffffff14}
 html[data-theme="dark"] .read-typebar{
   background:color-mix(in srgb, var(--surface) 92%, transparent);

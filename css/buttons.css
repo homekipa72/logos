@@ -205,9 +205,12 @@ main .note-actions button.note-btn{
   white-space:nowrap;
   line-height:1.25;
 }
+/* A11Y-04(진단 2번): 금색 바탕 위 흰 글자는 대비 2.67:1이라 읽히지 않는다.
+ * 선택된 글꼴 버튼은 어두운 글자(--on-gold)로 그린다(라이트 5.37:1).
+ * 다크는 theme.css의 !important 규칙이 이미 어두운 바탕+흰 글자로 덮는다. */
 .read-typebar .typebar-btn.on{
   background:var(--gold);
-  color:#fff;
+  color:var(--on-gold);
 }
 
 @media (max-width: 760px) {
