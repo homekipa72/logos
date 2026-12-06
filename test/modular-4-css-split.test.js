@@ -33,7 +33,9 @@ const { CSS_FILES, readCss } = require('./css-all');
 // (axe 단독 12f697d9…도, 로고 단독 54ab3c80…도 아닌, axe+로고를 합친 값이다.)
 // 알약 버튼(v131)에서 상세 카드 알약 줄·홈 오늘의 말씀 채움 규칙을 바꿔 아래
 // v131 기준값으로 다시 고정한다.
-const ORIGINAL_APP_CSS_SHA256 = '76b3bf87bbd3fa97c4b179c0089f8369ccef4ab3957359045bc3b0ecd4fabb09';
+// 순례 지도 인증서 문구·버튼 정리(v137)에서 상세 카드 CSS를 지우고 책 행
+// 첫 줄(.pilgrim-book-row-top) 규칙을 넣어 아래 v137 기준값으로 다시 고정한다.
+const ORIGINAL_APP_CSS_SHA256 = 'b06d0fd50e0acea8d76dbb4a20c4d77af1a2dab92daeb9553a3f565a95b8bb6e';
 
 const css = readCss();
 const html = read('index.html');
@@ -50,7 +52,7 @@ assert.ok(!fs.existsSync(path.join(root, 'css', 'app.css')), 'css/app.css는 삭
 assert.strictEqual(
   crypto.createHash('sha256').update(css).digest('hex'),
   ORIGINAL_APP_CSS_SHA256,
-  '합친 CSS가 v131 기준값과 바이트 단위로 같아야 한다'
+  '합친 CSS가 v137 기준값과 바이트 단위로 같아야 한다'
 );
 
 // --- 2) index.html <link> 순서가 파일 순서와 같다 ---
@@ -59,7 +61,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v136-map-fixes'/, 'CACHE_VERSION은 v136-map-fixes');
+assert.match(sw, /CACHE_VERSION = 'v137-map-cert-labels'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);

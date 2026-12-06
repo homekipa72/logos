@@ -3,10 +3,11 @@
 // 6단계에서 뱀 지도(금선 곡선 하나로 73권을 잇는 구조)를 없애고 범위별 진도
 // 카드로 바꿨다. 이 파일은 3단계b에서 다듬은 것 중 6단계에도 남는 것만 둔다.
 // (1) 점은 원이다 — 5단계 교훈대로 main button 규칙을 같은 명시도에 뒤에 두어
-//     이기고 min·padding을 0으로 못 박는다. (2) 상세 카드는 지도 바로 아래에
-//     있다. 곡선 경로·뱀 방향·범위 라벨 왼쪽 통일 단언은 뱀 구조와 함께 없어지고,
-//     범위 카드(진도 문구·막대·점 한 줄) 단언으로 바뀐다. 진도 계산·점 상태
-//     규칙·73개 점·여덟 범위·이정표 문구·홈 오늘의 순례와의 현재 위치 일치는
+//     이기고 min·padding을 0으로 못 박는다. (2) 상세 카드는 인증서 문구·버튼
+//     정리에서 없앴다(책 행을 누르면 바로 읽기 화면으로 간다). 곡선 경로·뱀
+//     방향·범위 라벨 왼쪽 통일 단언은 뱀 구조와 함께 없어지고, 범위 카드
+//     (진도 문구·막대·점 한 줄) 단언으로 바뀐다. 진도 계산·점 상태 규칙·
+//     73개 점·여덟 범위·이정표 문구·홈 오늘의 순례와의 현재 위치 일치는
 //     그대로 둔다. E2E 동작은 test/ui-smoke.spec.js에서 CI가 확인한다.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -34,16 +35,14 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
   assert.ok(!statsJs.includes('is-right'), '라벨 오른쪽 정렬(is-right)은 쓰지 않는다');
 }
 
-// --- 2) 상세 카드는 지도 바로 아래에 있다: 지도 → 상세 카드 순서 (범례는 없다) ---
+// --- 2) 상세 카드는 없다: 지도 아래 상세 카드 자리가 없어야 한다 (범례도 없다) ---
 {
-  const mapAt = statsSection.indexOf('id="pilgrimMap"');
-  const detailAt = statsSection.indexOf('id="pilgrimMapDetail"');
-  assert.ok(mapAt >= 0 && detailAt > mapAt, '상세 카드는 지도 뒤에 있다');
+  assert.ok(!statsSection.includes('id="pilgrimMapDetail"'), '상세 카드 자리는 없어야 한다');
   assert.ok(!statsSection.includes('pilgrim-legend'), '범례 자리는 없어야 한다(점이 없어져서)');
 }
 
 // --- 3) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v136-map-fixes'/, 'CACHE_VERSION은 v136-map-fixes');
+assert.match(sw, /CACHE_VERSION = 'v137-map-cert-labels'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step3b-map-polish.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 4) 동작 테스트: vm으로 함수만 실행 (3단계 테스트와 같은 방식) ---
@@ -107,11 +106,11 @@ function baseCtx(extra) {
 const ALL_MAP_FNS = [
   'pilgrimEraForBook', 'pilgrimBookDone',
   'pilgrimCurrentBook', 'pilgrimBookState', 'planBookMap', 'getBookProgress', 'pilgrimEulo', 'pilgrimMilestone',
-  'pilgrimFirstUnreadChapter', 'pilgrimDetailHtml',
+  'pilgrimFirstUnreadChapter',
   'pilgrimRangeProgress', 'pilgrimRangeCardHtml', 'pilgrimRangeMapInnerHtml',
   'pilgrimMapMode', 'pilgrimChronoPeriodProgress', 'pilgrimChronoPeriodLabel',
   'pilgrimChronoCardHtml', 'pilgrimChronoMapInnerHtml', 'pilgrimMapInnerHtml',
-  'renderPilgrimMap', 'renderPilgrimMapDetail', 'selectPilgrimBook', 'openPilgrimBook',
+  'renderPilgrimMap', 'openPilgrimBook',
 ];
 function loadMapFns(ctx) {
   const consts = extractBlock(statsJs, 'const PILGRIM_MAP_ROWS', 'let pilgrimSelectedBook = null;')
@@ -142,7 +141,8 @@ const mapFns = loadMapFns(baseCtx());
 {
   const inner = mapFns.pilgrimMapInnerHtml(1, 1);
   assert.equal((inner.match(/class="pilgrim-era-card"/g) || []).length, 8, '범위 카드 8개');
-  assert.equal((inner.match(/data-book="/g) || []).length, 0, '책 점이 없어야 한다');
+  assert.equal((inner.match(/data-book="/g) || []).length, 8, '범위 카드마다 알약 하나(이어서 읽기/통독 완료)만 있다');
+  assert.ok(!inner.includes('pilgrim-book-row'), '접힌 지도에는 책 행이 없어야 한다');
   const order = ['모세오경', '역사서', '시서와 지혜서', '예언서', '복음서', '사도행전', '서간', '요한 묵시록'];
   let prev = -1;
   for (const label of order) {
@@ -150,10 +150,10 @@ const mapFns = loadMapFns(baseCtx());
     assert.ok(at > prev, '범위 카드 순서: ' + label);
     prev = at;
   }
-  // 각 범위 카드에 책 점이 없어야 한다.
+  // 각 범위 카드에 알약이 하나씩 있어야 한다.
   const cards = inner.split('<article class="pilgrim-era-card"').slice(1);
   assert.equal(cards.length, 8, '카드 8개');
-  cards.forEach((c, i) => assert.equal((c.match(/data-book="/g) || []).length, 0, order[i] + ' 카드에 책 점이 없어야 한다'));
+  cards.forEach((c, i) => assert.equal((c.match(/data-book="/g) || []).length, 1, order[i] + ' 카드에 범위 알약이 하나 있어야 한다'));
 }
 
 // 4c) 범위 카드마다 진도 문구·진행 막대·시대 색 점이 있다.
@@ -168,24 +168,20 @@ const mapFns = loadMapFns(baseCtx());
   }
 }
 
-// 4d) 점을 누르면 상세 카드가 바뀌고, 카드가 보이도록 스크롤한다.
+// 4d) 책 행은 바로 읽기 화면으로 간다. 잘못된 책 번호는 무시한다.
 {
-  const scrolls = [];
-  const detail = {
-    innerHTML: '',
-    querySelector: () => null,
-    scrollIntoView: (opts) => scrolls.push(opts),
-  };
-  const box = { innerHTML: '', querySelectorAll: () => [] };
-  const milestone = { textContent: '' };
+  const calls = [];
   const ctx = baseCtx({
-    $: (id) => (id === 'pilgrimMap' ? box : id === 'pilgrimMapDetail' ? detail : id === 'pilgrimMapMilestone' ? milestone : null),
+    view: (v, arg) => calls.push(['view', v, arg]),
+    selectBook: (b) => calls.push(['selectBook', b]),
+    selectChapter: (c) => calls.push(['selectChapter', c]),
+    renderReadPlanPreview: () => calls.push(['renderReadPlanPreview']),
   });
   const f = loadMapFns(ctx);
-  f.selectPilgrimBook(2);
-  assert.ok(detail.innerHTML.includes('레위기'), '점을 누르면 상세 카드가 레위기로 바뀐다');
-  assert.equal(scrolls.length, 1, '점을 누르면 상세 카드로 스크롤한다');
-  eqJson(scrolls[0], { block: 'nearest' }, '필요할 때만(nearest) 스크롤한다');
+  f.openPilgrimBook(2);
+  assert.deepEqual(calls, [['view', 'read', undefined], ['selectBook', 2], ['selectChapter', 1], ['renderReadPlanPreview']], '책 행을 누르면 읽기 화면으로 간다(레위기 1장)');
+  f.openPilgrimBook(99);
+  assert.equal(calls.length, 4, '잘못된 책 번호는 무시한다');
 }
 
-console.log('malssumgil-step3b-map-polish tests: OK (round dots, range cards, detail below map)');
+console.log('malssumgil-step3b-map-polish tests: OK (round dots, range cards, no detail card)');

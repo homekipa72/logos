@@ -202,9 +202,7 @@ function applyDataStyles(root){
       selectChapter(Number(el.dataset.chapter));
       renderReadPlanPreview();
     },
-    // 말씀의 길 3단계 순례 지도: 점을 누르면 상세 카드가 그 책으로 바뀐다.
-    selectPilgrimBook: function(el){ selectPilgrimBook(Number(el.dataset.book)); },
-    // 말씀의 길 3단계 순례 지도: 상세 카드의 "이어서 읽기"로 읽기 화면에 들어간다.
+    // 말씀의 길 순례 지도: 책 행·범위/시대 알약의 "이어서 읽기"로 읽기 화면에 들어간다.
     openPilgrimBook: function(el){ openPilgrimBook(Number(el.dataset.book)); },
     // 순례 지도 통합 2단계: 진행 중 카드의 "지도에서 보기" — 해당 계획의 첫 미완독 책을 선택해 순례 지도로 간다.
     viewPilgrimMapForPlan: function(el){ viewPilgrimMapForPlan(el.dataset.planId); },

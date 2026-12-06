@@ -43,7 +43,7 @@ assert.ok(!html.includes('말씀의 길 만들기'), 'index.html에 옛 생성 �
 assert.ok(!plansUi.includes('말씀의 길 만들기'), 'plans-ui.js에 옛 생성 문구는 남지 않아야 한다');
 
 // --- 3) 인증서 버튼 코드 상태 (회귀 가드: 코드는 이미 올바름) ---
-assert.match(vault, /class="badge-cert-chip read-cert-ready" data-action="issueCertificateFromRead"[^>]*>인증서 발급<\/button>/, '통독 화면 발급 버튼은 노란색 테두리 알약 (8단계)');
+assert.match(vault, /class="badge-cert-chip read-cert-ready" data-action="issueCertificateFromRead"[^>]*>인증서 발급 대기<\/button>/, '통독 화면 발급 대기 버튼은 노란색 테두리 알약 (8단계)');
 assert.match(vault, /class="badge-cert-chip read-cert-done" data-action="openLatestCertificate"[^>]*>인증서 보기<\/button>/, '통독 화면 보기 버튼은 노란색 테두리 알약 (8단계)');
 assert.match(html, /id="badgeViewCertBtn" data-action="openLatestCertificate">인증서 보기<\/button>/, '모달 인증서 보기 버튼');
 const sw = read('sw.js');

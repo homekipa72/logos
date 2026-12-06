@@ -55,20 +55,18 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#plan')).toBeVisible();
   });
 
-  test('홈 3단계: 순례 지도에 책 점이 없고, 책 목록 행을 누르면 상세 카드가 바뀐다', async ({ page }) => {
+  test('홈 3단계: 순례 지도에 책 점이 없고, 책 목록 행을 누르면 바로 읽기 화면으로 간다', async ({ page }) => {
     await page.locator('.bottom-nav button[data-v="stats"]').click();
     await expect(page.locator('#stats')).toBeVisible();
     await expect(page.locator('#stats h1')).toHaveText('나의 순례 지도');
     await expect(page.locator('#pilgrimMapMilestone')).toHaveText('다음 이정표 · 창세기에서 탈출기로');
     await expect(page.locator('#pilgrimMap .pilgrim-dot')).toHaveCount(0);
-    await expect(page.locator('#pilgrimMapDetail .pilgrim-detail-book')).toHaveText('창세기');
+    await expect(page.locator('#pilgrimMapDetail')).toHaveCount(0);
+    // 모세오경 범위 카드에는 범위 이름 옆 이어서 읽기 알약이 있다.
+    await expect(page.locator('[data-era="pentateuch"] .pilgrim-detail-cta')).toHaveText('이어서 읽기');
 
     await page.locator('[data-era="pentateuch"] .pilgrim-era-toggle').click();
     await page.locator('.pilgrim-book-row-btn[data-book="2"]').click();
-    await expect(page.locator('#pilgrimMapDetail .pilgrim-detail-book')).toHaveText('레위기');
-    await expect(page.locator('#pilgrimMapDetail .pilgrim-detail-state')).toContainText('아직 읽지 않았습니다');
-
-    await page.locator('#pilgrimMapDetail .pilgrim-detail-cta').click();
     await expect(page.locator('#read')).toBeVisible();
     await expect(page.locator('#verseBook')).toHaveValue('2');
   });
@@ -386,20 +384,22 @@ test.describe('UI smoke after modularization', () => {
     // 진행 중 카드: 책별 행은 없고, 지도에서 보기가 있다.
     await expect(page.locator('#planItemProgress .stats-book-row')).toHaveCount(0);
     await expect(page.locator('#planItemProgress')).toContainText('지도에서 보기');
-    // 지도에서 보기: 해당 계획의 첫 미완독 책(탈출기)을 상세 카드에 표시한다.
+    // 지도에서 보기: 해당 계획의 첫 미완독 책(탈출기)을 선택 상태로 표시한다.
     await page.locator('#planItemProgress [data-action="viewPilgrimMapForPlan"]').click();
-    await expect(page.locator('#pilgrimMapDetail')).toContainText('탈출기');
     // 모세오경 카드를 펼치면 책 5행이 보이고, 창세기 행에는 통독 완료·인증서 버튼이 있다.
     const pentateuch = page.locator('.pilgrim-era-card[data-era="pentateuch"]');
     await expect(pentateuch.locator('.pilgrim-book-list')).toHaveCount(0);
     await pentateuch.locator('.pilgrim-era-toggle').click();
     await expect(pentateuch.locator('.pilgrim-book-row')).toHaveCount(5);
+    await expect(pentateuch.locator('.pilgrim-book-row[data-book="1"]')).toHaveClass(/is-selected/);
     await expect(pentateuch.locator('.pilgrim-book-row[data-book="0"]')).toContainText('통독 완료');
     await expect(pentateuch.locator('.pilgrim-book-row[data-book="0"]')).toContainText('50/50 · 100%');
-    // 레위기 행을 누르면 상세 카드가 레위기로 바뀐다.
+    // 창세기 행: 완독했지만 인증서 미발급이라 인증서 발급 대기 버튼이 뜬다.
+    await expect(pentateuch.locator('.pilgrim-book-row[data-book="0"]')).toContainText('인증서 발급 대기');
+    // 레위기 행을 누르면 바로 읽기 화면으로 간다.
     await pentateuch.locator('.pilgrim-book-row[data-book="2"] .pilgrim-book-row-btn').click();
-    await expect(page.locator('#pilgrimMapDetail')).toContainText('레위기');
-    await expect(page.locator('#pilgrimMapDetail .pilgrim-detail-state')).toContainText('0/27장 · 0%');
+    await expect(page.locator('#read')).toBeVisible();
+    await expect(page.locator('#verseBook')).toHaveValue('2');
   });
 
   test('계획 요약 공용 부품: 읽기 화면은 축소형 한 줄, 순례 지도는 전체형 (통합 3단계)', async ({ page }) => {
@@ -543,12 +543,12 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#readPlanBar h3')).toContainText('말씀의 길 걷기 계획');
     await expect(page.locator('#readPlanPreview details.read-books-details')).toHaveCount(0);
     await expect(page.locator('#readTypeBar')).toBeVisible();
-    // 순례 지도 화면: 상세 카드에 책별 진도가 보인다.
+    // 순례 지도 화면: 책 행에 책별 진도가 보인다.
     await page.evaluate(() => view('stats'));
-    await page.evaluate(() => selectPilgrimBook(71));
-    await expect(page.locator('#pilgrimMapDetail')).toContainText('유다 서간');
-    await expect(page.locator('#pilgrimMapDetail .pilgrim-detail-state')).toContainText('0/1장 · 0%');
-    await expect(page.locator('#pilgrimMapDetail .progress')).toHaveCount(1);
+    await page.locator('.pilgrim-era-card[data-era="epistles"] .pilgrim-era-toggle').click();
+    await expect(page.locator('.pilgrim-book-row[data-book="71"]')).toContainText('유다 서간');
+    await expect(page.locator('.pilgrim-book-row[data-book="71"]')).toContainText('0/1 · 0%');
+    await expect(page.locator('.pilgrim-book-row[data-book="71"] .progress')).toHaveCount(1);
   });
 
   test('말씀의 길 7단계: 글꼴 바는 크기·글꼴 전환만 두고 읽기 도구 버튼 5개는 없다', async ({ page }) => {

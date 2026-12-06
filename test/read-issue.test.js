@@ -3,7 +3,7 @@
  * 통독 화면 '나의 성경 통독 현황' 발급 + 증표 모달 정리 회귀 테스트 (브라우저 없이 실행)
  * 새 모델 (2026-12-04): 이름 입력은 환경 설정 '나의 정보'뿐이다. 증표 상세 모달과
  * 인증서함에는 입력란이 없다. 통독 화면에서 완료된 권은 바로 발급할 수 있다.
- * - readBookCertHtml(): 미완료 권은 빈 문자열(버튼 없음), 완료 권은 발급 가능/발급 완료.
+ * - readBookCertHtml(): 미완료 권은 빈 문자열(버튼 없음), 완료 권은 인증서 발급 대기/인증서 발급 완료.
  * - issueCertificateFromRead(): 이름이 없으면 발급하지 않고 설정으로 안내, 이름이 있으면 발급.
  * - 계획 완료 기록은 전역 통독 기록에도 반영된다 (setPlanChapterDone 미러 — 정적 확인).
  * - 증표 상세 모달에 디자인 이미지·이름 입력란이 없다 (정적 확인).
@@ -57,16 +57,17 @@ assert.equal(run("readBookCertHtml('book_0', 0, 50)"), '', '읽지 않은 권에
 // --- 2) 완료 권(미발급)은 발급 버튼 하나만 둔다 (7단계: 발급 가능 상태 표시는 없앴다) ---
 const readyHtml = run("readBookCertHtml('book_0', 50, 50)");
 assert.ok(!readyHtml.includes('발급 가능'), '완료된 권에는 발급 가능 상태 표시가 없어야 합니다.');
-assert.ok(readyHtml.includes('인증서 발급'), '완료된 권에는 인증서 발급 버튼이 있어야 합니다.');
+assert.ok(readyHtml.includes('인증서 발급 대기'), '완료된 권에는 인증서 발급 대기 버튼이 있어야 합니다.');
 assert.ok(readyHtml.includes('data-action="issueCertificateFromRead"'), '발급 버튼은 통독 화면 발급 동작이어야 합니다.');
 assert.ok(readyHtml.includes('data-arg="book_0"'), '발급 버튼에 권 ID가 있어야 합니다.');
 
-// --- 3) 완료 권(발급됨)은 발급 완료 · 발급일 + 인증서 보기 ---
+// --- 3) 완료 권(발급됨)은 인증서 발급 완료 + 인증서 보기 (날짜 없음) ---
 run(`certificateRecords={'LOGOS-2026-0001':{certificateNo:'LOGOS-2026-0001',defId:'book_0',count:1,issuedAt:'2026-12-01T09:00:00.000Z',memberName:'김요한'}};`);
 const doneHtml = run("readBookCertHtml('book_0', 50, 50)");
-assert.ok(doneHtml.includes('발급 완료'), '이미 발급된 권에는 발급 완료 표시가 있어야 합니다.');
-assert.ok(doneHtml.includes('2026'), '발급 완료 표시에는 발급일이 있어야 합니다.');
-assert.ok(!doneHtml.includes('인증서 발급'), '이미 발급된 권에는 발급 버튼이 없어야 합니다.');
+assert.ok(doneHtml.includes('인증서 발급 완료'), '이미 발급된 권에는 인증서 발급 완료 표시가 있어야 합니다.');
+assert.ok(!doneHtml.includes('2026'), '인증서 발급 완료 표시에는 날짜가 없어야 합니다.');
+assert.ok(!doneHtml.includes('인증서 발급 대기'), '이미 발급된 권에는 발급 버튼이 없어야 합니다.');
+assert.ok(!doneHtml.includes('issueCertificateFromRead'), '이미 발급된 권에는 발급 동작이 없어야 합니다.');
 assert.ok(doneHtml.includes('인증서 보기'), '이미 발급된 권에는 인증서 보기 버튼이 있어야 합니다.');
 run(`certificateRecords={};`);
 
@@ -108,13 +109,13 @@ const setPlanFn = plansStorage.slice(plansStorage.indexOf('function setPlanChapt
 assert.ok(setPlanFn.includes('mirrorChapterDoneGlobal(key'), '계획으로 장을 완료하면 전역 통독 기록에도 반영되어야 합니다.');
 assert.ok(plansStorage.includes('chapterRead[key]=true'), '전역 장 기록(chapterRead)이 함께 갱신되어야 합니다.');
 
-// --- 8) 책별 진도는 순례 지도 상세 카드에서 본다 (통합 1단계: 통독 현황 삭제) ---
+// --- 8) 책별 진도는 순례 지도 책 행에서 본다 (통합 1단계: 통독 현황 삭제) ---
 // 인증서 상태 표시(readBookCertHtml) 재사용과 증표 먼저 수여(checkBadgeAwards)는 그대로 둔다.
 const appSrc = read('js/stats.js');
 assert.ok(appSrc.includes('function getBookProgress('), '순례 지도에 책별 진도 모델이 있어야 합니다.');
-assert.ok(!appSrc.includes('pilgrim-detail-plan'), '상세 카드에 계획/누적 둘 다 표시 줄이 없어야 합니다.');
+assert.ok(!appSrc.includes('pilgrim-detail-plan'), '지도에 계획/누적 둘 다 표시 줄이 없어야 합니다.');
 assert.ok(appSrc.includes('readBookCertHtml'), '통독 현황이 인증서 상태 표시를 재사용해야 합니다.');
-assert.ok(appSrc.includes('checkBadgeAwards()'), '통독 현황을 그릴 때 완료된 권의 증표가 먼저 수여되어야 합니다.');
+assert.ok(appSrc.includes('checkBadgeAwards()'), '지도를 그릴 때 완료된 권의 증표가 먼저 수여되어야 합니다.');
 assert.ok(!read('js/read-preview.js').includes('class="read-books-details'), '읽기 화면 미리보기에는 통독 현황이 없어야 한다');
 
 // --- 9) 증표 상세 모달에 디자인 이미지·이름 입력란이 없다 (정적 확인) ---

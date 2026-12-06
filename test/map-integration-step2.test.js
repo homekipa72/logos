@@ -72,7 +72,7 @@ function baseCtx(extra) {
     // 실제 readBookCertHtml과 같은 조건: 완독 책만 발급/보기 알약을 낸다.
     readBookCertHtml: (defId, done, total) => {
       if (done < total) return '';
-      return '<div class="read-book-cert"><button type="button" class="badge-cert-chip read-cert-ready">인증서 발급</button></div>';
+      return '<div class="read-book-cert"><button type="button" class="badge-cert-chip read-cert-ready">인증서 발급 대기</button></div>';
     },
   }, extra || {});
 }
@@ -105,12 +105,12 @@ function loadMapFns(ctx) {
   const fns = loadMapFns(baseCtx());
   const card = fns.pilgrimRangeCardHtml(fns.__rows[0], 1, 1);
   assert.ok(card.includes('1/5권 읽음 · 다음 책 탈출기'), '카드에 n/m권 읽음 · 다음 책');
-  assert.equal((card.match(/data-book="/g) || []).length, 0, '접힌 범위 카드에 책 점이 없다');
+  assert.equal((card.match(/data-book="/g) || []).length, 1, '접힌 범위 카드에는 범위 알약(이어서 읽기) 하나만 있다');
   assert.ok(card.includes('책 목록 보기 · 5권'), '처음에는 책 목록 보기 토글');
   assert.ok(card.includes('data-action="togglePilgrimRange"'), '토글은 펼치기 액션');
   assert.ok(card.includes('aria-expanded="false"'), '처음에는 접힌 상태');
   assert.ok(!card.includes('pilgrim-book-list'), '처음에는 책 목록이 없다');
-  assert.ok(!card.includes('data-book="'), '접힌 범위 카드에는 책 선택 버튼이 없다(책 점은 없앤다)');
+  assert.ok(!card.includes('pilgrim-book-row'), '접힌 범위 카드에는 책 행이 없다');
 }
 
 // --- 2) 토글하면 책 목록이 펼쳐진다. 행은 현황 행과 같은 형태 ---
@@ -120,17 +120,17 @@ function loadMapFns(ctx) {
   const card = fns.pilgrimRangeCardHtml(fns.__rows[0], 1, 1);
   assert.ok(card.includes('책 목록 접기'), '펼친 뒤에는 접기 토글');
   assert.ok(card.includes('aria-expanded="true"'), '펼친 상태');
-  assert.equal((card.match(/<div class="pilgrim-book-row/g) || []).length, 5, '모세오경 책 행 5개');
+  assert.equal((card.match(/<div class="pilgrim-book-row[" ]/g) || []).length, 5, '모세오경 책 행 5개');
   assert.ok(card.includes('창세기'), '첫 행은 창세기');
   assert.ok(card.includes('50/50 · 100%'), '창세기는 50/50 · 100%');
   assert.ok(card.includes('통독 완료'), '다 읽은 책에는 통독 완료 칩');
   assert.ok(card.includes('인증서 발급'), '다 읽은 책에는 인증서 버튼');
   assert.ok(card.includes('5/40 · 13%'), '탈출기는 5/40 · 13%');
   assert.ok(card.includes('0/27 · 0%'), '레위기는 0/27 · 0%');
-  assert.ok(card.includes('data-action="selectPilgrimBook" data-book="1"'), '행은 상세 카드 표시 액션');
+  assert.ok(card.includes('data-action="openPilgrimBook" data-book="1"'), '행은 읽기 화면 진입 액션');
   // 인증서 버튼은 행 버튼 밖에 있다(버튼 안에 버튼을 넣지 않는다).
-  const firstRow = card.indexOf('<div class="pilgrim-book-row');
-  const genesisRow = card.slice(firstRow, card.indexOf('<div class="pilgrim-book-row', firstRow + 1));
+  const rowStarts = [...card.matchAll(/<div class="pilgrim-book-row[" ]/g)].map((m) => m.index);
+  const genesisRow = card.slice(rowStarts[0], rowStarts[1]);
   assert.ok(genesisRow.indexOf('인증서 발급') > genesisRow.indexOf('</button>'), '인증서 버튼은 행 버튼 밖에 있다');
   // 다시 접는다.
   fns.togglePilgrimRange('pentateuch');
@@ -146,7 +146,7 @@ function loadMapFns(ctx) {
   assert.ok(!folded.includes('pilgrim-book-list'), '처음에는 책 목록이 없다');
   fns.togglePilgrimPeriod(1);
   const card = fns.pilgrimChronoCardHtml(fixturePeriods[0], 1);
-  assert.equal((card.match(/<div class="pilgrim-book-row/g) || []).length, 2, '시대 1 책 행 2개');
+  assert.equal((card.match(/<div class="pilgrim-book-row[" ]/g) || []).length, 2, '시대 1 책 행 2개');
   assert.ok(card.includes('11/11 · 100%'), '창세기 시대 분량 11/11');
   assert.ok(card.includes('5/5 · 100%'), '탈출기 시대 분량 5/5');
   // 시대 분량은 다 읽었지만 탈출기 책 자체는 5/40이라 인증서 버튼은 창세기에만 있다.
@@ -203,7 +203,6 @@ function loadMapFns(ctx) {
 // --- 5) 지도에서 보기: 해당 계획의 첫 미완독 책을 선택해 순례 지도로 간다 ---
 {
   const plan = { id: 'p1', planType: 'customBooks' };
-  const selected = [];
   const viewed = [];
   const ctx = {
     savedPlans: [plan],
@@ -211,22 +210,21 @@ function loadMapFns(ctx) {
     planChapterDone: (pid, key) => key === '1:1',
     verseKey: (b, c) => b + ':' + c,
     pilgrimCurrentBook: () => 5,
-    selectPilgrimBook: (bi) => { selected.push(bi); },
+    pilgrimSelectedBook: null,
     view: (id) => { viewed.push(id); },
   };
   vm.createContext(ctx);
   vm.runInContext(extractFn(plansUi, 'viewPilgrimMapForPlan'), ctx);
   vm.runInContext("viewPilgrimMapForPlan('p1')", ctx);
-  assert.deepEqual(selected, [1], '계획의 첫 미완독 분량 책(탈출기)을 선택한다');
+  assert.equal(ctx.pilgrimSelectedBook, 1, '계획의 첫 미완독 분량 책(탈출기)을 선택한다');
   assert.deepEqual(viewed, ['stats'], '순례 지도 화면으로 이동한다');
   // 계획 분량을 다 읽었으면 지금 위치로 떨어진다.
   const ctx2 = Object.assign({}, ctx, { planChapterDone: () => true });
-  const selected2 = [];
-  ctx2.selectPilgrimBook = (bi) => { selected2.push(bi); };
+  ctx2.pilgrimSelectedBook = null;
   vm.createContext(ctx2);
   vm.runInContext(extractFn(plansUi, 'viewPilgrimMapForPlan'), ctx2);
   vm.runInContext("viewPilgrimMapForPlan('p1')", ctx2);
-  assert.deepEqual(selected2, [5], '계획 분량을 다 읽었으면 지금 위치를 보여준다');
+  assert.equal(ctx2.pilgrimSelectedBook, 5, '계획 분량을 다 읽었으면 지금 위치를 보여준다');
 }
 
 // --- 6) 소스 연결 + CSS ---
@@ -239,7 +237,7 @@ assert.ok(css.includes('.pilgrim-book-list{'), '책 목록 CSS가 있다');
 assert.ok(css.includes('main button.pilgrim-book-row-btn{'), '책 행 버튼 CSS가 있다(다크 버튼 규칙을 이기는 명시도)');
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v136-map-fixes'/, 'CACHE_VERSION은 v136-map-fixes');
+assert.match(sw, /CACHE_VERSION = 'v137-map-cert-labels'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/map-integration-step2.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('map-integration-step2 tests: OK (range/period expand, plan card, view map)');

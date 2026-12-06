@@ -254,17 +254,17 @@ function reissueCertificateRecord(no){
 function getCertificateRecords(){ ensureBadgeState(); return certificateRecords; }
 
 /* 통독 화면 '나의 성경 통독 현황' 행의 인증서 상태.
- * 미완료 권은 빈 문자열(버튼 없음). 완료 권은 발급 가능/발급 완료를 보여준다. */
+ * 미완료 권은 빈 문자열(버튼 없음). 완료 권은 인증서 발급 대기/
+ * 인증서 발급 완료를 보여준다. */
 function readBookCertHtml(defId, done, total){
   if(!(total>0)||done<total) return '';
   const rec=latestCertificateRecord(defId);
   if(rec){
-    const d=rec.issuedAt?new Date(rec.issuedAt).toLocaleDateString('ko-KR'):'';
-    return '<div class="read-book-cert"><span class="badge-cert-chip read-cert-done">발급 완료'+(d?' · '+safe(d):'')+'</span>'+
+    return '<div class="read-book-cert"><span class="badge-cert-chip read-cert-done">인증서 발급 완료</span>'+
       '<button type="button" class="badge-cert-chip read-cert-done" data-action="openLatestCertificate" data-arg="'+safe(defId)+'">인증서 보기</button></div>';
   }
   return '<div class="read-book-cert">' +
-    '<button type="button" class="badge-cert-chip read-cert-ready" data-action="issueCertificateFromRead" data-arg="'+safe(defId)+'">인증서 발급</button></div>';
+    '<button type="button" class="badge-cert-chip read-cert-ready" data-action="issueCertificateFromRead" data-arg="'+safe(defId)+'">인증서 발급 대기</button></div>';
 }
 
 function setBadgeEra(era){ ensureBadgeState();

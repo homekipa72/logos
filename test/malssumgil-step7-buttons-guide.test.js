@@ -30,7 +30,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const homeSection = html.slice(html.indexOf('<section id="home"'), html.indexOf('</section>', html.indexOf('<section id="home">')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v136-map-fixes'/, 'CACHE_VERSION은 v136-map-fixes');
+assert.match(sw, /CACHE_VERSION = 'v137-map-cert-labels'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step7-buttons-guide.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 버튼 역할별 통일: main button 규칙(명시도 0,2,2)에 지던 작은 버튼 규칙을 같은 명시도로 뒤에 둔다 ---
@@ -69,7 +69,7 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step7-buttons-g
   assert.ok(html.includes('id="btnBackHome" data-action="exitReading" data-arg="home">홈으로</button>'), '읽기 화면 뒤로 가기(홈)는 "홈으로"다');
   assert.ok(html.includes('id="btnBackPlan" data-action="exitReading" data-arg="plan">계획으로</button>'), '읽기 화면 뒤로 가기(계획)는 "계획으로"다');
   assert.ok(!html.includes('data-action="exitReading" data-arg="home">말씀의 길</button>'), '똑같은 "말씀의 길" 라벨 두 개는 남지 않는다');
-  assert.ok(vaultJs.includes('>인증서 발급</button>'), '인증서 발급 버튼 라벨은 "인증서 발급"이다');
+  assert.ok(vaultJs.includes('>인증서 발급 대기</button>'), '인증서 발급 대기 버튼 라벨은 "인증서 발급 대기"이다');
   assert.ok(!vaultJs.includes('인증서 발급하기'), '"인증서 발급하기" 옛 라벨은 남지 않는다');
   // 상태 표시(발급 가능) span은 없애고 동작 버튼 하나만 둔다.
   assert.ok(!vaultJs.includes('>발급 가능</span>'), '발급 가능 상태 표시는 없앤다 (버튼 하나만 남긴다)');

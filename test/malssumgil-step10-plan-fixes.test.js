@@ -110,7 +110,7 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v136-map-fixes'/, 'CACHE_VERSION은 v136-map-fixes');
+assert.match(sw, /CACHE_VERSION = 'v137-map-cert-labels'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step10-plan-fixes.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---
@@ -233,7 +233,7 @@ function extractFn(src, name) {
   assert.ok(meta.includes('연대기별'), '이름이 따로 있으면 범위도 보인다');
 }
 
-// 3-1) 통합 1단계: 책별 진도 모델 + 지도 상세 카드가 통독 현황을 흡수한다.
+// 3-1) 통합 1단계: 책별 진도 모델 + 지도 책 행이 통독 현황을 흡수한다.
 {
   const ctx = {
     chapterRead: { '0:1': true, '0:2': true },
@@ -254,7 +254,7 @@ function extractFn(src, name) {
   const consts = statsJs.slice(statsJs.indexOf('const PILGRIM_MAP_ROWS'), statsJs.indexOf('let pilgrimSelectedBook = null;'))
     + 'let pilgrimSelectedBook = null;\n';
   vm.runInContext(consts, ctx);
-  for (const n of ['pilgrimEraForBook', 'pilgrimBookDone', 'pilgrimCurrentBook', 'pilgrimBookState', 'planBookMap', 'getBookProgress', 'pilgrimDetailHtml']) {
+  for (const n of ['pilgrimEraForBook', 'pilgrimBookDone', 'pilgrimCurrentBook', 'pilgrimBookState', 'planBookMap', 'getBookProgress', 'pilgrimBookRowHtml']) {
     vm.runInContext(extractFn(statsJs, n), ctx);
   }
   const m0 = vm.runInContext('getBookProgress(0)', ctx);
@@ -264,11 +264,12 @@ function extractFn(src, name) {
   assert.equal(m0.cumDone, 2, '누적은 2장');
   assert.equal(m0.cumTotal, 50, '누적 전체는 50장');
   assert.equal(m0.state, 'unread', '완독 여부의 정본은 누적이라 계획 2/2여도 done이 아니다');
-  const d0 = vm.runInContext('pilgrimDetailHtml(0)', ctx);
-  assert.ok(d0.includes('창세기'), '상세 카드에 책 이름');
-  assert.ok(d0.includes('2/2장 · 100%'), '상세 카드에 계획 진도·%');
+  const d0 = vm.runInContext('pilgrimBookRowHtml(getBookProgress(0), null)', ctx);
+  assert.ok(d0.includes('창세기'), '책 행에 책 이름');
+  assert.ok(d0.includes('2/2 · 100%'), '책 행에 계획 진도·%');
+  assert.ok(d0.includes('창세기 · 2/2장'), '책 행 버튼 라벨에 계획 진도');
   assert.ok(!d0.includes('계획 2/2장 · 누적 2/50장'), '계획/누적 둘 다 표시 줄은 없앤다(막대 아래 문구 없음)');
-  assert.ok(d0.includes('<div class="progress">'), '상세 카드에 진도 막대');
+  assert.ok(d0.includes('<div class="progress">'), '책 행에 진도 막대');
   assert.ok(!d0.includes('인증서 보기'), '누적 미완독 책에는 인증서 버튼이 없다');
   const m1 = vm.runInContext('getBookProgress(1)', ctx);
   assert.equal(m1.state, 'current', '활성 계획의 첫 미완독 분량 책이 현재 위치');

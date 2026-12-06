@@ -29,7 +29,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf('</section>', html.indexOf('<section id="plan"')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v136-map-fixes'/, 'CACHE_VERSION은 v136-map-fixes');
+assert.match(sw, /CACHE_VERSION = 'v137-map-cert-labels'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step8-cert-yellow-nav.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 인증서 발급·인증서 보기 버튼: 통독 완료 배지와 같은 크기·형태, 노란색 테두리 알약 ---
@@ -53,7 +53,7 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step8-cert-yell
   // 책별 진도 행의 두 버튼은 클래스가 그대로이다 (CSS만 바뀐다).
   assert.ok(vaultJs.includes('class="badge-cert-chip read-cert-ready" data-action="issueCertificateFromRead"'), '책 행 인증서 발급 버튼 클래스는 그대로이다');
   assert.ok(vaultJs.includes('class="badge-cert-chip read-cert-done" data-action="openLatestCertificate"'), '책 행 인증서 보기 버튼 클래스는 그대로이다');
-  assert.ok(vaultJs.includes('class="badge-cert-chip read-cert-done">발급 완료'), '발급 완료 표시는 span 그대로이다');
+  assert.ok(vaultJs.includes('class="badge-cert-chip read-cert-done">인증서 발급 완료'), '인증서 발급 완료 표시는 span 그대로이다');
   // 증표 모달의 두 버튼도 닫기와 같은 alt 형태로 바꾼다(8단계의 알약 결정을 뒤집는다).
   assert.ok(html.includes('id="badgeIssueCertBtn"') && html.includes('class="alt" id="badgeIssueCertBtn"'), '모달 인증서 발급 버튼은 닫기와 같은 alt 형태다');
   assert.ok(html.includes('class="alt hidden" id="badgeViewCertBtn"'), '모달 인증서 보기 버튼은 닫기와 같은 alt 형태다');

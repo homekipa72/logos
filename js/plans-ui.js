@@ -660,7 +660,7 @@ function viewPilgrimMapForPlan(planId){
     }
   }catch(e){}
   if(bi==null){ try{ bi=pilgrimCurrentBook(); }catch(e){ bi=null; } }
-  if(bi!=null){ try{ selectPilgrimBook(bi); }catch(e){} }
+  if(bi!=null){ try{ pilgrimSelectedBook=bi; }catch(e){} }
   view('stats');
 }
 function renderWeeklySummary(){

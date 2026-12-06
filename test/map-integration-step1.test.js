@@ -72,7 +72,7 @@ function eqJson(a, b, msg) {
 const MODEL_FNS = [
   'pilgrimEraForBook', 'pilgrimBookDone',
   'pilgrimCurrentBook', 'pilgrimBookState', 'planBookMap', 'getBookProgress',
-  'pilgrimDetailHtml', 'pilgrimRangeProgress',
+  'pilgrimBookRowHtml', 'pilgrimRangeProgress',
 ];
 function loadFns(ctx) {
   const consts = extractBlock(statsJs, 'const PILGRIM_MAP_ROWS', 'let pilgrimSelectedBook = null;')
@@ -147,23 +147,23 @@ function loadFns(ctx) {
   assert.equal(m.planDone, 3, '계획은 3/3장');
   assert.equal(m.pct, 100, '계획 기준 100%');
   assert.equal(m.state, 'current', '누적 5/40이라 통독 완료가 아니다');
-  const detail = f.pilgrimDetailHtml(1);
-  assert.ok(detail.includes('지금 읽는 책입니다 · 3/3장 · 100%'), '상세 카드에 계획 진도·%');
-  assert.ok(!detail.includes('계획 3/3장 · 누적 5/40장'), '계획/누적 둘 다 표시 줄은 없앤다(막대 아래 문구 없음)');
-  assert.ok(!detail.includes('CERT:'), '계획만 다 읽은 책에는 인증서 버튼이 없다(누적 기준)');
-  assert.ok(!detail.includes('통독 완료'), '계획만 다 읽은 책에는 통독 완료 문구가 없다');
+  const row = f.pilgrimBookRowHtml(m, null);
+  assert.ok(row.includes('3/3 · 100%'), '책 행에 계획 진도·%');
+  assert.ok(!row.includes('계획 3/3장 · 누적 5/40장'), '계획/누적 둘 다 표시 줄은 없앤다(막대 아래 문구 없음)');
+  assert.ok(!row.includes('CERT:'), '계획만 다 읽은 책에는 인증서 버튼이 없다(누적 기준)');
+  assert.ok(!row.includes('통독 완료'), '계획만 다 읽은 책에는 통독 완료 문구가 없다');
 }
 
-// --- 4) 상세 카드가 통독 현황 행을 흡수한다: 진도 막대·%·인증서 버튼 ---
+// --- 4) 책 행이 통독 현황 행을 흡수한다: 진도 막대·%·인증서 버튼 ---
 {
   const fns = loadFns(baseCtx());
-  const done = fns.pilgrimDetailHtml(0);
-  assert.ok(done.includes('다 읽었습니다 · 50/50장 · 100%'), '완독 상태·장 수·%');
-  assert.ok(done.includes('<div class="progress"><span data-pct="100" class="progress-fill"></span></div>'), '상세 카드에 진도 막대');
+  const done = fns.pilgrimBookRowHtml(fns.getBookProgress(0), null);
+  assert.ok(done.includes('50/50 · 100%'), '완독 책 행에 장 수·%');
+  assert.ok(done.includes('<div class="progress"><span data-pct="100" class="progress-fill"></span></div>'), '책 행에 진도 막대');
   assert.ok(done.includes('CERT:book_0:50/50'), '완독 책은 인증서 알약(누적 기준)');
   assert.ok(!done.includes('pilgrim-detail-plan'), '계획/누적 둘 다 표시 줄은 없어야 한다(막대 아래 문구 없음)');
-  const cur = fns.pilgrimDetailHtml(1);
-  assert.ok(cur.includes('지금 읽는 책입니다 · 5/40장 · 13%'), '읽는 중인 책 상태·장 수·%');
+  const cur = fns.pilgrimBookRowHtml(fns.getBookProgress(1), null);
+  assert.ok(cur.includes('5/40 · 13%'), '읽는 중인 책 행에 장 수·%');
   assert.ok(cur.includes('data-pct="13"'), '읽는 중인 책 진도 막대 %');
   assert.ok(!cur.includes('CERT:'), '미완독 책에는 인증서 알약이 없다');
 }
@@ -200,7 +200,7 @@ assert.ok(statsJs.includes('function planBookMap('), '계획 책별 집계 함�
 assert.ok(!css.includes('.pilgrim-detail-plan{'), '계획/누적 둘 다 표시 줄 CSS가 없어야 한다');
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v136-map-fixes'/, 'CACHE_VERSION은 v136-map-fixes');
+assert.match(sw, /CACHE_VERSION = 'v137-map-cert-labels'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/map-integration-step1.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
-console.log('map-integration-step1 tests: OK (model, detail absorb, range sum, status removed)');
+console.log('map-integration-step1 tests: OK (model, row absorb, range sum, status removed)');

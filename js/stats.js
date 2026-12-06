@@ -172,8 +172,8 @@ function applyChartData(d){
  * 첫 분량(없으면 누적 기록의 첫 미완독 책). 범위 구분·책 순서·장 수는 data.js와
  * CERT_ERAS를 그대로 쓰고, 저장 키를 만들지 않는다.
  * 점 상태: 다 읽은 책은 시대 색으로 채우고, 지금 읽는 책은 금색 테두리로 밝히고,
- * 아직 안 읽은 책은 흐리게 둔다. 점을 누르면 아래 상세 카드가 그 책으로 바뀌고
- * "이어서 읽기"로 읽기 화면에 들어간다(기존 동작 유지).
+ * 아직 안 읽은 책은 흐리게 둔다. 책 행·범위/시대 알약을 누르면 바로
+ * 읽기 화면으로 들어간다.
  * 연대순 통독(chrono·custom) 계획이면 같은 카드 문법으로 12시대 카드를 보여준다
  * (pilgrimMapMode). 시대별 분량은 data.js의 chronoRanges·periods를 쓴다. */
 /* 시대 색은 설계도 2쪽 표(모세오경 빨강, 역사서 초록, 시서와 지혜서 보라,
@@ -243,7 +243,7 @@ function planBookMap(p){
   return map;
 }
 /* 통합 1단계: 책별 진도 모델. 한 곳에서만 계산하고 지도·범위 카드·
- * 상세 카드가 같이 쓴다(설계서 3절).
+ * 책 행이 같이 쓴다(설계서 3절).
  * - 기본은 누적 읽음 기록(chapterRead). "이 책을 다 읽었나"의 정본은
  *   누적 기록이라 state는 누적 기준으로 정한다.
  * - 활성 계획에 든 책은 계획 진도를 겹친다. 표시 기준(done/total·
@@ -292,33 +292,6 @@ function pilgrimFirstUnreadChapter(bi){
   for(let c=1;c<=total;c++){ if(!chapterRead[verseKey(bi,c)]) return c; }
   return 1;
 }
-/* 상세 카드 HTML. 범위 이름·책 이름·읽기 상태·장 수·진도 막대를 보여준다
- * (설계도 5쪽, 통합 1단계: 통독 현황 행이 보여주던 진도 막대·%·인증서
- * 버튼을 상세 카드가 흡수한다).
- * 책 이름 옆에 알약 버튼을 둔다 — 이어서 읽기/통독 완료(읽기 상태) +
- * 인증서 발급/인증서 보기(발급 상태). 네 알약은 통독 현황 행의 알약
- * (.badge-cert-chip)과 같은 크기·형태다. 다 읽은 책의 '통독 완료'
- * 버튼도 이어서 읽기 액션을 쓴다(다 읽은 책은 1장부터 다시 읽는다).
- * 인증서 알약은 누적 기준(cumDone/cumTotal)으로 그린다. 발급 조건이
- * 누적 기록 기준이라 계획만 다 읽은 책에는 발급 버튼이 뜨지 않는다.
- * 읽기 상태 문구('다 읽었습니다 · 40/40장 · 100%')는 책 이름 줄(위의 열)과
- * 한 줄로 합친다 — 별도 상태 줄을 두지 않는다. 계획/누적 둘 다 표시 줄은
- * 두지 않는다(막대 아래 문구 없음). */
-function pilgrimDetailHtml(bi){
-  const era=typeof eraLabelForBook==='function'?eraLabelForBook(bi):pilgrimEraForBook(bi).label;
-  const m=getBookProgress(bi);
-  const stateText=m.state==='done'?'다 읽었습니다':m.state==='current'?'지금 읽는 책입니다':'아직 읽지 않았습니다';
-  const bookName=safe(books[bi][0]);
-  const readBtn=m.state==='done'
-    ?'<button type="button" class="pilgrim-detail-cta badge-cert-chip read-cert-done pilgrim-pill-done" data-action="openPilgrimBook" data-book="'+bi+'" aria-label="'+bookName+' 통독 완료 — 1장부터 다시 읽기">통독 완료</button>'
-    :'<button type="button" class="pilgrim-detail-cta badge-cert-chip read-cert-ready" data-action="openPilgrimBook" data-book="'+bi+'" aria-label="'+bookName+' 이어서 읽기">이어서 읽기</button>';
-  const certHtml=(typeof readBookCertHtml==='function')?readBookCertHtml('book_'+bi,m.cumDone,m.cumTotal):'';
-  return '<div class="pilgrim-detail-era" data-era-color="'+pilgrimEraForBook(bi).line+'">'+safe(era)+'</div>'
-    +'<div class="pilgrim-detail-head"><h3 class="pilgrim-detail-book">'+bookName+'</h3>'
-    +'<span class="pilgrim-detail-state">'+stateText+' · '+m.done+'/'+m.total+'장 · '+m.pct+'%</span>'
-    +'<div class="pilgrim-detail-actions">'+readBtn+certHtml+'</div></div>'
-    +'<div class="progress"><span data-pct="'+m.pct+'" class="progress-fill"></span></div>';
-}
 /* 범위 하나 진도: 다 읽은 책 수와, 아직 안 읽은 첫 책(없으면 null).
  * 책별 완료는 책별 진도 모델(getBookProgress)을 쓴다. 계획 일정
  * 재계산을 권마다 반복하지 않게 계획 집계와 현재 위치를 한 번만
@@ -343,20 +316,24 @@ function pilgrimRangeProgress(era){
 /* 통합 2단계: 범위·시대 카드 펼치기 — 책 목록 한 권 행. 통독 현황 행과
  * 같은 형태다: 책 이름·n/m장 · %·막대·통독 완료 칩·인증서 버튼(다 읽은 책만).
  * m은 getBookProgress 모델(범위 카드)이나 시대 분량 모델(시대 카드)이다.
- * 행 전체가 버튼이라 누르면 상세 카드가 그 책을 표시한다(점과 같은 동작).
- * 인증서 버튼은 행 버튼 밖에 둔다(버튼 안에 버튼을 넣을 수 없어서).
- * 인증서 버튼은 누적 기준(cumDone/cumTotal)으로 그린다. */
+ * 행 버튼을 누르면 바로 읽기 화면으로 들어간다(첫 안 읽은 장, 다 읽은
+ * 책은 1장부터 다시 읽기). 인증서 버튼은 행 버튼 밖에 둔다(버튼 안에
+ * 버튼을 넣을 수 없어서) — 통독 완료 칩 바로 옆, n/m장 · %는 그 뒤에
+ * 한 줄로 둔다. 인증서 버튼은 누적 기준(cumDone/cumTotal)으로 그린다. */
 function pilgrimBookRowHtml(m, selected){
   const done=m.state==='done';
   const chip=done?' <span class="badge-cert-chip read-cert-done">통독 완료</span>':'';
   const cert=(typeof readBookCertHtml==='function')?readBookCertHtml(m.certDefId,m.cumDone,m.cumTotal):'';
+  const label=safe(books[m.book][0]+' · '+m.done+'/'+m.total+'장')+(done?' — 1장부터 다시 읽기':' — 이어서 읽기');
   return '<div class="pilgrim-book-row'+(m.book===selected?' is-selected':'')+'" data-book="'+m.book+'">'
-    +'<button type="button" class="pilgrim-book-row-btn" data-action="selectPilgrimBook" data-book="'+m.book+'" aria-label="'+safe(books[m.book][0]+' · '+m.done+'/'+m.total+'장')+'">'
-    +'<span class="row justify-between"><span><b>'+safe(books[m.book][0])+'</b>'+chip+'</span>'
-    +'<span class="muted">'+m.done+'/'+m.total+' · '+m.pct+'%</span></span>'
-    +'<span class="progress"><span data-pct="'+m.pct+'" class="progress-fill"></span></span>'
+    +'<div class="pilgrim-book-row-top">'
+    +'<button type="button" class="pilgrim-book-row-btn" data-action="openPilgrimBook" data-book="'+m.book+'" aria-label="'+label+'">'
+    +'<b>'+safe(books[m.book][0])+'</b>'+chip
     +'</button>'
     +cert
+    +'<span class="muted pilgrim-book-row-count">'+m.done+'/'+m.total+' · '+m.pct+'%</span>'
+    +'</div>'
+    +'<div class="progress"><span data-pct="'+m.pct+'" class="progress-fill"></span></div>'
     +'</div>';
 }
 /* 통합 2단계: 범위 카드의 책 목록. 모델은 호출하는 쪽에서 한 번 만들어
@@ -420,16 +397,23 @@ function togglePilgrimPeriod(periodId){
  * 책 목록 보기 토글. 막대 채움은 시대 선 색(data-bg),
  * 너비는 data-pct로 둔다. data-pct·data-bg는 app.js의
  * applyDataStyles(MutationObserver)가 style로 바꿔 준다.
- * 막대 밑의 책 점 한 줄은 없앤다(책 선택은 책 목록 행으로 한다). */
+ * 막대 밑의 책 점 한 줄은 없앤다(책 선택은 책 목록 행으로 한다).
+ * 이어서 읽기 버튼은 연대순 시대 카드와 같이 범위 이름 옆 알약 자리다.
+ * 하나의 알약이 상태를 따라 바뀐다 — 아직 안 읽었으면 금색 '이어서 읽기',
+ * 다 읽었으면 초록 '통독 완료'(범위 첫 책 1장부터 다시 읽기). */
 function pilgrimRangeCardHtml(era,current,selected,planMap){
   const pr=pilgrimRangeProgress(era);
   const pct=pr.totalBooks?Math.round(pr.doneBooks/pr.totalBooks*100):0;
   const nextText=pr.nextBook==null?'모두 읽음':'다음 책 '+books[pr.nextBook][0];
   const expanded=pilgrimExpandedRanges.has(era.id);
+  const ctaBtn=pr.nextBook!=null
+    ?'<button type="button" class="pilgrim-detail-cta badge-cert-chip read-cert-ready" data-action="openPilgrimBook" data-book="'+pr.nextBook+'" aria-label="'+safe(chLabel(pr.nextBook,pilgrimFirstUnreadChapter(pr.nextBook)))+' 이어서 읽기">이어서 읽기</button>'
+    :'<button type="button" class="pilgrim-detail-cta badge-cert-chip read-cert-done pilgrim-pill-done" data-action="openPilgrimBook" data-book="'+era.range[0]+'" aria-label="'+safe(era.label)+' 통독 완료 — 1장부터 다시 읽기">통독 완료</button>';
   const toggle='<button type="button" class="alt btn-compact pilgrim-era-toggle" data-action="togglePilgrimRange" data-era="'+era.id+'" aria-expanded="'+expanded+'">'+(expanded?'책 목록 접기':'책 목록 보기')+' · '+pr.totalBooks+'권</button>';
   return '<article class="pilgrim-era-card" data-era="'+era.id+'">'
     +'<div class="pilgrim-era-head"><i class="pilgrim-era-dot" data-era-dot="'+era.line+'"></i>'
     +'<span class="pilgrim-era-name">'+safe(era.label)+'</span>'
+    +ctaBtn
     +'<span class="pilgrim-era-count">'+pr.doneBooks+'/'+pr.totalBooks+'권 읽음 · '+safe(nextText)+'</span></div>'
     +'<div class="progress pilgrim-era-bar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+safe(era.label)+' 진행률 '+pct+'%"><span data-pct="'+pct+'" data-bg="'+era.line+'" class="progress-fill"></span></div>'
     +toggle
@@ -476,10 +460,10 @@ function pilgrimChronoPeriodLabel(pid){
 }
 /* 연대순 시대 카드 HTML: "시대 n · 이름" + 시대 색 점 + 진행 막대 +
  * 읽은 분량 + 다음 본문 + 책 목록 보기 토글. 이어서 읽기 버튼은
- * 책 목록 접기 버튼 위에 두지 않고, 상세 카드의 통독 완료 알약 자리
- * (시대 이름 옆)로 옮긴다. 하나의 알약이 상태를 따라 바뀐다 —
+ * 책 목록 접기 버튼 위에 두지 않고 시대 이름 옆 알약 자리에 둔다.
+ * 하나의 알약이 상태를 따라 바뀐다 —
  * 아직 안 읽었으면 금색 '이어서 읽기', 다 읽었으면 초록 '통독 완료'
- * (상세 카드의 이어서 읽기/통독 완료 알약과 같은 버튼). */
+ * (범위·시대 카드의 이어서 읽기/통독 완료 알약과 같은 버튼). */
 function pilgrimChronoCardHtml(period,selected){
   const pr=pilgrimChronoPeriodProgress(period.id);
   const pct=pr.total?Math.round(pr.done/pr.total*100):0;
@@ -513,6 +497,9 @@ function pilgrimMapInnerHtml(current,selected,planMap){
 }
 function renderPilgrimMap(){
   const box=$('pilgrimMap'); if(!box) return;
+  /* 책 행의 인증서 발급 버튼이 바로 동작하게 완료된 권의 증표가 먼저
+   * 수여되게 한다(상세 카드가 있을 때는 상세 카드 렌더가 하던 일). */
+  try{ if(typeof checkBadgeAwards==='function') checkBadgeAwards(); }catch(e){}
   const mode=pilgrimMapMode();
   const current=pilgrimCurrentBook();
   const selected=(pilgrimSelectedBook!=null&&pilgrimSelectedBook>=0&&pilgrimSelectedBook<books.length)?pilgrimSelectedBook:(current==null?books.length-1:current);
@@ -526,34 +513,8 @@ function renderPilgrimMap(){
   box.innerHTML=pilgrimMapInnerHtml(current,selected,planMap);
   // 색은 JS에서 입힌다(CSP: 인라인 style 속성을 쓰지 않는다).
   box.querySelectorAll('.pilgrim-era-dot').forEach(function(el){ el.style.background=el.getAttribute('data-era-dot')||''; });
-  renderPilgrimMapDetail(selected);
 }
-function renderPilgrimMapDetail(bi){
-  const el=$('pilgrimMapDetail'); if(!el) return;
-  /* 통독 현황 행과 같이, 상세 카드의 인증서 발급 버튼이 바로 동작하게
-   * 완료된 권의 증표가 먼저 수여되게 한다. */
-  try{ if(typeof checkBadgeAwards==='function') checkBadgeAwards(); }catch(e){}
-  el.innerHTML=pilgrimDetailHtml(bi);
-  const era=el.querySelector('.pilgrim-detail-era');
-  if(era) era.style.color=era.getAttribute('data-era-color')||'';
-}
-/* 지도에서 책 행을 누르면 아래 상세 카드가 그 책으로 바뀐다(설계도 5쪽). */
-function selectPilgrimBook(bi){
-  bi=+bi; if(!Number.isInteger(bi)||bi<0||bi>=books.length) return;
-  pilgrimSelectedBook=bi;
-  const box=$('pilgrimMap');
-  if(box){
-    box.querySelectorAll('.pilgrim-book-row').forEach(function(el){
-      el.classList.toggle('is-selected',+el.getAttribute('data-book')===bi);
-    });
-  }
-  renderPilgrimMapDetail(bi);
-  /* 상세 카드는 지도 바로 아래에 있다. 지도가 길어 화면 아래에 가려질 수
-   * 있으니, 책 행을 누르면 카드가 보이도록 필요할 때만 스크롤한다. */
-  const detail=$('pilgrimMapDetail');
-  if(detail&&typeof detail.scrollIntoView==='function') detail.scrollIntoView({block:'nearest'});
-}
-/* 상세 카드의 "이어서 읽기": 그 책의 첫 안 읽은 장으로 읽기 화면에 들어간다.
+/* 지도 책 행·범위/시대 알약의 "이어서 읽기": 그 책의 첫 안 읽은 장으로 읽기 화면에 들어간다.
  * 그 책을 포함한 계획이 있으면 그 계획 범위로, 없으면 계획 없이 전체 범위로 읽는다.
  * 활성 계획 자체는 바꾸지 않는다. */
 function openPilgrimBook(bi){

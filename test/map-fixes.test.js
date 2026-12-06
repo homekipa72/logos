@@ -6,14 +6,18 @@
 // 3. 연대순 카드의 이어서 읽기 버튼을 책 목록 접기 버튼 위에서 시대 이름
 //    옆 알약 자리로 옮기고, 통독 완료와 같은 하나의 알약으로 통일한다
 //    (미완독 → 이어서 읽기 금색, 완독 → 통독 완료 초록).
-//    상세 카드의 '다 읽었습니다 · 40/40장 · 100%' 문구는 책 이름 줄과
-//    한 줄로 합치고, 막대 아래 계획/누적 둘 다 표시 줄은 없앤다.
 // 4. 순례 만들기(계획 저장) 옆에 말씀의 길 걷기 버튼을 둔다.
 // 5. 범위 카드 막대 밑의 책 점(원)을 전부 없앤다. 웹에서는 통독 완료·
-//    발급 완료·인증서 보기가 같은 줄에 보인다(상세 카드 알약 줄 +
-//    책 행 인증서). 상세 카드 아래 범례는 없앤다(점이 없어져서).
+//    인증서 발급 완료·인증서 보기가 같은 줄에 보인다(책 행 첫 줄).
 // 6. 진행 중인 말씀의 길의 자동 재배분 켜기/끄기 버튼이 실제로 동작하게
 //    setCatchUp이 통계 화면도 다시 그리게 한다.
+// 이어서 (순례 지도 인증서 문구·버튼 정리, 2026-12-06 사용자 요청):
+// 7. '발급 완료 · 날짜' → '인증서 발급 완료'(날짜 삭제), 완독 미발급
+//    '인증서 발급' → '인증서 발급 대기'(버튼 유지, 문구만 변경).
+// 8. 책 행 첫 줄을 [책 이름 + 통독 완료 칩][인증서 알약][n/m장 · %] 한 줄로
+//    하고, 행 버튼을 누르면 바로 읽기 화면으로 들어간다.
+// 9. 전체 통독 범위 카드에도 범위 이름 옆 이어서 읽기/통독 완료 알약을 둔다.
+// 10. 상세 카드(모세오경·레위기 블록)를 전체 삭제한다.
 // E2E 동작(통계 화면 토글)은 test/ui-smoke.spec.js에서 CI가 확인한다.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -25,10 +29,11 @@ const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const html = read('index.html');
 const statsJs = read('js/stats.js');
 const plansUi = read('js/plans-ui.js');
+const homeCss = read('css/home.css');
 const css = require('./css-all').readCss();
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v136-map-fixes'/, 'CACHE_VERSION은 v136-map-fixes');
+assert.match(sw, /CACHE_VERSION = 'v137-map-cert-labels'/, 'CACHE_VERSION은 v137-map-cert-labels');
 
 function extractBlock(src, startMarker, endMarker) {
   const start = src.indexOf(startMarker);
@@ -69,7 +74,7 @@ function extractFn(src, name) {
   assert.ok(!viewBtn[0].includes('badge-cert-chip'), '모달 인증서 보기 버튼은 알약 형태가 아니다');
   assert.ok(html.includes('data-action="closeBadgeModal">닫기</button>'), '닫기 버튼은 그대로 있다');
   // 지도·읽기 화면의 인증서 알약은 그대로 알약이다(모달만 바꾼다).
-  assert.ok(statsJs.includes('readBookCertHtml'), '상세 카드·책 행은 readBookCertHtml 알약을 쓴다');
+  assert.ok(statsJs.includes('readBookCertHtml'), '책 행은 readBookCertHtml 알약을 쓴다');
 }
 
 // --- 4) 순례 만들기: 계획 저장 옆에 말씀의 길 걷기 버튼 ---
@@ -90,11 +95,12 @@ function extractFn(src, name) {
   assert.ok(!css.includes('점 테두리 색'), '점 범례 문구가 없어야 한다');
 }
 
-// --- 5) 웹에서 인증서 3종이 한 줄에 보인다: 알약 줄 줄바꿈 금지 + 책 행 flex ---
+// --- 5) 웹에서 인증서 3종이 한 줄에 보인다: 책 행 첫 줄 줄바꿈 금지 ---
 {
-  assert.ok(css.includes('@media(min-width:761px){.pilgrim-detail-actions{flex-wrap:nowrap}}'), '웹에서는 상세 카드 알약 줄이 줄바꿈하지 않는다');
-  assert.ok(css.includes('.pilgrim-book-row{display:flex'), '책 행은 행 버튼과 인증서가 한 줄을 이룬다');
+  assert.ok(css.includes('@media(min-width:761px){.pilgrim-book-row-top{flex-wrap:nowrap}}'), '웹에서는 책 행 첫 줄이 줄바꿈하지 않는다');
+  assert.ok(css.includes('.pilgrim-book-row-top{display:flex'), '책 행 첫 줄은 행 버튼·인증서·장 수가 한 줄을 이룬다');
   assert.ok(css.includes('.pilgrim-book-row .read-book-cert{margin-top:0'), '책 행의 인증서는 이름 줄과 같은 높이에 있다');
+  assert.ok(css.includes('.pilgrim-book-row > .progress{display:block'), '진도 막대는 책 행 전체 너비로 아래에 있다');
 }
 
 // --- 6) setCatchUp은 통계 화면도 다시 그린다 ---
@@ -153,7 +159,6 @@ const MAP_FNS = [
   'pilgrimEraForBook', 'pilgrimBookDone',
   'pilgrimCurrentBook', 'pilgrimBookState', 'planBookMap', 'getBookProgress',
   'pilgrimEulo', 'pilgrimMilestone', 'pilgrimFirstUnreadChapter',
-  'pilgrimDetailHtml',
   'pilgrimBookRowHtml', 'pilgrimRangeBookListHtml',
   'pilgrimChronoBookProgress', 'pilgrimChronoBookListHtml',
   'togglePilgrimRange', 'togglePilgrimPeriod',
@@ -179,7 +184,8 @@ function loadMapFns(ctx) {
   const card = fns.pilgrimRangeCardHtml(fns.__rows[0], 1, 1);
   assert.ok(!card.includes('pilgrim-dot'), '범위 카드에 책 점이 없어야 한다');
   assert.ok(!card.includes('pilgrim-book-dots'), '책 점 한 줄 자리가 없어야 한다');
-  assert.ok(!card.includes('data-book="'), '접힌 범위 카드에는 책 선택 버튼이 없다(책 목록 행으로 선택한다)');
+  assert.ok(!card.includes('pilgrim-book-row'), '접힌 범위 카드에는 책 행이 없다(책 목록 행으로 선택한다)');
+  assert.equal((card.match(/data-book="/g) || []).length, 1, '접힌 범위 카드에는 범위 알약(이어서 읽기) 하나만 있다');
   assert.ok(card.includes('책 목록 보기 · 5권'), '책 목록 보기 토글은 그대로 있다');
   assert.ok(!statsJs.includes('pilgrim-dot'), '점 색을 입히는 코드가 없어야 한다');
   assert.ok(!css.includes('.pilgrim-dot{'), '점 CSS가 없어야 한다');
@@ -192,7 +198,7 @@ function loadMapFns(ctx) {
   // 시대 2(안 읽음): 금색 이어서 읽기 알약이 이름 옆에 있다.
   const p2 = fns.pilgrimChronoCardHtml(fixturePeriods[1], 1);
   assert.ok(p2.includes('이어서 읽기'), '안 읽은 시대에는 이어서 읽기 알약이 있다');
-  assert.ok(p2.includes('badge-cert-chip read-cert-ready'), '이어서 읽기 알약은 상세 카드의 알약과 같은 크기·형태다');
+  assert.ok(p2.includes('badge-cert-chip read-cert-ready'), '이어서 읽기 알약은 범위 카드의 알약과 같은 크기·형태다');
   assert.ok(!p2.includes('pilgrim-era-cta'), '이어서 읽기 버튼을 감싸는 별도 줄이 없어야 한다');
   assert.ok(!p2.includes('통독 완료'), '안 읽은 시대에는 통독 완료 문구가 없다');
   const headAt = p2.indexOf('pilgrim-era-head');
@@ -206,18 +212,83 @@ function loadMapFns(ctx) {
   assert.ok(p1.includes('data-action="openPilgrimBook" data-book="0"'), '통독 완료 알약은 시대 첫 책(창세기)으로 이어서 읽기 액션을 쓴다');
 }
 
-// --- 3) 상세 카드: 상태 문구는 책 이름 줄과 한 줄, 막대 아래 문구는 없다 ---
+// --- 7·8) 책 행 첫 줄: [책 이름 + 통독 완료 칩][인증서 알약][n/m장 · %] 한 줄,
+// 진도 막대는 아래. 행 버튼은 바로 읽기 화면 액션이다 ---
 {
   const fns = loadMapFns(baseCtx());
-  const done = fns.pilgrimDetailHtml(0);
-  assert.ok(done.includes('다 읽었습니다 · 50/50장'), '완독 상태와 장 수가 보인다');
-  assert.ok(done.includes('<span class="pilgrim-detail-state">'), '상태 문구는 머리줄 안의 span이다(별도 상태 줄이 아니다)');
-  assert.ok(!done.includes('<p class="pilgrim-detail-state">'), '상태 문구를 별도 줄로 두지 않는다');
-  assert.ok(done.indexOf('pilgrim-detail-state') > done.indexOf('창세기'), '상태 문구는 책 이름 뒤에 있다');
-  assert.ok(done.indexOf('pilgrim-detail-state') < done.indexOf('pilgrim-detail-actions'), '상태 문구는 알약 줄 앞에 있다');
+  const done = fns.pilgrimBookRowHtml(fns.getBookProgress(0), null);
+  assert.ok(done.includes('<b>창세기</b>'), '완독 책 행에 책 이름');
+  assert.ok(done.includes('통독 완료'), '완독 책 행에 통독 완료 칩');
+  assert.ok(done.includes('data-action="openPilgrimBook" data-book="0"'), '행 버튼은 바로 읽기 화면 액션이다');
+  assert.ok(done.includes('1장부터 다시 읽기'), '다 읽은 책 행은 1장부터 다시 읽기 동작이다');
+  // 통독 완료 칩 → 인증서 알약 → n/m장 · % 순서.
+  assert.ok(done.indexOf('통독 완료') < done.indexOf('read-book-cert'), '인증서 알약은 통독 완료 칩 바로 옆에 있다');
+  assert.ok(done.indexOf('read-book-cert') < done.indexOf('50/50 · 100%'), 'n/m장 · %는 인증서 알약 뒤에 있다');
+  assert.ok(done.indexOf('<div class="progress">') > done.indexOf('</button>'), '진도 막대는 행 버튼 밖에, 아래에 있다');
+  assert.ok(done.includes('CERT:book_0:50/50'), '완독 책 행은 인증서 알약(readBookCertHtml)을 낸다');
   assert.ok(!done.includes('pilgrim-detail-plan'), '계획/누적 둘 다 표시 줄이 없어야 한다');
   assert.ok(!css.includes('.pilgrim-detail-plan{'), '계획/누적 둘 다 표시 줄 CSS가 없어야 한다');
-  const todo = fns.pilgrimDetailHtml(2);
-  assert.ok(todo.includes('아직 읽지 않았습니다 · 0/27장 · 0%'), '안 읽은 책도 상태 문구가 이름 줄과 한 줄이다');
-  assert.ok(todo.includes('<span class="pilgrim-detail-state">'), '안 읽은 책도 상태 문구는 머리줄 안의 span이다');
+  const todo = fns.pilgrimBookRowHtml(fns.getBookProgress(2), null);
+  assert.ok(todo.includes('<b>레위기</b>'), '안 읽은 책 행에 책 이름');
+  assert.ok(todo.includes('0/27 · 0%'), '안 읽은 책 행에 장 수·%');
+  assert.ok(todo.includes('data-action="openPilgrimBook" data-book="2"'), '안 읽은 책 행도 읽기 화면 액션이다');
+  assert.ok(!todo.includes('통독 완료'), '안 읽은 책 행에는 통독 완료 칩이 없다');
+  assert.ok(!todo.includes('CERT:'), '미완독 책 행에는 인증서 알약이 없다');
+}
+
+// --- 9) 전체 통독 범위 카드: 범위 이름 옆 이어서 읽기/통독 완료 알약 ---
+{
+  const fns = loadMapFns(baseCtx());
+  // 모세오경(1/5권 · 다음 책 탈출기): 금색 이어서 읽기 알약이 이름 옆에 있다.
+  const card = fns.pilgrimRangeCardHtml(fns.__rows[0], 1, 1);
+  assert.ok(card.includes('이어서 읽기'), '안 읽은 범위는 이어서 읽기 알약이 있다');
+  assert.ok(card.includes('badge-cert-chip read-cert-ready'), '이어서 읽기 알약은 시대 카드의 알약과 같은 크기·형태다');
+  assert.ok(card.includes('data-action="openPilgrimBook" data-book="1"'), '이어서 읽기 알약은 다음 책(탈출기)으로 간다');
+  assert.ok(card.includes('탈출기 6장 이어서 읽기'), '이어서 읽기 알약은 다음 본문(탈출기 6장)을 가리킨다');
+  const headAt = card.indexOf('pilgrim-era-head');
+  assert.ok(card.indexOf('이어서 읽기', headAt) < card.indexOf('pilgrim-era-count', headAt), '이어서 읽기 알약은 범위 이름 옆, 진도 수 앞에 있다');
+  assert.ok(card.indexOf('이어서 읽기') < card.indexOf('책 목록 보기'), '이어서 읽기 알약은 책 목록 토글보다 위에 있다');
+  assert.ok(!card.includes('통독 완료'), '안 읽은 범위에는 통독 완료 문구가 없다');
+  // 범위 5권을 전부 읽으면 초록 통독 완료 알약이 같은 자리에 있다.
+  const allDone = {};
+  for (let bi = 0; bi <= 4; bi++) {
+    const total = fixtureBooks[bi][2];
+    for (let c = 1; c <= total; c++) allDone[bi + ':' + c] = true;
+  }
+  const fnsDone = loadMapFns(baseCtx({ chapterRead: allDone }));
+  const doneCard = fnsDone.pilgrimRangeCardHtml(fnsDone.__rows[0], 1, 1);
+  assert.ok(doneCard.includes('통독 완료'), '다 읽은 범위는 통독 완료 알약이 있다');
+  assert.ok(doneCard.includes('pilgrim-pill-done'), '통독 완료 알약은 초록 배지 색 규칙을 쓴다');
+  assert.ok(!doneCard.includes('이어서 읽기'), '다 읽은 범위에는 이어서 읽기 문구가 없다');
+  assert.ok(doneCard.includes('data-action="openPilgrimBook" data-book="0"'), '통독 완료 알약은 범위 첫 책(창세기)으로 이어서 읽기 액션을 쓴다');
+}
+
+// --- 10) 상세 카드는 없다: 함수·자리·CSS가 모두 없어야 한다 ---
+{
+  assert.ok(!statsJs.includes('function pilgrimDetailHtml('), '상세 카드 HTML 함수가 없어야 한다');
+  assert.ok(!statsJs.includes('function renderPilgrimMapDetail('), '상세 카드 렌더 함수가 없어야 한다');
+  assert.ok(!statsJs.includes('function selectPilgrimBook('), '책 선택 함수가 없어야 한다(행은 바로 읽기 화면으로 간다)');
+  assert.ok(!statsJs.includes('selectPilgrimBook'), 'stats.js에 책 선택 참조가 없어야 한다');
+  assert.ok(!html.includes('id="pilgrimMapDetail"'), '상세 카드 자리가 없어야 한다');
+  assert.ok(!html.includes('pilgrimMapDetail'), '상세 카드 자리 참조가 없어야 한다');
+  for (const cls of ['.pilgrim-detail{', '.pilgrim-detail-era{', '.pilgrim-detail-book{', '.pilgrim-detail-head{', '.pilgrim-detail-actions{']) {
+    assert.ok(!css.includes(cls), '상세 카드 CSS가 없어야 한다: ' + cls);
+  }
+  assert.ok(!css.includes('.pilgrim-detail-state'), '상세 카드 상태 문구 CSS가 없어야 한다');
+  assert.ok(!css.includes('.pilgrim-detail-plan{'), '계획/누적 둘 다 표시 줄 CSS가 없어야 한다');
+  // .pilgrim-detail-cta는 범위·시대 카드 알약이 같은 클래스로 쓰므로 둔다.
+  assert.ok(css.includes('.pilgrim-detail-cta{'), '범위·시대 카드 알약 클래스(.pilgrim-detail-cta)는 그대로 둔다');
+  assert.ok(css.includes('main button.badge-cert-chip.read-cert-done.pilgrim-pill-done{color:var(--ok-text)}'), '통독 완료 알약은 초록색이다');
+}
+
+// --- 홈 오늘의 말씀 보기 노란색 알약은 그대로 둔다 ---
+{
+  const pillStart = homeCss.indexOf('main .home-hero button.home-word-pill{');
+  assert.ok(pillStart >= 0, '홈 오늘의 말씀 알약 규칙은 전역 alt 규칙을 이기는 명시도여야 한다');
+  const pillRule = homeCss.slice(pillStart, homeCss.indexOf('}', pillStart));
+  assert.ok(pillRule.includes('background:#C9A227'), '오늘의 말씀 보기는 노란색으로 채운다');
+  assert.ok(pillRule.includes('border-radius:999px'), '오늘의 말씀 보기는 알약 둥글기를 유지한다');
+  assert.ok(pillRule.includes('color:#16233C'), '오늘의 말씀 보기 글자는 남색이다');
+  assert.ok(!pillRule.includes('min-height'), '오늘의 말씀 보기 크기는 전역 alt 버튼 규칙에 맡긴다(지금 크기 유지)');
+  assert.ok(homeCss.includes('main .home-hero button.home-word-pill:hover'), '다크에서 alt 호버가 금색을 덮지 않게 호버 규칙도 둔다');
 }

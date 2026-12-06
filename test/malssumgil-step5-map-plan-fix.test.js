@@ -53,7 +53,7 @@ const pkg = read('package.json');
 }
 
 // --- 2) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v136-map-fixes'/, 'CACHE_VERSION은 v136-map-fixes');
+assert.match(sw, /CACHE_VERSION = 'v137-map-cert-labels'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step5-map-plan-fix.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 3) 동작 테스트: 지도 기하 (6단계: 뱀 구조가 없어지고 범위 카드가 된다) ---
@@ -113,11 +113,11 @@ function baseCtx(extra) {
 const ALL_MAP_FNS = [
   'pilgrimEraForBook', 'pilgrimBookDone',
   'pilgrimCurrentBook', 'pilgrimBookState', 'planBookMap', 'getBookProgress', 'pilgrimEulo', 'pilgrimMilestone',
-  'pilgrimFirstUnreadChapter', 'pilgrimDetailHtml',
+  'pilgrimFirstUnreadChapter',
   'pilgrimRangeProgress', 'pilgrimRangeCardHtml', 'pilgrimRangeMapInnerHtml',
   'pilgrimMapMode', 'pilgrimChronoPeriodProgress', 'pilgrimChronoPeriodLabel',
   'pilgrimChronoCardHtml', 'pilgrimChronoMapInnerHtml', 'pilgrimMapInnerHtml',
-  'renderPilgrimMap', 'renderPilgrimMapDetail', 'selectPilgrimBook', 'openPilgrimBook',
+  'renderPilgrimMap', 'openPilgrimBook',
 ];
 function loadMapFns(ctx) {
   const consts = extractBlock(statsJs, 'const PILGRIM_MAP_ROWS', 'let pilgrimSelectedBook = null;')
@@ -141,10 +141,10 @@ function loadMapFns(ctx) {
   assert.ok(!inner.includes('<svg'), '지도에 금선 svg가 없다');
   assert.ok(!inner.includes('data-px='), '지도에 절대 위치가 없다');
   assert.equal((inner.match(/class="pilgrim-era-card"/g) || []).length, 8, '범위 카드 8개');
-  assert.equal((inner.match(/data-book="/g) || []).length, 0, '접힌 지도에는 책 선택 버튼이 없다(책 점은 없앤다)');
-  // 책 점은 없앤다: 카드마다 점이 아니라 책 목록 행으로 선택한다.
+  assert.equal((inner.match(/data-book="/g) || []).length, 8, '접힌 지도에는 범위 알약 8개만 있다(책 행은 없다)');
+  // 책 점은 없앤다: 카드마다 점이 아니라 범위 알약 + 책 목록 행으로 간다.
   const cards = inner.split('<article class="pilgrim-era-card"').slice(1);
-  cards.forEach((c, i) => assert.equal((c.match(/data-book="/g) || []).length, 0, rows[i].label + ' 카드에 책 점이 없어야 한다'));
+  cards.forEach((c, i) => assert.equal((c.match(/data-book="/g) || []).length, 1, rows[i].label + ' 카드에 범위 알약이 하나 있어야 한다'));
 }
 
 // --- 4) 동작 테스트: 계획 삭제 뒤 다시 들어와도 되살아나지 않는다 ---
