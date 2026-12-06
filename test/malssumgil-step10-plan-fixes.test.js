@@ -267,7 +267,7 @@ function extractFn(src, name) {
   const d0 = vm.runInContext('pilgrimDetailHtml(0)', ctx);
   assert.ok(d0.includes('창세기'), '상세 카드에 책 이름');
   assert.ok(d0.includes('2/2장 · 100%'), '상세 카드에 계획 진도·%');
-  assert.ok(d0.includes('계획 2/2장 · 누적 2/50장'), '계획과 누적이 다르면 둘 다 표시한다');
+  assert.ok(!d0.includes('계획 2/2장 · 누적 2/50장'), '계획/누적 둘 다 표시 줄은 없앤다(막대 아래 문구 없음)');
   assert.ok(d0.includes('<div class="progress">'), '상세 카드에 진도 막대');
   assert.ok(!d0.includes('인증서 보기'), '누적 미완독 책에는 인증서 버튼이 없다');
   const m1 = vm.runInContext('getBookProgress(1)', ctx);
