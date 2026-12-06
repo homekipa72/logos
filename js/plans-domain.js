@@ -186,7 +186,7 @@ function effectiveDays(){
   return Math.max(7, Math.min(2000, +($('autoDays')&&$('autoDays').value)||days||365));
 }
 function planTypeLabel(t){
-  return ({all:'전체통독',ot:'구약',nt:'신약',chrono:'연대기별',psalms:'시편',gospels:'복음서',custom:'연대기별',customBooks:'개별 선택'})[t]||t||'전체통독';
+  return ({all:'전체통독',ot:'구약',nt:'신약',chrono:'연대순 통독',psalms:'시편',gospels:'복음서',custom:'연대순 통독',customBooks:'개별 선택'})[t]||t||'전체통독';
 }
 function ymdLocal(d){ const z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
 function rawDayIndex(p){

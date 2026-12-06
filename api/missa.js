@@ -170,6 +170,9 @@ function seoulDate() {
   return value.year + '-' + value.month + '-' + value.day;
 }
 
+// 클라이언트는 '오늘'을 기기 로컬 날짜로 직접 ?date=로 요청한다 (설계 2-2번 안 A).
+// findToday()는 원문 사이트의 '오늘' 페이지에서 KST 날짜를 읽어, 목록에
+// 기기 날짜가 없을 때의 폴백(today=1)·목록 조회(?list=1)에만 쓴다.
 async function findToday(items) {
   const cachedDate = shortCache.get('todayDate');
   if (cachedDate) return items.find(item => item.date === cachedDate);
@@ -253,13 +256,19 @@ module.exports = async function handler(req, res) {
     const query = req.query || {};
     const items = await fetchList();
     // '오늘' 판별은 부가 정보이므로 실패해도 목록·날짜별 본문 조회는 계속 제공한다.
+    // 설계 2-2번 안 A: 날짜를 직접 지정한 조회(?date=)는 '오늘' 판별이 필요
+    // 없어 원문 '오늘' 확인 요청을 건너뛴다. today=1(KST 폴백)·목록 조회 때만
+    // findToday()로 원문의 오늘 날짜를 확인한다.
+    const needsToday = query.today === '1' || query.list === '1';
     let active = null;
-    try { active = await findToday(items); }
-    catch (error) {
-      console.warn('Daily Mass today lookup failed:', error && error.message);
-      if (query.today === '1') throw error;
-      const fallback = seoulDate();
-      active = items.find(item => item.date === fallback) || null;
+    if (needsToday) {
+      try { active = await findToday(items); }
+      catch (error) {
+        console.warn('Daily Mass today lookup failed:', error && error.message);
+        if (query.today === '1') throw error;
+        const fallback = seoulDate();
+        active = items.find(item => item.date === fallback) || null;
+      }
     }
     if (query.list === '1') {
       // 목록: CDN/엣지 5분 캐시
@@ -277,7 +286,8 @@ module.exports = async function handler(req, res) {
     }
     const mass = await fetchMass(item);
     // today=1은 KST 날짜가 바뀌면 내용이 달라지므로 공유 캐시를 사용하지 않는다.
-    // 명시적 date 조회만 날짜별 고정 응답으로 캐시한다.
+    // 명시적 date 조회만 날짜별 고정 응답으로 캐시한다. today=1은 기기 날짜가
+    // 원문 목록에 없을 때의 KST 폴백으로만 쓴다 (설계 2-2번 안 A).
     if(query.today === '1') res.setHeader('Cache-Control', 'no-store');
     else res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
     return res.status(200).json({ mass, items: publicItems(items), activeDate: active ? active.date : null, sourceUrl: SOURCE_URL });

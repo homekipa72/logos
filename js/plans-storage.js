@@ -16,7 +16,7 @@ try{ savedPlans=JSON.parse(store.savedPlans||'[]'); if(!Array.isArray(savedPlans
 if(!savedPlans.length && store.planType && store.start){
   savedPlans=[{
     id:'p'+Date.now(),
-    name:({all:'전체통독',ot:'구약',nt:'신약',chrono:'연대순',psalms:'시편',gospels:'복음서',custom:'시대 선택',customBooks:'개별 선택'})[store.planType]||'통독',
+    name:({all:'전체통독',ot:'구약',nt:'신약',chrono:'연대순 통독',psalms:'시편',gospels:'복음서',custom:'연대순 통독',customBooks:'개별 선택'})[store.planType]||'통독',
     planType:store.planType,
     days:+store.days||365,
     start:store.start,
@@ -49,20 +49,6 @@ let planReadingState={};
 try{ planReadingState=JSON.parse(store.planReadingState_v1||'{}')||{}; }catch(e){ planReadingState={}; }
 let cumulativeReading={};
 try{ cumulativeReading=JSON.parse(store.cumulativeReading_v1||'{}')||{}; if(!cumulativeReading||typeof cumulativeReading!=='object') cumulativeReading={}; }catch(e){ cumulativeReading={}; }
-const periodBookLabels={
-  1:'창세기 1–11장',
-  2:'창세기 12–50장',
-  3:'탈출기',
-  4:'민수기',
-  5:'여호수아기 · 판관기',
-  6:'사무엘기 · 열왕기 상권 1–11장',
-  7:'열왕기 상권 12장 – 열왕기 하권 16장',
-  8:'열왕기 하권 17–25장',
-  9:'에즈라기 · 느헤미야기',
-  10:'마카베오기 상·하권',
-  11:'루카 복음서',
-  12:'사도행전'
-};
 let planSeq=[];
 
 function persistPlans(){ store.savedPlans=JSON.stringify(savedPlans); }

@@ -169,31 +169,6 @@ if(planType==='chrono'&&first.period){
 }
 $('preview').innerHTML='<div class="metric">제 '+r.day+'일차 / '+days+'일 · 총 '+totalChapters()+'개 분량</div>'+periodHtml+'<p>오늘 권장 분량: '+chLabel(first.book,first.chapter)+(r.z-r.a>1?' – '+chLabel(last.book,last.chapter):'')+' ('+(r.z-r.a)+'개)</p><div class="progress"><span data-pct="'+Math.min(100,r.day/days*100)+'" class="progress-fill"></span></div>';renderPlanSchedulePreview()}
 function onDaysChange(){const c=$('days').value==='customDays';$('customDaysWrap').classList.toggle('hidden',!c);preview()}
-function renderRangePreview(){
-  const el=$('rangePreview');
-  if(!el) return;
-  // 개별 선택에서만 범위 미리보기 표시
-  if(planType!=='customBooks'){
-    el.classList.add('hidden');
-    el.innerHTML='';
-    return;
-  }
-  el.classList.remove('hidden');
-  rebuildPlanSeq();
-  const total=totalChapters();
-  if(!total){
-    el.innerHTML='<span class="color-danger">이 범위에 분량이 없습니다. 책을 선택해 주세요.</span>';
-    return;
-  }
-  const bookMap=new Map();
-  for(const it of planSeq){
-    if(!bookMap.has(it.book)) bookMap.set(it.book,0);
-    bookMap.set(it.book, bookMap.get(it.book)+1);
-  }
-  const booksHtml=[...bookMap.entries()].map(([bi,n])=>safe(books[bi][0])+' <span class="muted">('+n+unit(bi)+')</span>').join(' · ');
-  const first=planSeq[0], last=planSeq[planSeq.length-1];
-  el.innerHTML='<b>개별 선택 미리보기</b> · 총 <b>'+total+'</b>개 분량<br><span class="muted">'+chLabel(first.book,first.chapter)+' → '+chLabel(last.book,last.chapter)+'</span><div class="line-1-5">'+booksHtml+'</div>';
-}
 function renderPlanCardPreview(){
   const box=$('preview');
   if(!box) return;
@@ -218,7 +193,7 @@ function renderPlanCardPreview(){
     '<p class="small muted mb-8">저장 후 말씀의 길에 표시될 카드 미리보기</p>'+
     '<div class="card border-gold">'+
       '<div class="row-between-start">'+
-        '<div><div class="eyebrow">READING PLAN</div><h2 class="font-title-navy">'+safe(name)+'</h2>'+
+        '<div><h2 class="font-title-navy">'+safe(name)+'</h2>'+
         '<div class="small muted">기한 '+safe(periodText)+'</div>'+
         '<div class="small mt-4">상태 · <b>'+status+'</b></div></div>'+
         '<div class="text-right"><div class="metric font-metric">0%</div><div class="small muted">0/'+total+'</div></div>'+
@@ -294,20 +269,46 @@ function renderSavedPlans(){
     return '<div class="plan-card-block"><div class="row-between-start"><div><b>'+safe(p.name)+'</b><div class="small muted">'+p.start+' 시작 · '+p.days+'일 · '+done+'/'+seq.length+' ('+pct+'%)</div><div class="progress mt-6"><span data-pct="'+pct+'" class="progress-fill"></span></div></div><div class="row gap-6"><button type="button" class="alt btn-compact-sm" data-action="editSavedPlan" data-plan-id="'+safe(p.id)+'">편집</button><button type="button" class="alt btn-compact-sm" data-action="deleteSavedPlan" data-arg="'+idx+'">삭제</button></div></div></div>';
   }).join('');
 }
+/* 설계 2-1번 (ii): 옛 종류 → 편집 시 전환 목표. custom은 같은 12시대
+ * 계열인 chrono(12시대 전부)로, 나머지는 all(전체통독)로 바꾼다.
+ * all·chrono가 아니면 null을 돌려준다. */
+function legacyPlanTypeTarget(t){
+  return {custom:'chrono',ot:'all',nt:'all',psalms:'all',gospels:'all',customBooks:'all'}[t]||null;
+}
+/* 설계 2-1번 §5.3 값 가드: 숨은 옛 종류 옵션을 삭제했으므로, 선택 상자에
+ * 없는 값을 넣으면 선택이 풀려 비어 보인다. 없는 값이면 'all'로 떨어뜨린다.
+ * app.js 첫 진입·backup.js 복원과 함께 3곳 가드 중 하나이다. */
+function setPlanTypeSelectValue(v){
+  const el=$('planType'); if(!el) return;
+  const ok=el.options&&[...el.options].some(o=>o.value===v);
+  el.value=ok?v:'all';
+}
 async function editSavedPlan(planId){
   const p=savedPlans.find(x=>x.id===planId);if(!p)return;
   if(editingPlanId===planId)return;
   if(editingPlanId){if(!(await appConfirm('현재 편집 중인 변경 사항을 취소하고 다른 계획을 편집할까요?','편집 취소')))return;cancelPlanEdit()}
+  // 설계 2-1번 (ii) 편집 시 전환: 옛 종류 계획은 확인창을 거쳐 전체통독·
+  // 연대순 통독으로 바꾸어 편집한다. 취소하면 편집을 시작하지 않고 계획
+  // 데이터는 그대로 둔다. 전환은 폼에서만 일어나고, 저장할 때 savePlan이
+  // 선택 상자 값을 읽어 계획에 덮어쓴다. custom은 12시대 전부로 넓어진다.
+  const legacyTarget=legacyPlanTypeTarget(p.planType);
+  let editPlanType=p.planType||'all';
+  if(legacyTarget){
+    const ok=await appConfirm('이 계획은 옛 종류('+planTypeLabel(p.planType)+')입니다. '+planTypeLabel(legacyTarget)+'(으)로 바꾸어 편집합니다. 분량이 늘어날 수 있으니 미리보기에서 총 분량을 확인하세요.','옛 종류 계획 편집');
+    if(!ok) return;
+    editPlanType=legacyTarget;
+  }
   const priorEditingId=editingPlanId;
   const formValues={};
   ['planName','planType','planReadOrder','planPaceMode','start','autoMode','autoDays','autoPerDay','autoEnd','days','customDays'].forEach(id=>{const el=$(id);if(el)formValues[id]=el.value});
   editingPlanSnapshot={formValues,priorEditingId,activePlanId,planType,customPeriodSet:customPeriodSet.slice(),customBookSet:customBookSet.slice(),planSkipSundays,planCalendarDays,days,start};
   editingPlanId=p.id;
   $('planName').value=p.name||'';
-  $('planType').value=p.planType||'all';
+  setPlanTypeSelectValue(editPlanType);
   if($('planReadOrder'))$('planReadOrder').value=p.readOrder||'backlogFirst';
   if($('planPaceMode'))$('planPaceMode').value=p.paceMode||'fixed';
-  customPeriodSet=(p.customPeriodSet||[1,2,3,4,5,6,7,8,9,10,11,12]).slice();
+  // 옛 custom 계획은 chrono(12시대 전부)로 전환하므로 부분집합 대신 전부로 둔다.
+  customPeriodSet=(p.planType==='custom'?[1,2,3,4,5,6,7,8,9,10,11,12]:(p.customPeriodSet||[1,2,3,4,5,6,7,8,9,10,11,12])).slice();
   customBookSet=Array.isArray(p.customBookSet)?p.customBookSet.slice():[...Array(books.length).keys()];
   onPlanTypeChange();
   $('start').value=p.start||start;
@@ -355,15 +356,12 @@ async function deleteSavedPlan(idx){
 }
 function onPlanTypeChange(){
   planType=$('planType').value;
-  if($('customPeriods')) $('customPeriods').classList.toggle('hidden', planType!=='custom');
-  if($('customBooksPanel')) $('customBooksPanel').classList.toggle('hidden', planType!=='customBooks');
-  /* 6단계: 연대순 안내(12시대 핵심 본문만 포함)는 연대순 통독(chrono)을 고를
-   * 때만 보인다. 옛 시대 선택(custom) 계획을 편집할 때도 보인다. */
+  /* 설계 2-1번: 연대순 안내(12시대 핵심 본문만 포함)는 연대순 통독(chrono)을
+   * 고를 때 보인다. 조건은 chrono||custom 그대로 둔다 — 새로 만들기에서는
+   * custom이 될 수 없어 실질적으로 chrono일 때만 보이고, 옛 custom 계획을
+   * 편집할 때도 안내가 필요하다. 시대·개별 선택 패널은 삭제했다. */
   if($('chronoInfoCard')) $('chronoInfoCard').classList.toggle('hidden', !(planType==='chrono'||planType==='custom'));
-  if(planType==='custom') renderPeriodChecks();
-  if(planType==='customBooks') renderBookChecks();
   rebuildPlanSeq();
-  renderRangePreview();
   syncPeriodFromAuto();
 }
 /* 9단계: 순례 만들기 기간 선택 상자 — 아래쪽 '읽기 순서' 선택 상자와 같은 방식.
@@ -436,50 +434,6 @@ async function rebuildPlanSeqAsync(){
   planSeq = seq;
   return seq;
 }
-function renderPeriodChecks(){
-  if(!$('periodChecks')) return;
-  $('periodChecks').innerHTML=periods.map(p=>{
-    const on=customPeriodSet.includes(p.id);
-    const booksLabel=(p.desc?p.desc+' · ':'')+(periodBookLabels[p.id]||'');
-    return '<label class="period-check-label"><input type="checkbox" class="mt-3" data-pid="'+p.id+'" '+(on?'checked':'')+' data-change="toggleCustomPeriod" data-arg="'+p.id+'"><span class="min-w-0"><span class="flex-align-gap-6"><span class="swatch" data-bg="'+p.color+'" data-border="'+(p.id===12?'1px solid #cbd5e1':'none')+'"></span><b>'+p.name+'</b></span><span class="small muted block mt-4">'+booksLabel+'</span></span></label>';
-  }).join('');
-}
-function toggleCustomPeriod(pid, on){
-  customPeriodSet = customPeriodSet.filter(x=>x!==pid);
-  if(on) customPeriodSet.push(pid);
-  customPeriodSet.sort((a,b)=>a-b);
-  rebuildPlanSeq();
-  renderRangePreview();
-  syncPeriodFromAuto();
-}
-function renderBookChecks(){
-  if(!$('bookChecks')) return;
-  const set=new Set(customBookSet.map(Number));
-  $('bookChecks').innerHTML=books.map((b,bi)=>{
-    const on=set.has(bi);
-    return '<label class="flex-align-gap-6 pad-6-12"><input type="checkbox" '+(on?'checked':'')+' data-change="toggleCustomBook" data-arg="'+bi+'"><span>'+b[0]+'</span></label>';
-  }).join('');
-}
-function toggleCustomBook(bi, on){
-  customBookSet = customBookSet.filter(x=>x!==bi);
-  if(on) customBookSet.push(bi);
-  customBookSet.sort((a,b)=>a-b);
-  rebuildPlanSeq();
-  renderRangePreview();
-  syncPeriodFromAuto();
-}
-function selectAllCustomBooks(mode){
-  if(mode===true) customBookSet=[...Array(books.length).keys()];
-  else if(mode===false) customBookSet=[];
-  else if(mode==='ot') customBookSet=[...Array(46).keys()];
-  else if(mode==='nt') customBookSet=[...Array(27).keys()].map(i=>i+46);
-  else if(mode==='gospels') customBookSet=[46,47,48,49];
-  else if(mode==='psalms') customBookSet=[22];
-  renderBookChecks();
-  rebuildPlanSeq();
-  renderRangePreview();
-  syncPeriodFromAuto();
-}
 function onAutoModeChange(){
   const m=$('autoMode')&&$('autoMode').value;
   if(!$('autoDaysWrap')) return;
@@ -514,7 +468,7 @@ function savePlan(){
   rebuildPlanSeq();
   const total=totalChapters();
   if(!total){
-    appAlert('선택한 범위에 분량이 없습니다. 시대 또는 책을 선택해 주세요.');
+    appAlert('선택한 범위에 분량이 없습니다.');
     return;
   }
   const existing=editingPlanId?savedPlans.find(x=>x.id===editingPlanId):null;
@@ -566,7 +520,7 @@ function completeToday(){
  *   상태·오늘 n/m·밀림 n·건너뜀 n + 구약·신약 미니 막대.
  * - 축소형(mode 'compact'): 계획 이름·범위·시작일·진도·상태 한 줄.
  *   기간·종료일은 읽기 화면 카드에서 빼고, 전체형에서 본다.
- * 계획 이름이 범위와 같으면(예: 이름 없이 저장한 연대기별 계획) 한 번만
+ * 계획 이름이 범위와 같으면(예: 이름 없이 저장한 연대순 통독 계획) 한 번만
  * 보인다(읽기 화면 카드의 옛 규칙을 공용 부품으로 옮김). */
 function planSummaryHtml(p, mode){
   const pr=planProgress(p);

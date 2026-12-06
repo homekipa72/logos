@@ -51,7 +51,7 @@
 <button type="button" data-v="notes">노트</button>
 <button type="button" data-v="badges">증표·인증서</button>
 <button type="button" data-v="stats">순례 지도</button>
-<button type="button" data-v="guide">사용방법</button>
+<button type="button" data-v="guide">말씀의 길 안내</button>
 <button type="button" data-v="settings">환경 설정</button>
 <button type="button" data-v="admin" id="adminNavButton" class="hidden">관리자 화면</button>
 </nav>
@@ -71,6 +71,7 @@
     <button type="button" id="missaToday" data-action="loadMissa">오늘</button>
   </div>
   <p id="missaStatus" class="small missa-status m-10-0-0" role="status" aria-live="polite">매일미사를 불러오는 중…</p>
+  <p id="missaFallbackNote" class="small muted hidden m-10-0-0">기기 날짜의 미사가 원문 목록에 없어 한국 날짜 기준으로 보여줍니다.</p>
   <button type="button" id="missaRetry" class="alt hidden mt-8" data-action="loadMissa">다시 불러오기</button>
 </div>
 <div id="missaContent" class="hidden">
@@ -85,7 +86,7 @@
      하단 버튼은 하나뿐이다. 계획이 없으면 "순례 만들기"(계획 생성으로 이동),
      계획이 있으면 "말씀의 길 걷기"(오늘의 순례 분량으로 이동)로 문구가 바뀐다.
      9단계: 홈의 오늘의 말씀 알약 버튼을 다시 보인다. 매일미사는 홈 버튼으로
-     들어가고, 사이드·하단 네비의 오늘의 말씀 항목은 숨긴다. 사용방법 안내는
+     들어가고, 사이드·하단 네비의 오늘의 말씀 항목은 숨긴다. 말씀의 길 안내는
      히어로 하단 보조 버튼으로 둔다. -->
 <div class="home-hero">
   <img class="home-hero-icon" src="/icons/logos-mark.png" alt="" aria-hidden="true">
@@ -96,13 +97,13 @@
   <img class="home-hero-banner" src="/icons/home-banner.png" alt="" aria-hidden="true">
   <!-- 10단계: 오늘의 말씀 보기 알약 버튼을 날짜 바로 아래로 옮긴다.
        순서는 날짜 → 오늘의 말씀 보기(노란 알약) → 오늘의 순례 →
-       말씀의 길 걷기 버튼 → 사용방법 안내. -->
+       말씀의 길 걷기 버튼 → 말씀의 길 안내. -->
   <button type="button" class="alt home-word-pill" data-action="view" data-arg="missa">오늘의 말씀 보기</button>
   <div class="home-hero-divider" aria-hidden="true"></div>
   <!-- 오늘의 순례: renderHomeTodayCta()가 실제 통독 기록으로 채운다 -->
   <div class="home-today" id="homeTodayCta"></div>
   <button type="button" class="home-word-main" id="homeHeroPlanBtn" data-action="homeHeroPlan">순례 만들기</button>
-  <button type="button" class="alt home-guide-btn" data-action="view" data-arg="guide">사용방법 안내</button>
+  <button type="button" class="alt home-guide-btn" data-action="view" data-arg="guide">말씀의 길 안내</button>
 </div>
 
 <!-- ④ 출처 고지 -->
@@ -113,7 +114,6 @@
 <section id="read" class="hidden">
 <div class="read-header">
   <div>
-    <div class="eyebrow">BIBLE READER</div>
     <h1 class="h1 mb-6" tabindex="-1">말씀의 길 걷기</h1>
     <p class="muted m-0" id="readerTitle">한국천주교주교회의 성경 본문</p>
   </div>
@@ -182,7 +182,7 @@
 </div>
 <p class="small read-note">절을 누르면 읽음 표시가 저장됩니다. 다시 누르면 표시가 해제됩니다. 본문은 장별로 이 기기의 브라우저에 보관됩니다.</p>
 <p class="small">성경 본문 출처: <a href="https://bible.cbck.or.kr/Knb" target="_blank" rel="noopener">한국천주교주교회의 성경</a>. 앱 내 본문 저장 및 이용은 승인된 사용 범위에 따라 운영합니다.</p></section>
-<section id="plan" class="hidden"><div class="eyebrow">READING PLAN</div><h1 class="h1" tabindex="-1">순례 만들기</h1>
+<section id="plan" class="hidden"><h1 class="h1" tabindex="-1">순례 만들기</h1>
 
 <div class="card">
 <p class="muted">① 말씀의 길 이름 설정 → ② 통독 범위 → ③ 말씀의 길 시작일 → ④ 말씀의 길 설정 순서로 진행한 뒤 계획을 저장합니다. 계획은 1개만 저장할 수 있습니다.</p>
@@ -195,35 +195,16 @@
 
 <div class="mt-14">
 <div class="small label-strong" >2. 통독 범위</div>
-<label class="block">범위/순서
+<label class="block">범위
 <select id="planType" data-change="onPlanTypeChange" class="w-max-320">
 <option value="all">전체통독</option>
 <option value="chrono">연대순 통독</option>
-<!-- 6단계: 만들기 선택지는 전체통독·연대순 통독 두 가지만 보인다.
-     아래 hidden 선택지는 이미 저장된 옛 종류(시대 선택·개별 선택) 계획을
-     편집할 때만 쓰인다. 고르면 그 계획 종류가 조용히 바뀌는 일을 막는다.
-     분량 생성·라벨은 js/worker.js·plans-domain.js·plans-storage.js 그대로. -->
-<option value="custom" hidden>연대기별</option>
-<option value="customBooks" hidden>개별 선택</option>
+<!-- 설계 2-1번: 만들기 선택지는 전체통독·연대순 통독 두 가지만 보인다.
+     옛 종류(시대 선택·개별 선택·구약·신약·시편·복음서) 옵션은 삭제했다.
+     이미 저장된 옛 종류 계획은 분량 생성·라벨을 남겨 계속 읽히고,
+     편집할 때는 확인창을 거쳐 전체통독·연대순 통독으로 전환한다. -->
 </select>
 </label>
-<div id="customPeriods" class="hidden mt-12" >
-<p class="small muted">포함할 시대를 고르세요. 연대기 순서로 읽습니다.</p>
-<div id="periodChecks" class="stack-gap-8-mt-8"></div>
-</div>
-<div id="customBooksPanel" class="hidden mt-12" >
-<p class="small muted">포함할 책을 고르세요. (정경 순서)</p>
-<div class="row mt-8-gap-8-wrap" >
-<button type="button" class="alt" data-action="selectAllCustomBooks" data-arg="true">전체 선택</button>
-<button type="button" class="alt" data-action="selectAllCustomBooks" data-arg="false">전체 해제</button>
-<button type="button" class="alt" data-action="selectAllCustomBooks" data-arg="ot">구약</button>
-<button type="button" class="alt" data-action="selectAllCustomBooks" data-arg="nt">신약</button>
-<button type="button" class="alt" data-action="selectAllCustomBooks" data-arg="gospels">복음서</button>
-<button type="button" class="alt" data-action="selectAllCustomBooks" data-arg="psalms">시편</button>
-</div>
-<div id="bookChecks" class="book-grid"></div>
-</div>
-<div id="rangePreview" class="small hidden soft-panel" ></div>
 </div>
 
 <div class="pt-14-border">
@@ -303,9 +284,9 @@
 </div>
 
 <div class="card hidden" id="chronoInfoCard">
-<p class="small muted">연대기별은 아래 <b>12시대 핵심 본문</b>만 포함합니다. <b>전체 73권이 아닙니다.</b> 레위기·신명기·시편·예언서·서간 등은 빠져 있으니, 전체 통독은 범위에서 「전체통독」을 선택하세요. 창세기·열왕기 등은 장 단위로 시대가 나뉩니다.</p>
+<p class="small muted">연대순 통독은 아래 <b>12시대 핵심 본문</b>만 포함합니다. <b>전체 73권이 아닙니다.</b> 레위기·신명기·시편·예언서·서간 등은 빠져 있으니, 전체 통독은 범위에서 「전체통독」을 선택하세요. 창세기·열왕기 등은 장 단위로 시대가 나뉩니다.</p>
 <details id="chronoBookList" class="mt-8">
-<summary class="cursor-strong-navy">연대기별 성경 목록 (12시대 · 일부 책만)</summary>
+<summary class="cursor-strong-navy">연대순 통독 성경 목록 (12시대 · 일부 책만)</summary>
 <div class="small line-1-55" >
 <p><b class="period-1">1. 초기 세계</b> (창조와 인류의 시작) — 창세기 1–11장</p>
 <p><b class="period-2">2. 성조 시대</b> (아브라함과 계약) — 창세기 12–50장</p>
@@ -324,7 +305,6 @@
 </div>
 </section>
 <section id="notes" class="hidden">
-<div class="eyebrow">LECTIO DIVINA</div>
 <h1 class="h1" tabindex="-1">말씀의 길 노트</h1>
 <p class="muted">오늘의 묵상과 성경 구절 묵상을 기록하고, 저장된 기록을 한곳에서 관리합니다.</p>
 
@@ -375,7 +355,6 @@
 
 
 <section id="badges" class="hidden">
-  <div class="eyebrow">SIGNS ALONG THE WAY</div>
   <h1 class="h1" tabindex="-1">말씀의 길 인증</h1>
   <p class="muted">각 범위를 모두 읽으면 <b>말씀의 흔적</b>이 남습니다. 증표와 인증서로 여정을 간직하고 나눕니다.</p>
   <div class="row recognition-tabs" id="recognitionTabs" role="group" aria-label="인증 보기 선택">
@@ -438,7 +417,7 @@
   </div>
 </section>
 
-<section id="stats" class="hidden"><div class="eyebrow">YOUR JOURNEY</div><h1 class="h1" tabindex="-1">나의 순례 지도</h1>
+<section id="stats" class="hidden"><h1 class="h1" tabindex="-1">나의 순례 지도</h1>
 <p class="muted" id="planProgressLabel">73권의 순례 길 위에서 지금 어디까지 왔는지 확인합니다. 계획별 진도와 전체 누적 통계는 아래에서 이어서 볼 수 있습니다.</p>
 
 <div class="card pilgrim-map-card">
@@ -463,6 +442,7 @@
 </div>
 <div class="card stats-section" id="backupStatusCard">
   <h3 class="m-0-0-8">백업 상태</h3><div id="backupReminder" class="small muted"></div>
+  <div class="row mt-10"><button type="button" class="alt" data-action="gotoSettingsBackup">백업·동기화 설정으로 이동</button></div>
 </div>
 <div class="card stats-section">
   <div class="row row-between-base">
@@ -529,15 +509,13 @@
 
 
 <section id="guide" class="hidden" aria-labelledby="guidePageTitle">
-  <div class="eyebrow">LOGOS GUIDE</div>
-  <h1 class="h1" tabindex="-1" id="guidePageTitle">사용 안내</h1>
+  <h1 class="h1" tabindex="-1" id="guidePageTitle">말씀의 길 안내</h1>
   <img class="guide-emblem" src="/icons/malssumgil-emblem.png" width="524" height="1172" alt="말씀의 길 엠블럼 — 작은 성경에서 시작해 굽이치는 순례의 길이 십자가로 이어집니다">
   <div id="guideContent"></div>
 </section>
 
 
 <section id="settings" class="hidden">
-  <div class="eyebrow">PREFERENCES</div>
   <h1 class="h1" tabindex="-1">환경 설정</h1>
   <p class="muted">성경 본문 표시, 나의 정보, 데이터 백업·기기 동기화를 한곳에서 관리합니다.</p>
 
@@ -555,17 +533,29 @@
 
   <div class="card" id="settingsAppInstall">
     <h3 class="mt-0">앱(App) 설치</h3>
-    <p class="small muted">를 홈 화면에 추가하면 전체 화면으로 더 편하게 사용할 수 있습니다. 설치를 지원하는 브라우저에서만 버튼이 활성화됩니다.</p>
+    <p class="small muted">Logos를 홈 화면에 추가하면 전체 화면으로 더 편하게 사용할 수 있습니다. 설치를 지원하는 브라우저에서만 버튼이 활성화됩니다.</p>
+    <div id="pwaInAppBanner" class="notice hidden" role="status">
+      <p class="small m-0-0-8" id="pwaInAppText"></p>
+      <div class="row flex-wrap-gap-8">
+        <button type="button" class="alt" id="pwaCopyLinkBtn">주소 복사하기</button>
+        <span class="small muted" id="pwaInAppHint"></span>
+      </div>
+    </div>
     <div class="row mt-10-wrap-gap-8">
       <button type="button" id="pwaInstallBtn" class="alt" data-action="installApp" disabled>앱 설치하기</button>
       <button type="button" class="alt" data-action="showInstallHelp">설치 방법 안내</button>
     </div>
     <p id="pwaInstallStatus" class="small muted mt-8" role="status">이 브라우저의 설치 가능 여부를 확인하는 중…</p>
     <ul class="small muted mt-8" id="pwaInstallHelp" hidden>
-      <li><b>아이폰·아이패드 (Safari)</b>: 공유 버튼 → <b>홈 화면에 추가</b></li>
-      <li><b>안드로이드 (Chrome)</b>: 메뉴 → <b>앱 설치</b> 또는 주소창 설치 아이콘</li>
-      <li><b>컴퓨터 (Chrome·Edge)</b>: 주소창 오른쪽 설치 아이콘, 또는 메뉴 → 앱 설치</li>
+      <li data-install-env="ios"><b>아이폰·아이패드 (Safari)</b>: 공유 버튼 → <b>홈 화면에 추가</b></li>
+      <li data-install-env="android-chrome"><b>안드로이드 (Chrome·Edge)</b>: 메뉴 → <b>앱 설치</b> 또는 주소창 설치 아이콘</li>
+      <li data-install-env="android-samsung"><b>안드로이드 (Samsung Internet)</b>: 메뉴 → <b>홈 화면에 추가</b> 또는 <b>앱 설치</b></li>
+      <li data-install-env="android-firefox"><b>안드로이드 (Firefox)</b>: 메뉴 → <b>설치</b></li>
+      <li data-install-env="desktop-chrome"><b>컴퓨터 (Chrome·Edge·Brave)</b>: 주소창 오른쪽 설치 아이콘, 또는 메뉴 → 앱 설치</li>
+      <li data-install-env="mac-safari"><b>Mac (Safari 17 이상)</b>: 파일 메뉴 → <b>Dock에 추가</b></li>
+      <li data-install-env="desktop-firefox"><b>컴퓨터 (Firefox)</b>: PWA 설치를 지원하지 않습니다. 북마크바나 바탕화면 바로가기로 만들어 두세요.</li>
     </ul>
+    <p class="small muted mt-8"><button type="button" class="alt pad-2-8-sm" id="pwaInstallHelpAllBtn">다른 브라우저 안내 보기</button></p>
   </div>
 
   <div class="card">
@@ -617,6 +607,7 @@
 
 <div class="card" id="settingsBackup"><h3>데이터 백업 · 기기 간 동기화 (선택)</h3>
 <p class="small muted">진도·노트·계획은 기본적으로 이 기기 브라우저에만 저장됩니다. 아래 방법으로 다른 기기와 옮기거나 백업할 수 있습니다.</p>
+<div id="settingsBackupStatus" class="small muted"></div>
 <div class="row mt-10-wrap-gap-8">
 <button class="alt" data-action="exportData">JSON 내보내기</button>
 <label class="alt file-chip">JSON 가져오기<input type="file" id="importFile" accept="application/json,.json" data-change="importData" class="hidden-display"></label>
@@ -626,13 +617,15 @@
 <input type="text" id="syncCodeIn" aria-label="동기화 코드" placeholder="다른 기기에서 복사한 동기화 코드 붙여넣기" class="min-w-200">
 <button data-action="applySyncCode">코드로 복원</button>
 </div>
+<!-- #syncStatus는 상태 표시가 아니라 내보내기·가져오기·복원 같은 동작 직후의
+     일회성 결과 메시지이다. 백업·동기화 상태는 위 #settingsBackupStatus와
+     순례 지도 #backupReminder가 renderBackupStatus()로 함께 보여준다. -->
 <p id="syncStatus" class="small mt-8" ></p>
 <p class="small muted">· <b>JSON 파일</b>: 완전한 백업/복원 (권장)<br>· <b>동기화 코드</b>: 압축된 텍스트로 메신저 등에 붙여 넣어 옮길 수 있습니다. 데이터가 많으면 길어질 수 있습니다.<br>· 가져오기/복원 전에 현재 데이터를 자동으로 보관합니다. 문제가 있으면 <button type="button" class="alt pad-2-8-sm" data-action="downloadRecovery">이전 데이터 내려받기</button> 로 되돌릴 수 있습니다.</p>
 </div>
 </section>
 
 <section id="admin" class="hidden">
-  <div class="eyebrow">ADMINISTRATION</div>
   <h1 class="h1" tabindex="-1">관리자 화면</h1>
   <p class="muted">계정 가입, 권한, 이메일 인증 및 앱 이용 현황을 확인합니다. 개인 묵상 내용은 관리자에게 표시하지 않습니다.</p>
 
@@ -702,7 +695,6 @@
 </section>
 
 <section id="certAdmin" class="hidden">
-  <div class="eyebrow">CERTIFICATE NUMBERS</div>
   <h1 class="h1" tabindex="-1">인증번호 관리</h1>
   <p class="muted">관리자 전용 화면입니다. 이 기기에 저장된 발급 기록의 인증번호를 관리합니다. 무효화·재발급해도 기존 기록은 삭제되지 않습니다.</p>
 
@@ -758,7 +750,7 @@
 <div class="modal hidden" id="accountModal" data-backdrop-close="closeAccount" aria-hidden="true">
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle" class="max-w-440">
     <div class="row row-between-center" >
-      <div><div class="eyebrow">OPTIONAL ACCOUNT</div><h2 id="accountModalTitle" class="m-4-0-navy">기록 동기화</h2></div>
+      <div><h2 id="accountModalTitle" class="m-4-0-navy">기록 동기화</h2></div>
       <button type="button" class="alt" data-action="closeAccount">닫기</button>
     </div>
     <p class="small muted">회원가입 없이 계속 사용할 수 있습니다. 계정을 연결하면 통독 진도와 묵상 기록을 다른 기기에서도 이어볼 수 있습니다.</p>
@@ -896,7 +888,7 @@
   <button type="button" data-v="notes"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3h11l3 3v15H5V3zm10 2v2h2l-2-2zM7 10h10v2H7v-2zm0 4h10v2H7v-2zm0 4h7v2H7v-2z"/></svg><span class="nav-label">노트</span></button>
   <button type="button" data-v="badges"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 9.5 8.5 3 9.2l5 4.4L6.5 20 12 16.8 17.5 20 16 13.6l5-4.4-6.5-.7L12 2z"/></svg><span class="nav-label">인증</span></button>
   <button type="button" data-v="stats"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="nav-label">순례 지도</span></button>
-  <button type="button" data-v="guide"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3.5h10.5A3.5 3.5 0 0 1 19 7v13.5H7A3 3 0 0 1 4 17.5v-12a2 2 0 0 1 1-2zm2 2a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h10V7a1.5 1.5 0 0 0-1.5-1.5H7zm2 3h6v1.5H9V8.5zm0 3h6V13H9v-1.5z"/></svg><span class="nav-label">사용방법</span></button>
+  <button type="button" data-v="guide"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3.5h10.5A3.5 3.5 0 0 1 19 7v13.5H7A3 3 0 0 1 4 17.5v-12a2 2 0 0 1 1-2zm2 2a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h10V7a1.5 1.5 0 0 0-1.5-1.5H7zm2 3h6v1.5H9V8.5zm0 3h6V13H9v-1.5z"/></svg><span class="nav-label">말씀의 길 안내</span></button>
   <button type="button" data-v="settings"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zm8.1 2.1-1.2-.7.2-1.4-1.5-1.5-1.4.2-.7-1.2L14.3 5h-2.1l-.4 1.5-.7 1.2-1.4-.2-1.5 1.5.2 1.4-1.2.7L7 12.2v2.1l1.5.4 1.2.7-.2 1.4 1.5 1.5 1.4-.2.7 1.2.4 1.5h2.1l.4-1.5.7-1.2 1.4.2 1.5-1.5-.2-1.4 1.2-.7 1.5-.4v-2.1l-1.5-.4z"/></svg><span class="nav-label">설정</span></button>
 
 </div>
@@ -912,7 +904,7 @@
 <div class="modal hidden" id="verseNoteModal" data-backdrop-close="closeVerseNote" aria-hidden="true">
   <section class="modal-box" role="dialog" aria-modal="true" aria-labelledby="verseNoteTitle">
     <div class="row row-between-center" >
-      <div><div class="eyebrow">VERSE MEDITATION</div><h2 id="verseNoteTitle" class="title-24-navy">구절 묵상</h2></div>
+      <div><h2 id="verseNoteTitle" class="title-24-navy">구절 묵상</h2></div>
       <button type="button" class="alt pad-6-12"  data-action="closeVerseNote">닫기</button>
     </div>
     <div class="notice m-12-0" ><b id="verseNoteRef"></b><div id="verseNoteText" class="pre-wrap-mt-5"></div></div>

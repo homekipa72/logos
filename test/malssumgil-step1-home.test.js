@@ -37,7 +37,7 @@ assert.match(homeSection, /id="today"/, '날짜(#today)는 히어로 안에 둔�
 assert.equal((homeSection.match(/오늘의 말씀 보기<\/button>/g) || []).length, 1, '홈에 오늘의 말씀 보기 버튼이 하나 있다');
 assert.ok(homeSection.includes('class="alt home-word-pill"'), '홈 오늘의 말씀 알약 버튼은 9단계에서 다시 보인다');
 assert.ok(homeSection.includes('data-action="view" data-arg="missa"'), '오늘의 말씀 보기 버튼은 매일미사 화면으로 간다');
-assert.match(homeSection, /<button type="button" class="alt home-guide-btn" data-action="view" data-arg="guide">사용방법 안내<\/button>/, '홈 히어로 하단에 사용방법 안내 버튼이 있다');
+assert.match(homeSection, /<button type="button" class="alt home-guide-btn" data-action="view" data-arg="guide">말씀의 길 안내<\/button>/, '홈 히어로 하단에 사용방법 안내 버튼이 있다');
 assert.ok(!homeSection.includes('class="home-word-main" data-action="view" data-arg="missa"'), '큰 금색 오늘의 말씀 보기 버튼은 없어져야 한다');
 assert.ok(!homeSection.includes('오늘의 기도'), '옛 문구 오늘의 기도는 홈에 남지 않아야 한다');
 

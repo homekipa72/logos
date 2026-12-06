@@ -1,47 +1,77 @@
 /* backup.js — JSON 백업·복원·동기화 코드 */
 'use strict';
-function renderBackupReminder(){
-  const el = $('backupReminder');
-  if (!el) return;
-
+/* 설계 2-4번: 백업·동기화 상태를 한곳에서 만들어 순례 지도 카드와 환경 설정
+ * 카드가 함께 쓴다. 두 곳은 항상 같은 내용을 보인다.
+ * - 마지막 JSON 백업: 이 기기 로컬 값(store.lastBackupAt) 기준, 날짜·경과일·
+ *   경고 문구(30일 이상 "최신 백업이 필요합니다", 7일 이상 "최신 백업을 권장합니다").
+ * - 마지막 클라우드 동기화 성공: 계정을 연결했을 때만 보인다. 계정 모달의
+ *   "마지막 성공: …"과 같은 형식이다. 계정이 없으면 연결 안내 한 줄을 보인다.
+ * - #syncStatus는 상태 표시가 아니라 동작 결과 메시지(일회성)라 이름을
+ *   바꾸지 않고, 주석으로 뜻을 밝혀 둔다. */
+function backupStatusHtml(){
   const last = store.lastBackupAt
     ? new Date(store.lastBackupAt)
     : null;
 
+  let html = '';
   if (!last || isNaN(last.getTime())) {
-    el.innerHTML =
+    html =
       'JSON 백업을 아직 내보내지 않았습니다. ' +
       '<b>첫 백업을 권장합니다.</b><br>' +
       '기기 변경이나 브라우저 데이터 삭제에 대비해 ' +
       '통독 기록 화면에서 JSON 내보내기를 실행하고, ' +
       '다운로드한 파일을 별도 장소에도 보관해 주세요.' +
       '<br><span class="muted">계정 동기화는 별도 JSON 파일 백업을 대체하지 않습니다.</span>';
-    return;
-  }
-
-  const age = Math.max(
-    0,
-    Math.floor((Date.now() - last.getTime()) / 86400000)
-  );
-
-  let message = '';
-
-  if (age >= 30) {
-    message =
-      ' · <b>한 달 이상 지났습니다. 최신 백업이 필요합니다.</b>';
-  } else if (age >= 7) {
-    message =
-      ' · <b>일주일 이상 지났습니다. 최신 백업을 권장합니다.</b>';
   } else {
-    message = ' · 최근 백업이 완료되었습니다.';
+    const age = Math.max(
+      0,
+      Math.floor((Date.now() - last.getTime()) / 86400000)
+    );
+    let message = '';
+    if (age >= 30) {
+      message =
+        ' · <b>한 달 이상 지났습니다. 최신 백업이 필요합니다.</b>';
+    } else if (age >= 7) {
+      message =
+        ' · <b>일주일 이상 지났습니다. 최신 백업을 권장합니다.</b>';
+    } else {
+      message = ' · 최근 백업이 완료되었습니다.';
+    }
+    html =
+      '마지막 JSON 백업: ' +
+      safe(last.toLocaleDateString('ko-KR')) +
+      ' (' + age + '일 전 · 이 기기 기준)' +
+      message +
+      '<br><span class="muted">중요한 기록은 JSON 파일로 내려받아 별도 장소에도 보관하세요. 계정 동기화와 파일 백업은 별개입니다.</span>';
   }
 
-  el.innerHTML =
-    '마지막 JSON 백업: ' +
-    safe(last.toLocaleDateString('ko-KR')) +
-    ' (' + age + '일 전)' +
-    message +
-    '<br><span class="muted">중요한 기록은 JSON 파일로 내려받아 별도 장소에도 보관하세요. 계정 동기화와 파일 백업은 별개입니다.</span>';
+  // 마지막 클라우드 동기화 성공 (계정 기준). 계정 모달과 같은 형식을 쓴다.
+  let syncHtml = '';
+  try{
+    const signedIn = typeof cloudState !== 'undefined' && cloudState && cloudState.currentUser;
+    if(signedIn){
+      const lastSync = (typeof safeStorageGet === 'function' && typeof LAST_SYNC_KEY !== 'undefined')
+        ? safeStorageGet(LAST_SYNC_KEY)
+        : null;
+      const when = lastSync
+        ? (typeof formatDate === 'function' ? formatDate(lastSync) : new Date(lastSync).toLocaleDateString('ko-KR'))
+        : '기록 없음';
+      syncHtml = '<br>마지막 클라우드 동기화 성공: ' + safe(String(when)) + ' (계정 기준)';
+    } else {
+      syncHtml = '<br><span class="muted">계정을 연결하면 동기화 상태가 여기에 보입니다.</span>';
+    }
+  }catch(e){ syncHtml = ''; }
+  return html + syncHtml;
+}
+function renderBackupStatus(){
+  const html = backupStatusHtml();
+  const mapEl = $('backupReminder');
+  if (mapEl) mapEl.innerHTML = html;
+  const settingsEl = $('settingsBackupStatus');
+  if (settingsEl) settingsEl.innerHTML = html;
+}
+function renderBackupReminder(){
+  renderBackupStatus();
 }
 
 function pushRecoveryBackup(snapshot){
@@ -131,7 +161,7 @@ function exportData(){
   a.click();
   URL.revokeObjectURL(a.href);
   store.lastBackupAt=new Date().toISOString();
-  renderBackupReminder();
+  renderBackupStatus();
   if($('syncStatus')) $('syncStatus').textContent='JSON 파일을 다운로드했습니다. 다른 기기에서 JSON 가져오기로 불러오세요.';
 }
 async function importData(ev){
@@ -215,7 +245,10 @@ async function applyBackup(data,opts){
   store.notes=JSON.stringify(notes);
   saveVerseData();
   rebuildPlanSeq();
-  if($('planType')) $('planType').value=planType;
+  // 설계 2-1번 §5.3 값 가드: 복원한 백업의 옛 종류 planType이 들어 있어도
+  // 선택 상자가 비지 않게 'all'로 떨어뜨린다. in-memory planType은 그대로 둔다.
+  if(typeof setPlanTypeSelectValue==='function') setPlanTypeSelectValue(planType);
+  else if($('planType')) $('planType').value=planType;
   if($('days')){
     if([90,180,365,730].includes(days)) $('days').value=String(days);
     else {$('days').value='customDays'; if($('customDays')) $('customDays').value=days; if($('customDaysWrap')) $('customDaysWrap').classList.remove('hidden');}

@@ -6,13 +6,18 @@ let missaItems=[],currentMissaDate='',missaLoaded=false,missaRequestSeq=0;
 // 입당송·본기도·예물기도·영성체송 등은 이 화면에 싣지 않는다 (같은 데이터는 API가 그대로 둔다).
 const MISSA_READING_TITLES=['제1독서','제2독서','화답송','복음'];
 function setMissaStatus(message,isError=false){const el=$('missaStatus');el.textContent=message;el.classList.toggle('error',isError);$('missaRetry').classList.toggle('hidden',!isError)}
-// 날짜 기준: 접속한 날짜(KST)의 전례를 따른다. 날짜가 바뀌면 다시 불러온다.
+// 설계 2-2번 안 A: "오늘"은 기기 로컬 날짜 기준이다. 홈 날짜·계획 오늘 분량과
+// 같은 기준이라, 미국 저녁에도 하루 뒤 미사가 나오지 않는다. KST는 목록에
+// 기기 날짜가 없을 때만 서버가 폴백으로 쓴다.
+function missaLocalDate(d){
+  const t=d||new Date();
+  const z=n=>String(n).padStart(2,'0');
+  return t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate());
+}
 function missaDateIsStale(){
   if(!currentMissaDate) return true;
-  try{
-    const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Seoul'});
-    return currentMissaDate!==today;
-  }catch(e){ return false; }
+  try{ return currentMissaDate!==missaLocalDate(); }
+  catch(e){ return false; }
 }
 function renderMissaNavigation(){
   const select=$('missaDate');select.replaceChildren();
@@ -25,9 +30,17 @@ function moveMissaDate(delta){const index=missaItems.findIndex(item=>item.date==
 async function loadMissa(date){
   const request=++missaRequestSeq;const today=!date;
   setMissaStatus('매일미사를 불러오는 중…');$('missaContent').classList.add('hidden');
+  const note=$('missaFallbackNote');if(note)note.classList.add('hidden');
   try{
-    const url=today?'/api/missa?today=1':'/api/missa?date='+encodeURIComponent(date);
-    const response=await fetch(url,{headers:{Accept:'application/json'}});
+    // 오늘은 기기 로컬 날짜로 직접 요청한다. 목록에 그 날짜가 없으면(404)
+    // 서버의 KST 오늘(today=1)로 폴백하고, 화면에 한국 날짜 기준임을 알린다.
+    let url=today?'/api/missa?date='+encodeURIComponent(missaLocalDate()):'/api/missa?date='+encodeURIComponent(date);
+    let response=await fetch(url,{headers:{Accept:'application/json'}});
+    let usedFallback=false;
+    if(today&&response.status===404){
+      response=await fetch('/api/missa?today=1',{headers:{Accept:'application/json'}});
+      usedFallback=true;
+    }
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||'매일미사 응답 오류');
     if(request!==missaRequestSeq)return;
@@ -52,6 +65,9 @@ async function loadMissa(date){
     }
     $('missaContent').classList.remove('hidden');missaLoaded=true;
     setMissaStatus('한국어 매일미사를 원문에서 불러왔습니다.');
+    // 폴백 안내: KST 오늘 날짜가 기기 날짜와 다를 때만 보여준다. 날짜가
+    // 같으면 같은 미사라 안내가 필요 없다.
+    if(usedFallback&&note&&data.mass.date!==missaLocalDate())note.classList.remove('hidden');
     // 오늘의 말씀 본문도 읽기 화면(C)과 같은 글꼴 설정을 쓴다.
     try{ applyTextStyle(); }catch(e){}
   }catch(error){

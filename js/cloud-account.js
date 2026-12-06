@@ -106,6 +106,9 @@ function updateAccountUI() {
     $('accountSyncStatus').textContent = cloudState.syncMessage +
       ' · 마지막 성공: ' + (lastSyncAt ? formatDate(lastSyncAt) : '기록 없음');
   }
+  // 설계 2-4번: 동기화 상태가 바뀌면 순례 지도·환경 설정의 공유 표시기도
+  // 함께 갱신한다. 계정 모달과 같은 "마지막 성공" 형식을 쓴다.
+  try{ if(typeof renderBackupStatus==='function') renderBackupStatus(); }catch(e){}
 
   if (adminNav) adminNav.classList.toggle('hidden', !cloudState.isAdmin);
 

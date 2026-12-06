@@ -86,6 +86,7 @@ const TEST_FILES = [
   'test/badge-definitions.test.mjs',
   'test/logos-brand-v2.test.js',
   'test/design2-5-weekly-summary.test.js',
+  'test/design2-all-remaining.test.js',
 ];
 
 function isTestFile(name) {

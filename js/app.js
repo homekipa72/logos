@@ -81,12 +81,6 @@ function applyDataStyles(root){
       try{ if(history.state && history.state.logosView === 'missa'){ history.back(); return; } }catch(e){}
       view('home');
     },
-    selectAllCustomBooks: function(el){
-      const a = el.dataset.arg;
-      if(a === 'true') selectAllCustomBooks(true);
-      else if(a === 'false') selectAllCustomBooks(false);
-      else selectAllCustomBooks(a);
-    },
     toggleSundaySkip: function(){ toggleSundaySkip(); },
     onPlanDurationSelect: function(){ onPlanDurationSelect(); },
     setBadgeView: function(el){ setBadgeView(el.dataset.arg || 'all'); },
@@ -115,6 +109,16 @@ function applyDataStyles(root){
     setThemePref: function(el){ setThemePref(el.value || el.dataset.arg); },
     toggleNotes: function(){ toggleNotes(); },
     exportData: function(){ exportData(); },
+    // 설계 2-4번: 순례 지도 백업 상태 카드에서 백업·동기화 설정으로 이동한다.
+    gotoSettingsBackup: function(){
+      view('settings');
+      setTimeout(()=>{
+        const el=$('settingsBackup'); if(!el) return;
+        let behavior='smooth';
+        try{ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) behavior='auto'; }catch(e){}
+        el.scrollIntoView({behavior,block:'start'});
+      },40);
+    },
     copySyncCode: function(){ copySyncCode(); },
     applySyncCode: function(){ applySyncCode(); },
     downloadRecovery: function(){
@@ -250,8 +254,6 @@ function applyDataStyles(root){
       else if(name === 'renderVerseShelf') renderVerseShelf();
       else if(name === 'toggleNotes') toggleNotes();
       else if(name === 'weeklyPlan'){ store.weeklyPlanId=el.value; renderWeeklySummary(); }
-      else if(name === 'toggleCustomPeriod') toggleCustomPeriod(el.dataset.arg, el.checked);
-      else if(name === 'toggleCustomBook') toggleCustomBook(Number(el.dataset.arg), el.checked);
       else if(ACTIONS[name]) ACTIONS[name](el);
     }catch(err){ console.warn('data-change', name, err); }
   });
@@ -280,13 +282,16 @@ try{ window.safe = safe; }catch(e){}
 // (renderNotes / deleteNote 는 [확장 3]에서 정의)
 
 /* init form values & first paint */
-if($('planType'))$('planType').value=planType;
+/* 설계 2-1번 §5.3 값 가드: 옛 종류가 들어 있어도 선택 상자가 비지 않게
+ * setPlanTypeSelectValue()로 'all'로 떨어뜨린다. 시대·개별 선택 패널은
+ * 삭제했으므로 첫 진입 때 패널을 펼치지 않는다. 안내 카드는 chrono일 때
+ * 보인다(조건 chrono||custom은 그대로 — 옛 custom은 가드로 all이 된다). */
+if(typeof setPlanTypeSelectValue==='function') setPlanTypeSelectValue(planType);
+else if($('planType'))$('planType').value=planType;
 if([90,180,365,730].includes(days)){if($('days'))$('days').value=String(days)}
 else if($('days')){$('days').value='customDays';if($('customDays'))$('customDays').value=days;if($('customDaysWrap'))$('customDaysWrap').classList.add('hidden')}
-if(planType==='custom'){if($('customPeriods'))$('customPeriods').classList.remove('hidden');renderPeriodChecks()}
-if(planType==='customBooks'){if($('customBooksPanel'))$('customBooksPanel').classList.remove('hidden');renderBookChecks()}
 if(planType==='chrono'||planType==='custom'){if($('chronoInfoCard'))$('chronoInfoCard').classList.remove('hidden')}
-selectBook(0);renderSavedPlans();renderRangePreview();dashboard();preview();
+selectBook(0);renderSavedPlans();dashboard();preview();
 
 document.addEventListener('click',function(e){ const m=$('badgeModal'); if(m&&!m.classList.contains('hidden')&&e.target===m) closeBadgeModal(); });
 

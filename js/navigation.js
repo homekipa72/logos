@@ -31,20 +31,20 @@ function view(id,planId){
   if(id==='home')dashboard();
   if(id==='missa'){
     if(!missaLoaded)loadMissa();
-    // 날짜가 바뀌면 접속한 날짜의 전례로 다시 불러온다 (설계도 4쪽 날짜 기준).
+    // 날짜가 바뀌면 기기 로컬 날짜의 전례로 다시 불러온다 (설계 2-2번 안 A).
     else if(typeof missaDateIsStale==='function'&&missaDateIsStale())loadMissa();
     // 기기 뒤로 가기: 오늘의 말씀 보기에서 뒤로 가면 홈으로 돌아간다.
     try{
       if(!history.state||history.state.logosView!=='missa') history.pushState({logosView:'missa'}, '');
     }catch(e){}
   }
-  if(id==='plan'){onAutoModeChange();if($('autoEnd')&&!$('autoEnd').value){const d=new Date();d.setDate(d.getDate()+364);$('autoEnd').value=d.toISOString().slice(0,10)}renderRangePreview();renderSavedPlans();renderCompletedPlans();syncPeriodFromAuto();preview();}
+  if(id==='plan'){onAutoModeChange();if($('autoEnd')&&!$('autoEnd').value){const d=new Date();d.setDate(d.getDate()+364);$('autoEnd').value=d.toISOString().slice(0,10)}renderSavedPlans();renderCompletedPlans();syncPeriodFromAuto();preview();}
   if(id==='notes'){renderNotes();try{renderVerseMeditations();}catch(e){}try{renderVerseShelf();}catch(e){}}
   if(id==='stats')stats();
   if(id==='admin'&&window.cloudAccount)window.cloudAccount.renderAdmin(false);
   if(id==='certAdmin'&&window.renderCertAdmin)window.renderCertAdmin();
   if(id==='badges'){checkBadgeAwards();renderBadges();}
-  if(id==='settings'){ try{ applyTextStyle(); }catch(e){} if(window.syncSettingsIdentity) window.syncSettingsIdentity(); }
+  if(id==='settings'){ try{ applyTextStyle(); }catch(e){} if(window.syncSettingsIdentity) window.syncSettingsIdentity(); try{ if(typeof renderBackupStatus==='function') renderBackupStatus(); }catch(e){} }
   if(id==='guide'&&window.renderGuide) window.renderGuide();
   if(id==='read'){refreshReadBookSelect(true);refreshReadChapterSelect(selectedChapter);loadChapter(false);renderReadPlanPreview();updateMarkButtons();try{ showReadTypebar(); }catch(e){}}
   announceView(id);

@@ -38,7 +38,7 @@ const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf(
 const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexOf('</section>', html.indexOf('<section id="stats"')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v138-design2-5-weekly-summary'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v139-design2-all-remaining'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map-create.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 읽기 화면 폰 표시: 글자 바는 한 줄, 읽기 도구 버튼은 두 줄로 풀린다 ---
@@ -130,29 +130,34 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map
   assert.ok(plansUi.includes('function deleteSavedPlan'), '계획 삭제는 그대로 둔다');
 }
 
-// --- 5) 순례 만들기 단순화 ---
+// --- 5) 순례 만들기 단순화 (설계 2-1번) ---
 {
-  // 5a) 범위/순서 선택지는 보이는 것 두 개만: 전체통독·연대순 통독.
+  // 5a) 범위 선택지는 보이는 것 두 개만: 전체통독·연대순 통독.
   const selectMatch = planSection.match(/<select id="planType"[^>]*>([\s\S]*?)<\/select>/);
-  assert.ok(selectMatch, '범위/순서 select가 있다');
+  assert.ok(selectMatch, '범위 select가 있다');
   const visible = [...selectMatch[1].matchAll(/<option value="([^"]+)"([^>]*)>([^<]+)<\/option>/g)]
     .filter((m) => !/hidden/.test(m[2]))
     .map((m) => [m[1], m[3]]);
   assert.deepEqual(visible, [['all', '전체통독'], ['chrono', '연대순 통독']], '보이는 선택지는 전체통독·연대순 통독 두 개만');
-  // 옛 종류는 hidden 선택지로만 남아, 이미 저장된 그 종류 계획을 편집할 때
-  // 종류가 조용히 바뀌지 않게 한다. 분량 생성·라벨 맵은 건드리지 않는다.
-  assert.ok(selectMatch[1].includes('<option value="custom" hidden>연대기별</option>'), '옛 시대 선택은 hidden으로만 남는다');
-  assert.ok(selectMatch[1].includes('<option value="customBooks" hidden>개별 선택</option>'), '옛 개별 선택은 hidden으로만 남는다');
-  assert.ok(domainJs.includes("ot:'구약',nt:'신약',chrono:'연대기별',psalms:'시편',gospels:'복음서',custom:'연대기별',customBooks:'개별 선택'"), 'plans-domain.js 라벨 맵은 그대로 둔다');
+  // 옛 종류 hidden 옵션도 삭제했다. 이미 저장된 옛 종류 계획은 편집 시 확인창을
+  // 거쳐 전환하고, 분량 생성·라벨 맵은 건드리지 않는다.
+  assert.ok(!selectMatch[1].includes('value="custom"'), '옛 시대 선택 hidden 옵션은 없다');
+  assert.ok(!selectMatch[1].includes('value="customBooks"'), '옛 개별 선택 hidden 옵션은 없다');
+  assert.ok(domainJs.includes("ot:'구약',nt:'신약',chrono:'연대순 통독',psalms:'시편',gospels:'복음서',custom:'연대순 통독',customBooks:'개별 선택'"), 'plans-domain.js 라벨 맵은 연대순 통독으로 통일한다');
   assert.ok(workerJs.includes("if (planType === 'ot')"), 'worker.js 분량 생성(구약)은 그대로 둔다');
   assert.ok(workerJs.includes("else if (planType === 'gospels')"), 'worker.js 분량 생성(복음서)은 그대로 둔다');
   assert.ok(workerJs.includes("var useChrono = (planType === 'chrono' || planType === 'custom')"), 'worker.js 분량 생성(연대순)은 그대로 둔다');
-  // 5b) 시대 선택(12시대 체크박스) UI는 만들기 화면에서 보이지 않는다.
-  assert.ok(planSection.includes('id="customPeriods" class="hidden mt-12"'), '시대 선택 패널은 기본 숨김이다');
-  assert.ok(plansUi.includes("if($('customPeriods')) $('customPeriods').classList.toggle('hidden', planType!=='custom')"), '시대 선택은 옛 custom 계획을 편집할 때만 보인다');
+  // 5b) 시대 선택(12시대 체크박스)·개별 선택 패널은 만들기 화면에서 삭제했다.
+  assert.ok(!planSection.includes('id="customPeriods"'), '시대 선택 패널은 없다');
+  assert.ok(!planSection.includes('id="customBooksPanel"'), '개별 선택 패널은 없다');
+  assert.ok(!planSection.includes('id="rangePreview"'), '개별 선택 전용 미리보기는 없다');
+  assert.ok(!plansUi.includes('function renderPeriodChecks'), '시대 고르기 렌더 함수는 삭제한다');
+  assert.ok(!plansUi.includes('function renderBookChecks'), '책 고르기 렌더 함수는 삭제한다');
+  assert.ok(!plansUi.includes('function selectAllCustomBooks'), '개별 선택 빠른 선택 함수는 삭제한다');
+  assert.ok(!plansUi.includes('function renderRangePreview'), '범위 미리보기 함수는 삭제한다');
   // 5c) 연대순 안내 문구는 연대순 선택 시에만 보인다.
   assert.ok(planSection.includes('id="chronoInfoCard" class="card hidden"') || planSection.includes('<div class="card hidden" id="chronoInfoCard">'), '연대순 안내 카드는 기본 숨김이다');
-  assert.ok(planSection.includes('연대기별은 아래 <b>12시대 핵심 본문</b>만 포함합니다'), '연대순 안내 문구는 그대로 둔다');
+  assert.ok(planSection.includes('연대순 통독은 아래 <b>12시대 핵심 본문</b>만 포함합니다'), '연대순 안내 문구는 "연대순 통독은 아래…"이다');
   assert.ok(plansUi.includes("classList.toggle('hidden', !(planType==='chrono'||planType==='custom'))"), '연대순 안내는 연대순(chrono·custom) 선택 시에만 보인다');
   // 5d) 기간 선택 상자: 주일 제외보다 먼저, 읽기 순서처럼 선택 상자에 4개 값만 있다 (9단계).
   assert.ok(planSection.indexOf('id="planDurationSelect"') < planSection.indexOf('id="skipSundayBtn"'), '기간 선택 상자는 주일 제외 버튼보다 먼저 있다');
@@ -258,7 +263,7 @@ function loadMapFns(ctx) {
   const f = loadMapFns(mapCtx({ getActivePlan: () => ({ id: 'p1', planType: 'chrono' }) }));
   assert.equal(f.pilgrimMapMode(), 'chrono', '연대순 통독 계획이면 연대순 지도');
   const fCustom = loadMapFns(mapCtx({ getActivePlan: () => ({ id: 'p2', planType: 'custom' }) }));
-  assert.equal(fCustom.pilgrimMapMode(), 'chrono', '옛 시대 선택(연대기별) 계획도 연대순 지도');
+  assert.equal(fCustom.pilgrimMapMode(), 'chrono', '옛 시대 선택 계획도 연대순 지도');
   const fAll = loadMapFns(mapCtx({ getActivePlan: () => ({ id: 'p3', planType: 'all' }) }));
   assert.equal(fAll.pilgrimMapMode(), 'range', '전체통독 계획이면 범위별 지도');
   const fOt = loadMapFns(mapCtx({ getActivePlan: () => ({ id: 'p4', planType: 'ot' }) }));

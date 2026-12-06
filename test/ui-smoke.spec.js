@@ -215,7 +215,7 @@ test.describe('UI smoke after modularization', () => {
   test('사용방법 메뉴에서 8개 가이드를 열고 기존 기능으로 이동한다', async ({ page }) => {
     await page.locator('.bottom-nav button[data-v="guide"]').click();
     await expect(page.locator('#guide')).toBeVisible();
-    await expect(page.getByRole('heading', { name: '기능별 사용방법' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '기능별 안내' })).toBeVisible();
     await expect(page.locator('#guideContent .guide-topic-card')).toHaveCount(8);
     const destinations = [
       ['reading-plan', 'plan', '#plan'], ['bible-reading', 'read', '#read'],
@@ -229,6 +229,66 @@ test.describe('UI smoke after modularization', () => {
       await expect(page.locator(section)).toBeVisible();
       await page.locator('.bottom-nav button[data-v="guide"]').click();
     }
+  });
+
+  // ---- 설계 2-1번: 순례 만들기 범위 통합 ----
+  test('설계 2-1번: 순례 만들기 범위 선택지는 2개만, 옛 custom 계획 편집은 전환 확인창', async ({ page }) => {
+    await page.evaluate(() => view('plan'));
+    await expect(page.locator('#plan')).toBeVisible();
+    await expect(page.locator('#planType option')).toHaveCount(2);
+    await expect(page.locator('#planType option').nth(0)).toHaveText('전체통독');
+    await expect(page.locator('#planType option').nth(1)).toHaveText('연대순 통독');
+    await expect(page.locator('#customPeriods')).toHaveCount(0);
+    await expect(page.locator('#customBooksPanel')).toHaveCount(0);
+    await expect(page.locator('#rangePreview')).toHaveCount(0);
+    // 연대순 통독을 고르면 안내 카드가 "연대순 통독은 아래…"로 보인다.
+    await page.locator('#planType').selectOption('chrono');
+    await expect(page.locator('#chronoInfoCard')).toBeVisible();
+    await expect(page.locator('#chronoInfoCard')).toContainText('연대순 통독은 아래');
+    // 옛 custom 계획(시대 부분집합)을 심고 편집하면 전환 확인창이 뜬다.
+    const plan = {
+      id: 'pw-legacy-custom', name: '옛 시대 계획', planType: 'custom',
+      customPeriodSet: [1, 2, 3], customBookSet: [],
+      start: '2026-12-06', days: 365, skipSundays: false, paceMode: 'fixed'
+    };
+    await page.evaluate((fixture) => {
+      localStorage.setItem('savedPlans', JSON.stringify([fixture]));
+      localStorage.setItem('activePlanId', fixture.id);
+      localStorage.setItem('planReadingState_v1', JSON.stringify({}));
+    }, plan);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => view('plan'));
+    await page.locator('#savedPlansList [data-action="editSavedPlan"]').click();
+    await expect(page.locator('#appDialog')).toBeVisible();
+    await expect(page.locator('#appDialogMessage')).toContainText('옛 종류');
+    // 취소하면 계획 데이터는 그대로다.
+    await page.locator('#appDialogCancel').click();
+    await expect(page.locator('#appDialog')).toBeHidden();
+    const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('savedPlans') || '[]'));
+    expect(kept[0].planType).toBe('custom');
+    // 다시 편집해 확인하면 연대순 통독으로 전환된다.
+    await page.locator('#savedPlansList [data-action="editSavedPlan"]').click();
+    await expect(page.locator('#appDialog')).toBeVisible();
+    await page.locator('#appDialogOk').click();
+    await expect(page.locator('#appDialog')).toBeHidden();
+    await expect(page.locator('#planType')).toHaveValue('chrono');
+    await expect(page.locator('#chronoInfoCard')).toBeVisible();
+  });
+
+  // ---- 설계 2-7번: 말씀의 길 안내 토픽 순서 + 설계 2-4번: 백업 상태 공유 ----
+  test('설계 2-7번: 말씀의 길 안내 토픽 순서와 이름, 지도·설정 백업 상태가 같다', async ({ page }) => {
+    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await expect(page.locator('#guide')).toBeVisible();
+    await expect(page.locator('#guidePageTitle')).toHaveText('말씀의 길 안내');
+    const titles = await page.locator('#guideContent .guide-topic-card b').allTextContents();
+    expect(titles).toEqual(['순례 만들기', '말씀의 길 걷기', '오늘의 말씀', '나의 순례 지도', '말씀의 길 인증', '말씀의 길 노트', '기록 백업과 동기화', '앱 설치와 환경 설정']);
+    // 백업 상태: 지도 카드와 환경 설정 카드가 같은 상태를 보인다.
+    await page.evaluate(() => view('stats'));
+    const mapText = await page.locator('#backupReminder').textContent();
+    await page.locator('#backupStatusCard [data-action="gotoSettingsBackup"]').click();
+    await expect(page.locator('#settings')).toBeVisible();
+    const settingsText = await page.locator('#settingsBackupStatus').textContent();
+    expect(settingsText).toBe(mapText);
   });
 
   // ---- 9단계: 시작 팝업(환영 모달)을 없앤다 ----
@@ -248,7 +308,7 @@ test.describe('UI smoke after modularization', () => {
   test('E2E-06 상세 화면: 제목으로 초점이 이동하고 이전·다음·목록 이동이 순서대로 동작한다', async ({ page }) => {
     await page.locator('.bottom-nav button[data-v="guide"]').click();
     await page.locator('[data-action="openGuideTopic"][data-arg="reading-plan"]').click();
-    await expect(page.locator('#guideContent .guide-heading')).toHaveText('말씀의 길 만들기');
+    await expect(page.locator('#guideContent .guide-heading')).toHaveText('순례 만들기');
     await expect(page.locator('#guideContent .guide-heading')).toBeFocused();
     await expect(page.locator('#guideContent .guide-topic-pager')).toContainText('첫 번째 안내');
     await page.locator('.guide-topic-pager [data-action="openGuideTopic"]').click();
@@ -259,7 +319,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#guideContent .guide-heading')).toHaveText('앱 설치와 환경 설정');
     await expect(page.locator('#guideContent .guide-topic-pager')).toContainText('마지막 안내');
     await page.locator('[data-action="openGuideHome"]').click();
-    await expect(page.getByRole('heading', { name: '기능별 사용방법' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '기능별 안내' })).toBeVisible();
   });
 
   test('E2E-07 캡처가 없어도 깨진 이미지 없이 대체 안내가 표시된다', async ({ page }) => {
@@ -651,7 +711,7 @@ test.describe('UI smoke after modularization', () => {
     const screens = [
       ['missa', '오늘의 말씀'], ['home', '말씀의 길'], ['plan', '순례 만들기'], ['read', '말씀의 길 걷기'],
       ['notes', '말씀의 길 노트'], ['badges', '말씀의 길 인증'], ['stats', '나의 순례 지도'],
-      ['guide', '사용 안내'], ['settings', '환경 설정']
+      ['guide', '말씀의 길 안내'], ['settings', '환경 설정']
     ];
     for (const [id, title] of screens) {
       await page.evaluate((v) => view(v), id);

@@ -424,7 +424,7 @@ function pilgrimRangeCardHtml(era,current,selected,planMap){
 function pilgrimRangeMapInnerHtml(current,selected,planMap){
   return PILGRIM_MAP_ROWS.map(function(era){ return pilgrimRangeCardHtml(era,current,selected,planMap); }).join('');
 }
-/* 지도 종류: 활성 계획이 연대순 통독(chrono)이나 옛 시대 선택 연대기별(custom)이면
+/* 지도 종류: 활성 계획이 연대순 통독(chrono)이나 옛 시대 선택(custom)이면
  * 연대순 지도, 그 외(전체통독·구약·신약·없음)는 범위별 지도가 기본이다. */
 function pilgrimMapMode(){
   try{
@@ -535,7 +535,7 @@ function openPilgrimBook(bi){
 
 function stats(){
   renderPilgrimMap();
-  renderBackupReminder();
+  renderBackupStatus();
   if($('chartDetails')) $('chartDetails').open = window.innerWidth >= 760;
   updateCharts();
   renderPlanItemProgress();
