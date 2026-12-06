@@ -38,7 +38,7 @@ const statsJs = read('js/stats.js');
 const storageJs = read('js/plans-storage.js');
 const uiJs = read('js/plans-ui.js');
 const backupJs = read('js/backup.js');
-const cloudJs = read('js/cloud-account.js');
+const cloudJs = read('js/cloud-sync.js'); // 모듈화 3차: 세 갈래 병합은 cloud-sync.js로 moved
 const sw = read('sw.js');
 const pkg = read('package.json');
 
@@ -58,7 +58,7 @@ const pkg = read('package.json');
 }
 
 // --- 2) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v126-malssumgil-step10-plan-fixes'/, 'CACHE_VERSION은 v126-malssumgil-step10-plan-fixes (7단계에서 올림)');
+assert.match(sw, /CACHE_VERSION = 'v127-modular-3-cloud-account'/, 'CACHE_VERSION은 v127-modular-3-cloud-account (7단계에서 올림)');
 assert.ok(pkg.includes('node test/malssumgil-step5-map-plan-fix.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 3) 동작 테스트: 지도 기하 (6단계: 뱀 구조가 없어지고 범위 카드가 된다) ---

@@ -3,7 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const sql = fs.readFileSync(path.join(__dirname, '..', 'supabase-schema.sql'), 'utf8');
-const client = fs.readFileSync(path.join(__dirname, '..', 'js', 'cloud-account.js'), 'utf8');
+// 모듈화 3차: cloud-account.js가 5개 파일로 나뉘었다. 스키마 검사는 합친 소스를 본다.
+const cloudFiles = ['cloud-core.js', 'cloud-sync.js', 'cloud-auth.js', 'cloud-admin.js', 'cloud-account.js'];
+const client = cloudFiles.map((f) => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8')).join('\n');
 assert.match(sql, /enable row level security/i);
 assert.match(sql, /user_id = auth\.uid\(\)/i);
 assert.match(sql, /admin_dashboard_summary/);

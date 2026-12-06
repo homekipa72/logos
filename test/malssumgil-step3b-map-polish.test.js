@@ -54,7 +54,7 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
 }
 
 // --- 3) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v126-malssumgil-step10-plan-fixes'/, 'CACHE_VERSION은 v126-malssumgil-step10-plan-fixes (7단계에서 올림)');
+assert.match(sw, /CACHE_VERSION = 'v127-modular-3-cloud-account'/, 'CACHE_VERSION은 v127-modular-3-cloud-account (7단계에서 올림)');
 assert.ok(pkg.includes('node test/malssumgil-step3b-map-polish.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 4) 동작 테스트: vm으로 함수만 실행 (3단계 테스트와 같은 방식) ---

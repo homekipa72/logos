@@ -138,7 +138,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v126-malssumgil-step10-plan-fixes'/, 'CACHE_VERSION은 v126-malssumgil-step10-plan-fixes');
+assert.match(sw, /CACHE_VERSION = 'v127-modular-3-cloud-account'/, 'CACHE_VERSION은 v127-modular-3-cloud-account');
 assert.ok(pkg.includes('node test/malssumgil-step9-plan-restore.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---

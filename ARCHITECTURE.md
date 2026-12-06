@@ -28,7 +28,11 @@
     ├── stats.js   통계
     ├── worker.js              통계·계획 계산·백업 문자열 Worker 작업
     ├── missa.js / guide.js    매일미사·사용 안내
-    ├── cloud-account.js       선택적 Supabase 계정·동기화·관리자 기능
+    ├── cloud-core.js        계정·동기화 공유 상태·상수·저수준 도우미
+    ├── cloud-sync.js        Supabase 동기화: 수집·세 갈래 병합·적용·재시도
+    ├── cloud-auth.js        Supabase 인증: 세션·역할·로그인·닉네임·탈퇴
+    ├── cloud-admin.js       관리자 대시보드
+    ├── cloud-account.js     계정 UI·초기화·window.cloudAccount 공개 API
     ├── backup.js / calendar.js 백업·복원·캘린더 내보내기
     ├── navigation.js / dialogs.js / onboarding.js   화면 전환·대화상자·환영 안내
     ├── verse-selection.js / verse-shelf.js / verse-note.js   구절 선택·보관함·묵상
@@ -55,7 +59,7 @@
 
 `index.html`의 `defer` 스크립트 순서는 현재 다음과 같습니다.
 
-1. `storage.js`, `settings-domain.js`, `settings-ui.js`, `cloud-account.js`, `data.js`, `extract-verses.js`, `bible-content.js`
+1. `storage.js`, `settings-domain.js`, `settings-ui.js`, `cloud-core.js`, `cloud-sync.js`, `cloud-auth.js`, `cloud-admin.js`, `cloud-account.js`, `data.js`, `extract-verses.js`, `bible-content.js`
 2. `badge-definitions.js`, `badge-progress.js`, `certificate-issue.js`, `certificate-vault.js`, `certificate-share.js`, `plans-domain.js`, `plans-storage.js`, `plans-ui.js`
 3. `reader.js`, `missa.js`, `backup.js`, `notes-domain.js`, `notes.js`, `cards.js`, `calendar.js`
 4. `worker.js`, `stats.js`, `guide.js`, `navigation.js`, `dialogs.js`, `onboarding.js`, `verse-selection.js`, `verse-shelf.js`, `verse-note.js`, `home.js`, `read-preview.js`, `pwa-install.js`, `app.js`
@@ -69,7 +73,7 @@
 - **환경 설정:** `settings-ui.js`가 `settings-domain.js`의 검증/정규화 규칙을 사용하고 기존 `storage.js`의 `store` 키(`themePref`, `fontFamily`, `fontSize`, `lineHeight`, `hideNotes`)로 유지합니다. 테마와 읽기 표시 스타일은 설정 UI 모듈이 적용하며, 성경 본문의 실제 절/각주 마크업과 렌더링은 계속 `reader.js`가 담당합니다. `app.js`는 초기화·이벤트 연결을, `navigation.js`는 화면 전환을 수행합니다.
 - **묵상·구절 보관:** `reader.js`의 구절 선택 상태와 `notes.js`의 선택/노트 기능이 현재 성경 절 상태를 공유합니다. 묵상 분류·검색·필터·정렬 및 최근 구절 묵상 추출은 DOM·저장소 비의존 `notes-domain.js`가 제공하고, `notes.js`가 이를 호출합니다. `cards.js`가 노트나 구절의 공유 시각화를 수행합니다.
 - **통계·인증:** `stats.js`가 읽음·계획·노트 상태를 집계하고 Chart.js를 갱신합니다. 무거운 계산은 `worker.js`를 사용하며 Worker 실패 시 동기 계산 경로가 있습니다. `badge-progress.js`는 읽음 상태 및 계획 진도를 기준으로 증표를 계산합니다.
-- **계정·백업:** 게스트 기본 저장은 `storage.js`의 로컬 래퍼입니다. `backup.js`는 파일/동기화 코드 백업을 제공하고, 선택적 `cloud-account.js`는 명시된 허용 키를 계정과 동기화합니다. Supabase 설정이 없으면 게스트 기능을 유지해야 합니다.
+- **계정·백업:** 게스트 기본 저장은 `storage.js`의 로컬 래퍼입니다. `backup.js`는 파일/동기화 코드 백업을 제공하고, 선택적 계정·동기화는 `cloud-core.js`/`cloud-sync.js`/`cloud-auth.js`/`cloud-admin.js`/`cloud-account.js`로 나뉩니다. 공유 상태는 `cloud-core.js`의 `cloudState` 객체 하나에 모으고, 동기화 허용 키(`SYNC_KEYS`)는 `cloud-core.js`에 둡니다. Supabase 설정이 없으면 게스트 기능을 유지해야 합니다.
 - **원문 API:** `api/bible.js`, `api/missa.js`가 외부 공식/가톨릭 사이트를 프록시하며 입력 검증·캐시·요청 제한을 처리합니다. 브라우저 화면은 API 응답 JSON/HTML 계약에 의존합니다.
 
 ## 데이터와 호환성 경계
@@ -81,7 +85,7 @@
 - `data.js`의 73권 순서/인덱스/장 수/CBCK 서버 코드
 - 기본 읽음 키와 계획별 읽음 상태의 구분
 - 백업 v1/v2 필드 호환 및 복구 스냅샷 순서
-- `cloud-account.js`의 동기화 키 allowlist와 로그인 전환 시 재수화 순서
+- `cloud-core.js`의 동기화 키 allowlist와 로그인 전환 시 재수화 순서
 - `/api/bible`, `/api/missa`, Supabase 테이블/응답 계약
 - 서비스 워커 캐시 버전과 정적 자산 목록
 

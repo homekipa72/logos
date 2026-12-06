@@ -1,0 +1,320 @@
+'use strict';
+/**
+ * 모듈화 3차: cloud-account.js 분리 회귀 테스트.
+ * vm에 cloud-core/sync/auth/admin/account 5개 파일을 순서대로 올리고
+ * 동기화 allowlist·세 갈래 병합·적용·삭제 격리·게스트 동작·역할 확인·
+ * 사용자 전환·관리자 목록·공개 API를 확인한다. (앱 코드 변경 없음)
+ */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+
+function makeEl(id) {
+  const classes = new Set();
+  return {
+    id: id || '',
+    textContent: '',
+    innerHTML: '',
+    value: '',
+    style: {},
+    dataset: {},
+    classList: {
+      toggle: (name, force) => { if (force === undefined) { classes.has(name) ? classes.delete(name) : classes.add(name); } else if (force) classes.add(name); else classes.delete(name); },
+      add: (name) => classes.add(name),
+      remove: (name) => classes.delete(name),
+      contains: (name) => classes.has(name),
+    },
+    _classes: classes,
+    listeners: {},
+    addEventListener: function (type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); },
+    focus: function () {},
+    click: function () {},
+    querySelector: () => null,
+    insertBefore: function () {},
+    appendChild: function () {},
+    parentNode: null,
+    firstChild: null,
+  };
+}
+
+function makeContext() {
+  const map = new Map();
+  const elements = new Map();
+  const timers = [];
+  let timerId = 0;
+  const localStorageStub = {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => { map.set(k, String(v)); },
+    removeItem: (k) => { map.delete(k); },
+    key: (i) => [...map.keys()][i] || null,
+    get length() { return map.size; },
+  };
+  const storeStub = {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => { map.set(k, String(v)); },
+    removeItem: (k) => { map.delete(k); },
+    onWrite: function (fn) { this._onWrite = fn; },
+  };
+  const documentStub = {
+    getElementById: (id) => {
+      if (!elements.has(id)) elements.set(id, makeEl(id));
+      return elements.get(id);
+    },
+    createElement: () => makeEl(''),
+    addEventListener: function () {},
+  };
+  const ctx = {
+    console,
+    setTimeout: (fn, ms) => { const id = ++timerId; timers.push({ id, fn, ms }); return id; },
+    clearTimeout: (id) => { const i = timers.findIndex((t) => t.id === id); if (i >= 0) timers.splice(i, 1); },
+    Promise,
+    JSON, Math, Date, Map, Set, Object, Array, String, Number, Boolean, Error,
+    document: documentStub,
+    localStorage: localStorageStub,
+    store: storeStub,
+    addEventListener: function () {},
+    location: { origin: 'http://localhost:3000' },
+    matchMedia: () => ({ matches: false }),
+    confirm: () => true,
+    prompt: () => '',
+    alert: () => {},
+    toast: () => {},
+    view: () => {},
+    logosRehydrateFromStorage: null,
+  };
+  ctx.window = ctx;
+  ctx.$ = (id) => documentStub.getElementById(id);
+  ctx._map = map;
+  ctx._elements = elements;
+  ctx._timers = timers;
+  vm.createContext(ctx);
+  for (const f of ['js/cloud-core.js', 'js/cloud-sync.js', 'js/cloud-auth.js', 'js/cloud-admin.js', 'js/cloud-account.js']) {
+    vm.runInContext(read(f), ctx, { filename: f });
+  }
+  return ctx;
+}
+
+const run = (ctx, code) => vm.runInContext(code, ctx);
+const get = (ctx, code) => vm.runInContext(code, ctx);
+
+async function main() {
+  // --- 1) SYNC_KEYS allowlist: 26개, 순서·내용 그대로, 중복 없음 ---
+  {
+    const ctx = makeContext();
+    const keys = get(ctx, 'SYNC_KEYS.slice()');
+    // vm 경계를 넘는 배열은 호스트 배열로 바꿔서 비교한다.
+    assert.deepEqual([...keys], [
+      'activePlanId', 'savedPlans', 'completedPlans_v1', 'planReadingState_v1',
+      'cumulativeReading_v1', 'lastReadByPlan', 'verseRead_v1', 'chapterRead_v1',
+      'verseTotal_v1', 'verseShelf_v1', 'notes', 'themePref', 'fontFamily',
+      'fontSize', 'lineHeight', 'hideNotes', 'days', 'start', 'planType',
+      'customPeriods', 'customBooks', 'weeklyPlanId', 'readScrollMap_v1',
+      'icsAlarm', 'icsRange', 'icsTime',
+    ]);
+    assert.equal(new Set(keys).size, keys.length, 'SYNC_KEYS must not have duplicates');
+    assert.equal(get(ctx, 'cloudState.client'), null);
+    assert.equal(get(ctx, 'cloudState.currentUser'), null);
+    assert.equal(get(ctx, 'cloudState.isAdmin'), false);
+    assert.equal(get(ctx, 'cloudState.ready'), false);
+    assert.equal(get(ctx, 'cloudState.syncing'), false);
+    assert.equal(get(ctx, 'cloudState.syncMessage'), '이 기기에 기록을 저장하고 있습니다.');
+  }
+
+  // --- 2) collectLocalData는 allowlist 키만 모은다 ---
+  {
+    const ctx = makeContext();
+    ctx._map.set('notes', JSON.stringify([{ id: 'n1' }]));
+    ctx._map.set('themePref', 'dark');
+    ctx._map.set('notSyncedKey', 'must-not-sync');
+    ctx._map.set('badgeAwards', JSON.stringify([]));
+    const collected = get(ctx, 'collectLocalData()');
+    assert.deepEqual(Object.keys(collected).sort(), ['notes', 'themePref']);
+  }
+
+  // --- 3) applyPayload: allowlist 문자열만 쓰고, 없는 키는 지우고, 나머지는 무시 ---
+  {
+    const ctx = makeContext();
+    ctx._map.set('notes', 'old');
+    ctx._map.set('themePref', 'light');
+    ctx._map.set('fontSize', '18');
+    run(ctx, `applyPayload({ notes: JSON.stringify([{id:'n2'}]), evilKey: 'x', themePref: 42 })`);
+    assert.equal(ctx._map.get('notes'), JSON.stringify([{ id: 'n2' }]));
+    assert.equal(ctx._map.has('evilKey'), false, 'non-allowlist key must be ignored');
+    assert.equal(ctx._map.get('themePref'), 'light', 'non-string value must be ignored');
+    assert.equal(ctx._map.has('fontSize'), false, 'key missing from payload must be removed');
+    assert.equal(get(ctx, 'cloudState.applyingCloud'), false, 'applyingCloud must reset');
+  }
+
+  // --- 4) 세 갈래 병합: 삭제가 이기고, 바뀐 쪽이 이기고, 배열·객체는 항목별로 합친다 ---
+  {
+    const ctx = makeContext();
+    // base에 있던 키를 로컬에서 지우면 결과에서 빠진다 (5단계 회귀).
+    run(ctx, `safeStorageSet(SYNC_BASE_KEY, JSON.stringify({ notes: JSON.stringify([{id:'n1'}]), themePref: 'dark' }))`);
+    const merged = get(ctx, `mergePayload(
+      { themePref: 'dark' },
+      { notes: JSON.stringify([{id:'n1'}]), themePref: 'light' }
+    )`);
+    assert.equal('notes' in merged, false, 'local delete must win over cloud');
+    assert.equal(merged.themePref, 'light', 'unchanged local takes cloud value');
+    // 로컬만 바꾼 값은 로컬이 이긴다.
+    const merged2 = get(ctx, `mergePayload(
+      { themePref: 'sepia' },
+      { themePref: 'dark' }
+    )`);
+    assert.equal(merged2.themePref, 'sepia', 'unchanged cloud takes local value');
+    // 둘 다 바꾼 스칼라는 클라우드가 이긴다.
+    const merged3 = get(ctx, `mergePayload(
+      { fontSize: '20' },
+      { fontSize: '22' }
+    )`);
+    assert.equal(merged3.fontSize, '22', 'both-changed scalar takes cloud value');
+    // 배열은 id 기준으로 합치고, 한쪽에서 지운 항목은 빠진다.
+    run(ctx, `safeStorageSet(SYNC_BASE_KEY, JSON.stringify({ notes: JSON.stringify([{id:'a'},{id:'b'}]) }))`);
+    const merged4 = get(ctx, `mergePayload(
+      { notes: JSON.stringify([{id:'a'},{id:'c'}]) },
+      { notes: JSON.stringify([{id:'a'},{id:'b'},{id:'d'}]) }
+    )`);
+    assert.deepEqual(JSON.parse(merged4.notes).map((x) => x.id).sort(), ['a', 'c', 'd']);
+    // 객체는 키별로 합친다.
+    run(ctx, `safeStorageSet(SYNC_BASE_KEY, JSON.stringify({ planReadingState_v1: JSON.stringify({x:1,y:2}) }))`);
+    const merged5 = get(ctx, `mergePayload(
+      { planReadingState_v1: JSON.stringify({x:1,y:9}) },
+      { planReadingState_v1: JSON.stringify({x:1,y:2,z:3}) }
+    )`);
+    assert.deepEqual(JSON.parse(merged5.planReadingState_v1), { x: 1, y: 9, z: 3 });
+  }
+
+  // --- 5) clearLocalSyncData: 동기화 키는 지우고, 인증·마지막 사용자 키는 남긴다 ---
+  {
+    const ctx = makeContext();
+    for (const k of ['savedPlans', 'notes', 'verseRead_v1', 'planReadingMigrated_v1', 'badgeAwards', 'completedPlans_v1', 'logos_cloud_sync_base_v1', 'logos_last_sync_at_v1']) {
+      ctx._map.set(k, 'x');
+    }
+    ctx._map.set('logos_last_user_id_v1', 'u1');
+    ctx._map.set('sb-abc-auth-token', 'tok');
+    ctx._map.set('supabase.auth.token', 'tok2');
+    ctx._map.set('logos-auth-v1', 'tok3');
+    ctx._map.set('otherJunk', 'junk');
+    run(ctx, 'clearLocalSyncData()');
+    for (const k of ['savedPlans', 'notes', 'verseRead_v1', 'planReadingMigrated_v1', 'badgeAwards', 'completedPlans_v1', 'logos_cloud_sync_base_v1', 'logos_last_sync_at_v1']) {
+      assert.equal(ctx._map.has(k), false, k + ' must be cleared');
+    }
+    assert.equal(ctx._map.get('logos_last_user_id_v1'), 'u1', 'last user id must be kept');
+    assert.equal(ctx._map.get('sb-abc-auth-token'), 'tok', 'supabase auth token must be kept');
+    assert.equal(ctx._map.has('otherJunk'), false, 'other local keys must be swept');
+  }
+
+  // --- 6) queueSync 가드: 게스트·미준비·허용 외 키·적용 중에는 예약하지 않는다 ---
+  {
+    const ctx = makeContext();
+    run(ctx, `queueSync('notes')`);
+    assert.equal(ctx._timers.length, 0, 'guest must not schedule a sync');
+    run(ctx, `cloudState.currentUser = { id: 'u1' }; queueSync('notes')`);
+    assert.equal(ctx._timers.length, 0, 'not-ready must not schedule a sync');
+    run(ctx, `cloudState.ready = true; queueSync('notSyncedKey')`);
+    assert.equal(ctx._timers.length, 0, 'non-allowlist key must not schedule a sync');
+    run(ctx, `cloudState.applyingCloud = true; queueSync('notes')`);
+    assert.equal(ctx._timers.length, 0, 'applying cloud must not schedule a sync');
+    run(ctx, `cloudState.applyingCloud = false; queueSync('notes')`);
+    assert.equal(ctx._timers.length, 1, 'ready user + allowlist key must schedule a sync');
+    assert.equal(ctx._timers[0].ms, 1800);
+  }
+
+  // --- 7) 게스트 동작: 클라이언트·사용자 없으면 동기화·활동 기록·역할 확인이 조용히 실패한다 ---
+  {
+    const ctx = makeContext();
+    assert.equal(await run(ctx, 'syncNow()'), false);
+    assert.equal(await run(ctx, `trackEvent('app_open')`), false);
+    await run(ctx, 'refreshRole()');
+    assert.equal(get(ctx, 'cloudState.isAdmin'), false);
+    await run(ctx, 'signOut()'); // must not throw without a client
+    assert.equal(get(ctx, 'cloudState.currentUser'), null);
+  }
+
+  // --- 8) refreshRole: user_roles에 admin 행이 있으면 관리자, 없으면 일반 ---
+  {
+    const ctx = makeContext();
+    run(ctx, `cloudState.currentUser = { id: 'u1' }`);
+    run(ctx, `cloudState.client = {
+      from: (table) => ({
+        select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { role: 'admin' }, error: null }) }) }) }),
+      }),
+    }`);
+    await run(ctx, 'refreshRole()');
+    assert.equal(get(ctx, 'cloudState.isAdmin'), true, 'admin row must grant admin');
+    run(ctx, `cloudState.client = {
+      from: (table) => ({
+        select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }),
+      }),
+    }`);
+    await run(ctx, 'refreshRole()');
+    assert.equal(get(ctx, 'cloudState.isAdmin'), false, 'no admin row must revoke admin');
+  }
+
+  // --- 9) 사용자 전환: 다른 계정으로 바뀌면 로컬 동기화 데이터를 비우고 클라우드만 불러온다 ---
+  {
+    const ctx = makeContext();
+    let rehydrated = false;
+    ctx.logosRehydrateFromStorage = () => { rehydrated = true; };
+    run(ctx, `cloudState.client = {
+      from: (table) => ({
+        select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }), maybeSingle: async () => ({ data: null, error: null }) }) }),
+        upsert: async (row) => ({ error: null }),
+        insert: async (row) => ({ error: null }),
+      }),
+    }`);
+    ctx._map.set('logos_last_user_id_v1', 'old-user');
+    ctx._map.set('savedPlans', JSON.stringify([{ id: 'p1' }]));
+    ctx._map.set('notes', JSON.stringify([{ id: 'n1' }]));
+    await run(ctx, `onSessionChanged({ id: 'new-user', email: 'n@example.com', user_metadata: {} })`);
+    assert.equal(ctx._map.has('savedPlans'), false, 'switch must clear previous user local data');
+    assert.equal(ctx._map.has('notes'), false, 'switch must clear previous user notes');
+    assert.equal(ctx._map.get('logos_last_user_id_v1'), 'new-user');
+    assert.equal(get(ctx, 'cloudState.currentUser.id'), 'new-user');
+    assert.equal(rehydrated, true, 'switch must rehydrate from storage');
+    assert.equal(get(ctx, 'cloudState.isAdmin'), false, 'switch must reset admin');
+  }
+
+  // --- 10) 관리자 목록: 검색·권한 필터가 동작한다 ---
+  {
+    const ctx = makeContext();
+    run(ctx, `adminUsersCache = [
+      { user_id: 'a1', email: 'admin@example.com', display_name: '관리자', created_at: '2026-01-01', email_confirmed: true, events_30d: 5 },
+      { user_id: 'u1', email: 'user@example.com', display_name: '일반', created_at: '2026-01-02', email_confirmed: true, events_30d: 2 }
+    ]; adminRoleIds = new Set(['a1']);`);
+    run(ctx, 'renderAdminUserList()');
+    const list = ctx._elements.get('adminUserList');
+    assert.equal(ctx._elements.get('adminUserCount').textContent, '2명');
+    assert.match(list.innerHTML, /admin@example\.com/);
+    assert.match(list.innerHTML, /user@example\.com/);
+    ctx._elements.get('adminRoleFilter').value = 'admin';
+    run(ctx, 'renderAdminUserList()');
+    assert.equal(ctx._elements.get('adminUserCount').textContent, '1명');
+    assert.match(list.innerHTML, /admin@example\.com/);
+    assert.doesNotMatch(list.innerHTML, /user@example\.com/);
+  }
+
+  // --- 11) 공개 API: window.cloudAccount 메서드·getter가 그대로 있다 ---
+  {
+    const ctx = makeContext();
+    const api = get(ctx, 'window.cloudAccount');
+    for (const name of ['openAccount', 'closeAccount', 'sendMagicLink', 'signInWithPassword', 'signInWithKakao', 'saveAccountNickname', 'saveAccountPassword', 'sendPasswordReset', 'signOut', 'deleteAccount', 'syncNow', 'renderAdmin', 'trackEvent']) {
+      assert.equal(typeof api[name], 'function', 'cloudAccount.' + name + ' must exist');
+    }
+    assert.equal(api.user, null);
+    assert.equal(api.isAdmin, false);
+    assert.equal(api.configured, false);
+    run(ctx, `cloudState.client = {}; cloudState.currentUser = { id: 'u1' }; cloudState.isAdmin = true;`);
+    assert.equal(api.user.id, 'u1');
+    assert.equal(api.isAdmin, true);
+    assert.equal(api.configured, true);
+  }
+
+  console.log('modular-3-cloud-account tests: OK (allowlist, merge, apply, clear, queue guards, guest, role, user switch, admin list, public API)');
+}
+
+main().catch((error) => { console.error(error); process.exit(1); });

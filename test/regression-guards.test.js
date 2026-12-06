@@ -60,8 +60,8 @@ assert.doesNotMatch(html, /\sstyle\s*=\s*["']/, 'index.html no style attrs');
 for (const f of ['server.js', 'vercel.json']) {
   assert.doesNotMatch(read(f), /cdn\.jsdelivr\.net/, f + ' CSP must not allow the jsDelivr CDN');
 }
-const cloudSrc = read('js/cloud-account.js');
-assert.doesNotMatch(cloudSrc, /https?:\/\/cdn\./, 'cloud-account.js must not load scripts from a CDN');
+const cloudSrc = read('js/cloud-auth.js');
+assert.doesNotMatch(cloudSrc, /https?:\/\/cdn\./, 'cloud-auth.js must not load scripts from a CDN');
 assert.match(cloudSrc, /script\.src = '\/js\/vendor\/supabase\.umd\.js'/, 'supabase-js loads from the local vendor file');
 assert.match(read('server.js'), /req\.method !== 'GET' && req\.method !== 'HEAD'/, 'server allows GET and HEAD');
 
