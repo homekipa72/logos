@@ -47,7 +47,7 @@
     ├── cloud-admin.js       관리자 대시보드
     ├── cloud-account.js     계정 UI·초기화·window.cloudAccount 공개 API
     ├── backup.js / calendar.js 백업·복원·캘린더 내보내기
-    ├── navigation.js / dialogs.js / onboarding.js   화면 전환·대화상자·환영 안내
+    ├── navigation.js / dialogs.js   화면 전환·대화상자
     ├── verse-selection.js / verse-shelf.js / verse-note.js   구절 선택·보관함·묵상
     ├── home.js / read-preview.js   홈·읽기 미리보기
     ├── pwa-install.js   PWA 앱 설치
@@ -75,7 +75,7 @@
 1. `storage.js`, `settings-domain.js`, `settings-ui.js`, `cloud-core.js`, `cloud-sync.js`, `cloud-auth.js`, `cloud-admin.js`, `cloud-account.js`, `data.js`, `extract-verses.js`, `bible-content.js`
 2. `badge-definitions.js`, `badge-progress.js`, `certificate-issue.js`, `certificate-vault.js`, `certificate-share.js`, `plans-domain.js`, `plans-storage.js`, `plans-ui.js`
 3. `reader.js`, `missa.js`, `backup.js`, `notes-domain.js`, `notes.js`, `cards.js`, `calendar.js`
-4. `worker.js`, `stats.js`, `guide.js`, `navigation.js`, `dialogs.js`, `onboarding.js`, `verse-selection.js`, `verse-shelf.js`, `verse-note.js`, `home.js`, `read-preview.js`, `pwa-install.js`, `app.js`
+4. `worker.js`, `stats.js`, `guide.js`, `navigation.js`, `dialogs.js`, `verse-selection.js`, `verse-shelf.js`, `verse-note.js`, `home.js`, `read-preview.js`, `pwa-install.js`, `app.js`
 
 외부 모듈 시스템을 사용하지 않으므로 모듈들은 `window`/전역 함수와 상태를 공유하고 선행 스크립트가 먼저 로드되어야 합니다. 특히 `app.js`는 초기화 조정자이므로 마지막 로드 원칙을 유지합니다. 순서 변경은 관련 화면 진입·복귀 및 초기 복구 테스트로 검증합니다.
 
