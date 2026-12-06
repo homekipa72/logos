@@ -68,14 +68,14 @@
 <!-- ① 오늘 할 일 (Primary CTA) -->
 <div class="card home-cta-primary" id="homeTodayCta"></div>
 
-<!-- ② 말씀의 길 만들기 -->
+<!-- ② 순례 만들기 -->
 <div class="card home-plan-create" id="homePlanShortcut">
   <div class="row row-between" >
     <div>
-      <b class="color-navy">말씀의 길 만들기</b>
+      <b class="color-navy">순례 만들기</b>
       <p class="small muted m-4-0-0" >새 계획을 만들거나 저장된 계획을 편집합니다.</p>
     </div>
-    <button type="button" data-action="view" data-arg="plan">말씀의 길 만들기</button>
+    <button type="button" data-action="view" data-arg="plan">순례 만들기</button>
   </div>
 </div>
 
@@ -805,7 +805,10 @@
       <button type="button" data-action="finishOnboard" data-arg="missa">오늘의 말씀</button>
       <button type="button" class="alt" data-action="finishOnboard" data-arg="plan">말씀의 길 시작하기</button>
       <button type="button" class="alt" data-action="finishOnboard" data-arg="guide">사용방법 전체 보기</button>
-      <button type="button" class="alt" data-action="dismissOnboardToday">오늘은 다시 보지 않기</button>
+    </div>
+    <div class="row row-between onboard-footer">
+      <button type="button" class="alt" data-action="dismissOnboardToday">오늘 하루 그만보기</button>
+      <button type="button" class="alt" data-action="closeOnboardModal">닫기</button>
     </div>
   </div>
 </div>

@@ -151,4 +151,20 @@ for (const target of ['missa', 'plan', 'guide']) {
   assert.equal(env.visible(), false, 'session memory keeps the daily dismissal');
 }
 
-console.log('onboarding tests: OK (every visit, legacy reset, daily dismissal, destinations, ESC, Tab trap, focus return, reopen, blocked storage)');
+// 9) 하단 '닫기'(closeOnboardModal): 닫기만 하고 자정 숨김을 저장하지 않는다.
+//    X 닫기와 같은 동작이며, '오늘 하루 그만보기'와 달리 onboardHideUntil_v1을 건드리지 않는다.
+{
+  const env = createEnv();
+  env.run('maybeShowOnboard()');
+  assert.equal(env.visible(), true, 'footer close: modal is visible first');
+  env.run('closeOnboardModal(true)');
+  assert.equal(env.visible(), false, 'footer close hides the modal');
+  assert.equal(env.hideUntil(), 0, 'footer close does not store a hide-until value');
+  env.run('maybeShowOnboard()');
+  assert.equal(env.visible(), true, 'footer close does not suppress the next visit');
+  // 같은 세션에서 '오늘 하루 그만보기'는 자정까지 숨김을 저장한다 (기존 키 재사용).
+  env.run('dismissOnboardToday()');
+  assert.ok(env.hideUntil() > Date.now(), 'dismiss stores midnight in the same existing key');
+}
+
+console.log('onboarding tests: OK (every visit, legacy reset, daily dismissal, destinations, ESC, Tab trap, focus return, reopen, blocked storage, footer close)');

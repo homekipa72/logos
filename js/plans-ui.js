@@ -9,8 +9,8 @@ function renderHomePlans(){
     el.innerHTML=
       '<div class="card home-plan-empty">'+
         '<p class="muted m-0-0-6">진행 중인 말씀의 길이 없습니다.</p>'+
-        '<p class="small muted m-0-0-12">말씀의 길 만들기로 범위와 기간을 정해 주세요. (최대 4개)</p>'+
-        '<button type="button" class="home-cta-btn" data-action="view" data-arg="plan">말씀의 길 만들기</button>'+
+        '<p class="small muted m-0-0-12">순례 만들기로 범위와 기간을 정해 주세요. (최대 4개)</p>'+
+        '<button type="button" class="home-cta-btn" data-action="view" data-arg="plan">순례 만들기</button>'+
       '</div>';
     return;
   }
@@ -52,7 +52,7 @@ function renderHomeTodayCta(){
           '<div class="home-cta-label">오늘 시작할 통독</div>'+
           '<p class="small muted mt-6">아직 저장된 계획이 없습니다. 범위와 기간을 정해 통독을 시작해 주세요.</p>'+
         '</div>'+
-        '<div class="row row gap-8 flex-wrap"><button type="button" class="alt" data-action="view" data-arg="notes">오늘의 묵상 작성</button><button type="button" class="home-cta-btn" data-action="view" data-arg="plan" aria-label="말씀의 길 만들기">말씀의 길 만들기</button></div>'+
+        '<div class="row row gap-8 flex-wrap"><button type="button" class="alt" data-action="view" data-arg="notes">오늘의 묵상 작성</button><button type="button" class="home-cta-btn" data-action="view" data-arg="plan" aria-label="순례 만들기">순례 만들기</button></div>'+
       '</div>';
     return;
   }

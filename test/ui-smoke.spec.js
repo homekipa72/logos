@@ -174,7 +174,7 @@ test.describe('UI smoke after modularization', () => {
     }
   });
 
-  test('첫 시작 안내는 접속할 때마다 표시되고 다섯 버튼이 정해진 순서로 동작한다', async ({ page }) => {
+  test('첫 시작 안내는 접속할 때마다 표시되고 여섯 버튼이 정해진 순서로 동작한다', async ({ page }) => {
     await page.evaluate(() => {
       localStorage.setItem('__testOnboardOverride', '1');
       localStorage.removeItem('onboardHideUntil_v1');
@@ -183,7 +183,7 @@ test.describe('UI smoke after modularization', () => {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#onboardModal')).toBeVisible();
     await expect(page.locator('#onboardModal button')).toHaveText([
-      '×', '오늘의 말씀', '말씀의 길 시작하기', '사용방법 전체 보기', '오늘은 다시 보지 않기'
+      '×', '오늘의 말씀', '말씀의 길 시작하기', '사용방법 전체 보기', '오늘 하루 그만보기', '닫기'
     ]);
 
     await page.locator('#onboardModal [data-action="finishOnboard"][data-arg="missa"]').click();
@@ -232,6 +232,23 @@ test.describe('UI smoke after modularization', () => {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#onboardModal')).toBeVisible();
     await page.locator('#onboardModal [data-action="closeOnboardModal"]').click();
+    await expect(page.locator('#onboardModal')).toBeHidden();
+    const hideUntil = await page.evaluate(() => Number(localStorage.getItem('onboardHideUntil_v1') || 0));
+    expect(hideUntil).toBe(0);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#onboardModal')).toBeVisible();
+  });
+
+  test('환영 모달 하단 닫기 버튼은 X와 같이 닫기만 하고 자정 숨김을 저장하지 않는다', async ({ page }) => {
+    await page.evaluate(() => {
+      localStorage.setItem('__testOnboardOverride', '1');
+      localStorage.removeItem('onboardHideUntil_v1');
+      localStorage.removeItem('logos.guide.welcomeDismissed.v1');
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#onboardModal')).toBeVisible();
+    await expect(page.locator('#onboardModal .onboard-footer button')).toHaveText(['오늘 하루 그만보기', '닫기']);
+    await page.locator('#onboardModal .onboard-footer button', { hasText: '닫기' }).click();
     await expect(page.locator('#onboardModal')).toBeHidden();
     const hideUntil = await page.evaluate(() => Number(localStorage.getItem('onboardHideUntil_v1') || 0));
     expect(hideUntil).toBe(0);
@@ -384,6 +401,36 @@ test.describe('UI smoke after modularization', () => {
     expect(sizes.progress).toBe(sizes.heading);
     await today.locator('summary').click();
     await expect(today).toHaveAttribute('open', '');
+  });
+
+  test('통독 현황을 펼치면 하단 글꼴 바가 숨고 접으면 다시 보인다', async ({ page }) => {
+    const plan = {
+      id: 'pw-read-typebar', name: '글꼴 바 검사', planType: 'customBooks',
+      customBookSet: [71], customPeriodSet: [],
+      start: await page.evaluate(() => {
+        const d = new Date();
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 10);
+      }),
+      days: 1, skipSundays: false, paceMode: 'fixed', catchUp: 'fixed'
+    };
+    await page.evaluate((fixture) => {
+      localStorage.setItem('savedPlans', JSON.stringify([fixture]));
+      localStorage.setItem('activePlanId', fixture.id);
+      localStorage.setItem('planReadingState_v1', JSON.stringify({}));
+    }, plan);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => view('read'));
+    const books = page.locator('#readPlanPreview details.read-books-details');
+    await expect(books).toHaveCount(1);
+    const typebar = page.locator('#readTypeBar');
+    await expect(typebar).toBeVisible();
+    await books.locator('summary').click();
+    await expect(books).toHaveAttribute('open', '');
+    await expect(typebar).toBeHidden();
+    await books.locator('summary').click();
+    await expect(books).not.toHaveAttribute('open', '');
+    await expect(typebar).toBeVisible();
   });
 
   // ===== 접근성·반응형 회귀 테스트 =====

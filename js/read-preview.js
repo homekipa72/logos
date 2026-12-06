@@ -13,8 +13,9 @@ function renderReadPlanPreview(){
   const booksOpen=wasOpen('.read-books-details',false);
   const p=getActivePlan();
   if(!p){
-    if(meta) meta.textContent='말씀의 길이 없습니다. 말씀의 길에서 「말씀의 길 만들기」로 저장해 주세요.';
+    if(meta) meta.textContent='말씀의 길이 없습니다. 홈에서 「순례 만들기」로 저장해 주세요.';
     box.innerHTML='';
+    syncBooksTypebar();
     return;
   }
   const pr=planProgress(p);
@@ -87,6 +88,18 @@ function renderReadPlanPreview(){
   }
 
   box.innerHTML=html;
+  // 현황이 펼쳐져 있는 동안 하단 글꼴 바(#readTypeBar, sticky)가 현황 목록을
+  // 가리지 않게 숨긴다. 바 자체는 지우지 않고, 현황을 접으면 다시 보인다.
+  syncBooksTypebar();
+  const booksDetails=box.querySelector('.read-books-details');
+  if(booksDetails) booksDetails.addEventListener('toggle',syncBooksTypebar);
+}
+
+function syncBooksTypebar(){
+  try{
+    const d=document.querySelector('.read-books-details');
+    document.body.classList.toggle('read-books-open', !!(d&&d.open));
+  }catch(e){}
 }
 
 function renderPlanSchedulePreview(){
