@@ -357,7 +357,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(today).toHaveAttribute('open', '');
   });
 
-  test('통독 현황은 순례 지도 화면에 있고 읽기 화면에는 없다 (10단계)', async ({ page }) => {
+  test('책별 진도는 순례 지도 상세 카드에서 본다 (통합 1단계)', async ({ page }) => {
     const plan = {
       id: 'pw-read-typebar', name: '글꼴 바 검사', planType: 'customBooks',
       customBookSet: [71], customPeriodSet: [],
@@ -379,10 +379,12 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#readPlanBar h3')).toContainText('말씀의 길 걷기 계획');
     await expect(page.locator('#readPlanPreview details.read-books-details')).toHaveCount(0);
     await expect(page.locator('#readTypeBar')).toBeVisible();
-    // 순례 지도 화면: 통독 현황이 책별 행으로 보인다.
+    // 순례 지도 화면: 상세 카드에 책별 진도가 보인다.
     await page.evaluate(() => view('stats'));
-    await expect(page.locator('#statsBooksStatus .read-book-row')).toHaveCount(1);
-    await expect(page.locator('#statsBooksStatus')).toContainText('유다 서간');
+    await page.evaluate(() => selectPilgrimBook(71));
+    await expect(page.locator('#pilgrimMapDetail')).toContainText('유다 서간');
+    await expect(page.locator('#pilgrimMapDetail .pilgrim-detail-state')).toContainText('0/1장 · 0%');
+    await expect(page.locator('#pilgrimMapDetail .progress')).toHaveCount(1);
   });
 
   test('말씀의 길 7단계: 글꼴 바는 크기·글꼴 전환만 두고 읽기 도구 버튼 5개는 없다', async ({ page }) => {

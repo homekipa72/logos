@@ -118,6 +118,7 @@ html[data-theme="dark"] .pilgrim-detail-era[data-era-color="#dc2626"]{color:#fca
 html[data-theme="dark"] .pilgrim-detail-era[data-era-color="#7c3aed"]{color:#c4b5fd !important}
 .pilgrim-detail-book{margin:4px 0;font-size:20px;color:var(--navy)}
 .pilgrim-detail-state{margin:0 0 10px;color:var(--muted)}
+.pilgrim-detail-plan{margin:8px 0 0;color:var(--muted)}
 .pilgrim-detail-cta{background:var(--gold);color:var(--navy)}
 /* 순례 지도 상세 카드: 책 이름 옆 알약 버튼 줄 — 이어서 읽기/통독 완료 +
  * 인증서 발급/보기. 알약 자체는 통독 현황 행의 .badge-cert-chip을

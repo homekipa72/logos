@@ -222,6 +222,55 @@ function pilgrimBookState(bi,current){
   if(bi===current) return 'current';
   return 'unread';
 }
+/* 통합 1단계: 활성 계획의 책별 진도 집계. getBookProgress가 책 한 권만
+ * 볼 때는 이 함수를 한 번만 부르고, 범위 진도처럼 여러 권을 볼 때는
+ * 호출하는 쪽에서 한 번 만들어 넘긴다(계획 일정 재계산을 권마다
+ * 반복하지 않게). planProgress(p).seq를 책별로 묶는다. */
+function planBookMap(p){
+  const map=new Map();
+  if(!p) return map;
+  let seq=[];
+  try{ seq=(typeof planProgress==='function'?planProgress(p).seq:[])||[]; }catch(e){ seq=[]; }
+  for(const it of seq){
+    const bi=+it.book;
+    if(!map.has(bi)) map.set(bi,{done:0,total:0});
+    const o=map.get(bi); o.total++;
+    try{ if(typeof planChapterDone==='function'&&planChapterDone(p.id,verseKey(it.book,it.chapter))) o.done++; }catch(e){}
+  }
+  return map;
+}
+/* 통합 1단계: 책별 진도 모델. 한 곳에서만 계산하고 지도·범위 카드·
+ * 상세 카드가 같이 쓴다(설계서 3절).
+ * - 기본은 누적 읽음 기록(chapterRead). "이 책을 다 읽었나"의 정본은
+ *   누적 기록이라 state는 누적 기준으로 정한다.
+ * - 활성 계획에 든 책은 계획 진도를 겹친다. 표시 기준(done/total·
+ *   pct)은 계획 진도를 쓰고, 누적과 다르면 둘 다 돌려준다.
+ * - 인증서 버튼은 누적 기준(cumDone/cumTotal)으로 그린다. 발급
+ *   조건(증표 수여)이 누적 기록 기준이라, 계획만 다 읽은 책에
+ *   발급 버튼이 뜨면 안 된다.
+ * planMap·cur를 안 넘기면 그때 계산한다(단건 조회용). */
+function getBookProgress(bi, planMap, cur){
+  const cum=pilgrimBookDone(bi);
+  let inPlan=false, planDone=0, planTotal=0;
+  if(planMap===undefined){
+    try{
+      const p=typeof getActivePlan==='function'?getActivePlan():null;
+      if(p) planMap=planBookMap(p);
+    }catch(e){ planMap=null; }
+  }
+  if(planMap&&planMap.has(bi)){
+    const o=planMap.get(bi);
+    inPlan=o.total>0; planDone=o.done; planTotal=o.total;
+  }
+  const done=inPlan?planDone:cum.done;
+  const total=inPlan?planTotal:cum.total;
+  const pct=total?Math.round(done/total*100):0;
+  if(cur===undefined){ try{ cur=pilgrimCurrentBook(); }catch(e){ cur=null; } }
+  const state=pilgrimBookState(bi,cur);
+  return {book:bi, done:done, total:total, pct:pct, state:state,
+    inPlan:inPlan, planDone:planDone, planTotal:planTotal,
+    cumDone:cum.done, cumTotal:cum.total, certDefId:'book_'+bi};
+}
 /* 조사: 받침이 있는 이름은 '으로', 없는 이름은 '로' (시편으로, 레위기로). */
 function pilgrimEulo(name){
   const last=name.charCodeAt(name.length-1);
@@ -240,37 +289,52 @@ function pilgrimFirstUnreadChapter(bi){
   for(let c=1;c<=total;c++){ if(!chapterRead[verseKey(bi,c)]) return c; }
   return 1;
 }
-/* 상세 카드 HTML. 범위 이름·책 이름·읽기 상태·장 수를 보여준다(설계도 5쪽).
+/* 상세 카드 HTML. 범위 이름·책 이름·읽기 상태·장 수·진도 막대를 보여준다
+ * (설계도 5쪽, 통합 1단계: 통독 현황 행이 보여주던 진도 막대·%·인증서
+ * 버튼을 상세 카드가 흡수한다).
  * 책 이름 옆에 알약 버튼을 둔다 — 이어서 읽기/통독 완료(읽기 상태) +
  * 인증서 발급/인증서 보기(발급 상태). 네 알약은 통독 현황 행의 알약
  * (.badge-cert-chip)과 같은 크기·형태다. 다 읽은 책의 '통독 완료'
  * 버튼도 이어서 읽기 액션을 쓴다(다 읽은 책은 1장부터 다시 읽는다).
- * 인증서 알약은 통독 현황 행과 같은 readBookCertHtml을 쓴다(완독
- * 책만 발급/보기 버튼이 생긴다). */
+ * 인증서 알약은 누적 기준(cumDone/cumTotal)으로 그린다. 발급 조건이
+ * 누적 기록 기준이라 계획만 다 읽은 책에는 발급 버튼이 뜨지 않는다.
+ * 계획에 든 책은 계획 진도를 표시하고, 누적과 다르면 아래 줄에 둘 다
+ * 적는다(예: 계획 12/20장 · 누적 15/20장). */
 function pilgrimDetailHtml(bi){
   const era=typeof eraLabelForBook==='function'?eraLabelForBook(bi):pilgrimEraForBook(bi).label;
-  const d=pilgrimBookDone(bi);
-  const cur=pilgrimCurrentBook();
-  const st=pilgrimBookState(bi,cur);
-  const stateText=st==='done'?'다 읽었습니다':st==='current'?'지금 읽는 책입니다':'아직 읽지 않았습니다';
+  const m=getBookProgress(bi);
+  const stateText=m.state==='done'?'다 읽었습니다':m.state==='current'?'지금 읽는 책입니다':'아직 읽지 않았습니다';
   const bookName=safe(books[bi][0]);
-  const readBtn=st==='done'
+  const readBtn=m.state==='done'
     ?'<button type="button" class="pilgrim-detail-cta badge-cert-chip read-cert-done pilgrim-pill-done" data-action="openPilgrimBook" data-book="'+bi+'" aria-label="'+bookName+' 통독 완료 — 1장부터 다시 읽기">통독 완료</button>'
     :'<button type="button" class="pilgrim-detail-cta badge-cert-chip read-cert-ready" data-action="openPilgrimBook" data-book="'+bi+'" aria-label="'+bookName+' 이어서 읽기">이어서 읽기</button>';
-  const certHtml=(typeof readBookCertHtml==='function')?readBookCertHtml('book_'+bi,d.done,d.total):'';
+  const certHtml=(typeof readBookCertHtml==='function')?readBookCertHtml('book_'+bi,m.cumDone,m.cumTotal):'';
+  const split=(m.inPlan&&(m.planDone!==m.cumDone||m.planTotal!==m.cumTotal))
+    ?'<p class="pilgrim-detail-plan">계획 '+m.planDone+'/'+m.planTotal+'장 · 누적 '+m.cumDone+'/'+m.cumTotal+'장</p>':'';
   return '<div class="pilgrim-detail-era" data-era-color="'+pilgrimEraForBook(bi).line+'">'+safe(era)+'</div>'
     +'<div class="pilgrim-detail-head"><h3 class="pilgrim-detail-book">'+bookName+'</h3>'
     +'<div class="pilgrim-detail-actions">'+readBtn+certHtml+'</div></div>'
-    +'<p class="pilgrim-detail-state">'+stateText+' · '+d.done+'/'+d.total+'장</p>';
+    +'<p class="pilgrim-detail-state">'+stateText+' · '+m.done+'/'+m.total+'장 · '+m.pct+'%</p>'
+    +'<div class="progress"><span data-pct="'+m.pct+'" class="progress-fill"></span></div>'
+    +split;
 }
 /* 범위 하나 진도: 다 읽은 책 수와, 아직 안 읽은 첫 책(없으면 null).
- * 책별 완료는 기존 pilgrimBookDone을 쓴다. 새로 진도를 계산하지 않는다. */
+ * 책별 완료는 책별 진도 모델(getBookProgress)을 쓴다. 계획 일정
+ * 재계산을 권마다 반복하지 않게 계획 집계와 현재 위치를 한 번만
+ * 구해 넘긴다. */
 function pilgrimRangeProgress(era){
+  let cur=null;
+  try{ cur=pilgrimCurrentBook(); }catch(e){ cur=null; }
+  let map=null;
+  try{
+    const p=typeof getActivePlan==='function'?getActivePlan():null;
+    map=planBookMap(p);
+  }catch(e){ map=new Map(); }
   let doneBooks=0;
   let nextBook=null;
   for(let bi=era.range[0];bi<=era.range[1];bi++){
-    const d=pilgrimBookDone(bi);
-    if(d.total>0&&d.done>=d.total) doneBooks++;
+    const m=getBookProgress(bi,map,cur);
+    if(m.state==='done') doneBooks++;
     else if(nextBook==null) nextBook=bi;
   }
   return {doneBooks:doneBooks, totalBooks:era.range[1]-era.range[0]+1, nextBook:nextBook};
@@ -430,41 +494,8 @@ function openPilgrimBook(bi){
   renderReadPlanPreview();
 }
 
-/* 10단계: '나의 성경 통독 현황' — 읽기 화면에서 순례 지도 화면으로 옮겼다.
- * 내용은 그대로 둔다(활성 계획의 책별 진도 + 완료된 권의 인증서 발급).
- * 완료된 권의 증표가 먼저 수여되게 한다 (그래야 발급 버튼이 바로 동작한다). */
-function renderStatsBooksStatus(){
-  const box=$('statsBooksStatus'); if(!box) return;
-  let p=null;
-  try{ p=typeof getActivePlan==='function'?getActivePlan():null; }catch(e){ p=null; }
-  if(!p){ box.innerHTML='<p class="small muted m-0">말씀의 길이 없습니다. 홈에서 「순례 만들기」로 저장해 주세요.</p>'; return; }
-  try{ checkBadgeAwards(); }catch(e){}
-  const pr=planProgress(p);
-  const seq=pr.seq||[];
-  const byBook=new Map();
-  for(const it of seq){
-    if(!byBook.has(it.book)) byBook.set(it.book,{done:0,total:0});
-    const o=byBook.get(it.book); o.total++;
-    if(planChapterDone(p.id,verseKey(it.book,it.chapter))) o.done++;
-  }
-  if(!byBook.size){ box.innerHTML='<p class="small muted m-0">아직 책별 진도가 없습니다.</p>'; return; }
-  let html='';
-  for(const [bi,o] of [...byBook.entries()].sort((a,b)=>a[0]-b[0])){
-    const done=o.done>=o.total;
-    const bp=o.total?Math.round(o.done/o.total*100):0;
-    html+='<div class="read-book-row">'+
-      '<div class="row justify-between"><span><b>'+safe(books[bi][0])+'</b>'+(done?' <span class="badge-cert-chip read-cert-done">통독 완료</span>':'')+'</span>'+
-      '<span class="muted">'+o.done+'/'+o.total+' · '+bp+'%</span></div>'+
-      '<div class="progress"><span data-pct="'+bp+'" class="progress-fill"></span></div>'+
-      (typeof readBookCertHtml==='function'?readBookCertHtml('book_'+bi,o.done,o.total):'')+
-      '</div>';
-  }
-  box.innerHTML=html;
-}
-
 function stats(){
   renderPilgrimMap();
-  renderStatsBooksStatus();
   renderBackupReminder();
   if($('chartDetails')) $('chartDetails').open = window.innerWidth >= 760;
   updateCharts();

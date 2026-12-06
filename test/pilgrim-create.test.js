@@ -61,6 +61,6 @@ assert.match(css, /body\.read-books-open \.read-typebar\{display:none\}/, '현�
 assert.match(preview, /function syncBooksTypebar\(\)/, '현황 열림 상태를 body 클래스로 동기화한다');
 assert.ok(!preview.includes("addEventListener('toggle',syncBooksTypebar)"), '읽기 화면에는 통독 현황 details가 없어 토글 동기화가 없어야 한다');
 assert.match(preview, /classList\.toggle\('read-books-open'/, 'body.read-books-open 토글');
-assert.ok(read('js/stats.js').includes('function renderStatsBooksStatus(){'), '통독 현황은 순례 지도에서 그린다');
+assert.ok(read('js/stats.js').includes('function getBookProgress('), '책별 진도는 순례 지도의 getBookProgress 모델로 본다(통합 1단계: 통독 현황은 삭제)');
 
 console.log('pilgrim-create tests: OK (welcome footer, pilgrim naming, certificate buttons, typebar hide)');

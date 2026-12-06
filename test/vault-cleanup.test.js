@@ -105,14 +105,15 @@ assert.ok(!appSrc.includes('renderBadges: function'), 'ACTIONS에 renderBadges �
 assert.ok(badgesSrc.includes('function renderBadges(){'), 'renderBadges() 함수 자체는 남아 있어야 합니다.');
 assert.ok(navSrc.includes("checkBadgeAwards();renderBadges();"), '화면 전환 시 직접 호출은 남아 있어야 합니다.');
 
-// --- 3) 통독 현황은 읽기 화면에서 순례 지도 화면으로 옮겼다 (10단계) ---
+// --- 3) 통독 현황은 삭제하고 책별 진도는 지도 상세 카드에서 본다 (통합 1단계) ---
 // 오늘·밀린 분량은 읽기 화면에 남아 처음에는 닫혀 있고, 연 뒤에는 상태가 유지된다.
 assert.ok(!previewSrc.includes('class="read-books-details'), '읽기 화면 미리보기에는 통독 현황이 없어야 한다 (순례 지도로 이동; v113 글꼴 바 동기화 함수는 그대로 둔다)');
 assert.ok(previewSrc.includes("wasOpen('.read-today-details',false)"), '오늘 분량의 처음 상태는 닫혀 있어야 합니다.');
 assert.ok(previewSrc.includes("wasOpen('.read-backlog-details',false)"), '밀린 분량의 처음 상태는 닫혀 있어야 합니다.');
-assert.ok(statsSrc.includes('function renderStatsBooksStatus(){'), '순례 지도에 통독 현황 렌더링 함수가 있다');
-assert.ok(html.includes('id="statsBooksStatus"'), '순례 지도 화면에 통독 현황 자리가 있다');
-assert.ok(statsSrc.includes('<span class="badge-cert-chip read-cert-done">통독 완료</span>'), '순례 지도 통독 현황에도 통독 완료 배지가 있다');
+assert.ok(!statsSrc.includes('function renderStatsBooksStatus(){'), '통합 1단계: 통독 현황 렌더링 함수는 없다');
+assert.ok(!html.includes('id="statsBooksStatus"'), '통합 1단계: 순례 지도 화면에 통독 현황 자리가 없다');
+assert.ok(statsSrc.includes('function getBookProgress('), '통합 1단계: 책별 진도 모델이 있다');
+assert.ok(statsSrc.includes('pilgrim-pill-done'), '통합 1단계: 상세 카드에 통독 완료 알약이 있다');
 
 // --- 4) 인증서 보기 버튼은 통독 완료 배지와 정확히 같은 클래스 ---
 run(`certificateRecords={'LOGOS-2026-0001':{certificateNo:'LOGOS-2026-0001',defId:'book_0',count:1,issuedAt:'2026-12-01T09:00:00.000Z',memberName:'김요한'}};`);
@@ -120,7 +121,7 @@ const doneHtml = run("readBookCertHtml('book_0', 50, 50)");
 assert.ok(doneHtml.includes('<span class="badge-cert-chip read-cert-done">발급 완료'), '발급 완료 배지가 있어야 합니다.');
 assert.ok(doneHtml.includes('<button type="button" class="badge-cert-chip read-cert-done"'), '인증서 보기 버튼은 통독 완료 배지와 정확히 같은 클래스여야 합니다.');
 assert.ok(!doneHtml.includes('class="chip '), '인증서 보기 버튼에 chip 클래스가 없어야 합니다.');
-assert.ok(statsSrc.includes('<span class="badge-cert-chip read-cert-done">통독 완료</span>'), '통독 완료 배지가 같은 클래스여야 합니다. (10단계: 통독 현황은 순례 지도에 있다)');
+assert.ok(statsSrc.includes('class="pilgrim-detail-cta badge-cert-chip read-cert-done pilgrim-pill-done"'), '통독 완료 알약이 같은 클래스여야 합니다. (통합 1단계: 통독 완료 표시는 지도 상세 카드에 있다)');
 run(`certificateRecords={};`);
 
 // --- 5) 인증서 발급 버튼은 알약 형태다 — 상태 표시(발급 가능)는 7단계에서 빼고 동작 버튼 하나만 둔다 ---

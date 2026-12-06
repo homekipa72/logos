@@ -58,6 +58,7 @@ function baseCtx(extra) {
     },
     getActivePlan: () => null,
     buildSeqForPlan: () => [],
+    planProgress: () => ({ seq: [] }),
     planChapterDone: () => false,
     savedPlans: [],
     // 실제 readBookCertHtml과 같은 조건: 완독 책만 발급/보기 알약을 낸다.
@@ -69,7 +70,7 @@ function baseCtx(extra) {
 }
 const DETAIL_FNS = [
   'pilgrimEraForBook', 'pilgrimBookDone', 'pilgrimCurrentBook',
-  'pilgrimBookState', 'pilgrimDetailHtml',
+  'pilgrimBookState', 'planBookMap', 'getBookProgress', 'pilgrimDetailHtml',
 ];
 function loadDetailFns(ctx) {
   const consts = extractBlock(statsJs, 'const PILGRIM_MAP_ROWS', 'let pilgrimSelectedBook = null;')
@@ -137,5 +138,5 @@ assert.ok(!pillRule.includes('min-height'), '오늘의 말씀 보기 크기는 �
 assert.ok(homeCss.includes('main .home-hero button.home-word-pill:hover'), '다크에서 alt 호버가 금색을 덮지 않게 호버 규칙도 둔다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v131-pill-buttons'/, 'CACHE_VERSION은 v131-pill-buttons');
+assert.match(sw, /CACHE_VERSION = 'v132-map-step1'/, 'CACHE_VERSION은 v132-map-step1');
 assert.ok(read('scripts/run-tests.js').includes('test/pilgrim-detail-pill-buttons.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
