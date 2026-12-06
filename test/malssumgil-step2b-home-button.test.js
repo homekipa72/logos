@@ -67,7 +67,7 @@ assert.ok(!newCode.includes('store.'), '새 코드는 저장소를 만지지 않
 assert.ok(!newCode.includes('localStorage'), '새 코드는 localStorage를 직접 만지지 않는다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v121-malssumgil-step5-map-plan-fix'/, 'CACHE_VERSION은 v121-malssumgil-step5-map-plan-fix (5단계에서 올림)');
+assert.match(sw, /CACHE_VERSION = 'v122-malssumgil-step6-phone-map-create'/, 'CACHE_VERSION은 v122-malssumgil-step6-phone-map-create (6단계에서 올림)');
 assert.ok(pkg.includes('node test/malssumgil-step2b-home-button.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 6) 동작 테스트: todayPortionPick (vm으로 함수만 실행) ---

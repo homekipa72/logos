@@ -58,10 +58,13 @@ const pkg = read('package.json');
 }
 
 // --- 2) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v121-malssumgil-step5-map-plan-fix'/, 'CACHE_VERSION은 v121-malssumgil-step5-map-plan-fix');
+assert.match(sw, /CACHE_VERSION = 'v122-malssumgil-step6-phone-map-create'/, 'CACHE_VERSION은 v122-malssumgil-step6-phone-map-create');
 assert.ok(pkg.includes('node test/malssumgil-step5-map-plan-fix.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
-// --- 3) 동작 테스트: 지도 기하 (3단계 테스트와 같은 vm 방식) ---
+// --- 3) 동작 테스트: 지도 기하 (6단계: 뱀 구조가 없어지고 범위 카드가 된다) ---
+// 뱀 방향·물결·긴 대각선 단언은 5단계의 것이다. 6단계에서는 범위 카드가
+// 흐름대로 쌓이고 점은 각 카드 안에서 한 줄로 나열되므로, 대각선이 생길
+// 자리가 없다. 대신 카드 순서·점 수·진도 문구를 확인한다.
 function extractBlock(src, startMarker, endMarker) {
   const start = src.indexOf(startMarker);
   assert.ok(start >= 0, startMarker + ' 를 찾을 수 있어야 한다');
@@ -78,11 +81,22 @@ const NAMES = ['창세기', '탈출기', '레위기', '민수기', '신명기', 
 const fixtureBooks = Array.from({ length: 73 }, (_, i) => [
   NAMES[i] || ('책' + (i + 1)), 0, i === 0 ? 50 : i === 1 ? 40 : i === 2 ? 27 : 10, 'X',
 ]);
+// 연대순 더미: 1시대 창세기 1–11장, 2시대 창세기 12–50장, 3시대 탈출기.
+const fixturePeriods = [
+  { id: 1, name: '초기 세계', color: '#0d9488', desc: '창조와 인류의 시작' },
+  { id: 2, name: '성조 시대', color: '#6b21a8', desc: '아브라함과 계약' },
+  { id: 3, name: '이집트와 탈출', color: '#dc2626', desc: '해방과 구원' },
+];
+const fixtureChronoRanges = [[0, 1, 11, 1], [0, 12, 50, 2], [1, 1, 40, 3]];
 function baseCtx(extra) {
   return Object.assign({
     books: fixtureBooks,
+    periods: fixturePeriods,
+    chronoRanges: fixtureChronoRanges,
     chapterRead: {},
     verseKey: (b, c) => b + ':' + c,
+    unit: (bi) => (fixtureBooks[bi][3] === 'Ps' ? '편' : '장'),
+    chLabel: (bi, ch) => fixtureBooks[bi][0] + ' ' + ch + (fixtureBooks[bi][3] === 'Ps' ? '편' : '장'),
     safe: (s) => String(s),
     eraLabelForBook: (bi) => {
       if (bi <= 4) return '모세오경';
@@ -101,13 +115,16 @@ function baseCtx(extra) {
   }, extra || {});
 }
 const ALL_MAP_FNS = [
-  'pilgrimEraForBook', 'pilgrimMapPositions', 'pilgrimMapPath', 'pilgrimBookDone',
+  'pilgrimEraForBook', 'pilgrimBookDone',
   'pilgrimCurrentBook', 'pilgrimBookState', 'pilgrimEulo', 'pilgrimMilestone',
-  'pilgrimFirstUnreadChapter', 'pilgrimDetailHtml', 'pilgrimMapInnerHtml',
+  'pilgrimFirstUnreadChapter', 'pilgrimDetailHtml',
+  'pilgrimRangeProgress', 'pilgrimRangeCardHtml', 'pilgrimRangeMapInnerHtml',
+  'pilgrimMapMode', 'pilgrimChronoPeriodProgress', 'pilgrimChronoPeriodLabel',
+  'pilgrimChronoCardHtml', 'pilgrimChronoMapInnerHtml', 'pilgrimMapInnerHtml',
   'renderPilgrimMap', 'renderPilgrimMapDetail', 'selectPilgrimBook', 'openPilgrimBook',
 ];
 function loadMapFns(ctx) {
-  const consts = extractBlock(statsJs, 'const PILGRIM_MAP_W', 'let pilgrimSelectedBook = null;')
+  const consts = extractBlock(statsJs, 'const PILGRIM_MAP_ROWS', 'let pilgrimSelectedBook = null;')
     + 'let pilgrimSelectedBook = null;\n';
   const fns = ALL_MAP_FNS.map((n) => extractFn(statsJs, n)).join('\n');
   vm.createContext(ctx);
@@ -120,35 +137,19 @@ function loadMapFns(ctx) {
 
 {
   const mapFns = loadMapFns(baseCtx());
-  const pts = mapFns.pilgrimMapPositions();
+  const inner = mapFns.pilgrimMapInnerHtml(0, 0);
   const rows = mapFns.__rows;
-  assert.equal(pts.length, 73, '점은 73개');
-  // 3a) 뱀 방향은 앞 줄이 끝난 쪽으로 잇는다 — 긴 대각선이 없다.
-  assert.equal(pts[50].x, 332, '사도행전은 복음서 줄이 끝나는 오른쪽 끝');
-  assert.equal(pts[51].x, 332, '서간(로마서)은 사도행전과 같은 오른쪽에서 시작한다');
-  assert.equal(pts[71].x, 28, '서간 끝(유다서)은 왼쪽 끝');
-  assert.equal(pts[72].x, 28, '요한 묵시록은 서간 줄이 끝나는 왼쪽 끝');
-  /* 긴 대각선은 줄이 바뀌는 자리에서 생긴다. 줄 안에서는 책 수에 따라 간격이
-   * 달라지므로(복음서 줄은 4권이라 간격이 101) 줄 경계에서만 본다. */
-  let maxBoundaryDx = 0;
-  for (let i = 1; i < pts.length; i++) {
-    if (pts[i].era !== pts[i - 1].era) maxBoundaryDx = Math.max(maxBoundaryDx, Math.abs(pts[i].x - pts[i - 1].x));
-  }
-  assert.ok(maxBoundaryDx <= 1, '줄이 바뀌는 자리에서는 수직으로 떨어진다 — 긴 대각선이 없다 (실측 ' + maxBoundaryDx + ')');
-  // 3b) 줄마다 완만한 물결: 직선 행이 되지 않는다.
-  pts.forEach((p) => {
-    const ri = rows.findIndex((r) => p.bi >= r.range[0] && p.bi <= r.range[1]);
-    assert.ok(Math.abs(p.y - (52 + ri * 58)) <= 6, '점은 자기 줄 기준선 ±6 안에 있다');
-  });
-  assert.equal(pts[1].y, 58, '모세오경 줄 둘째 점은 물결 위쪽(+6)');
-  assert.equal(pts[3].y, 46, '모세오경 줄 넷째 점은 물결 아래쪽(−6)');
-  assert.equal(pts[0].y, 52, '줄 시작점은 물결이 0이라 기준선 그대로');
-  assert.equal(pts[4].y, 52, '줄 끝점은 물결이 0이라 기준선 그대로');
-  // 3c) 경로는 곡선 하나로, 마지막 점에서 끝난다.
-  const d = mapFns.pilgrimMapPath(pts);
-  assert.ok(d.startsWith('M28 52'), '금선은 첫 점에서 시작한다');
-  assert.ok(d.endsWith('28 458'), '금선은 마지막 점(요한 묵시록, 왼쪽 끝)에서 끝난다');
-  assert.ok(d.includes(' C') && !d.includes(' L'), '금선은 베지에 곡선 하나다');
+  assert.ok(!statsJs.includes('function pilgrimMapPositions(){'), '뱀 점 위치 함수가 없다');
+  assert.ok(!statsJs.includes('function pilgrimMapPath('), '뱀 금선 경로 함수가 없다');
+  assert.ok(!statsJs.includes('PILGRIM_MAP_W'), '뱀 지도 너비 상수가 없다');
+  assert.ok(!inner.includes('<svg'), '지도에 금선 svg가 없다');
+  assert.ok(!inner.includes('data-px='), '지도에 절대 위치가 없다');
+  assert.equal((inner.match(/class="pilgrim-era-card"/g) || []).length, 8, '범위 카드 8개');
+  assert.equal((inner.match(/data-book="/g) || []).length, 73, '점은 73개');
+  // 점은 여전히 진짜 원이다: 5단계의 점 규칙은 6단계에서도 그대로 둔다.
+  const cards = inner.split('<article class="pilgrim-era-card"').slice(1);
+  const expected = [5, 16, 7, 18, 4, 1, 21, 1];
+  cards.forEach((c, i) => assert.equal((c.match(/data-book="/g) || []).length, expected[i], rows[i].label + ' 카드의 점 수'));
 }
 
 // --- 4) 동작 테스트: 계획 삭제 뒤 다시 들어와도 되살아나지 않는다 ---
@@ -224,4 +225,4 @@ assert.ok(cloudJs.includes('if (local === MISSING && base !== MISSING) return MI
 assert.ok(!storageJs.includes('savedPlans_v2') && !uiJs.includes('savedPlans_v2'), '새 저장 키를 만들지 않는다');
 assert.ok(!statsJs.includes('const books='), '지도 코드가 books를 재정의하지 않는다');
 
-console.log('malssumgil-step5-map-plan-fix tests: OK (round dots, snake + wave path, plan stays deleted)');
+console.log('malssumgil-step5-map-plan-fix tests: OK (round dots, range cards, plan stays deleted)');

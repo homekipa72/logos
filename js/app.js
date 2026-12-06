@@ -101,6 +101,8 @@ function applyDataStyles(root){
       else selectAllCustomBooks(a);
     },
     toggleSundaySkip: function(){ toggleSundaySkip(); },
+    togglePlanDurationMenu: function(){ togglePlanDurationMenu(); },
+    setPlanDuration: function(el){ setPlanDuration(el.dataset.arg); },
     setNoteFilter: function(el){ setNoteFilter(el.dataset.arg || 'all'); },
     setBadgeTab: function(el){ setBadgeTab(el.dataset.arg || 'range'); },
     setBadgeEra: function(el){ setBadgeEra(el.dataset.arg || 'all'); },
@@ -296,6 +298,7 @@ if([90,180,365,730].includes(days)){if($('days'))$('days').value=String(days)}
 else if($('days')){$('days').value='customDays';if($('customDays'))$('customDays').value=days;if($('customDaysWrap'))$('customDaysWrap').classList.add('hidden')}
 if(planType==='custom'){if($('customPeriods'))$('customPeriods').classList.remove('hidden');renderPeriodChecks()}
 if(planType==='customBooks'){if($('customBooksPanel'))$('customBooksPanel').classList.remove('hidden');renderBookChecks()}
+if(planType==='chrono'||planType==='custom'){if($('chronoInfoCard'))$('chronoInfoCard').classList.remove('hidden')}
 selectBook(0);renderSavedPlans();renderRangePreview();dashboard();preview();
 
 document.addEventListener('click',function(e){ const m=$('badgeModal'); if(m&&!m.classList.contains('hidden')&&e.target===m) closeBadgeModal(); });
@@ -376,7 +379,6 @@ window.logosRehydrateFromStorage = function(){
       activePlanId = store.activePlanId || (savedPlans[0] && savedPlans[0].id) || '';
     }catch(e){}
     try{ if(typeof dashboard === 'function') dashboard(); }catch(e){}
-    try{ if(typeof renderHomePlans === 'function') renderHomePlans(); }catch(e){}
     try{ if(typeof renderHomeTodayCta === 'function') renderHomeTodayCta(); }catch(e){}
     try{ if(typeof renderNotes === 'function') renderNotes(); }catch(e){}
     try{ if(typeof renderCompletedPlans === 'function') renderCompletedPlans(); }catch(e){}

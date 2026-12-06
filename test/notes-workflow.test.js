@@ -11,27 +11,37 @@ const app = ['plans-domain.js','plans-storage.js','plans-ui.js','reader.js','nav
 const appSource = app;
 
 // The notes screen has the requested three-part order.
+// 6단계: 구절 보관함(책갈피·밑줄·메모) 화면을 정리한다. 구절 묵상은 남는다.
 const notesSection = html.slice(html.indexOf('<section id="notes"'), html.indexOf('</section>', html.indexOf('<section id="notes"')));
-const order = ['오늘의 묵상', '구절 묵상', '구절 보관함', '저장한 기록'];
+const order = ['오늘의 묵상', '구절 묵상', '저장한 기록'];
 let previous = -1;
 for (const label of order) {
   const index = notesSection.indexOf(label);
   assert.ok(index > previous, `${label} appears in the requested order`);
   previous = index;
 }
+assert.ok(!notesSection.includes('구절 보관함'), '구절 보관함 섹션은 노트 화면에 남지 않는다');
 
 // Verse selection is the only reading toolbar; its actions are exact.
+// 6단계: 카드·책갈피·밑줄·메모 버튼을 뺀다. 전체·복사·구절 묵상·닫기만 남긴다.
 const barMatch = html.match(/<div id="selectBar"[^>]*>([\s\S]*?)<\/div>/);
 assert.ok(barMatch, 'verse selection toolbar exists');
 const actions = [...barMatch[1].matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map(m => m[1].trim());
-assert.deepEqual(actions, ['전체', '복사', '카드', '책갈피', '밑줄', '메모', '구절 묵상', '닫기']);
+assert.deepEqual(actions, ['전체', '복사', '구절 묵상', '닫기']);
 assert.ok(!html.includes('id="copyBar"'), 'separate copy toolbar removed');
 assert.ok(!html.includes('id="copyHint"'), 'separate copy mode hint removed');
 assert.ok(app.includes('오늘의 묵상 작성'), 'home task provides a route to today meditation');
 assert.ok(html.includes('id="noteVersePreview"'), 'today meditation has selected scripture preview');
 assert.ok(html.includes('id="verseMeditationList"'), 'verse meditation has its own list');
-assert.ok(html.includes('id="verseShelfList"'), 'verse shelf has its own list');
-assert.ok(html.includes('data-action="saveSelectedShelf"'), 'verse shelf save buttons are wired');
+// 6단계: 보관함 화면은 없애지만, 이미 저장된 보관 기록 데이터는 건드리지 않는다.
+// verse-shelf.js 저장 함수와 verseShelf_v1 키 읽기는 그대로 둔다.
+assert.ok(!html.includes('id="verseShelfList"'), '구절 보관함 목록은 화면에 남지 않는다');
+assert.ok(!html.includes('id="verseShelfSection"'), '구절 보관함 섹션은 화면에 남지 않는다');
+assert.ok(!html.includes('data-action="saveSelectedShelf"'), '보관함 저장 버튼은 선택 바에 남지 않는다');
+assert.ok(!html.includes('data-action="openSelectedVerseCard"'), '카드 버튼은 선택 바에 남지 않는다');
+assert.ok(app.includes('function addVerseShelf'), '보관함 저장 함수(addVerseShelf)는 그대로 둔다');
+assert.ok(app.includes('function persistVerseShelf'), '보관함 저장(persistVerseShelf)은 그대로 둔다');
+assert.ok(app.includes("jget('verseShelf_v1'"), '보관 기록 데이터(verseShelf_v1)는 그대로 읽는다');
 assert.ok(html.indexOf('/js/notes-domain.js') < html.indexOf('/js/notes.js'), 'notes domain loads before notes UI');
 
 // Existing one-line entries remain classified by the real domain module.
@@ -57,4 +67,4 @@ for (const text of ['창세기 1,1', '성경 본문', '한처음에 하느님께
   assert.ok(rendered.includes(text), `saved note shows ${text}`);
 }
 
-console.log('notes workflow tests: OK (section order, unified verse selection, migration compatibility, saved note fields)');
+console.log('notes workflow tests: OK (section order, unified verse selection, shelf UI removed but data kept, saved note fields)');

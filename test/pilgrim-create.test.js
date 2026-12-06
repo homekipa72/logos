@@ -36,7 +36,7 @@ assert.ok(!html.includes('homePlanShortcut'), '② 카드(homePlanShortcut)는 1
 assert.match(html, /<h1 class="h1 home-hero-title" tabindex="-1">말씀의 길<\/h1>/, '홈 H1 프로그램명은 말씀의 길 그대로');
 assert.match(html, /<span class="nav-label">말씀의 길<\/span>/, '하단 네비 프로그램명은 말씀의 길 그대로');
 assert.match(html, /<h1 class="h1" tabindex="-1">나만의 말씀의 길<\/h1>/, '계획 화면 H1은 나만의 말씀의 길 그대로');
-assert.match(plansUi, /순례 만들기로 범위와 기간을 정해 주세요/, '빈 상태 안내 문구');
+assert.match(plansUi, /아래 「순례 만들기」로 범위와 기간을 정해 주세요/, '빈 상태 안내 문구(오늘의 순례 — 6단계에서 홈 계획 목록이 없어져도 안내는 남는다)');
 assert.ok(!/>순례 만들기<\/button>/.test(plansUi), 'plans-ui.js에는 중복 순례 만들기 버튼이 없어야 한다');
 assert.match(preview, /홈에서 「순례 만들기」로 저장해 주세요/, '읽기 미리보기 안내 문구');
 assert.ok(!html.includes('말씀의 길 만들기'), 'index.html에 옛 생성 문구는 남지 않아야 한다');

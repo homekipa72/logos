@@ -1,12 +1,12 @@
 'use strict';
-// 말씀의 길 UI 변경 3단계(순례 지도 · 통독 현황 A).
-// 통독 현황 화면(#stats)의 얼굴을 카드 목록에서 금선 지도로 바꾼다.
-// 설계도 5쪽: 굽이치는 금선 위 73권, 점 상태(다 읽음=시대 색 채움, 지금 읽는 책=금색
-// 테두리, 아직=흐림), 시대 색은 점과 라벨에만, 이정표 문구를 숫자보다 앞에,
-// 점을 누르면 아래 상세 카드가 그 책으로 바뀌고 "이어서 읽기"로 읽기 화면에 들어간다.
-// 진도 데이터는 그대로 쓴다(책별 완료=전역 통독 기록, 현재 위치=활성 계획의 첫 미완독
-// 분량). 홈의 오늘의 순례·걷기 버튼, 증표함·인증서함, 읽기 화면, 글꼴 바는 건드리지
-// 않는다. E2E 동작은 test/ui-smoke.spec.js에서 CI가 확인한다.
+// 말씀의 길 UI 변경 3단계(순례 지도 · 통독 현황 A) + 6단계(범위별 진도).
+// 6단계에서 한 줄 뱀 지도(73권을 금선 곡선 하나로 잇는 구조)를 없애고 범위별
+// 진도 카드로 바꿨다: 범위 8개마다 카드(범위 이름 + 시대 색 점 + 진행 막대 +
+// "n/m권 읽음 · 다음 책" + 책 점 한 줄). 이정표 문구·상세 카드·이어서 읽기는
+// 그대로 둔다. 진도 데이터는 그대로 쓴다(책별 완료=전역 통독 기록, 현재 위치=
+// 활성 계획의 첫 미완독 분량). 홈의 오늘의 순례·걷기 버튼, 증표함·인증서함,
+// 읽기 화면, 글꼴 바는 건드리지 않는다. E2E 동작은 test/ui-smoke.spec.js에서
+// CI가 확인한다.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -41,20 +41,29 @@ assert.ok(statsSection.includes('73권 · 여덟 범위'), '지도에 73권·여
 for (const id of ['planItemProgress', 'weeklySummary', 'backupReminder', 'overallRing', 'testamentProgress', 'verseHistory']) {
   assert.ok(statsSection.includes('id="' + id + '"'), '기존 통계 내용(' + id + ')은 그대로 둔다');
 }
-const mapCard = statsSection.slice(statsSection.indexOf('pilgrim-map-card'), statsSection.indexOf('</div>', statsSection.indexOf('id="pilgrimMapDetail"')));
-assert.ok(!mapCard.includes('class="progress"'), '지도 카드 안에는 굵은 진행 바를 두지 않는다(얇은 금선만 쓴다)');
+/* 6단계: 범위 카드마다 얇은 진행 막대가 있다. 뱀 지도의 "지도 카드 안에 굵은
+ * 진행 바를 두지 않는다"는 옛 단언은 범위별 지도에서는 맞지 않아 뺀다. */
+assert.ok(statsSection.includes('id="pilgrimMapSubtitle"'), '지도 부제(73권·여덟 범위 / 12시대·핵심 본문) 자리가 있다');
 
-// --- 3) CSS: 가는 금선·점·라벨 문법 ---
-for (const cls of ['.pilgrim-map{', '.pilgrim-route{', '.pilgrim-traveled{', '.pilgrim-dot{', '.pilgrim-range{', '.pilgrim-milestone{', '.pilgrim-detail{', '.pilgrim-legend{']) {
+// --- 3) CSS: 범위 카드·점·막대 문법 ---
+for (const cls of ['.pilgrim-map{', '.pilgrim-era-card{', '.pilgrim-era-head{', '.pilgrim-era-bar{', '.pilgrim-book-dots{', '.pilgrim-dot{', '.pilgrim-milestone{', '.pilgrim-detail{', '.pilgrim-legend{']) {
   assert.ok(css.includes(cls), 'CSS에 ' + cls + ' 규칙이 있다');
 }
-assert.ok(css.includes('stroke-width:2;'), '금선은 얇게(2) 그린다');
-assert.ok(css.includes('stroke-width:2.4;'), '지나온 길도 얇게(2.4) 그린다');
+/* 6단계: 뱀 금선(svg 경로·점선·라벨 절대 배치) 규칙은 남지 않는다. */
+for (const cls of ['.pilgrim-svg{', '.pilgrim-route{', '.pilgrim-traveled{', '.pilgrim-range{']) {
+  assert.ok(!css.includes(cls), 'CSS에 뱀 지도 규칙이 남지 않는다: ' + cls);
+}
+assert.ok(!css.includes('aspect-ratio:360/520'), '지도 종횡비(360/520) 규칙은 남지 않는다');
 
 // --- 4) stats.js: 범위·시대 색·함수, 현황 진입에서 지도를 그린다 ---
 assert.ok(statsJs.includes('function renderPilgrimMap(){'), '순례 지도 렌더가 있다');
 assert.ok(statsJs.includes('renderPilgrimMap();'), 'stats()가 순례 지도를 그린다');
-assert.ok(statsJs.includes('function pilgrimMapPositions(){'), '점 위치 계산이 있다');
+assert.ok(!statsJs.includes('function pilgrimMapPositions(){'), '뱀 점 위치 계산은 6단계에서 없앤다');
+assert.ok(!statsJs.includes('function pilgrimMapPath('), '뱀 금선 경로 계산은 6단계에서 없앤다');
+assert.ok(!statsJs.includes('PILGRIM_MAP_W'), '뱀 지도 너비 상수는 남지 않는다');
+assert.ok(statsJs.includes('function pilgrimRangeCardHtml('), '범위 카드 HTML이 있다');
+assert.ok(statsJs.includes('function pilgrimMapMode(){'), '계획 종류별 지도 분기가 있다');
+assert.ok(statsJs.includes('function pilgrimChronoCardHtml('), '연대순 시대 카드 HTML이 있다');
 assert.ok(statsJs.includes('function pilgrimCurrentBook(){'), '현재 위치 계산이 있다');
 assert.ok(statsJs.includes('function pilgrimMilestone('), '이정표 문구가 있다');
 assert.ok(statsJs.includes('function pilgrimDetailHtml('), '상세 카드 HTML이 있다');
@@ -62,7 +71,7 @@ assert.ok(statsJs.includes('function selectPilgrimBook('), '점 선택이 있다
 assert.ok(statsJs.includes('function openPilgrimBook('), '이어서 읽기가 있다');
 assert.ok(statsJs.includes("data-action=\"openPilgrimBook\""), '상세 카드에 이어서 읽기 액션이 있다');
 assert.ok(statsJs.includes('function pilgrimFirstUnreadChapter('), '첫 안 읽은 장을 고른다');
-assert.ok(!/store\.|localStorage/.test(statsJs.slice(statsJs.indexOf('const PILGRIM_MAP_W'), statsJs.indexOf('function stats(){'))), '새 코드는 저장소를 만지지 않는다(새 저장 키 없음)');
+assert.ok(!/store\.|localStorage/.test(statsJs.slice(statsJs.indexOf('/* ── 말씀의 길 6단계 순례 지도'), statsJs.indexOf('function stats(){'))), '새 코드는 저장소를 만지지 않는다(새 저장 키 없음)');
 assert.ok(!statsJs.includes('const books='), '새 코드가 books를 재정의하지 않는다');
 assert.match(appJs, /selectPilgrimBook: function\(el\)\{ selectPilgrimBook\(Number\(el\.dataset\.book\)\); \}/, 'data-action selectPilgrimBook이 연결된다');
 assert.match(appJs, /openPilgrimBook: function\(el\)\{ openPilgrimBook\(Number\(el\.dataset\.book\)\); \}/, 'data-action openPilgrimBook이 연결된다');
@@ -70,7 +79,7 @@ assert.ok(spec.includes("['stats', '나의 순례 지도']"), 'E2E 제목 단언
 assert.ok(spec.includes('순례 지도'), 'E2E에 순례 지도 테스트가 있다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v121-malssumgil-step5-map-plan-fix'/, 'CACHE_VERSION은 v121-malssumgil-step5-map-plan-fix (5단계에서 올림)');
+assert.match(sw, /CACHE_VERSION = 'v122-malssumgil-step6-phone-map-create'/, 'CACHE_VERSION은 v122-malssumgil-step6-phone-map-create (6단계에서 올림)');
 assert.ok(pkg.includes('node test/malssumgil-step3-map.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 6) 동작 테스트: vm으로 함수만 실행 ---
@@ -91,6 +100,13 @@ const NAMES = ['창세기', '탈출기', '레위기', '민수기', '신명기', 
 const fixtureBooks = Array.from({ length: 73 }, (_, i) => [
   NAMES[i] || ('책' + (i + 1)), 0, i === 0 ? 50 : i === 1 ? 40 : i === 2 ? 27 : 10, 'X',
 ]);
+// 연대순 더미: 1시대 창세기 1–11장, 2시대 창세기 12–50장, 3시대 탈출기.
+const fixturePeriods = [
+  { id: 1, name: '초기 세계', color: '#0d9488', desc: '창조와 인류의 시작' },
+  { id: 2, name: '성조 시대', color: '#6b21a8', desc: '아브라함과 계약' },
+  { id: 3, name: '이집트와 탈출', color: '#dc2626', desc: '해방과 구원' },
+];
+const fixtureChronoRanges = [[0, 1, 11, 1], [0, 12, 50, 2], [1, 1, 40, 3]];
 function fixtureChapterRead() {
   const cr = {};
   for (let c = 1; c <= 50; c++) cr['0:' + c] = true; // 창세기 완독
@@ -102,8 +118,12 @@ function eqJson(a, b, msg) { assert.equal(JSON.stringify(a), JSON.stringify(b), 
 function baseCtx(extra) {
   return Object.assign({
     books: fixtureBooks,
+    periods: fixturePeriods,
+    chronoRanges: fixtureChronoRanges,
     chapterRead: fixtureChapterRead(),
     verseKey: (b, c) => b + ':' + c,
+    unit: (bi) => (fixtureBooks[bi][3] === 'Ps' ? '편' : '장'),
+    chLabel: (bi, ch) => fixtureBooks[bi][0] + ' ' + ch + (fixtureBooks[bi][3] === 'Ps' ? '편' : '장'),
     safe: (s) => String(s),
     eraLabelForBook: (bi) => {
       if (bi <= 4) return '모세오경';
@@ -122,13 +142,16 @@ function baseCtx(extra) {
   }, extra || {});
 }
 const ALL_MAP_FNS = [
-  'pilgrimEraForBook', 'pilgrimMapPositions', 'pilgrimMapPath', 'pilgrimBookDone',
+  'pilgrimEraForBook', 'pilgrimBookDone',
   'pilgrimCurrentBook', 'pilgrimBookState', 'pilgrimEulo', 'pilgrimMilestone',
-  'pilgrimFirstUnreadChapter', 'pilgrimDetailHtml', 'pilgrimMapInnerHtml',
+  'pilgrimFirstUnreadChapter', 'pilgrimDetailHtml',
+  'pilgrimRangeProgress', 'pilgrimRangeCardHtml', 'pilgrimRangeMapInnerHtml',
+  'pilgrimMapMode', 'pilgrimChronoPeriodProgress', 'pilgrimChronoPeriodLabel',
+  'pilgrimChronoCardHtml', 'pilgrimChronoMapInnerHtml', 'pilgrimMapInnerHtml',
   'renderPilgrimMap', 'renderPilgrimMapDetail', 'selectPilgrimBook', 'openPilgrimBook',
 ];
 function loadMapFns(ctx) {
-  const consts = extractBlock(statsJs, 'const PILGRIM_MAP_W', 'let pilgrimSelectedBook = null;')
+  const consts = extractBlock(statsJs, 'const PILGRIM_MAP_ROWS', 'let pilgrimSelectedBook = null;')
     + 'let pilgrimSelectedBook = null;\n';
   const fns = ALL_MAP_FNS.map((n) => extractFn(statsJs, n)).join('\n');
   vm.createContext(ctx);
@@ -157,24 +180,28 @@ const mapFns = loadMapFns(baseCtx());
   }, '시대 색은 설계도 2쪽 표와 같다');
 }
 
-// 6b) 점 73개가 책 순서대로 구불구불 이어진다.
+// 6b) 범위 카드 8개: 범위마다 이름·진도·다음 책·책 점이 한 줄에 있다.
 {
-  const pts = mapFns.pilgrimMapPositions();
-  assert.equal(pts.length, 73, '점은 73개');
-  pts.forEach((p, i) => assert.equal(p.bi, i, i + '번째 점은 ' + i + '번 책'));
-  pts.forEach((p) => {
-    assert.ok(p.x >= 0 && p.x <= 360, 'x가 지도 안에 있다');
-    assert.ok(p.y >= 0 && p.y <= 520, 'y가 지도 안에 있다');
-  });
-  /* 5단계: 물결을 넣어 y가 줄 기준선에서 ±6까지 흔들리므로 단조 증가 대신
-   * 줄 밴드로 확인한다. 줄은 여전히 위에서 아래로 흐른다. */
   const rows = mapFns.__rows;
-  pts.forEach((p) => {
-    const ri = rows.findIndex((r) => p.bi >= r.range[0] && p.bi <= r.range[1]);
-    assert.ok(ri >= 0, '점이 속한 범위가 있다');
-    assert.ok(Math.abs(p.y - (52 + ri * 58)) <= 6, '점은 자기 줄 기준선 ±6 안에 있다');
-  });
-  assert.ok(mapFns.pilgrimMapPath(pts).startsWith('M'), '금선 경로는 M으로 시작한다');
+  /* fixture: 창세기 50/50(다 읽음), 탈출기 5/40(지금 읽는 책), 레위기 0/27. */
+  eqJson(mapFns.pilgrimRangeProgress(rows[0]), { doneBooks: 1, totalBooks: 5, nextBook: 1 }, '모세오경 1/5권 · 다음 책 탈출기');
+  eqJson(mapFns.pilgrimRangeProgress(rows[1]), { doneBooks: 0, totalBooks: 16, nextBook: 5 }, '역사서 0/16권 · 다음 책 여호수아기');
+  eqJson(mapFns.pilgrimRangeProgress(rows[4]), { doneBooks: 0, totalBooks: 4, nextBook: 46 }, '복음서 0/4권 · 다음 책은 46번 책');
+  const card = mapFns.pilgrimRangeCardHtml(rows[0], 1, 1);
+  assert.ok(card.includes('모세오경'), '카드에 범위 이름');
+  assert.ok(card.includes('1/5권 읽음 · 다음 책 탈출기'), '카드에 n/m권 읽음 · 다음 책');
+  assert.ok(card.includes('data-pct="20"'), '카드에 진행 막대(1/5=20%)');
+  assert.equal((card.match(/data-book="/g) || []).length, 5, '모세오경 카드에 책 점 5개');
+  assert.ok(card.includes('class="pilgrim-dot is-done"'), '다 읽은 점(창세기)');
+  assert.ok(card.includes('class="pilgrim-dot is-current is-selected"'), '지금 읽는 점(탈출기)이 기본 선택');
+  assert.ok(card.includes('class="pilgrim-dot is-unread"'), '아직 안 읽은 점');
+  assert.ok(!card.includes('<svg'), '범위 카드에는 금선 svg가 없다');
+  assert.ok(!card.includes('data-px='), '범위 카드에는 절대 위치(data-px)가 없다');
+  // 범위 전체가 다 읽히면 다음 책은 "모두 읽음"이다.
+  const allDoneCtx = baseCtx({ chapterRead: (() => { const cr = {}; for (let b = 0; b < 5; b++) for (let c = 1; c <= fixtureBooks[b][2]; c++) cr[b + ':' + c] = true; return cr; })() });
+  const f2 = loadMapFns(allDoneCtx);
+  eqJson(f2.pilgrimRangeProgress(rows[0]), { doneBooks: 5, totalBooks: 5, nextBook: null }, '모세오경 전권 완독');
+  assert.ok(f2.pilgrimRangeCardHtml(rows[0], null, 0).includes('5/5권 읽음 · 모두 읽음'), '전권 완독이면 모두 읽음');
 }
 
 // 6c) 책별 완료 수와 현재 위치.
@@ -231,15 +258,21 @@ const mapFns = loadMapFns(baseCtx());
   assert.ok(todo.includes('아직 읽지 않았습니다 · 0/27장'), '아직 안 읽은 책 상태');
 }
 
-// 6g) 지도 HTML: 점 73개·범위 라벨 8개·금선 두 가닥·점 상태.
+// 6g) 지도 HTML: 범위 카드 8개·점 73개·진행 막대·다음 책. 금선은 없다.
 {
   const inner = mapFns.pilgrimMapInnerHtml(1, 1);
+  assert.equal((inner.match(/class="pilgrim-era-card"/g) || []).length, 8, '범위 카드 8개');
   assert.equal((inner.match(/data-book="/g) || []).length, 73, '점 버튼 73개');
   for (const label of ['모세오경', '역사서', '시서와 지혜서', '예언서', '복음서', '사도행전', '서간', '요한 묵시록']) {
-    assert.ok(inner.includes(label), '범위 라벨: ' + label);
+    assert.ok(inner.includes(label), '범위 이름: ' + label);
   }
-  assert.ok(inner.includes('class="pilgrim-route"'), '전체 금선(점선)');
-  assert.ok(inner.includes('class="pilgrim-traveled"'), '지나온 금선(실선)');
+  assert.ok(inner.includes('1/5권 읽음 · 다음 책 탈출기'), '모세오경 카드 진도 문구');
+  assert.ok(inner.includes('0/16권 읽음 · 다음 책 여호수아기'), '역사서 카드 진도 문구');
+  assert.ok(inner.includes('class="progress pilgrim-era-bar"'), '범위 카드마다 진행 막대');
+  assert.ok(!inner.includes('<svg'), '지도에 금선 svg가 없다');
+  assert.ok(!inner.includes('pilgrim-route'), '지나온 금선 클래스가 없다');
+  assert.ok(!inner.includes('pilgrim-traveled'), '전체 금선 클래스가 없다');
+  assert.ok(!inner.includes('data-px='), '절대 위치(data-px)가 없다');
   assert.ok(inner.includes('class="pilgrim-dot is-done"'), '다 읽은 점');
   assert.ok(inner.includes('class="pilgrim-dot is-current is-selected"'), '지금 읽는 점이 기본 선택');
   assert.ok(inner.includes('class="pilgrim-dot is-unread"'), '아직 안 읽은 점');
@@ -291,4 +324,4 @@ const mapFns = loadMapFns(baseCtx());
   assert.ok(detail.innerHTML.includes('레위기'), '잘못된 책 번호는 무시한다');
 }
 
-console.log('malssumgil-step3-map tests: OK (pilgrim map, milestone, detail card, read entry)');
+console.log('malssumgil-step3-map tests: OK (range cards, milestone, detail card, read entry)');

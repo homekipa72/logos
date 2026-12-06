@@ -121,6 +121,11 @@ textarea{width:100%;min-height:90px}.row{display:flex;gap:9px;align-items:center
     box-shadow:0 -2px 12px #00000014
   }
   .read-dock button{flex:1;max-width:140px;padding:12px 10px;font-size:14px}
+  /* 읽기 독(이전·완료·다음 고정 바)은 본문을 읽으러 아래로 스크롤했을 때만 보인다.
+     맨 위에서는 글꼴 바가 독과 같은 높이에 와서 글꼴 버튼이 독 뒤에 가려지므로,
+     스크롤 전에는 독을 숨기고 흐름 안의 이전·완료·다음 줄을 쓴다.
+     read-dock-on은 reader.js 스크롤 처리와 navigation.js 화면 진입에서 켜고 끈다. */
+  body:not(.read-dock-on) .read-dock{display:none}
   body.read-mode .bottom-nav{opacity:0.97}
 }
 @media(min-width:761px){
@@ -492,76 +497,12 @@ body.typebar-sunk .read-typebar{opacity:0;transform:translateY(10px);pointer-eve
 .home-plan-create button.alt{
   min-height: 40px;
 }
-.home-plan-list{
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.home-plan-card.is-active{
-  border-color: var(--gold);
-}
-.home-plan-head{
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: flex-start;
-}
-.home-plan-title{
-  margin: 4px 0 8px;
-  font: 22px Georgia, "Noto Serif KR", serif;
-  color: var(--navy);
-}
-.home-plan-pct{
-  text-align: right;
-  flex-shrink: 0;
-}
-.home-plan-pct .metric{
-  font-size: 26px;
-  line-height: 1.1;
-}
-.home-plan-actions{
-  margin-top: 14px;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.home-plan-delete{
-  color: #9f3434;
-  border: 1px solid #e4b9b9;
-}
+/* 6단계: 홈 하단 순례 계획 카드(홈 계획 목록)를 없앤다. 계획 데이터·관리
+ * 기능은 그대로 두고 화면만 뺀다. 히어로 하단 "순례의 길 걷기 / 순례 만들기"
+ * 버튼 하나만 남는다. */
 .home-source{
   margin-top: 18px;
   padding-top: 4px;
-}
-.home-plan-empty{
-  text-align: left;
-}
-@media (min-width: 900px){
-  .home-plan-list{
-    display: grid;
-    grid-template-columns: minmax(0,1fr) minmax(0,1fr);
-    gap: 14px;
-  }
-  .home-plan-empty{ grid-column: 1 / -1; }
-}
-
-/* Home wireframe detail polish */
-#home .home-cta-primary{
-  padding: 16px 18px;
-}
-#home .home-cta-btn:focus-visible,
-#home .home-plan-actions button:focus-visible{
-  outline: 2px solid var(--gold);
-  outline-offset: 2px;
-}
-#home .home-plan-card{
-  padding: 16px 18px;
-}
-#home .home-plan-actions button{
-  min-height: 40px;
-}
-#home #homeHint.hidden,
-#home #homePlanShortcut.hidden{
-  display: none !important;
 }
 
 /* ===== 말씀의 길 홈 1단계 (조합형 B) =====
@@ -891,16 +832,20 @@ html{
   margin-top:4px;
   font-family:"Noto Serif KR",Georgia,serif;
   padding:6px clamp(14px,4vw,40px) 16px;
+  min-width:0;
 }
 .bible-verse{
   display:grid;
-  grid-template-columns:36px minmax(0,1fr) auto;
+  /* 6단계: 세 번째 auto 열은 들어갈 자식이 없어(words·num만 있다) words 열을
+   * 조일 뿐이라 없앤다. min-width:0으로 열이 컨테이너를 넘지 않게 한다. */
+  grid-template-columns:36px minmax(0,1fr);
   gap:8px 10px;
   align-items:flex-start;
   padding:10px 8px;
   border-radius:10px;
   /* 줄 간격은 설정값(기본 2.05)을 그대로 쓴다. 고정 1.65는 설정을 덮어버렸다. */
   line-height:inherit;
+  min-width:0;
 }
 .bible-verse + .bible-verse{margin-top:2px}
 .bible-verse:hover{background:color-mix(in srgb, var(--soft) 80%, transparent)}
@@ -914,7 +859,7 @@ html{
   font-size:0.92em;
   padding-top:2px;
 }
-.bible-verse .words{min-width:0}
+.bible-verse .words{min-width:0;word-break:keep-all;overflow-wrap:anywhere}
 .verse-note-action{
   font-size:11px;
   padding:4px 8px;
@@ -1276,39 +1221,53 @@ button.chip,
 }
 
 @media (max-width: 760px) {
-  /* 다시 불러오기 / 이 책 내려받기 / 안 읽은 장으로 — 한 줄 */
+  /* 6단계: 다시 불러오기 / 이 책 내려받기 / 안 읽은 장으로 / 본문 집중 / 구절 선택 —
+   * 한 줄에 5개를 우겨넣어 말줄임(다시…, 이 책…, 안 읽…)이 되던 것을 두 줄로 푼다.
+   * main button.alt 규칙(명시도 0,2,2)이 이 규칙(0,2,0)을 이겨 14px 글자·좌우 14px
+   * 여백을 입히던 문제도, 같은 명시도에 뒤에 두어 이긴다. */
   .read-select-tools{
-    flex-wrap:nowrap;
-    gap:4px;
+    flex-wrap:wrap;
+    gap:6px;
   }
-  .read-select-tools .read-tool-btn{
-    flex:1 1 0;
+  main .read-select-tools button.read-tool-btn{
+    flex:1 1 calc(33.333% - 4px);
     min-width:0;
-    min-height:34px;
-    padding:6px 4px;
-    font-size:11px;
+    min-height:38px;
+    padding:8px 4px;
+    font-size:12px;
     text-align:center;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
+    white-space:normal;
+    overflow:visible;
+    text-overflow:clip;
   }
-  /* 글자·글꼴·집중·구절선택 — 한 줄 */
+  /* 6단계: 글자 바(A−/보통/A+/명조/고딕/숨기기) — 한 줄에 6개를 우겨넣어
+   * 30px 버튼에 글자가 넘쳐 뭉쳐 보이던 것을 두 줄(3+3)로 푼다. 구분선은
+   * 줄이 바뀌면 의미가 없어 숨긴다. 여기도 main button.alt 규칙(0,2,2)을
+   * 같은 명시도에 뒤에 두어 이긴다. */
+  /* 글자 바: 한 줄로 들어간다. 6개 버튼의 글자 수 합이 390px 안에 들어가므로
+   * 두 줄로 나누지 않는다 — 두 줄이면 바가 100px가 돼 아래 고정 읽기 독(731px~)과
+   * 겹쳐 2행째 버튼이 독 뒤에 가려진다. 버튼은 내용 크기대로 두고 여유를 나눠 갖는다.
+   * 구분선도 한 줄에서는 의미를 되찾으므로 다시 보인다. */
   .read-typebar{
-    gap:3px;
-    padding:5px 4px;
+    flex-wrap:nowrap;
+    gap:6px;
+    padding:8px;
     width:100%;
     max-width:100%;
     box-sizing:border-box;
-    border-radius:12px;
+    border-radius:14px;
+    overflow:hidden;
   }
-  .read-typebar .typebar-btn{
-    flex:1 1 0;
+  main .read-typebar button.typebar-btn{
+    flex:1 0 auto;
     min-width:0;
-    min-height:32px;
-    padding:5px 2px;
-    font-size:11px;
+    min-height:38px;
+    padding:8px 10px;
+    font-size:13px;
     text-align:center;
+    white-space:nowrap;
   }
+  .read-typebar .typebar-sep{flex:0 0 auto}
 }
 
 
@@ -1333,67 +1292,10 @@ body:not(.focus-read) .exit-focus-btn{ display: none !important; }
 body.focus-read .exit-focus-btn.hidden{ display: none !important; }
 body.focus-read .exit-focus-btn:not(.hidden){ display: inline-flex; align-items: center; justify-content: center; }
 
-/* 말씀의 길 카드 액션 한 줄 */
-.home-plan-actions{
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 6px;
-  align-items: center;
-  margin-top: 12px;
-}
-.home-plan-actions .home-plan-btn{
-  flex: 1 1 0;
-  min-width: 0;
-  min-height: 38px;
-  padding: 8px 6px;
-  font-size: 13px;
-  font-weight: 600;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.home-plan-actions .home-plan-btn.home-plan-delete{
-  flex: 0 0 auto;
-  min-width: 56px;
-  color: #9f3434;
-}
-
-@media (max-width: 760px) {
-  /* 글자 크기 A− A+ 더 작게, 나머지 액션은 비율 조절로 한 줄 */
-  .read-typebar{
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 3px;
-    width: 100%;
-    max-width: 100%;
-    box-sizing: border-box;
-    padding: 4px 3px;
-    overflow: hidden;
-  }
-  .read-typebar .typebar-font{
-    flex: 0 0 auto;
-    min-width: 28px;
-    width: 30px;
-    min-height: 30px;
-    padding: 4px 0;
-    font-size: 11px;
-  }
-  .read-typebar .typebar-action{
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 30px;
-    padding: 4px 2px;
-    font-size: 10.5px;
-    letter-spacing: -0.03em;
-  }
-  .home-plan-actions .home-plan-btn{
-    min-height: 36px;
-    padding: 7px 4px;
-    font-size: 12px;
-  }
-}
-
+/* 6단계: 홈 계획 카드 액션(성경 읽기·진도 카드·삭제) 규칙은 홈 계획 카드와
+ * 함께 지운다. */
+/* 6단계: 위쪽 미디어 블록이 글자 바·읽기 도구 버튼의 모바일 배치를
+ * 두 줄로 이미 정한다. 한 줄로 우겨넣던 옛 규칙은 지운다. */
 
 /* ===== Utility classes (inline style 대체) ===== */
 .m-0{margin:0}
@@ -1690,21 +1592,27 @@ button.badge-cert-chip{min-height:0;padding:1px 8px;font-size:.72rem;line-height
 .cert-admin-detail-row dt{min-width:96px;color:var(--muted, #6b6252);font-size:.85rem}
 .cert-admin-detail-row dd{margin:0;font-weight:600}
 
-/* 말씀의 길 3단계 순례 지도 (조합형 A · 설계도 5쪽) — 가는 금선, 시대 색은 점과 라벨에만 */
+/* 말씀의 길 6단계 순례 지도 — 범위별 진도: 한 줄 뱀 연결(금선 곡선·뱀 방향)을
+ * 없애고 범위마다 카드(범위 이름 + 시대 색 점 + 진행 막대 + "n/m권 읽음 · 다음 책" +
+ * 책 점 한 줄)를 쌓는다. 연대순 계획이면 같은 카드 문법으로 12시대 카드를 보여준다.
+ * 긴 대각선·긴 빈 공간이 생길 자리가 없다. */
 .pilgrim-map-card{margin-bottom:14px}
 .pilgrim-milestone{font-family:Georgia,"Noto Serif KR",serif;font-size:17px;color:var(--navy);margin:10px 0 4px}
-.pilgrim-map{position:relative;width:100%;aspect-ratio:360/520;margin-top:6px}
-.pilgrim-svg{position:absolute;inset:0;width:100%;height:100%}
-.pilgrim-route{fill:none;stroke:#d9c98f;stroke-width:2;stroke-linecap:round;stroke-dasharray:1 6}
-.pilgrim-traveled{fill:none;stroke:#b08a2e;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.pilgrim-range{position:absolute;transform:translateY(-50%);font-size:11px;font-weight:700;white-space:nowrap;color:#5c5540}
-.pilgrim-range i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
-/* 5단계: 점이 세로 타원(32×40)으로 보이던 원인 — main button 규칙
- * (main button:not(.alt):not(.chip), 명시도 (0,2,2))이 .pilgrim-dot(0,1,0)을
- * 이겨 min-height:40px·padding:10px 14px을 입혔기 때문이다. v119의
- * aspect-ratio 추가만으로는 안 됐다. 같은 명시도(0,2,2)에 뒤에 두어 이기고,
- * min-width·min-height·padding을 0으로 못 박아 진짜 원(20×20)으로 만든다. */
-main .pilgrim-map button.pilgrim-dot{position:absolute;width:20px;height:20px;min-width:0;min-height:0;aspect-ratio:1/1;box-sizing:border-box;flex:none;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid;padding:0;cursor:pointer}
+.pilgrim-map{margin-top:6px}
+.pilgrim-era-card{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--surface)}
+.pilgrim-era-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pilgrim-era-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.pilgrim-era-name{font-weight:700;color:var(--navy)}
+.pilgrim-era-count{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap}
+.pilgrim-era-bar{margin-top:8px}
+.pilgrim-era-next{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.pilgrim-era-next b{color:var(--navy)}
+.pilgrim-era-cta{margin-top:10px}
+.pilgrim-book-dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+/* 점은 이제 흐름 안에 놓인다. main button 규칙(명시도 0,2,2)이 min-height:40px·
+ * padding을 입혀 세로 타원이 되지 않게, 같은 명시도에 뒤에 두어 20×20 원으로
+ * 못 박는다(5단계 교훈). */
+main .pilgrim-map button.pilgrim-dot{position:static;width:20px;height:20px;min-width:0;min-height:0;aspect-ratio:1/1;box-sizing:border-box;flex:none;margin:0;border-radius:50%;border:2px solid;padding:0;cursor:pointer}
 .pilgrim-dot.is-unread{opacity:.55}
 .pilgrim-dot.is-current{box-shadow:0 0 0 3px rgba(201,162,39,.35)}
 .pilgrim-dot.is-selected{outline:2px solid var(--navy);outline-offset:2px}
@@ -1719,3 +1627,8 @@ main .pilgrim-map button.pilgrim-dot{position:absolute;width:20px;height:20px;mi
 .pilgrim-detail-book{margin:4px 0;font-size:20px;color:var(--navy)}
 .pilgrim-detail-state{margin:0 0 10px;color:var(--muted)}
 .pilgrim-detail-cta{background:var(--gold);color:var(--navy)}
+
+/* 말씀의 길 6단계: 순례 만들기 기간 버튼 아래로 펼쳐지는 기간 선택.
+ * 100일·40주간·1년·2년만 둔다. 펼친 상태에서는 네 버튼이 모두 보인다. */
+.plan-duration-menu{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.plan-duration-menu button{flex:1 1 auto;min-height:40px}

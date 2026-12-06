@@ -390,7 +390,6 @@ function markChapter(){
   renderChapter();
   renderReadPlanPreview();
   updateMarkButtons();
-  if($("homePlanList")) renderHomePlans();
   try{ checkBadgeAwards(); if($("badgeGrid")) renderBadges(); }catch(e){}
   try{
     const key=verseKey(selectedBook,selectedChapter);
@@ -426,6 +425,9 @@ function initReadTypebarSink(){
     const y=window.scrollY||document.documentElement.scrollTop||0;
     if(y>typebarLastScrollY&&y>140) hideReadTypebar();
     else if(y<typebarLastScrollY) showReadTypebar();
+    /* 아래로 스크롤해 본문을 읽을 때만 고정 읽기 독을 보인다. 맨 위에서는
+       글꼴 바가 독과 겹쳐 글꼴 버튼이 독 뒤에 가려지므로 독을 숨긴다. */
+    document.body.classList.toggle('read-dock-on', y>140);
     typebarLastScrollY=y;
   }, {passive:true});
   document.addEventListener('pointerdown', function(){

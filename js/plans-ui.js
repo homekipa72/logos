@@ -2,47 +2,10 @@
 'use strict';
 async function deleteCompletedPlan(id){if(!(await appConfirm('완료 기록을 영구 삭제할까요?','완료 기록 삭제')))return;completedPlans=completedPlans.filter(x=>x.id!==id);persistCompletedPlans();renderCompletedPlans()}
 function renderCompletedPlans(){const el=$('completedPlansList');if(!el)return;el.innerHTML=completedPlans.length?completedPlans.slice().reverse().map(p=>{const pr=planProgress({...p,id:p.id});return '<article class="card"><b>'+safe(p.name)+'</b><div class="small muted">완료 '+new Date(p.completedAt).toLocaleDateString('ko-KR')+' · '+(p.start||'')+' · '+pr.done+'/'+pr.total+' ('+pr.pct+'%)</div><div class="row"><button class="alt" data-action="deleteCompletedPlan" data-plan-id="'+safe(p.id)+'">기록 삭제</button></div></article>'}).join(''):'<p class="small muted">완료한 말씀의 길이 여기에 보관됩니다.</p>'}
-function renderHomePlans(){
-  const el=$('homePlanList');
-  if(!el) return;
-  if(!savedPlans.length){
-    el.innerHTML=
-      '<div class="card home-plan-empty">'+
-        '<p class="muted m-0-0-6">진행 중인 말씀의 길이 없습니다.</p>'+
-        '<p class="small muted m-0-0-12">순례 만들기로 범위와 기간을 정해 주세요. (최대 4개)</p>'+
-      '</div>';
-    // 순례 만들기 버튼은 두지 않는다. 진입점은 홈 히어로 하단의 버튼 하나뿐이다.
-    return;
-  }
-  el.innerHTML=savedPlans.map((p,idx)=>{
-    const pr=planProgress(p);
-    const otnt=planOtNtProgress(p);
-    const periodText=(p.start||'')+(pr.endStr?' ~ '+pr.endStr:'')+' · '+p.days+'일'+(planPaceMode(p)==='flexible'?' · 여유 모드: 기본 종료 '+(pr.baseEndStr||'미정')+' → 예상 '+(pr.endStr||'미정')+(pr.extensionDays?' (+'+pr.extensionDays+'일 지연)':' (일정 정상)'):'');
-    const active=getActivePlan()&&getActivePlan().id===p.id;
-    return '<article class="card home-plan-card'+(active?' is-active':'')+'">'+
-      '<div class="home-plan-head">'+
-        '<div>'+
-          '<div class="eyebrow">READING PLAN</div>'+
-          '<h2 class="home-plan-title">'+safe(p.name)+'</h2>'+
-          '<div class="small muted">기한 '+safe(periodText)+'</div>'+
-          '<div class="small mt-4">상태 · <b>'+safe(pr.status)+'</b></div>'+
-        '</div>'+
-        '<div class="home-plan-pct">'+
-          '<div class="metric">'+pr.pct+'%</div>'+
-          '<div class="small muted">'+pr.done+'/'+pr.total+'</div>'+
-        '</div>'+
-      '</div>'+
-      '<div class="progress mt-12" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+safe(p.name)+' 진행률 '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>'+
-      '<div class="small muted mt-8">구약 '+otnt.otD+'/'+otnt.otT+' ('+otnt.otP+'%) · 신약 '+otnt.ntD+'/'+otnt.ntT+' ('+otnt.ntP+'%)</div>'+
-      catchUpHtml(p,pr)+
-      '<div class="row home-plan-actions">'+
-        '<button type="button" class="home-plan-btn" data-action="openPlanReading" data-plan-id="'+p.id+'" data-mode="today" aria-label="'+safe(p.name)+' 성경 읽기">성경 읽기</button>'+
-        '<button type="button" class="alt home-plan-btn" data-action="openCard" data-card-type="progress" data-plan-id="'+p.id+'">진도 카드</button>'+
-        '<button type="button" class="alt home-plan-btn home-plan-delete" data-action="deleteSavedPlan" data-arg="'+idx+'" aria-label="'+safe(p.name)+' 계획 삭제">삭제</button>'+
-      '</div>'+
-    '</article>';
-  }).join('');
-}
+/* 6단계: 홈 하단 순례 계획 카드(홈 계획 목록)를 없앤다. renderHomePlans는
+ * 그 목록만 그리던 함수라 함께 지운다. 계획 데이터·계획 관리(저장된 말씀의 길
+ * 목록·완료 기록·캘린더 알림)는 그대로 둔다. 홈 진입점은 히어로 하단
+ * "순례의 길 걷기 / 순례 만들기" 버튼 하나뿐이다. */
 /* 책이 속한 성경 범위 이름 (변경 설계도 2쪽 표기).
  * 경계는 증표·인증서 보관함의 CERT_ERAS를 재사용하고, 표시 이름만 설계도 표기로 맞춘다
  * (지혜서 → 시서와 지혜서, 묵시록 → 요한 묵시록). */
@@ -307,6 +270,7 @@ function syncPeriodFromAuto(){
   }
   const toggle=$('skipSundayBtn');
   if(toggle){toggle.classList.toggle('on',planSkipSundays);toggle.setAttribute('aria-pressed',String(planSkipSundays))}
+  syncPlanDurationBtn();
   const notice=$('sundaySkipNotice');
   if(notice){notice.classList.toggle('hidden',!planSkipSundays);if(planSkipSundays){const end=new Date(startStr+'T00:00:00');end.setDate(end.getDate()+calendarDays-1);notice.textContent='주일을 제외해 총 '+calendarDays+'일 중 실제 읽기 '+nDays+'일로 배분합니다. 예상 종료일은 '+end.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'})+'입니다.'}}
   renderPlanCardPreview();
@@ -393,12 +357,43 @@ function onPlanTypeChange(){
   planType=$('planType').value;
   if($('customPeriods')) $('customPeriods').classList.toggle('hidden', planType!=='custom');
   if($('customBooksPanel')) $('customBooksPanel').classList.toggle('hidden', planType!=='customBooks');
-  if($('chronoInfoCard')) $('chronoInfoCard').classList.toggle('hidden', planType!=='custom');
+  /* 6단계: 연대순 안내(12시대 핵심 본문만 포함)는 연대순 통독(chrono)을 고를
+   * 때만 보인다. 옛 시대 선택(custom) 계획을 편집할 때도 보인다. */
+  if($('chronoInfoCard')) $('chronoInfoCard').classList.toggle('hidden', !(planType==='chrono'||planType==='custom'));
   if(planType==='custom') renderPeriodChecks();
   if(planType==='customBooks') renderBookChecks();
   rebuildPlanSeq();
   renderRangePreview();
   syncPeriodFromAuto();
+}
+/* 6단계: 순례 만들기 기간 버튼 — 주일 제외 옆에서 아래로 펼쳐진다.
+ * 100일·40주간(280일)·1년(365일)·2년(730일)만 고른다. 고르면 총 일수
+ * 방식(autoDays)으로 기간이 정해진다. */
+const PLAN_DURATION_LABELS={100:'100일',280:'40주간',365:'1년',730:'2년'};
+function syncPlanDurationBtn(){
+  const btn=$('planDurationBtn'); if(!btn) return;
+  const mode=($('autoMode')&&$('autoMode').value)||'days';
+  if(mode!=='days'){ btn.textContent='기간'; return; }
+  const n=Math.max(7, Math.min(2000, +($('autoDays')&&$('autoDays').value)||365));
+  btn.textContent='기간 · '+(PLAN_DURATION_LABELS[n]||(n+'일'));
+}
+function togglePlanDurationMenu(){
+  const menu=$('planDurationMenu'); if(!menu) return;
+  const hiddenNow=menu.classList.toggle('hidden');
+  const btn=$('planDurationBtn');
+  if(btn) btn.setAttribute('aria-expanded',String(!hiddenNow));
+}
+function setPlanDuration(n){
+  n=Math.max(7, Math.min(2000, Math.round(+n)||365));
+  planSkipSundays=false;
+  if($('autoMode')) $('autoMode').value='days';
+  if($('autoDays')) $('autoDays').value=String(n);
+  onAutoModeChange();
+  const menu=$('planDurationMenu');
+  if(menu) menu.classList.add('hidden');
+  const btn=$('planDurationBtn');
+  if(btn) btn.setAttribute('aria-expanded','false');
+  syncPlanDurationBtn();
 }
 async function rebuildPlanSeqAsync(){
   if (!_workerMetaReady) await initWorkerMeta();
@@ -533,7 +528,6 @@ function savePlan(){
   store.customBooks=JSON.stringify(customBookSet);
   renderSavedPlans();
   dashboard();
-  renderHomePlans();
   preview();
   appAlert('「'+name+'」 계획을 저장했습니다. ('+savedPlans.length+'/4)');
 }
@@ -633,27 +627,10 @@ function renderWeeklySummary(){
   el.innerHTML='<label>계획 <select data-change="weeklyPlan">'+savedPlans.map(x=>'<option value="'+safe(x.id)+'" '+(x.id===p.id?'selected':'')+'>'+safe(x.name)+'</option>').join('')+'</select></label><div class="grid mt-10"><div class="card soft-card">이번 주 완료<div class="metric">'+weekDone+' / '+weekTotal+'</div></div><div class="card soft-card">연속 달성 읽기일<div class="metric">'+streak+'일</div></div></div><div class="progress"><span data-pct="'+(weekTotal?Math.round(weekDone/weekTotal*100):0)+'" class="progress-fill"></span></div><p class="small muted">이번 주 일정 기준으로 계산합니다. '+(planPaceMode(p)==='flexible'?'여유 모드 종료일 조정과는 별도 표기입니다.':'')+'</p>'+(needs&&p.catchUp!=='follow'?'<button type="button" class="alt" data-plan-id="'+safe(p.id)+'" data-action="rebalanceRemainingPlan">남은 기간에 부족분 자동 재배분</button>':p.catchUp==='follow'?'<div class="small color-navy">남은 분량을 자동 재배분 중입니다.</div>':'');
 }
 function rebalanceRemainingPlan(planId){const p=savedPlans.find(x=>x.id===planId);if(!p)return;p.catchUp='follow';p.snap=null;persistPlans();dashboard();stats();}
-function catchUpHtml(p,pr){
-  let h='';
-  const follow=p.catchUp==='follow';
-  if(!follow&&pr.backlog.length){
-    h+='<div class="notice mt-12 soft-panel">'+
-      '<b>밀린 분량 '+pr.backlog.length+'개</b> · '+safe(pr.backlog[0].label)+(pr.backlog.length>1?' 외':'')+
-      '<div class="row flex-wrap-gap-6-mt-8">'+
-      '<button type="button" class="btn-compact" data-action="readBacklog" data-plan-id="'+p.id+'">밀린 분량부터 읽기</button>'+
-      '<button type="button" class="alt btn-compact" data-action="setCatchUp" data-plan-id="'+p.id+'" data-mode="follow">남은 기간에 다시 배분</button>'+
-      '<button type="button" class="alt btn-compact" data-action="skipBacklog" data-plan-id="'+p.id+'">건너뛰기</button>'+
-      '</div></div>';
-  }
-  if(follow){
-    h+='<div class="small mt-10">자동 재배분 중 · 못 읽은 장은 남은 기간에 나눠 담깁니다.</div>';
-  }
-  const tools=[];
-  tools.push('<button type="button" class="alt btn-compact-xs" data-action="setCatchUp" data-plan-id="'+p.id+'" data-mode="'+(follow?'date':'follow')+'">'+(follow?'날짜대로 읽기로 돌아가기':'밀리면 자동 재배분 켜기')+'</button>');
-  if(pr.skipped>0) tools.push('<button type="button" class="alt btn-compact-xs" data-action="unskipPlan" data-plan-id="'+p.id+'">건너뛴 '+pr.skipped+'개 되돌리기</button>');
-  h+='<div class="row flex-wrap-gap-6-mt-8">'+tools.join('')+'</div>';
-  return h;
-}
+/* 6단계: catchUpHtml은 홈 계획 카드 안에서만 쓰던 밀린 분량 안내 HTML이라
+ * 홈 계획 카드와 함께 지운다. 밀린 분량 동작(readBacklog·setCatchUp·
+ * skipBacklog·unskipPlan) 자체는 읽기 화면 미리보기(read-preview.js)에서도
+ * 쓰므로 남긴다. */
 function readBacklog(planId){
   const p=savedPlans.find(x=>x.id===planId); if(!p) return;
   const items=backlogForPlan(p);

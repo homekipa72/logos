@@ -170,7 +170,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#plan')).toBeVisible({ timeout: 5000 });
   });
 
-  test('구절 보관함 저장 UI가 선택 바와 노트 화면에 연결된다', async ({ page }) => {
+  test('구절 보관함 UI가 없다 — 선택 바는 전체·복사·구절 묵상·닫기만 둔다 (6단계)', async ({ page }) => {
     await page.evaluate(() => {
       document.getElementById('read').classList.remove('hidden');
       currentVerses = [
@@ -183,19 +183,21 @@ test.describe('UI smoke after modularization', () => {
       toggleSelectVerse(1);
       toggleSelectVerse(2);
     });
-    await expect(page.locator('#selectBar [data-action="saveSelectedShelf"][data-arg="bookmark"]')).toBeVisible();
-    await expect(page.locator('#selectBar [data-action="saveSelectedShelf"][data-arg="highlight"]')).toBeVisible();
-    await expect(page.locator('#selectBar [data-action="saveSelectedShelf"][data-arg="note"]')).toBeVisible();
-    await page.locator('#selectBar [data-action="saveSelectedShelf"][data-arg="bookmark"]').click();
+    await expect(page.locator('#selectBar')).toBeVisible();
+    await expect(page.locator('#selectBar [data-action="selectAllVerses"]')).toBeVisible();
+    await expect(page.locator('#selectBar [data-action="doCopyVerses"]')).toBeVisible();
+    await expect(page.locator('#selectBar [data-action="openSelectedVerseNote"]')).toBeVisible();
+    await expect(page.locator('#selectBar [data-action="clearSelectMode"]')).toBeVisible();
+    await expect(page.locator('#selectBar [data-action="saveSelectedShelf"]')).toHaveCount(0);
+    await expect(page.locator('#selectBar [data-action="openSelectedVerseCard"]')).toHaveCount(0);
+    await page.locator('#selectBar [data-action="clearSelectMode"]').click();
     await expect(page.locator('#selectBar')).toBeHidden();
 
     await page.evaluate(() => view('notes'));
-    await expect(page.locator('#verseShelfList')).toContainText('창세기 1,1-2');
-    await expect(page.locator('#verseShelfCount')).toHaveText('(1)');
-    await page.locator('#verseShelfFilter').selectOption('note');
-    await expect(page.locator('#verseShelfList')).toContainText('조건에 맞는 보관 기록이 없습니다.');
-    await page.locator('#verseShelfFilter').selectOption('all');
-    await expect(page.locator('#verseShelfList')).toContainText('책갈피');
+    await expect(page.locator('#verseShelfSection')).toHaveCount(0);
+    await expect(page.locator('#verseShelfList')).toHaveCount(0);
+    // 보관 기록 데이터는 그대로 둔다 — 저장 함수가 여전히 동작한다.
+    await expect(page.evaluate(() => typeof addVerseShelf === 'function')).toBeTruthy();
   });
 
   test('사용방법 메뉴에서 8개 가이드를 열고 기존 기능으로 이동한다', async ({ page }) => {

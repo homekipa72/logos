@@ -46,7 +46,7 @@ function view(id,planId){
   if(id==='badges'){checkBadgeAwards();renderBadges();}
   if(id==='settings'){ try{ applyTextStyle(); }catch(e){} if(window.syncSettingsIdentity) window.syncSettingsIdentity(); }
   if(id==='guide'&&window.renderGuide) window.renderGuide();
-  if(id==='read'){refreshReadBookSelect(true);refreshReadChapterSelect(selectedChapter);loadChapter(false);renderReadPlanPreview();updateMarkButtons();try{ showReadTypebar(); }catch(e){}}
+  if(id==='read'){refreshReadBookSelect(true);refreshReadChapterSelect(selectedChapter);loadChapter(false);renderReadPlanPreview();updateMarkButtons();try{ showReadTypebar(); }catch(e){}try{ document.body.classList.remove('read-dock-on'); }catch(e){}}
   announceView(id);
   window.scrollTo(0,0);
 }

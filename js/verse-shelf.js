@@ -8,6 +8,11 @@ function addVerseShelf(type,nums,text=''){const now=new Date().toISOString(),ref
 
 function saveSelectedShelf(type){const nums=[...selectSel].sort((a,b)=>a-b);if(!nums.length){toast('먼저 절을 선택해 주세요.');return}let text='';if(type==='note'){text=prompt('이 구절에 남길 메모를 입력하세요.')||'';if(!text)return}addVerseShelf(type,nums,text);clearSelectMode()}
 
-function renderVerseShelf(){const host=$('verseShelfList');if(!host)return;const q=($('verseShelfSearch')?.value||'').trim().toLowerCase(),type=$('verseShelfFilter')?.value||'all';const rows=verseShelf.filter(x=>(type==='all'||x.type===type)&&(!q||[x.reference,x.text,x.book].join(' ').toLowerCase().includes(q)));if($('verseShelfCount'))$('verseShelfCount').textContent='('+verseShelf.length+')';host.innerHTML=rows.length?rows.map(x=>'<article class="card"><b>'+safe(x.reference)+'</b><span class="small muted"> · '+({bookmark:'책갈피',highlight:'밑줄',note:'메모'}[x.type]||'기록')+'</span>'+(x.text?'<p class="small pre-wrap-m-6">'+safe(x.text)+'</p>':'')+'<div class="row"><button type="button" class="alt" data-action="openReading" data-book="'+Number(x.bookIndex)+'" data-chapter="'+Number(x.chapter)+'">본문 열기</button><button type="button" class="alt" data-action="deleteShelfRecord" data-arg="'+safe(x.id)+'">삭제</button></div></article>').join(''):'<p class="small muted">'+(verseShelf.length?'조건에 맞는 보관 기록이 없습니다.':'아직 저장한 구절이 없습니다. 성경 읽기에서 구절을 선택해 책갈피·밑줄·메모를 남겨 보세요.')+'</p>'}
+/* 6단계: 구절 보관함 화면을 정리한다. 보관함 목록을 그리던 이 함수는
+ * 그릴 화면이 없어졌으므로 아무것도 하지 않는다. 저장 함수(addVerseShelf·
+ * saveSelectedShelf·deleteShelfRecord·persistVerseShelf)와 보관 기록 데이터
+ * (verseShelf_v1)는 그대로 둔다. navigation.js와 app.js가 이름으로 부르므로
+ * 함수 자체는 남긴다. */
+function renderVerseShelf(){}
 
 function deleteShelfRecord(id){verseShelf=verseShelf.filter(x=>x.id!==id);persistVerseShelf();renderVerseShelf()}

@@ -118,7 +118,7 @@ const ERA_LABELS = {
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v121-malssumgil-step5-map-plan-fix'/, 'CACHE_VERSION은 v121-malssumgil-step5-map-plan-fix (5단계에서 올림)');
+assert.match(sw, /CACHE_VERSION = 'v122-malssumgil-step6-phone-map-create'/, 'CACHE_VERSION은 v122-malssumgil-step6-phone-map-create (6단계에서 올림)');
 assert.ok(pkg.includes('node test/malssumgil-step4-vaults.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 8) 동작 테스트: vm으로 renderBadges를 실행한다 (vault-cleanup 테스트와 같은 방식) ---
