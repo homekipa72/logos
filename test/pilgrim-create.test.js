@@ -26,14 +26,16 @@ assert.match(onboarding, /const ONBOARD_HIDE_KEY='onboardHideUntil_v1'/, '자정
 assert.ok(!onboarding.includes('onboardHideUntil_v2'), '새 숨김 키를 만들지 않는다');
 assert.match(onboarding, /function dismissOnboardToday\(\)/, '오늘 하루 그만보기는 기존 dismissOnboardToday 동작이다');
 
-// --- 2) 순례 만들기: 홈 생성 진입점만 "순례 만들기"로, 프로그램명은 그대로 ---
-assert.match(html, /<b class="color-navy">순례 만들기<\/b>/, '홈 ② 카드 제목은 순례 만들기');
-assert.match(html, /<button type="button" data-action="view" data-arg="plan">순례 만들기<\/button>/, '홈 ② 카드 버튼은 순례 만들기');
-assert.match(html, /<h1 class="h1" tabindex="-1">말씀의 길<\/h1>/, '홈 H1 프로그램명은 말씀의 길 그대로');
+// --- 2) 순례 만들기: 홈 생성 진입점은 히어로 하단 버튼 하나로 고정 (1단계) ---
+// ② 카드는 없어졌고, 홈의 순례 만들기 버튼은 히어로 하단의 것 하나뿐이다.
+assert.match(html, /<button type="button" class="home-plan-create-btn" data-action="view" data-arg="plan">순례 만들기<\/button>/, '홈 히어로 하단 순례 만들기 버튼');
+assert.equal((html.match(/>순례 만들기<\/button>/g) || []).length, 1, 'index.html의 순례 만들기 버튼은 하나뿐이어야 한다');
+assert.ok(!html.includes('homePlanShortcut'), '② 카드(homePlanShortcut)는 1단계에서 제거된다');
+assert.match(html, /<h1 class="h1 home-hero-title" tabindex="-1">말씀의 길<\/h1>/, '홈 H1 프로그램명은 말씀의 길 그대로');
 assert.match(html, /<span class="nav-label">말씀의 길<\/span>/, '하단 네비 프로그램명은 말씀의 길 그대로');
 assert.match(html, /<h1 class="h1" tabindex="-1">나만의 말씀의 길<\/h1>/, '계획 화면 H1은 나만의 말씀의 길 그대로');
 assert.match(plansUi, /순례 만들기로 범위와 기간을 정해 주세요/, '빈 상태 안내 문구');
-assert.match(plansUi, /aria-label="순례 만들기">순례 만들기<\/button>/, '홈 CTA 버튼');
+assert.ok(!/>순례 만들기<\/button>/.test(plansUi), 'plans-ui.js에는 중복 순례 만들기 버튼이 없어야 한다');
 assert.match(preview, /홈에서 「순례 만들기」로 저장해 주세요/, '읽기 미리보기 안내 문구');
 assert.ok(!html.includes('말씀의 길 만들기'), 'index.html에 옛 생성 문구는 남지 않아야 한다');
 assert.ok(!plansUi.includes('말씀의 길 만들기'), 'plans-ui.js에 옛 생성 문구는 남지 않아야 한다');
@@ -43,7 +45,7 @@ assert.match(vault, /class="badge-cert-chip read-cert-ready" data-action="issueC
 assert.match(vault, /class="badge-cert-chip read-cert-done" data-action="openLatestCertificate"[^>]*>인증서 보기<\/button>/, '통독 화면 보기 버튼은 녹색 pill');
 assert.match(html, /id="badgeViewCertBtn" data-action="openLatestCertificate">인증서 보기<\/button>/, '모달 인증서 보기 버튼');
 const sw = read('sw.js');
-assert.match(sw, /CACHE_VERSION = 'v113-welcome-pilgrim-typebar'/, '서비스 워커 캐시 버전이 올라가 배포 시 옛 캐시가 정리된다');
+assert.match(sw, /CACHE_VERSION = 'v114-malssumgil-step1-home'/, '서비스 워커 캐시 버전이 올라가 배포 시 옛 캐시가 정리된다');
 
 // --- 4) 통독 현황: 현황이 펼쳐져 있을 때만 글꼴 바 숨김, 바 자체는 유지 ---
 assert.match(html, /id="readTypeBar"/, '글꼴 바(#readTypeBar)는 지우지 않는다');

@@ -60,23 +60,25 @@
 </div>
 </section>
 <section id="home">
-<div class="eyebrow">DAILY SCRIPTURE JOURNEY</div>
-<h1 class="h1" tabindex="-1">말씀의 길</h1>
-<p class="muted">말씀의 길은 성경 73권을 처음부터 끝까지 읽으며 말씀과 함께 순례의 길을 걷는 통독 프로그램입니다.</p>
-<p class="muted" id="today"></p>
-
-<!-- ① 오늘 할 일 (Primary CTA) -->
-<div class="card home-cta-primary" id="homeTodayCta"></div>
-
-<!-- ② 순례 만들기 -->
-<div class="card home-plan-create" id="homePlanShortcut">
-  <div class="row row-between" >
-    <div>
-      <b class="color-navy">순례 만들기</b>
-      <p class="small muted m-4-0-0" >새 계획을 만들거나 저장된 계획을 편집합니다.</p>
-    </div>
-    <button type="button" data-action="view" data-arg="plan">순례 만들기</button>
-  </div>
+<!-- 말씀의 길 1단계 홈 (조합형 B): 고정 순서 — 금선 성경 아이콘, 말씀의 길, 시편 119,105,
+     알약 버튼 오늘의 말씀 보기, 오늘의 순례와 얇은 진행선, 큰 금색 버튼 오늘의 말씀 보기, 순례 만들기.
+     순례 만들기 진입점은 이 히어로 하단의 버튼 하나로 고정한다. -->
+<div class="home-hero">
+  <svg class="home-hero-icon" viewBox="0 0 120 80" aria-hidden="true" focusable="false">
+    <path d="M60 4 V14 M54 8 H66" fill="none" stroke="#E6CF8F" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M60 18 C46 8 28 8 12 14 V66 C28 60 46 60 60 68 C74 60 92 60 108 66 V14 C92 8 74 8 60 18 Z" fill="none" stroke="#C9A227" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M60 18 V68" fill="none" stroke="#C9A227" stroke-width="2.5"/>
+  </svg>
+  <h1 class="h1 home-hero-title" tabindex="-1">말씀의 길</h1>
+  <p class="home-hero-verse">“당신 말씀은 제 발의 등불,<br>저의 길에 빛이옵니다.”</p>
+  <p class="home-hero-verse-source">시편 119,105</p>
+  <p class="home-hero-date" id="today"></p>
+  <button type="button" class="home-word-pill" data-action="view" data-arg="missa">오늘의 말씀 보기</button>
+  <div class="home-hero-divider" aria-hidden="true"></div>
+  <!-- 오늘의 순례: renderHomeTodayCta()가 실제 통독 기록으로 채운다 -->
+  <div class="home-today" id="homeTodayCta"></div>
+  <button type="button" class="home-word-main" data-action="view" data-arg="missa">오늘의 말씀 보기</button>
+  <button type="button" class="home-plan-create-btn" data-action="view" data-arg="plan">순례 만들기</button>
 </div>
 
 <p class="muted small m-16-0-8" id="homeHint">진행 중인 말씀의 길 · 최대 4개</p>

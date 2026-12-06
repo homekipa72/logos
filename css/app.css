@@ -527,6 +527,31 @@ body.read-books-open .read-typebar{display:none}
   display: none !important;
 }
 
+/* ===== 말씀의 길 홈 1단계 (조합형 B) =====
+ * 색 토큰 (변경 설계도 2쪽): 순례 남색 #16233C, 금색 #C9A227,
+ * 밝은 금색 글자 #E6CF8F, 종이빛 #FDFBF5, 흐린 글자(남색 위) #9AA8C0.
+ * 전역 토큰은 건드리지 않고 홈 히어로 안에서만 쓴다. 시대 색은 이 화면에서 쓰지 않는다. */
+.home-hero{background:#16233C;color:#FDFBF5;text-align:center;padding:28px 20px 24px;border-radius:16px}
+.home-hero-icon{width:96px;height:64px;display:block;margin:0 auto 10px}
+.home-hero-title{color:#C9A227;letter-spacing:.35em;text-indent:.35em;font-size:26px;margin:0 0 18px}
+.home-hero-verse{font-family:Georgia,"Noto Serif KR",serif;font-size:21px;line-height:1.7;margin:0;color:#FDFBF5}
+.home-hero-verse-source{color:#9AA8C0;font-size:13px;margin:8px 0 0}
+.home-hero-date{color:#9AA8C0;font-size:13px;margin:6px 0 0}
+.home-word-pill{margin-top:18px;min-height:44px;padding:10px 22px;border:1px solid #C9A227;border-radius:999px;background:transparent;color:#E6CF8F;font-weight:600}
+.home-hero-divider{height:1px;background:color-mix(in srgb,#C9A227 45%,transparent);margin:22px 0 0}
+.home-today{text-align:left;margin-top:18px}
+.home-today-label{color:#9AA8C0;font-size:13px;letter-spacing:2px}
+.home-today-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:6px}
+.home-today-portion{font-family:Georgia,"Noto Serif KR",serif;font-size:22px;color:#FDFBF5}
+.home-today-meta{color:#9AA8C0;font-size:13px;white-space:nowrap}
+.home-today-note{color:#FDFBF5;font-size:15px;line-height:1.6;margin:6px 0 0}
+.home-today-hint{color:#9AA8C0;font-size:13px;line-height:1.6;margin:10px 0 0}
+.home-today-progress{height:3px;background:#3a4556;border-radius:3px;overflow:hidden;margin-top:12px}
+.home-today-progress .progress-fill{background:#C9A227}
+.home-word-main{width:100%;min-height:52px;margin-top:20px;border:0;border-radius:12px;background:#C9A227;color:#16233C;font-size:17px;font-weight:700}
+.home-plan-create-btn{width:100%;min-height:48px;margin-top:10px;border:1px solid #5b6b82;border-radius:12px;background:transparent;color:#FDFBF5;font-size:16px;font-weight:600}
+.home-hero button:focus-visible{outline:2px solid #E6CF8F;outline-offset:2px}
+
 /* ===== WCAG 2.2 보완 ===== */
 html{
   scroll-padding-top: 72px;

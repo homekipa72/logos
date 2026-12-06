@@ -20,9 +20,9 @@ function dashboard(){
   if(t) t.textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
   try{ renderHomeTodayCta(); }catch(e){}
   renderHomePlans();
-  // 와이어: 계획 0개면 ②·목록 안내는 숨기고 Primary CTA만
+  // 순례 만들기 진입점은 홈 히어로 하단의 버튼 하나로 고정한다 (1단계에서 ② 카드 제거).
+  // 계획 0개면 진행 중 목록 안내만 숨긴다.
   const has=!!(savedPlans&&savedPlans.length);
-  const sc=$('homePlanShortcut'); if(sc) sc.classList.toggle('hidden', !has);
   const hi=$('homeHint'); if(hi) hi.classList.toggle('hidden', !has);
   try{ renderVerseMeditations(); }catch(e){}
   try{renderCompletedPlans()}catch(e){}

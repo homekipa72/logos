@@ -10,8 +10,8 @@ function renderHomePlans(){
       '<div class="card home-plan-empty">'+
         '<p class="muted m-0-0-6">진행 중인 말씀의 길이 없습니다.</p>'+
         '<p class="small muted m-0-0-12">순례 만들기로 범위와 기간을 정해 주세요. (최대 4개)</p>'+
-        '<button type="button" class="home-cta-btn" data-action="view" data-arg="plan">순례 만들기</button>'+
       '</div>';
+    // 순례 만들기 버튼은 두지 않는다. 진입점은 홈 히어로 하단의 버튼 하나뿐이다.
     return;
   }
   el.innerHTML=savedPlans.map((p,idx)=>{
@@ -43,17 +43,37 @@ function renderHomePlans(){
     '</article>';
   }).join('');
 }
+/* 책이 속한 성경 범위 이름 (변경 설계도 2쪽 표기).
+ * 경계는 증표·인증서 보관함의 CERT_ERAS를 재사용하고, 표시 이름만 설계도 표기로 맞춘다
+ * (지혜서 → 시서와 지혜서, 묵시록 → 요한 묵시록). */
+function eraLabelForBook(bi){
+  const overrides={wisdom:'시서와 지혜서', revelation:'요한 묵시록'};
+  for(const e of CERT_ERAS){
+    if(e.range && bi>=e.range[0] && bi<=e.range[1]) return overrides[e.id]||e.label;
+  }
+  return '';
+}
+/* 오늘 분량을 한 줄로: 같은 책의 연속된 장이면 범위로 묶는다(레위기 12-14장).
+ * 책이 다르거나 장이 이어지지 않으면 첫 분량 + 외 N개로 보여준다. */
+function todayPortionLabel(items){
+  if(!items.length) return '';
+  const first=items[0];
+  const sameBook=items.every(x=>x.book===first.book);
+  const consecutive=items[items.length-1].chapter-first.chapter===items.length-1;
+  if(sameBook && consecutive && items.length>1){
+    return books[first.book][0]+' '+first.chapter+'–'+items[items.length-1].chapter+unit(first.book);
+  }
+  return first.label+(items.length>1?' · 외 '+(items.length-1)+'개':'');
+}
+/* 홈 히어로의 "오늘의 순례" 블록. 실제 통독 기록에서 오늘 분량·범위·전체 진행률을 읽는다.
+ * 설계도 3쪽: 홈에 "오늘 분량 읽기" 바로가기 버튼은 따로 두지 않으므로, 이 블록에는 버튼을 두지 않는다.
+ * 순례 만들기 진입점은 히어로 하단의 버튼 하나뿐이다. 묵상은 버튼이 아니라 안내 문장으로만 잇는다. */
 function renderHomeTodayCta(){
   const el=$('homeTodayCta'); if(!el) return;
   if(!savedPlans.length){
     el.innerHTML=
-      '<div class="row home-cta-row">'+
-        '<div class="home-cta-copy">'+
-          '<div class="home-cta-label">오늘 시작할 통독</div>'+
-          '<p class="small muted mt-6">아직 저장된 계획이 없습니다. 범위와 기간을 정해 통독을 시작해 주세요.</p>'+
-        '</div>'+
-        '<div class="row row gap-8 flex-wrap"><button type="button" class="alt" data-action="view" data-arg="notes">오늘의 묵상 작성</button><button type="button" class="home-cta-btn" data-action="view" data-arg="plan" aria-label="순례 만들기">순례 만들기</button></div>'+
-      '</div>';
+      '<div class="home-today-label">오늘의 순례</div>'+
+      '<p class="home-today-note">진행 중인 순례가 없습니다. 아래 「순례 만들기」로 범위와 기간을 정해 주세요.</p>';
     return;
   }
   let pick=null, items=[];
@@ -66,32 +86,23 @@ function renderHomeTodayCta(){
   if(!pick){
     pick=active||savedPlans[0];
     items=todayItemsForPlan(pick);
+    const pr=planProgress(pick);
     const allDone=items.length && items.every(x=>x.done);
     el.innerHTML=
-      '<div class="row home-cta-row">'+
-        '<div class="home-cta-copy">'+
-          '<div class="home-cta-label">말씀의 길</div>'+
-          '<p class="small mt-6"><b>'+safe(pick.name)+'</b>'+
-          (allDone?' <span class="muted">· 오늘 분량을 모두 읽었습니다</span>':' <span class="muted">· 오늘 배정 없음</span>')+
-          '</p>'+
-        '</div>'+
-        '<div class="row row gap-8 flex-wrap"><button type="button" class="alt" data-action="view" data-arg="notes">오늘의 묵상 작성</button><button type="button" class="home-cta-btn" data-action="openPlanReading" data-plan-id="'+safe(pick.id)+'" data-mode="today" aria-label="성경 읽기">성경 읽기</button></div>'+
-      '</div>';
+      '<div class="home-today-label">오늘의 순례</div>'+
+      '<div class="home-today-row"><span class="home-today-portion">'+safe(pick.name)+'</span>'+
+      '<span class="home-today-meta">'+(allDone?'오늘 분량 완료':'오늘 배정 없음')+' · 전체 '+pr.pct+'%</span></div>'+
+      '<div class="home-today-progress" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+safe(pick.name)+' 진행률 '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>';
     return;
   }
-  const first=items[0];
+  const pr=planProgress(pick);
+  const era=eraLabelForBook(items[0].book);
   el.innerHTML=
-    '<div class="row home-cta-row">'+
-      '<div class="home-cta-copy">'+
-        '<div class="home-cta-label">오늘 할 일</div>'+
-        '<p class="small muted m-4-0-0">말씀의 길을 마친 뒤 「오늘의 묵상 작성」에서 성경 구절과 묵상, 실천 다짐을 기록해 주세요.</p>'+
-        '<p class="small mt-6"><b>'+safe(first.label)+'</b>'+
-        ' <span class="muted">· '+safe(pick.name)+
-        (items.length>1?' · 외 '+(items.length-1)+'개':'')+
-        '</span></p>'+
-      '</div>'+
-      '<div class="row row gap-8 flex-wrap"><button type="button" class="alt" data-action="view" data-arg="notes">오늘의 묵상 작성</button><button type="button" class="home-cta-btn" data-plan-id="'+safe(pick.id)+'" data-action="openPlanReading" data-mode="today" aria-label="지금 읽기">지금 읽기</button></div>'+
-    '</div>';
+    '<div class="home-today-label">오늘의 순례</div>'+
+    '<div class="home-today-row"><span class="home-today-portion">'+safe(todayPortionLabel(items))+'</span>'+
+    '<span class="home-today-meta">'+safe(era)+(era?' · ':'')+'전체 '+pr.pct+'%</span></div>'+
+    '<div class="home-today-progress" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+safe(pick.name)+' 진행률 '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>'+
+    '<p class="home-today-hint">읽은 뒤 「오늘의 묵상 작성」에서 구절과 묵상을 기록해 주세요.</p>';
 }
 function openPlanReading(planId, mode){
   setActivePlan(planId);
