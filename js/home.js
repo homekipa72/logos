@@ -19,8 +19,10 @@ function dashboard(){
   const t=$('today');
   if(t) t.textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
   try{ renderHomeTodayCta(); }catch(e){}
+  try{ renderHomeHeroPlanBtn(); }catch(e){}
   renderHomePlans();
-  // 순례 만들기 진입점은 홈 히어로 하단의 버튼 하나로 고정한다 (1단계에서 ② 카드 제거).
+  // 히어로 하단 버튼 하나(2단계b): 계획이 없으면 "순례 만들기", 있으면 "순례의 길 걷기"로
+  // 문구가 바뀐다. 계획을 만들거나 삭제하면 dashboard()가 다시 불려 문구가 바로 바뀐다.
   // 계획 0개면 진행 중 목록 안내만 숨긴다.
   const has=!!(savedPlans&&savedPlans.length);
   const hi=$('homeHint'); if(hi) hi.classList.toggle('hidden', !has);

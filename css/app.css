@@ -574,7 +574,6 @@ body.typebar-sunk .read-typebar{opacity:0;transform:translateY(10px);pointer-eve
 .home-today-progress{height:3px;background:#3a4556;border-radius:3px;overflow:hidden;margin-top:12px}
 .home-today-progress .progress-fill{background:#C9A227}
 .home-word-main{width:100%;min-height:52px;margin-top:20px;border:0;border-radius:12px;background:#C9A227;color:#16233C;font-size:17px;font-weight:700}
-.home-plan-create-btn{width:100%;min-height:48px;margin-top:10px;border:1px solid #5b6b82;border-radius:12px;background:transparent;color:#FDFBF5;font-size:16px;font-weight:600}
 .home-hero button:focus-visible{outline:2px solid #E6CF8F;outline-offset:2px}
 
 /* ===== WCAG 2.2 보완 ===== */

@@ -26,9 +26,11 @@ assert.match(onboarding, /const ONBOARD_HIDE_KEY='onboardHideUntil_v1'/, '자정
 assert.ok(!onboarding.includes('onboardHideUntil_v2'), '새 숨김 키를 만들지 않는다');
 assert.match(onboarding, /function dismissOnboardToday\(\)/, '오늘 하루 그만보기는 기존 dismissOnboardToday 동작이다');
 
-// --- 2) 순례 만들기: 홈 생성 진입점은 히어로 하단 버튼 하나로 고정 (1단계) ---
+// --- 2) 순례 만들기: 홈 생성 진입점은 히어로 하단 버튼 하나로 고정 (1단계, 2단계b에서 단일 버튼으로) ---
 // ② 카드는 없어졌고, 홈의 순례 만들기 버튼은 히어로 하단의 것 하나뿐이다.
-assert.match(html, /<button type="button" class="home-plan-create-btn" data-action="view" data-arg="plan">순례 만들기<\/button>/, '홈 히어로 하단 순례 만들기 버튼');
+// 2단계b: 큰 금색 "오늘의 말씀 보기" 버튼이 없어지고 하단 버튼 하나(#homeHeroPlanBtn)가
+// 계획 없으면 "순례 만들기", 있으면 "순례의 길 걷기"로 바뀐다.
+assert.match(html, /<button type="button" class="home-word-main" id="homeHeroPlanBtn" data-action="homeHeroPlan">순례 만들기<\/button>/, '홈 히어로 하단 버튼 하나(기본 문구 순례 만들기)');
 assert.equal((html.match(/>순례 만들기<\/button>/g) || []).length, 1, 'index.html의 순례 만들기 버튼은 하나뿐이어야 한다');
 assert.ok(!html.includes('homePlanShortcut'), '② 카드(homePlanShortcut)는 1단계에서 제거된다');
 assert.match(html, /<h1 class="h1 home-hero-title" tabindex="-1">말씀의 길<\/h1>/, '홈 H1 프로그램명은 말씀의 길 그대로');

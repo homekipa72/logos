@@ -32,11 +32,11 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#home')).toBeVisible();
   });
 
-  test('홈 1단계: 오늘의 말씀 보기 버튼 두 개가 매일미사로 이동하고 순례 만들기는 하나다', async ({ page }) => {
+  test('홈 2단계b: 오늘의 말씀 보기는 알약형 하나, 하단 버튼 하나는 계획 없으면 순례 만들기로 간다', async ({ page }) => {
     await expect(page.locator('#home .home-hero-title')).toHaveText('말씀의 길');
     await expect(page.locator('#home .home-word-pill')).toHaveCount(1);
-    await expect(page.locator('#home .home-word-main')).toHaveCount(1);
-    await expect(page.locator('#home .home-plan-create-btn')).toHaveCount(1);
+    await expect(page.locator('#home #homeHeroPlanBtn')).toHaveCount(1);
+    await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('순례 만들기');
     await expect(page.locator('#home .home-today-label')).toHaveText('오늘의 순례');
 
     await page.locator('#home .home-word-pill').click();
@@ -45,8 +45,8 @@ test.describe('UI smoke after modularization', () => {
     await page.locator('.bottom-nav button[data-v="home"]').click();
     await expect(page.locator('#home')).toBeVisible();
 
-    await page.locator('#home .home-word-main').click();
-    await expect(page.locator('#missa')).toBeVisible();
+    await page.locator('#home #homeHeroPlanBtn').click();
+    await expect(page.locator('#plan')).toBeVisible();
   });
 
   test('환경 설정은 테마·읽기 표시·각주 설정을 저장하고 다시 적용한다', async ({ page }) => {

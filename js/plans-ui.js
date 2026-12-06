@@ -65,9 +65,25 @@ function todayPortionLabel(items){
   }
   return first.label+(items.length>1?' · 외 '+(items.length-1)+'개':'');
 }
+/* 오늘의 순례 분량 고르기 — 홈에 보이는 분량과 히어로 하단 "순례의 길 걷기" 버튼이
+ * 같은 계획·분량으로 이어지게, 고르는 기준을 한곳에 둔다. 활성 계획을 먼저 보고,
+ * 활성 계획에 아직 안 읽은 오늘 분량이 없으면 다른 진행 중 계획을 본다.
+ * 아직 안 읽은 오늘 분량이 하나도 없으면 null을 돌려준다(호출하는 쪽이 이어읽기로 간다).
+ * 완료된 계획은 archiveIfComplete가 savedPlans에서 빼므로 여기에 들어오지 않는다. */
+function todayPortionPick(){
+  if(!savedPlans.length) return null;
+  const active=getActivePlan&&getActivePlan();
+  const order=active?[active,...savedPlans.filter(p=>p.id!==active.id)]:savedPlans.slice();
+  for(const p of order){
+    const items=todayItemsForPlan(p).filter(x=>!x.done);
+    if(items.length) return {plan:p, items};
+  }
+  return null;
+}
 /* 홈 히어로의 "오늘의 순례" 블록. 실제 통독 기록에서 오늘 분량·범위·전체 진행률을 읽는다.
  * 설계도 3쪽: 홈에 "오늘 분량 읽기" 바로가기 버튼은 따로 두지 않으므로, 이 블록에는 버튼을 두지 않는다.
- * 순례 만들기 진입점은 히어로 하단의 버튼 하나뿐이다. 묵상은 버튼이 아니라 안내 문장으로만 잇는다. */
+ * 히어로 하단의 버튼 하나가 "순례의 길 걷기"일 때 이 블록과 같은 분량으로 이어진다.
+ * 묵상은 버튼이 아니라 안내 문장으로만 잇는다. */
 function renderHomeTodayCta(){
   const el=$('homeTodayCta'); if(!el) return;
   if(!savedPlans.length){
@@ -77,14 +93,10 @@ function renderHomeTodayCta(){
     return;
   }
   let pick=null, items=[];
-  const active=getActivePlan&&getActivePlan();
-  const order=active?[active,...savedPlans.filter(p=>p.id!==active.id)]:savedPlans.slice();
-  for(const p of order){
-    const its=todayItemsForPlan(p).filter(x=>!x.done);
-    if(its.length){ pick=p; items=its; break; }
-  }
+  const found=todayPortionPick();
+  if(found){ pick=found.plan; items=found.items; }
   if(!pick){
-    pick=active||savedPlans[0];
+    pick=(getActivePlan&&getActivePlan())||savedPlans[0];
     items=todayItemsForPlan(pick);
     const pr=planProgress(pick);
     const allDone=items.length && items.every(x=>x.done);
@@ -119,6 +131,20 @@ function openPlanReading(planId, mode){
       const lr=lastReadByPlan[planId];
       if(lr){ bi=lr.book; ch=lr.chapter; }
     }
+  } else if(mode==='todayPortion'){
+    // 히어로 하단 "순례의 길 걷기": 홈에 보이는 오늘의 순례 분량(아직 안 읽은
+    // 오늘 배정)의 첫 분량으로 간다. 밀린 분량부터 가는 'today'와 다르다.
+    // 오늘 분량이 없으면 이어읽기로 간다(마지막 읽은 곳 → 시작 분량).
+    const todays=todayItemsForPlan(p).filter(x=>!x.done);
+    if(todays.length){ bi=todays[0].book; ch=todays[0].chapter; }
+    else {
+      const lr=lastReadByPlan[planId];
+      if(lr){ bi=lr.book; ch=lr.chapter; }
+      else {
+        const items=startItemsForPlan(p);
+        if(items.length){ bi=items[0].book; ch=items[0].chapter; }
+      }
+    }
   } else {
     const lr=lastReadByPlan[planId];
     if(lr){ bi=lr.book; ch=lr.chapter; }
@@ -140,9 +166,25 @@ function openPlanReading(planId, mode){
   renderReadPlanPreview();
 }
 function openTodayPortion(){
-  const p=getActivePlan();
-  if(!p){ appAlert('진행 중인 말씀의 길이 없습니다.'); return; }
-  openPlanReading(p.id,'today');
+  // 홈에 보이는 오늘의 순례 분량과 같은 계획·분량으로 간다.
+  const found=todayPortionPick();
+  if(found){ openPlanReading(found.plan.id,'todayPortion'); return; }
+  // 오늘 분량이 없으면(오늘 분량을 다 읽었거나 오늘 배정이 없으면) 이어읽기로 간다.
+  if(!getActivePlan()){ view('plan'); return; }
+  resumeLastRead();
+}
+/* 홈 히어로 하단 버튼 하나(2단계b): 계획이 없으면 "순례 만들기", 있으면 "순례의 길 걷기".
+ * 문구만 바꾸고 data-action은 homeHeroPlan 하나로 고정한다. dashboard()가 부르므로
+ * 계획을 만들거나 삭제하면 문구가 바로 바뀐다. */
+function renderHomeHeroPlanBtn(){
+  const btn=$('homeHeroPlanBtn'); if(!btn) return;
+  const has=!!getActivePlan();
+  btn.textContent=has?'순례의 길 걷기':'순례 만들기';
+  btn.setAttribute('aria-label', has?'순례의 길 걷기 — 오늘의 순례 분량으로 이동':'순례 만들기 — 순례 계획 만들기');
+}
+function goHomeHeroPlan(){
+  if(!getActivePlan()){ view('plan'); return; }
+  openTodayPortion();
 }
 function completePlanToday(planId){
   const p=savedPlans.find(x=>x.id===planId)||getActivePlan();

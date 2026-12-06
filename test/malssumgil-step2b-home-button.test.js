@@ -1,0 +1,188 @@
+'use strict';
+// 말씀의 길 UI 변경 2단계b(홈 버튼 단일화).
+// 홈 히어로 하단의 버튼 자리를 하나로 통일한다. 큰 금색 "오늘의 말씀 보기" 버튼은
+// 알약형과 중복이라 없애고, 남은 버튼 하나가 계획이 없으면 "순례 만들기",
+// 있으면 "순례의 길 걷기"로 바뀐다. 걷기는 위에 나온 "오늘의 순례" 분량과 같은
+// 계획·분량으로 이어진다. 오늘 분량이 없으면 이어읽기로 간다.
+// E2E 동작은 test/ui-smoke.spec.js에서 CI가 확인한다.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const html = read('index.html');
+const css = read('css/app.css');
+const plansUi = read('js/plans-ui.js');
+const homeJs = read('js/home.js');
+const appJs = read('js/app.js');
+const sw = read('sw.js');
+const pkg = read('package.json');
+
+const homeSection = html.slice(html.indexOf('<section id="home">'), html.indexOf('</section>', html.indexOf('<section id="home">')));
+
+// --- 1) 홈 히어로 하단 버튼은 하나뿐, 알약형 오늘의 말씀 보기는 그대로 ---
+assert.match(homeSection, /<button type="button" class="home-word-main" id="homeHeroPlanBtn" data-action="homeHeroPlan">순례 만들기<\/button>/, '히어로 하단 버튼 하나(큰 금색, 기본 문구 순례 만들기)');
+assert.equal((homeSection.match(/오늘의 말씀 보기<\/button>/g) || []).length, 1, '오늘의 말씀 보기 버튼은 알약형 하나만 남긴다');
+assert.ok(homeSection.includes('class="home-word-pill"'), '알약형 오늘의 말씀 보기 버튼은 그대로 둔다');
+assert.ok(!homeSection.includes('home-plan-create-btn'), '옛 순례 만들기 버튼은 없어져야 한다');
+assert.ok(!css.includes('.home-plan-create-btn'), '쓰지 않는 순례 만들기 버튼 CSS도 지운다');
+assert.ok(!homeSection.includes('data-action="view" data-arg="plan"'), '히어로 하단 버튼은 view/plan이 아니라 homeHeroPlan 액션을 쓴다');
+
+// --- 2) 분량 고르기는 한곳에 — 홈에 보이는 분량과 걷기 버튼이 같은 기준을 쓴다 ---
+assert.match(plansUi, /function todayPortionPick\(\)\{/, '오늘의 순례 분량 고르기(todayPortionPick)가 한곳에 있다');
+const ctaStart = plansUi.indexOf('function renderHomeTodayCta(){');
+const ctaEnd = plansUi.indexOf('\nfunction ', ctaStart + 1);
+const ctaBody = plansUi.slice(ctaStart, ctaEnd);
+assert.ok(ctaBody.includes('todayPortionPick()'), '오늘의 순례 블록이 todayPortionPick를 쓴다');
+assert.ok(!ctaBody.includes('openPlanReading'), '오늘의 순례 블록에는 읽기 바로가기 버튼이 없다');
+
+// --- 3) 걷기는 오늘 분량으로, 오늘 분량이 없으면 이어읽기로 ---
+assert.match(plansUi, /mode==='todayPortion'/, "openPlanReading에 'todayPortion' 분기가 있다");
+assert.match(plansUi, /todayItemsForPlan\(p\)\.filter\(x=>!x\.done\)/, '오늘 분량은 아직 안 읽은 오늘 배정만 본다');
+const portionStart = plansUi.indexOf("} else if(mode==='todayPortion'){");
+const portionEnd = plansUi.indexOf('\n  } else {', portionStart);
+const portionBody = plansUi.slice(portionStart, portionEnd);
+assert.ok(portionBody.includes('lastReadByPlan[planId]'), '오늘 분량이 없으면 마지막 읽은 곳으로 간다');
+assert.ok(portionBody.includes('startItemsForPlan(p)'), '마지막 읽은 곳도 없으면 시작 분량으로 간다');
+const todayPortionStart = plansUi.indexOf('function openTodayPortion(){');
+const todayPortionEnd = plansUi.indexOf('\nfunction ', todayPortionStart + 1);
+const todayPortionBody = plansUi.slice(todayPortionStart, todayPortionEnd);
+assert.ok(todayPortionBody.includes('todayPortionPick()'), 'openTodayPortion이 todayPortionPick를 쓴다');
+assert.ok(todayPortionBody.includes('resumeLastRead()'), '오늘 분량이 없으면 이어읽기(resumeLastRead)로 간다');
+assert.ok(!todayPortionBody.includes("openPlanReading(p.id,'today')"), '걷기는 밀린 분량부터 가는 today 모드를 쓰지 않는다');
+
+// --- 4) 버튼 문구 전환과 액션 연결 ---
+assert.match(plansUi, /function renderHomeHeroPlanBtn\(\)\{/, '히어로 버튼 문구 렌더가 있다');
+assert.match(plansUi, /btn\.textContent=has\?'순례의 길 걷기':'순례 만들기'/, '계획 유무로 문구가 바뀐다');
+assert.match(plansUi, /function goHomeHeroPlan\(\)\{/, '히어로 버튼 동작(goHomeHeroPlan)이 있다');
+assert.match(plansUi, /if\(!getActivePlan\(\)\)\{ view\('plan'\); return; \}/, '계획이 없으면 순례 만들기로 간다');
+assert.match(appJs, /homeHeroPlan: function\(\)\{ goHomeHeroPlan\(\); \}/, 'data-action homeHeroPlan이 goHomeHeroPlan으로 연결된다');
+assert.ok(homeJs.includes('renderHomeHeroPlanBtn()'), 'dashboard()가 히어로 버튼 문구를 갱신한다');
+const newCodeStart = plansUi.indexOf('function todayPortionPick(){');
+const goEnd = plansUi.indexOf('\nfunction ', plansUi.indexOf('function goHomeHeroPlan(){') + 1);
+const newCode = plansUi.slice(newCodeStart, goEnd === -1 ? undefined : goEnd);
+assert.ok(!newCode.includes('store.'), '새 코드는 저장소를 만지지 않는다(새 저장 키 없음)');
+assert.ok(!newCode.includes('localStorage'), '새 코드는 localStorage를 직접 만지지 않는다');
+
+// --- 5) 캐시 버전과 테스트 연결 ---
+assert.match(sw, /CACHE_VERSION = 'v117-malssumgil-step2b-home-button'/, 'CACHE_VERSION은 v117-malssumgil-step2b-home-button');
+assert.ok(pkg.includes('node test/malssumgil-step2b-home-button.test.js'), '신규 테스트를 npm test 체인에 연결한다');
+
+// --- 6) 동작 테스트: todayPortionPick (vm으로 함수만 실행) ---
+function extractFn(src, name) {
+  const start = src.indexOf('function ' + name + '(');
+  assert.ok(start >= 0, name + ' 함수를 찾을 수 있어야 한다');
+  const next = src.indexOf('\nfunction ', start + 1);
+  return src.slice(start, next === -1 ? undefined : next);
+}
+function runWith(src, name, ctx) {
+  vm.createContext(ctx);
+  vm.runInContext(extractFn(src, name), ctx);
+  return ctx[name];
+}
+{
+  const planA = { id: 'a', name: '전체통독' };
+  const planB = { id: 'b', name: '구약' };
+  const byPlan = {
+    a: [{ key: 'a1', done: true }],
+    b: [{ key: 'b1', done: false, book: 3, chapter: 5 }],
+  };
+  const ctx = {
+    savedPlans: [planA, planB],
+    getActivePlan: () => planA,
+    todayItemsForPlan: (p) => byPlan[p.id] || [],
+  };
+  const pickFn = runWith(plansUi, 'todayPortionPick', ctx);
+  // 활성 계획에 안 읽은 오늘 분량이 없으면 다른 계획을 고른다.
+  // (vm 영역 객체라 deepStrictEqual 대신 필드로 비교한다.)
+  let picked = pickFn();
+  assert.equal(picked.plan.id, 'b', '활성 계획에 오늘 분량이 없으면 다른 진행 중 계획을 고른다');
+  assert.equal(picked.items.length, 1, '고른 계획의 오늘 분량 1개');
+  assert.equal(picked.items[0].key, 'b1', '고른 계획의 오늘 분량');
+
+  ctx.savedPlans = [];
+  assert.equal(pickFn(), null, '계획이 없으면 null이다');
+
+  ctx.savedPlans = [planA, planB];
+  byPlan.a = [{ key: 'a1', done: false, book: 0, chapter: 1 }];
+  picked = pickFn();
+  assert.equal(picked.plan.id, 'a', '활성 계획에 오늘 분량이 있으면 활성 계획을 고른다');
+  assert.equal(picked.items[0].key, 'a1', '활성 계획의 오늘 분량');
+
+  byPlan.a = [{ key: 'a1', done: true }];
+  byPlan.b = [{ key: 'b1', done: true }];
+  assert.equal(pickFn(), null, '오늘 분량을 다 읽었으면 null이다(이어읽기로 간다)');
+}
+
+// --- 7) 동작 테스트: openPlanReading 'todayPortion' 모드 ---
+{
+  const plan = { id: 'p1', name: '전체통독' };
+  function runOpen({ todays, lastRead, startItems }) {
+    const calls = [];
+    const ctx = {
+      savedPlans: [plan],
+      lastReadByPlan: lastRead ? { p1: lastRead } : {},
+      todayItemsForPlan: () => todays,
+      startItemsForPlan: () => startItems || [],
+      buildSeqForPlan: () => [],
+      booksInReadScope: () => [0],
+      chaptersInReadScope: () => [1],
+      setActivePlan: (id) => calls.push(['setActivePlan', id]),
+      view: (v, arg) => calls.push(['view', v, arg]),
+      refreshReadBookSelect: () => calls.push(['refreshReadBookSelect']),
+      refreshReadChapterSelect: (ch) => calls.push(['refreshReadChapterSelect', ch]),
+      rememberLastRead: () => {},
+      loadChapter: () => calls.push(['loadChapter']),
+      renderReadPlanPreview: () => {},
+      selectedBook: 0,
+      selectedChapter: 1,
+    };
+    const fn = runWith(plansUi, 'openPlanReading', ctx);
+    fn('p1', 'todayPortion');
+    return { ctx, calls };
+  }
+  // 오늘 분량이 있으면 그 첫 분량으로 간다(밀린 분량이 먼저가 아니다).
+  // 장은 refreshReadChapterSelect가 고르므로 호출 인자로 확인한다.
+  const chapterOf = (r) => (r.calls.find((c) => c[0] === 'refreshReadChapterSelect') || [])[1];
+  let r = runOpen({ todays: [{ book: 3, chapter: 5, done: false }], lastRead: { book: 9, chapter: 9 }, startItems: [{ book: 0, chapter: 1 }] });
+  assert.equal(r.ctx.selectedBook, 3, '오늘 분량의 책으로 간다');
+  assert.equal(chapterOf(r), 5, '오늘 분량의 장으로 간다');
+  assert.ok(r.calls.some((c) => c[0] === 'view' && c[1] === 'read'), '읽기 화면으로 이동한다');
+  // 오늘 분량이 없으면 마지막 읽은 곳으로 간다.
+  r = runOpen({ todays: [{ book: 3, chapter: 5, done: true }], lastRead: { book: 7, chapter: 2 }, startItems: [{ book: 0, chapter: 1 }] });
+  assert.equal(r.ctx.selectedBook, 7, '오늘 분량이 없으면 마지막 읽은 책으로 간다');
+  assert.equal(chapterOf(r), 2, '오늘 분량이 없으면 마지막 읽은 장으로 간다');
+  // 마지막 읽은 곳도 없으면 시작 분량으로 간다.
+  r = runOpen({ todays: [], lastRead: null, startItems: [{ book: 1, chapter: 1 }] });
+  assert.equal(r.ctx.selectedBook, 1, '마지막 읽은 곳이 없으면 시작 분량의 책으로 간다');
+  assert.equal(chapterOf(r), 1, '마지막 읽은 곳이 없으면 시작 분량의 장으로 간다');
+}
+
+// --- 8) 동작 테스트: 히어로 버튼 문구와 분기 ---
+{
+  const btn = { textContent: '', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } };
+  const calls = [];
+  const ctx = {
+    $: (id) => (id === 'homeHeroPlanBtn' ? btn : null),
+    getActivePlan: () => null,
+    view: (v) => calls.push(['view', v]),
+    openTodayPortion: () => calls.push(['openTodayPortion']),
+  };
+  const render = runWith(plansUi, 'renderHomeHeroPlanBtn', ctx);
+  render();
+  assert.equal(btn.textContent, '순례 만들기', '계획이 없으면 순례 만들기');
+  const go = runWith(plansUi, 'goHomeHeroPlan', ctx);
+  go();
+  assert.deepEqual(calls, [['view', 'plan']], '계획이 없으면 순례 만들기 화면으로 간다');
+
+  ctx.getActivePlan = () => ({ id: 'a' });
+  render();
+  assert.equal(btn.textContent, '순례의 길 걷기', '계획이 있으면 순례의 길 걷기');
+  assert.equal(btn.attrs['aria-label'], '순례의 길 걷기 — 오늘의 순례 분량으로 이동', '걷기 버튼의 접근성 이름');
+  go();
+  assert.deepEqual(calls, [['view', 'plan'], ['openTodayPortion']], '계획이 있으면 오늘의 순례 분량으로 간다');
+}
+
+console.log('malssumgil-step2b-home-button tests: OK (single hero button, today portion pick, todayPortion mode fallback, label toggle)');

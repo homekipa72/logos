@@ -1,8 +1,9 @@
 'use strict';
 // 말씀의 길 UI 변경 1단계(홈 개정) — 조합형 설계도 3쪽 홈 확정안.
 // 홈을 고정 순서(금선 성경 아이콘 → 말씀의 길 → 시편 119,105 → 알약 버튼 → 오늘의 순례와
-// 얇은 진행선 → 큰 금색 버튼 → 순례 만들기)로 맞추고, 순례 만들기 진입점을 하나로 고정한다.
-// 오늘의 말씀 보기 버튼 두 개는 있는 매일미사(오늘의 말씀) 화면으로 이동한다.
+// 얇은 진행선 → 히어로 하단 버튼 하나)로 맞춘다. 2단계b에서 큰 금색 "오늘의 말씀 보기"
+// 버튼은 알약형과 중복이라 없애고, 하단 버튼 하나가 계획 없으면 "순례 만들기",
+// 있으면 "순례의 길 걷기"로 바뀐다.
 // E2E 동작은 test/ui-smoke.spec.js에서 CI가 확인한다.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -19,7 +20,7 @@ const pkg = read('package.json');
 
 // --- 1) 홈 히어로 고정 순서 ---
 const homeSection = html.slice(html.indexOf('<section id="home">'), html.indexOf('</section>', html.indexOf('<section id="home">')));
-const order = ['home-hero-icon', 'home-hero-title', 'home-hero-verse', 'home-word-pill', 'homeTodayCta', 'home-word-main', 'home-plan-create-btn'];
+const order = ['home-hero-icon', 'home-hero-title', 'home-hero-verse', 'home-word-pill', 'homeTodayCta', 'homeHeroPlanBtn'];
 let prev = -1;
 for (const cls of order) {
   const idx = homeSection.indexOf(cls);
@@ -31,12 +32,15 @@ assert.match(homeSection, /당신 말씀은 제 발의 등불,<br>저의 길에 
 assert.match(homeSection, /시편 119,105/, '말씀 출처 시편 119,105');
 assert.match(homeSection, /id="today"/, '날짜(#today)는 히어로 안에 둔다');
 
-// --- 2) 오늘의 말씀 보기 버튼은 두 개, 둘 다 있는 매일미사 화면으로 ---
-const wordButtons = [...homeSection.matchAll(/<button type="button" class="home-word-(?:pill|main)" data-action="view" data-arg="missa">오늘의 말씀 보기<\/button>/g)];
-assert.equal(wordButtons.length, 2, '오늘의 말씀 보기 버튼은 알약형과 큰 금색 버튼 두 개');
+// --- 2) 오늘의 말씀 보기 버튼은 알약형 하나만 남긴다 (2단계b: 큰 금색 버튼은 중복이라 제거) ---
+const wordButtons = [...homeSection.matchAll(/<button type="button" class="home-word-pill" data-action="view" data-arg="missa">오늘의 말씀 보기<\/button>/g)];
+assert.equal(wordButtons.length, 1, '오늘의 말씀 보기 버튼은 알약형 하나만 남긴다');
+assert.ok(!homeSection.includes('class="home-word-main" data-action="view" data-arg="missa"'), '큰 금색 오늘의 말씀 보기 버튼은 없어져야 한다');
 assert.ok(!homeSection.includes('오늘의 기도'), '옛 문구 오늘의 기도는 홈에 남지 않아야 한다');
 
-// --- 3) 순례 만들기 진입점은 하나 ---
+// --- 3) 히어로 하단 버튼은 하나 — 계획 없으면 "순례 만들기", 있으면 "순례의 길 걷기" ---
+assert.match(homeSection, /<button type="button" class="home-word-main" id="homeHeroPlanBtn" data-action="homeHeroPlan">순례 만들기<\/button>/, '히어로 하단 버튼 하나(큰 금색, 기본 문구는 순례 만들기)');
+assert.ok(!html.includes('home-plan-create-btn'), '옛 순례 만들기 버튼 클래스(home-plan-create-btn)는 없어져야 한다');
 assert.equal((homeSection.match(/>순례 만들기<\/button>/g) || []).length, 1, '홈의 순례 만들기 버튼은 하나뿐이어야 한다');
 assert.ok(!html.includes('homePlanShortcut'), '② 카드(homePlanShortcut)는 제거된다');
 assert.ok(!homeJs.includes('homePlanShortcut'), 'home.js도 ② 카드 토글을 하지 않는다');
