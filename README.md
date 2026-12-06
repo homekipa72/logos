@@ -18,7 +18,7 @@
 ## 주요 기능
 
 - **장·절 읽음 기록** — 절을 눌러 표시, 장 단위 완료 처리. 시편은 **편**으로 표기
-- **말씀의 길 (최대 4개)** — 이름·범위·시작일·기간 설정 및 **편집·삭제**. 범위: 전체통독 · 연대기별(12시대 핵심 본문) · 구약·신약·복음서·시편 · 개별 선택. 기간: 총 일수 · 하루 분량 · 종료일, **주일 제외** 옵션. 여유 모드는 가장 오래된 미완료 일정부터 이어 배정하며 예상 종료일을 자동 연장
+- **말씀의 길 (1개)** — 이름·범위·시작일·기간 설정 및 **편집·삭제**. 범위: 전체통독 · 연대기별(12시대 핵심 본문) · 구약·신약·복음서·시편 · 개별 선택. 기간: 총 일수 · 하루 분량 · 종료일, **주일 제외** 옵션. 여유 모드는 가장 오래된 미완료 일정부터 이어 배정하며 예상 종료일을 자동 연장
 - **밀린 분량 처리** — 지난 일정 중 못 읽은 장을 홈 카드에 알려 줍니다. 밀린 분량 읽기, 건너뛰기(되돌리기 가능), 남은 기간에 다시 배분 중에서 고를 수 있고, 계획별로 "밀리면 자동 재배분" 방식을 켤 수 있습니다
 - **오늘의 말씀 (매일미사)** — 가톨릭인터넷 굿뉴스 매일미사 연결. 날짜 선택·이전/다음 이동. 본문은 오프라인 저장하지 않음
 - **구절 복사** — 성경 읽기 화면에서 **구절 선택** 모드로 절을 골라 "창세기 1,1-3.5" 같은 출처와 함께 복사합니다. 선택 바의 **절 번호** 체크로 번호 포함 여부를 정하고, 각주 번호는 제외합니다
@@ -31,7 +31,7 @@
 - **오프라인** — 본문은 장 단위로 IndexedDB에 저장, 앱 화면은 서비스 워커가 캐시
 - **진도 시각화** — Chart.js 차트, Web Worker 비동기 집계. 계획별 진도와 전체 누적 기록 구분
 - **백업·기기 이동** — JSON 파일 또는 동기화 코드. 가져오기 전 확인창 + 현재 데이터 자동 보관
-- **사용방법 가이드** — 시작 안내는 접속할 때마다 표시하며, **오늘 하루 창 닫기**를 누르면 자정까지 숨깁니다. 언제든 메뉴에서 말씀의 길·성경 읽기·매일미사·묵상·인증·통계·백업·환경 설정의 단계별 안내를 열 수 있습니다
+- **사용방법 가이드** — 홈 버튼이나 메뉴에서 언제든 말씀의 길·성경 읽기·매일미사·묵상·인증·통계·백업·환경 설정의 단계별 안내를 열 수 있습니다. 시작 팝업(환영 안내)은 9단계에서 삭제됐습니다
 
 본문 출처: [한국천주교주교회의 성경](https://bible.cbck.or.kr/Knb)  
 매일미사 출처: [가톨릭인터넷 굿뉴스 매일미사](https://maria.catholic.or.kr/mobile/missa/missa_list.asp)
@@ -46,37 +46,47 @@ logos/
 ├── index.html                  # 프론트엔드 셸
 ├── css/                        # 스타일 13개 파일(모듈화 4차, 원래 app.css 순서대로 로드)
 ├── js/
+│   ├── storage.js              # localStorage 안전 래퍼·테마
+│   ├── settings-domain.js      # 설정 규칙(테마·글꼴·크기·줄 간격)
+│   ├── settings-ui.js          # 환경 설정 UI·설정 적용
+│   ├── cloud-core.js           # 계정·동기화 공유 상태·상수·도우미
+│   ├── cloud-sync.js           # Supabase 동기화(수집·병합·적용·재시도)
+│   ├── cloud-auth.js           # Supabase 인증(세션·역할·로그인·탈퇴)
+│   ├── cloud-admin.js          # 관리자 대시보드(가입자·오류 기록)
+│   ├── cloud-account.js        # 계정 UI·초기화·window.cloudAccount 공개 API
+│   ├── data.js                 # 성경 책 목록·연대기 데이터
+│   ├── extract-verses.js       # 절 추출 공통 로직(브라우저·Node 공용)
+│   ├── bible-content.js        # 성경 본문 API 요청·IndexedDB 캐시
+│   ├── certificate-assets.js   # 증표 ↔ 인증서 이미지 연결·값 칸 규격
+│   ├── certificate-render.js   # 인증서 이미지 위에 실제 값 그리기(캔버스)
+│   ├── badge-definitions.js    # 증표 정의·분류
+│   ├── badge-progress.js       # 증표 판정·수여
+│   ├── certificate-issue.js    # 인증서 발급·미리보기
+│   ├── certificate-vault.js    # 인증서함·모달
+│   ├── certificate-share.js    # 인증서 공유·저장
+│   ├── cert-admin.js           # 인증번호 관리(관리자 전용 화면)
+│   ├── plans-domain.js         # 말씀의 길 일정·진도 계산
+│   ├── plans-storage.js        # 계획 상태·저장·아카이브
+│   ├── plans-ui.js             # 계획 화면 UI
+│   ├── reader.js               # 성경 본문 읽기
+│   ├── missa.js                # 매일미사
+│   ├── backup.js               # 백업·복원
+│   ├── notes-domain.js         # 묵상 분류·검색·정렬(순수 계산)
+│   ├── notes.js                # 묵상 노트·구절 기록
+│   ├── cards.js                # 공유 카드
+│   ├── calendar.js             # ICS 말씀 알림
+│   ├── worker.js               # 진도 Web Worker
+│   ├── stats.js                # 통계 차트
+│   ├── guide.js                # 사용방법 홈·8개 가이드·화면 연결
 │   ├── navigation.js           # 화면 전환(view)·제목·초점·하단 네비
 │   ├── dialogs.js              # 알림·확인 대화상자
-│   ├── onboarding.js           # 첫 시작 환영 안내
 │   ├── verse-selection.js      # 구절 선택 모드·선택 바
 │   ├── verse-shelf.js          # 구절 보관함(책갈피·밑줄·메모)
 │   ├── verse-note.js           # 구절 묵상 입력·저장
 │   ├── home.js                 # 홈 화면
 │   ├── read-preview.js         # 읽기 화면 미리보기
 │   ├── pwa-install.js          # PWA 앱 설치
-│   ├── app.js                  # 초기화 조정자·이벤트 위임(ACTIONS)·첫 페인트
-│   ├── guide.js                # 사용방법 홈·8개 가이드·화면 연결
-│   ├── plans-domain.js         # 말씀의 길 일정·진도 계산
-│   ├── plans-storage.js        # 계획 상태·저장·아카이브
-│   ├── plans-ui.js             # 계획 화면 UI
-│   ├── reader.js               # 성경 본문 읽기
-│   ├── worker.js               # 진도 Web Worker
-│   ├── stats.js                # 통계 차트
-│   ├── notes.js                # 묵상 노트·구절 기록
-│   ├── cards.js                # 공유 카드
-│   ├── calendar.js             # ICS 말씀 알림
-│   ├── missa.js                # 매일미사
-│   ├── backup.js               # 백업·복원
-│   ├── badge-definitions.js    # 증표 정의·분류
-│   ├── badge-progress.js       # 증표 판정·수여
-│   ├── certificate-issue.js    # 인증서 발급·미리보기
-│   ├── certificate-vault.js    # 인증서함·모달
-│   ├── certificate-share.js    # 인증서 공유·저장
-│   ├── cloud-account.js        # 선택적 Supabase 계정·동기화
-│   ├── storage.js              # localStorage 안전 래퍼·테마
-│   ├── data.js                 # 성경 책 목록·연대기 데이터
-│   └── extract-verses.js       # 절 추출 공통 로직(브라우저·Node 공용)
+│   └── app.js                  # 초기화 조정자·이벤트 위임(ACTIONS)·첫 페인트
 ├── test/                       # Node 단위 테스트·Playwright E2E
 ├── docs/
 │   ├── README.md               # 문서 인덱스
@@ -118,29 +128,39 @@ logos/
 | 파일 | 역할 |
 |------|------|
 | `js/storage.js` | localStorage 래퍼 |
+| `js/settings-domain.js` | 설정 규칙(테마·글꼴·크기·줄 간격) |
+| `js/settings-ui.js` | 환경 설정 UI·설정 적용 |
+| `js/cloud-core.js` | 계정·동기화 공유 상태·상수·도우미 |
+| `js/cloud-sync.js` | Supabase 동기화(수집·병합·적용·재시도) |
+| `js/cloud-auth.js` | Supabase 인증(세션·역할·로그인·탈퇴) |
+| `js/cloud-admin.js` | 관리자 대시보드(가입자·오류 기록) |
+| `js/cloud-account.js` | 계정 UI·초기화·공개 API |
 | `js/data.js` | 책·연대 등 정적 데이터 |
 | `js/extract-verses.js` | 절 추출 (브라우저·Node 공용) |
-| `js/plans-domain.js` | 통독 일정·진도 **도메인 계산** |
-| `js/plans-storage.js` | 계획 상태·영속화·아카이브 |
-| `js/plans-ui.js` | 계획 화면 **UI** |
-| `js/reader.js` | 성경 본문 읽기 |
-| `js/notes.js` | 묵상·구절 선택 |
-| `js/cards.js` | 공유 카드 |
-| `js/calendar.js` | ICS 말씀 알림 |
-| `js/missa.js` | 매일미사 |
-| `js/backup.js` | 백업·복원 |
+| `js/bible-content.js` | 성경 본문 API 요청·IndexedDB 캐시 |
+| `js/certificate-assets.js` | 증표 ↔ 인증서 이미지 연결·값 칸 규격 |
+| `js/certificate-render.js` | 인증서 이미지 위에 실제 값 그리기 |
 | `js/badge-definitions.js` | 증표 정의·분류 |
 | `js/badge-progress.js` | 증표 판정·수여 |
 | `js/certificate-issue.js` | 인증서 발급·미리보기 |
 | `js/certificate-vault.js` | 인증서함·모달 |
 | `js/certificate-share.js` | 인증서 공유·저장 |
+| `js/cert-admin.js` | 인증번호 관리(관리자 전용) |
+| `js/plans-domain.js` | 통독 일정·진도 **도메인 계산** |
+| `js/plans-storage.js` | 계획 상태·영속화·아카이브 |
+| `js/plans-ui.js` | 계획 화면 **UI** |
+| `js/reader.js` | 성경 본문 읽기 |
+| `js/missa.js` | 매일미사 |
+| `js/backup.js` | 백업·복원 |
+| `js/notes-domain.js` | 묵상 분류·검색·정렬(순수 계산) |
+| `js/notes.js` | 묵상·구절 선택 |
+| `js/cards.js` | 공유 카드 |
+| `js/calendar.js` | ICS 말씀 알림 |
 | `js/worker.js` | 진도 Web Worker |
 | `js/stats.js` | 통계·Chart.js |
 | `js/guide.js` | 사용방법 홈·단계별 가이드·기존 앱 화면 연결 |
-| `js/cloud-account.js` | Supabase 계정(선택) |
 | `js/navigation.js` | 화면 전환(view)·제목·초점 |
 | `js/dialogs.js` | 알림·확인 대화상자 |
-| `js/onboarding.js` | 첫 시작 환영 안내 |
 | `js/verse-selection.js` | 구절 선택 모드·선택 바 |
 | `js/verse-shelf.js` | 구절 보관함 |
 | `js/verse-note.js` | 구절 묵상 입력·저장 |
@@ -149,9 +169,11 @@ logos/
 | `js/pwa-install.js` | PWA 앱 설치 |
 | `js/app.js` | 초기화 조정자·이벤트 위임(ACTIONS)·첫 페인트 |
 
+파일별 역할·의존·테스트·수정 경계는 [`MODULES.md`](MODULES.md)가 정본입니다. `js/onboarding.js`(첫 시작 환영 안내)는 9단계에서 삭제됐습니다.
+
 로드 순서는 `index.html`의 `<script defer>` 순서를 따릅니다. Chart.js는 `js/vendor/chart.umd.min.js`에, 로그인·동기화에 쓰는 supabase-js는 `js/vendor/supabase.umd.js`에 로컬로 둡니다. CSP는 외부 CDN을 허용하지 않으므로 `supabase.umd.js`가 없으면 로그인·동기화가 동작하지 않습니다. 만드는 법은 `README-ACCOUNT-SETUP.md`의 **로컬 테스트** 절을 참고하세요.
 
-문서 인덱스는 `docs/README.md`에 있습니다. 사용방법은 기존 `data-v` 화면 전환과 `data-action` 위임을 재사용합니다. 이 기능은 자체 서버 API를 추가하지 않고 기존 화면에 연결하며, 온보딩은 접속할 때마다 표시하고, 오늘 하루 창 닫기를 선택한 경우에만 `onboardHideUntil_v1`에 자정 시각을 기록해 당일 숨김을 유지합니다. 자세한 범위·컴포넌트·테스트 조건은 `docs/LOGOS_GUIDE_IMPLEMENTATION.md`와 `docs/LOGOS_GUIDE_FRONTEND_API_TESTS.md`를 참고하세요.
+문서 인덱스는 `docs/README.md`에 있습니다. 사용방법은 기존 `data-v` 화면 전환과 `data-action` 위임을 재사용합니다. 이 기능은 자체 서버 API를 추가하지 않고 기존 화면에 연결합니다. 시작 팝업(환영 안내)은 9단계에서 삭제됐고, 사용방법은 홈 버튼·메뉴에서 엽니다. 자세한 범위·컴포넌트·테스트 조건은 `docs/LOGOS_GUIDE_IMPLEMENTATION.md`와 `docs/LOGOS_GUIDE_FRONTEND_API_TESTS.md`를 참고하세요.
 
 ## GitHub에 올리기
 
@@ -253,7 +275,7 @@ Vercel CLI 환경을 사용하려면 `vercel dev` 또는 `npm run dev:vercel`을
 
 - 읽은 절·장 기록(`chapterRead`, `verseRead`, `verseTotal`)
 - 묵상 노트(수정·검색용 정보 포함)
-- 말씀의 길 최대 4개, 활성 계획, 계획별 마지막 읽은 위치
+- 말씀의 길 1개, 활성 계획, 계획별 마지막 읽은 위치
 - 계획별 장·절 진행 상태(`planReadingState`)와 누적 읽기 기록(`cumulativeReading`)
 - 완료 계획 아카이브(`completedPlans`)
 - 구절 보관함(`verseShelf`)
@@ -296,22 +318,22 @@ npm run vendor:supabase # supabase-js 번들을 js/vendor/에 복사 (아래 참
 
 배포 전 `npm run predeploy`가 단위 테스트와 캐시 버전 확인을 실행합니다. 앱 화면·CSS·JS를 수정했다면 `sw.js`의 `CACHE_VERSION`을 올리고 커밋하세요.
 
-### 가이드 테스트 현황
+### 가이드 테스트 현황 (2026-12-06 기준)
 
-가이드 통합 점검 결과입니다. 접근성·반응형 수정(2026-12-02) 이후 `npm test`의 Node 테스트는 `test/vendor-supabase.test.js`를 제외하고 모두 통과했습니다. 이 테스트는 `js/vendor/supabase.umd.js`가 있어야 통과하므로, 파일을 만들기 전에는 일부러 실패합니다. 접근성 수정 이후에는 `npm run lint`와 `npm run test:e2e`를 아직 실행하지 않았습니다(브라우저·의존성이 없는 환경에서 수정). 직전 기준 Playwright Chromium E2E는 22개 통과였고, 이후 `A11Y-01`~`A11Y-05` 5개를 추가했습니다. `A11Y-04`(axe)는 `@axe-core/playwright`가 설치되어 있어야 실행되고, 없으면 건너뜁니다. E2E-12는 아직 스펙에 없으므로, 통과 수가 12개 설계 시나리오 전체의 통과를 뜻하지 않습니다.
+`npm test`는 Node 단위·서버 스모크·접근성 마크업·색 대비 테스트를 실행합니다. `test/vendor-supabase.test.js`는 `js/vendor/supabase.umd.js`가 있어야 통과하므로, 파일이 없으면 일부러 실패합니다(만드는 법: `npm install --no-save @supabase/supabase-js@2 && npm run vendor:supabase`). `A11Y-04`(axe)는 `@axe-core/playwright`가 devDependencies에 있고, 패키지가 없으면 실패합니다(건너뛰지 않습니다). Playwright E2E(`npm run test:e2e`)는 GitHub Actions CI에서 실행합니다. E2E-12는 아직 스펙에 없으므로, 통과 수가 12개 설계 시나리오 전체의 통과를 뜻하지 않습니다.
 
 명세(`docs/LOGOS_GUIDE_FRONTEND_API_TESTS.md` §6) E2E 시나리오와 구현 현황:
 
 | ID | 내용 | 현황 |
 |---|---|---|
-| E2E-01 | 접속 안내 → 오늘의 말씀·말씀의 길 시작하기 | 구현 — 표시·이동은 브라우저·단위 테스트(`onboarding.test.js`)가 검사 |
-| E2E-02 | 오늘 하루 창 닫기 → 자정까지 숨김, 다음 날 재노출 | 구현 |
+| E2E-01 | 사용방법 안내 → 오늘의 말씀·말씀의 길 시작하기 | 구현 — 표시·이동은 브라우저·단위 테스트(`test/guide.test.js`)가 검사. 시작 팝업(환영 안내)은 9단계에서 삭제됨 |
+| E2E-02 | 오늘 하루 창 닫기 → 자정까지 숨김, 다음 날 재노출 | 삭제됨 — 시작 팝업(환영 안내)이 9단계에서 삭제됨 |
 | E2E-03 | 사용방법 전체 보기 / 메뉴 접근 | 구현 — 메뉴 접근은 브라우저, 전체 보기는 단위 테스트가 검사 |
 | E2E-04·05 | 8개 상세 표시와 기능 이동 | 구현 |
 | E2E-06 | 목록·이전·다음 이동과 제목 초점 | 구현 |
 | E2E-07 | 캡처 없음 대체 표시 | 구현 |
 | E2E-08 | 320px 가로 스크롤 없음(하단 메뉴 포함) | 구현 |
-| E2E-09 | 키보드(초점 이동·Tab 순환·ESC·초점 복귀) | 환영 안내 구현, 메뉴·목차의 전체 키보드 탐색은 미구현 |
+| E2E-09 | 키보드(초점 이동·Tab 순환·ESC·초점 복귀) | 사용방법 화면 키보드 탐색 구현, 메뉴·목차의 전체 키보드 탐색은 미구현. 환영 안내는 9단계에서 삭제됨 |
 | E2E-10 | 저장소 차단 | 구현 |
 | E2E-11 | 오프라인 | 구현(API 대기 없음 확인은 앱 내부 화면 전환 기준) |
 | E2E-12 | 기능 미지원(동기화 비활성) 안내 | 미구현 |

@@ -9,7 +9,6 @@
 | `index.html` | 단일 페이지 셸, 화면 DOM, ID 및 `data-*` 이벤트 표식, 스크립트 순서 | `app.js` 위임 이벤트, 모든 화면별 DOM ID, CSS 선택자, `defer` 순서 | `test/ui-smoke.node.js`, `test/a11y-markup.test.js`, `test/ui-smoke.spec.js` | 요청 기능의 해당 section/표식만 변경. ID/action 이름이나 로드 순서는 검색·테스트 없이 바꾸지 않음 |
 | `js/navigation.js` | 화면 전환(`view`), 문서 제목·초점 이동, 하단 네비 바인딩 | 모든 화면 DOM ID, `announceView`, admin/certAdmin 게이팅 | `test/a11y-markup.test.js`, `test/cert-admin-gate.test.js`, `test/ui-smoke.spec.js` | view()의 게이팅·초점·제목 계약 유지. 화면별 렌더는 해당 모듈에 위임 |
 | `js/dialogs.js` | 알림·확인 대화상자(`appDialog`·`appAlert`·`appConfirm`) | `#appDialog` DOM, `window.confirm` 폴백 | `test/ui-smoke.spec.js` | 대화상자 DOM ID와 확인/취소 동작 유지 |
-| `js/onboarding.js` | 첫 시작 환영 안내(접속 시 표시·오늘 하루 닫기·ESC·Tab 순환·포커스 복귀) | `store`(`onboardHideUntil_v1`), `#onboardModal`, `view()` | `test/onboarding.test.js`, `test/ui-smoke.spec.js` | 자정 숨김 키와 키보드 동작 유지. 영구 닫기 플래그 부활 금지 |
 | `js/verse-selection.js` | 성경 구절 선택 모드·선택 바·절 토글 | `selectSel`/`selectMode`(notes.js 소유), `renderChapter` | `test/notes-workflow.test.js`, `test/ui-smoke.spec.js` | 선택 상태 소유는 notes.js. 선택 바 DOM ID 유지 |
 | `js/verse-shelf.js` | 구절 보관함(책갈피·밑줄·메모) 저장·표시·삭제 | `verseShelf`/`persistVerseShelf`(plans-storage.js 소유) | `test/notes-workflow.test.js`, `test/regression-guards.test.js` | 보관 기록 포맷과 저장 키 유지 |
 | `js/verse-note.js` | 구절 묵상 입력·저장(오늘의 묵상·구절 묵상), `saveNote` | `noteVerseTarget`/`noteVerseText` 상태, `addNote`, `view()` | `test/notes-workflow.test.js` | 묵상 입력 모달 DOM ID와 200자 카운터 유지 |
@@ -43,11 +42,16 @@
 | 인증서 발급 | `js/certificate-issue.js` | 인증번호(LOGOS-YYYY-NNNN)·발급 기록·미리보기·기본 인증서 캔버스(renderBadgeShareCanvas) | `test/certificate-number.test.js`, `test/certificate-issue.test.js`, `test/certificate-identity.test.js`, `test/read-issue.test.js` | 발급 규칙·번호 형식·저장 키 변경 금지. 중복 발급 잠금(issuingCertificate) 유지 |
 | 인증서함·모달 | `js/certificate-vault.js` | 증표 모달, 인증서함 렌더, 삭제·다시 순례(게이팅)·상태 관리(무효·재발급) | `test/vault-admin.test.js`, `test/vault-cleanup.test.js`, `test/restart-guard.test.js` | 삭제·다시 순례 확인 절차와 게이팅 유지. 탭 전환 시 무한 재귀 방지(setRecognitionTab 가드) |
 | 인증서 공유 | `js/certificate-share.js` | 인증서 공유·저장(공유 시트·다운로드·AbortError 무시) | `test/regression-guards.test.js`, `test/certificate-image.spec.js` | 공유·저장 합친 버튼 동작 유지. downloadBadgeCertificate 부활 금지 |
+| 인증번호 관리 | `js/cert-admin.js` | 인증번호 관리 화면(관리자 전용): 목록·상태·무효·재발급 | `test/cert-admin-gate.test.js`, `test/vault-admin.test.js` | 관리자 전용(`user_roles` role='admin') 게이팅 유지. 이 기기에 저장된 발급 기록만 관리 |
 | 통계 | `js/stats.js` | 진도/노트 집계, Chart.js 차트 생성·갱신 및 화면 렌더 | `test/a11y-markup.test.js`, `test/ui-smoke.spec.js`; 집계 단위 테스트 보강 필요 | 차트 인스턴스 재사용, Worker 결과와 fallback 구조, 표시된 DOM 요약을 유지 |
 | Worker 작업 | `js/worker.js` | 통계·계획 순서 계산·백업 인코딩/디코딩 Worker, 동기 fallback | `test/plan-completion-resilience.spec.js` 등 간접 테스트; 메시지 프로토콜 테스트 보강 필요 | 메시지 타입/payload/result, timeout/큐, 전달 버퍼와 동기 대체 결과를 한 프로토콜로 관리 |
 | 매일미사 | `js/missa.js` | `/api/missa` 조회, 날짜 이동·응답 경합 처리·본문 렌더 | `test/missa-parse.test.js`, `test/ui-smoke.spec.js` | 프런트 JSON 계약과 API 파서 필드 동기화. 요청 순번/오류/로딩 상태 보존 |
-| 사용 안내 | `js/guide.js` | 정적 도움말 목록/상세·이전/다음·포커스·라우팅 | `test/guide.test.js`, `test/onboarding.test.js`, `test/ui-smoke.spec.js` | 토픽 id, 목적지, focus/scroll, 키보드/reduced-motion 계약을 테스트와 함께 변경 |
-| 계정·동기화 | `js/cloud-account.js` | Supabase 로그인/계정/동기화/병합/관리자 도구 | `test/account-config.test.js`, `test/account-schema.test.js`, `test/server-routes.test.js`; 브라우저 상태 전이 테스트 보강 필요 | Sync allowlist, 충돌 해결, 로그아웃/사용자 전환 시 데이터 격리, 게스트 동작 우선 보호 |
+| 사용 안내 | `js/guide.js` | 정적 도움말 목록/상세·이전/다음·포커스·라우팅 | `test/guide.test.js`, `test/ui-smoke.spec.js` | 토픽 id, 목적지, focus/scroll, 키보드/reduced-motion 계약을 테스트와 함께 변경 |
+| 계정·동기화 공유 기반 | `js/cloud-core.js` | 계정·동기화 공유 상태·상수(`SYNC_KEYS` allowlist)·저수준 도우미 | `test/modular-3-cloud-account.test.js`, `test/account-config.test.js`, `test/account-schema.test.js` | SYNC_KEYS allowlist와 공유 상태 의미를 바꾸지 않음. 모듈화 3차에서 `cloud-account.js`에서 분리 |
+| 계정·동기화 | `js/cloud-sync.js` | Supabase 동기화: 수집·세 갈래 병합·적용·동기화·재시도·활동 기록 | `test/modular-3-cloud-account.test.js`, `test/account-config.test.js`, `test/account-schema.test.js` | Sync allowlist, 충돌 해결, 로그아웃/사용자 전환 시 데이터 격리, 게스트 동작 우선 보호 |
+| 계정 인증 | `js/cloud-auth.js` | Supabase 인증: 세션·역할 확인·로그인·닉네임·비밀번호·회원 탈퇴 | `test/modular-3-cloud-account.test.js`, `test/account-config.test.js`, `test/server-routes.test.js` | 역할 확인(`refreshRole`)과 인증·마지막 관리자 보호 계약 유지 |
+| 계정 관리자 | `js/cloud-admin.js` | 관리자 대시보드: 가입자 목록·오류 기록 | `test/modular-3-cloud-account.test.js`, `test/account-config.test.js` | 관리자 여부는 `cloudState.isAdmin`으로만 판단. 묵상 본문 노출 금지 |
+| 계정 UI·조립 | `js/cloud-account.js` | 계정 UI·초기화·`window.cloudAccount` 공개 API | `test/modular-3-cloud-account.test.js`, `test/account-config.test.js`, `test/account-schema.test.js`, `test/server-routes.test.js`; 브라우저 상태 전이 테스트 보강 필요 | 공개 API 이름 유지. 동기화·인증·관리자 로직을 이 파일에 다시 넣지 않음 |
 
 ## API·실행/배포 파일
 
