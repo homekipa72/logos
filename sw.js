@@ -4,7 +4,7 @@
  * - 매일미사(/api/missa)는 원문에서 실시간 조회하며 저장하지 않습니다.
  * - 앱 파일을 바꿀 때는 CACHE_VERSION 숫자를 올리면 이전 캐시가 정리됩니다.
  */
-const CACHE_VERSION = 'v124-malssumgil-step8-cert-yellow-nav';
+const CACHE_VERSION = 'v125-malssumgil-step9-plan-restore';
 const CACHE_NAME = 'logos-shell-' + CACHE_VERSION;
 const CHART_URL = '/js/vendor/chart.umd.min.js';
 const SHELL = [
@@ -40,7 +40,6 @@ const SHELL = [
   '/js/guide.js',
   '/js/navigation.js',
   '/js/dialogs.js',
-  '/js/onboarding.js',
   '/js/verse-selection.js',
   '/js/verse-shelf.js',
   '/js/verse-note.js',

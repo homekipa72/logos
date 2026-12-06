@@ -47,7 +47,6 @@ function applyDataStyles(root){
     openGuideHome: function(){ if(window.openGuideHome) window.openGuideHome(); },
     openGuideDestination: function(el){ if(window.openGuideDestination) window.openGuideDestination(el.dataset.arg); },
     scrollGuideTopics: function(){ if(window.scrollGuideTopics) window.scrollGuideTopics(); },
-    reopenGuideWelcome: function(){ if(window.reopenGuideWelcome) window.reopenGuideWelcome(); },
     installApp: function(){ if(window.promptPwaInstall) window.promptPwaInstall(); },
     showInstallHelp: function(){ if(window.togglePwaInstallHelp) window.togglePwaInstallHelp(); },
     markChapter: function(){ markChapter(); },
@@ -68,10 +67,6 @@ function applyDataStyles(root){
     shareBadge: function(){ shareBadge(); },
     openAccount: function(){ if(window.cloudAccount) cloudAccount.openAccount(); },
     closeAccount: function(){ if(window.cloudAccount) cloudAccount.closeAccount(); },
-    finishOnboard: function(el){ finishOnboard(el.dataset.arg || 'home'); },
-    dismissOnboardToday: function(){ dismissOnboardToday(); },
-    closeOnboardModal: function(){ closeOnboardModal(true); },
-    hideOnboardForDay: function(){ hideOnboardForDay(); },
     saveCard: function(){ saveCard(); },
     editSavedPlan: function(el){ editSavedPlan(el.dataset.planId || el.dataset.arg); },
     deleteSavedPlan: function(el){ deleteSavedPlan(Number(el.dataset.arg)); },
@@ -93,8 +88,8 @@ function applyDataStyles(root){
       else selectAllCustomBooks(a);
     },
     toggleSundaySkip: function(){ toggleSundaySkip(); },
-    togglePlanDurationMenu: function(){ togglePlanDurationMenu(); },
-    setPlanDuration: function(el){ setPlanDuration(el.dataset.arg); },
+    onPlanDurationSelect: function(){ onPlanDurationSelect(); },
+    setBadgeView: function(el){ setBadgeView(el.dataset.arg || 'all'); },
     setNoteFilter: function(el){ setNoteFilter(el.dataset.arg || 'all'); },
     setBadgeTab: function(el){ setBadgeTab(el.dataset.arg || 'range'); },
     setBadgeEra: function(el){ setBadgeEra(el.dataset.arg || 'all'); },
@@ -110,7 +105,6 @@ function applyDataStyles(root){
     preview: function(){ preview(); },
     syncAndPreview: function(){ syncPeriodFromAuto(); preview(); },
     onAutoModeChange: function(){ onAutoModeChange(); },
-    autoPlanPreset: function(el){ autoPlanPreset(el.dataset.arg); },
     savePlan: function(){ savePlan(); },
     cancelPlanEdit: function(){ cancelPlanEdit(); },
     exportPlanIcs: function(){ exportPlanIcs(); },
@@ -174,7 +168,7 @@ function applyDataStyles(root){
     // dynamic plan/read
     openPlanReading: function(el){ openPlanReading(el.dataset.planId || el.dataset.arg, el.dataset.mode || 'today'); },
     // 말씀의 길 2단계b 홈 버튼 단일화: 히어로 하단 버튼 하나 — 계획 없으면 순례 만들기,
-    // 있으면 순례의 길 걷기(오늘의 순례 분량으로 이동). 분기는 goHomeHeroPlan이 한다.
+    // 있으면 말씀의 길 걷기(오늘의 순례 분량으로 이동). 분기는 goHomeHeroPlan이 한다.
     homeHeroPlan: function(){ goHomeHeroPlan(); },
     openReading: function(el){
       const bi = Number(el.dataset.book);

@@ -9,7 +9,7 @@ let planType=store.planType||'all';
 let customPeriodSet=jget('customPeriods',[1,2,3,4,5,6,7,8,9,10,11,12],Array.isArray);
 let customBookSet=jget('customBooks',null);
 if(!Array.isArray(customBookSet)) customBookSet=[...Array(books.length).keys()];
-// 저장된 말씀의 길 (최대 4개)
+// 저장된 말씀의 길 — 새로 만들기는 1개까지(9단계). 이미 저장된 계획은 그대로 둔다.
 let savedPlans=[];
 try{ savedPlans=JSON.parse(store.savedPlans||'[]'); if(!Array.isArray(savedPlans)) savedPlans=[]; }catch(e){ savedPlans=[]; }
 // 구버전 단일 계획 마이그레이션

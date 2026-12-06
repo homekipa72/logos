@@ -44,7 +44,7 @@ async function main() {
     assert.equal(health.status, 200, 'health');
 
     for (const asset of [
-      '/js/navigation.js', '/js/dialogs.js', '/js/onboarding.js', '/js/verse-selection.js', '/js/verse-shelf.js', '/js/verse-note.js', '/js/home.js', '/js/read-preview.js', '/js/pwa-install.js', '/js/app.js', '/js/plans-domain.js', '/js/plans-storage.js', '/js/plans-ui.js', '/js/reader.js', '/js/notes.js', '/js/cards.js', '/js/calendar.js', '/js/missa.js', '/js/backup.js',
+      '/js/navigation.js', '/js/dialogs.js', '/js/verse-selection.js', '/js/verse-shelf.js', '/js/verse-note.js', '/js/home.js', '/js/read-preview.js', '/js/pwa-install.js', '/js/app.js', '/js/plans-domain.js', '/js/plans-storage.js', '/js/plans-ui.js', '/js/reader.js', '/js/notes.js', '/js/cards.js', '/js/calendar.js', '/js/missa.js', '/js/backup.js',
       '/js/storage.js', '/js/guide.js', '/css/app.css', '/'
     ]) {
       const r = await fetch(`${BASE}${asset}`);
@@ -77,7 +77,9 @@ async function main() {
     assert.match(html, /\/js\/guide\.js/);
     assert.match(html, /data-v="guide"/);
     assert.match(html, /<section id="guide"/);
-    assert.match(fs.readFileSync(path.join(root, 'js/onboarding.js'), 'utf8'), /onboardHideUntil_v1/);
+    // 9단계: 시작 팝업(환영 모달)을 없앤다. onboarding.js도 없다.
+    assert.doesNotMatch(html, /onboardModal/);
+    assert.equal(fs.existsSync(path.join(root, 'js/onboarding.js')), false, 'js/onboarding.js가 없어야 한다');
 
     const app = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
     assert.doesNotMatch(app, /onclick="/);

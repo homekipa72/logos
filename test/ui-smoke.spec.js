@@ -7,11 +7,6 @@ const { test, expect } = require('@playwright/test');
 test.describe('UI smoke after modularization', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.addInitScript(() => {
-      if (!localStorage.getItem('__testOnboardOverride')) {
-        const midnight = new Date(); midnight.setHours(24, 0, 0, 0); localStorage.setItem('onboardHideUntil_v1', String(midnight.getTime()));
-      }
-    });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
   });
 
@@ -32,16 +27,18 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#home')).toBeVisible();
   });
 
-  test('홈 7단계: 오늘의 말씀 보기는 홈에 없고, 하단 버튼 하나는 계획 없으면 순례 만들기로 간다', async ({ page }) => {
+  test('홈 9단계: 오늘의 말씀 보기는 홈에 있고, 하단 버튼 하나는 계획 없으면 순례 만들기로 간다', async ({ page }) => {
     await expect(page.locator('#home .home-hero-title')).toHaveText('말씀의 길');
-    await expect(page.locator('#home .home-word-pill')).toHaveCount(0);
+    await expect(page.locator('#home .home-word-pill')).toHaveCount(1);
+    await expect(page.locator('#home .home-word-pill')).toHaveText('오늘의 말씀 보기');
     await expect(page.locator('#home #homeHeroPlanBtn')).toHaveCount(1);
     await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('순례 만들기');
     await expect(page.locator('#home .home-today-label')).toHaveText('오늘의 순례');
     await expect(page.locator('#home .home-guide-btn')).toHaveCount(1);
 
-    // 오늘의 말씀은 홈이 아니라 말씀 탭(하단 네비)에서 연다.
-    await page.locator('.bottom-nav button[data-v="missa"]').click();
+    // 오늘의 말씀은 홈 버튼으로 연다. 사이드·하단 네비의 오늘의 말씀 항목은 숨긴다.
+    await expect(page.locator('.bottom-nav button[data-v="missa"]')).toBeHidden();
+    await page.locator('#home .home-word-pill').click();
     await expect(page.locator('#missa')).toBeVisible();
 
     await page.locator('.bottom-nav button[data-v="home"]').click();
@@ -115,14 +112,14 @@ test.describe('UI smoke after modularization', () => {
   });
 
   test('매일미사 화면 진입과 data-action 버튼이 존재한다', async ({ page }) => {
-    await page.locator('.bottom-nav button[data-v="missa"]').click();
+    await page.locator('#home .home-word-pill').click();
     await expect(page.locator('#missa')).toBeVisible();
     await expect(page.locator('#missaPrev[data-action="moveMissaDate"]')).toHaveCount(1);
     await expect(page.locator('#missaToday[data-action="loadMissa"]')).toHaveCount(1);
   });
 
   test('말씀의 길 2단계: 오늘의 말씀 보기에서 홈으로 돌아가기로 홈에 돌아간다', async ({ page }) => {
-    await page.locator('.bottom-nav button[data-v="missa"]').click();
+    await page.locator('#home .home-word-pill').click();
     await expect(page.locator('#missa')).toBeVisible();
     await expect(page.locator('#missa [data-action="backFromMissa"]')).toHaveText('← 홈으로 돌아가기');
     await expect(page.locator('#missa .missa-sub')).toHaveText('오늘의 전례독서와 복음 · 매일미사');
@@ -157,7 +154,7 @@ test.describe('UI smoke after modularization', () => {
       '/js/plans-domain.js', '/js/plans-storage.js', '/js/plans-ui.js',
       '/js/settings-domain.js', '/js/settings-ui.js', '/js/reader.js', '/js/notes.js', '/js/cards.js', '/js/calendar.js',
       '/js/missa.js', '/js/backup.js', '/js/guide.js',
-      '/js/navigation.js', '/js/dialogs.js', '/js/onboarding.js', '/js/verse-selection.js', '/js/verse-shelf.js',
+      '/js/navigation.js', '/js/dialogs.js', '/js/verse-selection.js', '/js/verse-shelf.js',
       '/js/verse-note.js', '/js/home.js', '/js/read-preview.js', '/js/pwa-install.js', '/js/app.js'
     ]) {
       expect(srcs.some(s => s === need || s.endsWith(need)), `script missing: ${need}; found: ${srcs.join(', ')}`).toBeTruthy();
@@ -228,121 +225,19 @@ test.describe('UI smoke after modularization', () => {
     }
   });
 
-  test('첫 시작 안내는 접속할 때마다 표시되고 여섯 버튼이 정해진 순서로 동작한다', async ({ page }) => {
-    await page.evaluate(() => {
-      localStorage.setItem('__testOnboardOverride', '1');
-      localStorage.removeItem('onboardHideUntil_v1');
-      localStorage.removeItem('logos.guide.welcomeDismissed.v1');
-    });
+  // ---- 9단계: 시작 팝업(환영 모달)을 없앤다 ----
+  test('9단계: 접속해도 시작 팝업이 뜨지 않고, 사용방법에 처음 안내 다시 보기가 없다', async ({ page }) => {
+    await expect(page.locator('#onboardModal')).toHaveCount(0);
+    await expect(page.locator('#home')).toBeVisible();
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#onboardModal')).toBeVisible();
-    await expect(page.locator('#onboardModal button')).toHaveText([
-      '×', '오늘의 말씀', '말씀의 길 시작하기', '사용방법 전체 보기', '오늘 하루 그만보기', '닫기'
-    ]);
+    await expect(page.locator('#onboardModal')).toHaveCount(0);
+    await expect(page.locator('#home')).toBeVisible();
 
-    await page.locator('#onboardModal [data-action="finishOnboard"][data-arg="missa"]').click();
-    await expect(page.locator('#missa')).toBeVisible();
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#onboardModal')).toBeVisible();
-
-    await page.locator('#onboardModal [data-action="finishOnboard"][data-arg="plan"]').click();
-    await expect(page.locator('#plan')).toBeVisible();
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#onboardModal')).toBeVisible();
-
-    await page.locator('#onboardModal [data-action="finishOnboard"][data-arg="guide"]').click();
-    await expect(page.locator('#guide')).toBeVisible();
-  });
-
-  test('오늘은 다시 보지 않기는 자정까지 숨기고 다음 접속에서 다시 표시한다', async ({ page }) => {
-    await page.evaluate(() => {
-      localStorage.setItem('__testOnboardOverride', '1');
-      localStorage.removeItem('onboardHideUntil_v1');
-      localStorage.removeItem('logos.guide.welcomeDismissed.v1');
-    });
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#onboardModal')).toBeVisible();
-    await page.locator('#onboardModal [data-action="dismissOnboardToday"]').click();
-    await expect(page.locator('#onboardModal')).toBeHidden();
-    const hideUntil = await page.evaluate(() => Number(localStorage.getItem('onboardHideUntil_v1') || 0));
-    expect(hideUntil).toBeGreaterThan(Date.now());
-    const next = new Date(hideUntil);
-    expect([next.getHours(), next.getMinutes(), next.getSeconds()]).toEqual([0, 0, 0]);
-
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#onboardModal')).toBeHidden();
-
-    await page.evaluate(() => localStorage.removeItem('onboardHideUntil_v1'));
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#onboardModal')).toBeVisible();
-  });
-
-  test('환영 모달 X 닫기는 닫기만 하고 자정 숨김을 저장하지 않는다', async ({ page }) => {
-    await page.evaluate(() => {
-      localStorage.setItem('__testOnboardOverride', '1');
-      localStorage.removeItem('onboardHideUntil_v1');
-      localStorage.removeItem('logos.guide.welcomeDismissed.v1');
-    });
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#onboardModal')).toBeVisible();
-    await page.locator('#onboardModal .modal-close[data-action="closeOnboardModal"]').click();
-    await expect(page.locator('#onboardModal')).toBeHidden();
-    const hideUntil = await page.evaluate(() => Number(localStorage.getItem('onboardHideUntil_v1') || 0));
-    expect(hideUntil).toBe(0);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#onboardModal')).toBeVisible();
-  });
-
-  test('환영 모달 하단 닫기 버튼은 X와 같이 닫기만 하고 자정 숨김을 저장하지 않는다', async ({ page }) => {
-    await page.evaluate(() => {
-      localStorage.setItem('__testOnboardOverride', '1');
-      localStorage.removeItem('onboardHideUntil_v1');
-      localStorage.removeItem('logos.guide.welcomeDismissed.v1');
-    });
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#onboardModal')).toBeVisible();
-    await expect(page.locator('#onboardModal .onboard-footer button')).toHaveText(['오늘 하루 그만보기', '닫기']);
-    await page.locator('#onboardModal .onboard-footer button', { hasText: '닫기' }).click();
-    await expect(page.locator('#onboardModal')).toBeHidden();
-    const hideUntil = await page.evaluate(() => Number(localStorage.getItem('onboardHideUntil_v1') || 0));
-    expect(hideUntil).toBe(0);
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#onboardModal')).toBeVisible();
+    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await expect(page.locator('[data-action="reopenGuideWelcome"]')).toHaveCount(0);
   });
 
   // ---- 사용방법 접근성·상태 시나리오 (명세 E2E-06~11) ----
-  async function showWelcome(page) {
-    await page.evaluate(() => {
-      localStorage.setItem('__testOnboardOverride', '1');
-      localStorage.removeItem('onboardHideUntil_v1');
-      localStorage.removeItem('logos.guide.welcomeDismissed.v1');
-    });
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#onboardModal')).toBeVisible();
-  }
-
-  test('E2E-09 환영 안내는 키보드로 조작된다: 초점 이동·Tab 순환·ESC 닫기·초점 복귀', async ({ page }) => {
-    await showWelcome(page);
-    await expect(page.locator('#onboardModal button').first()).toBeFocused();
-    for (let i = 0; i < 7; i += 1) {
-      await page.keyboard.press('Tab');
-      expect(await page.evaluate(() => !!document.activeElement.closest('#onboardModal'))).toBe(true);
-    }
-    await page.keyboard.press('Shift+Tab');
-    expect(await page.evaluate(() => !!document.activeElement.closest('#onboardModal'))).toBe(true);
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#onboardModal')).toBeHidden();
-    await expect.poll(() => page.evaluate(() => Number(localStorage.getItem('onboardHideUntil_v1') || 0))).toBe(0);
-
-    await page.locator('.bottom-nav button[data-v="guide"]').click();
-    const reopen = page.locator('[data-action="reopenGuideWelcome"]');
-    await reopen.focus();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('#onboardModal')).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#onboardModal')).toBeHidden();
-    await expect(reopen).toBeFocused();
-  });
 
   test('E2E-06 상세 화면: 제목으로 초점이 이동하고 이전·다음·목록 이동이 순서대로 동작한다', async ({ page }) => {
     await page.locator('.bottom-nav button[data-v="guide"]').click();
@@ -351,7 +246,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#guideContent .guide-heading')).toBeFocused();
     await expect(page.locator('#guideContent .guide-topic-pager')).toContainText('첫 번째 안내');
     await page.locator('.guide-topic-pager [data-action="openGuideTopic"]').click();
-    await expect(page.locator('#guideContent .guide-heading')).toHaveText('성경 읽기');
+    await expect(page.locator('#guideContent .guide-heading')).toHaveText('말씀의 길 걷기');
     for (let i = 0; i < 6; i += 1) {
       await page.locator('.guide-topic-pager [data-action="openGuideTopic"]').last().click();
     }
@@ -387,7 +282,7 @@ test.describe('UI smoke after modularization', () => {
     expect(navOverflow).toBeLessThanOrEqual(0);
   });
 
-  test('E2E-10 브라우저 저장소가 막혀도 안내가 표시되고 현재 세션에서 닫을 수 있다', async ({ page }) => {
+  test('E2E-10 브라우저 저장소가 막혀도 앱이 뜨고 사용방법이 표시된다', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.addInitScript(() => {
@@ -397,9 +292,9 @@ test.describe('UI smoke after modularization', () => {
       Storage.prototype.removeItem = fail;
     });
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#onboardModal')).toBeVisible();
-    await page.locator('#onboardModal [data-action="dismissOnboardToday"]').click();
-    await expect(page.locator('#onboardModal')).toBeHidden();
+    // 9단계: 시작 팝업이 없으므로 저장소가 막혀도 홈이 바로 보인다.
+    await expect(page.locator('#onboardModal')).toHaveCount(0);
+    await expect(page.locator('#home')).toBeVisible();
     await page.locator('.bottom-nav button[data-v="guide"]').click();
     await expect(page.locator('#guideContent .guide-topic-card')).toHaveCount(8);
     expect(errors).toEqual([]);
@@ -580,7 +475,7 @@ test.describe('UI smoke after modularization', () => {
   test('A11Y-03 화면마다 h1이 하나이고, 전환하면 제목으로 초점·문서 제목이 바뀐다', async ({ page }) => {
     await expect(page.locator('main#main')).toHaveAttribute('tabindex', '-1');
     const screens = [
-      ['missa', '오늘의 말씀'], ['home', '말씀의 길'], ['plan', '나만의 말씀의 길'], ['read', '성경 읽기'],
+      ['missa', '오늘의 말씀'], ['home', '말씀의 길'], ['plan', '순례 만들기'], ['read', '말씀의 길 걷기'],
       ['notes', '말씀의 길 노트'], ['badges', '말씀의 길 인증'], ['stats', '나의 순례 지도'],
       ['guide', '사용 안내'], ['settings', '환경 설정']
     ];

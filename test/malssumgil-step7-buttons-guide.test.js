@@ -30,7 +30,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const homeSection = html.slice(html.indexOf('<section id="home"'), html.indexOf('</section>', html.indexOf('<section id="home">')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v124-malssumgil-step8-cert-yellow-nav'/, 'CACHE_VERSION은 v124-malssumgil-step8-cert-yellow-nav');
+assert.match(sw, /CACHE_VERSION = 'v125-malssumgil-step9-plan-restore'/, 'CACHE_VERSION은 v125-malssumgil-step9-plan-restore');
 assert.ok(pkg.includes('node test/malssumgil-step7-buttons-guide.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 1) 버튼 역할별 통일: main button 규칙(명시도 0,2,2)에 지던 작은 버튼 규칙을 같은 명시도로 뒤에 둔다 ---
@@ -166,15 +166,18 @@ assert.ok(pkg.includes('node test/malssumgil-step7-buttons-guide.test.js'), '신
   }
 }
 
-// --- 3) 홈 오늘의 말씀 섹션 숨기기: 홈 버튼은 없고, 말씀 탭에서 연다 ---
+// --- 3) 홈 오늘의 말씀 섹션 다시 보이기: 홈 버튼은 있고, 메뉴 항목은 숨긴다 (9단계) ---
 {
-  assert.ok(!homeSection.includes('home-word-pill'), '홈 오늘의 말씀 알약 버튼은 없어야 한다');
-  assert.ok(!homeSection.includes('오늘의 말씀 보기'), '홈에 오늘의 말씀 보기 문구는 없어야 한다');
-  assert.ok(!css.includes('.home-word-pill{'), '오늘의 말씀 알약 버튼 CSS는 지운다');
-  // 매일미사 화면 자체는 없애지 않는다. 네비(사이드·하단)에서 들어간다.
-  assert.ok(html.includes('data-v="missa"'), '네비에 오늘의 말씀(말씀 탭) 진입점이 있다');
+  assert.ok(homeSection.includes('home-word-pill'), '홈 오늘의 말씀 알약 버튼은 다시 보여야 한다');
+  assert.ok(homeSection.includes('오늘의 말씀 보기'), '홈에 오늘의 말씀 보기 문구가 있어야 한다');
+  assert.ok(css.includes('.home-word-pill{'), '오늘의 말씀 알약 버튼 CSS가 있다');
+  // 매일미사 화면 자체는 없애지 않는다. 홈 버튼으로 들어간다.
   assert.ok(html.includes('id="missaContent"'), '매일미사 화면은 그대로 둔다');
-  assert.ok(html.includes('data-action="finishOnboard" data-arg="missa"'), '온보딩의 오늘의 말씀 버튼은 건드리지 않는다');
+  // 사이드·하단 네비의 오늘의 말씀 항목은 숨긴다 (9단계). 버튼은 DOM에 남아 숨김 처리만 한다.
+  assert.ok(html.includes('<button type="button" class="hidden" data-v="missa">오늘의 말씀</button>'), '사이드 네비 오늘의 말씀 항목은 숨긴다');
+  assert.ok(html.includes('<button type="button" class="hidden" data-v="missa">'), '하단 네비 오늘의 말씀 항목은 숨긴다');
+  // 시작 팝업(환영 모달)이 없어져 온보딩의 오늘의 말씀 버튼도 함께 없어진다 (9단계 3번).
+  assert.ok(!html.includes('data-action="finishOnboard"'), '시작 팝업 버튼은 없어져야 한다');
   // 히어로 하단 주 버튼은 그대로 둔다.
   assert.ok(homeSection.includes('id="homeHeroPlanBtn"'), '히어로 하단 버튼은 남는다');
 }

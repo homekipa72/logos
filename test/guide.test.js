@@ -19,7 +19,7 @@ assert.match(html, /<section id="guide"[^>]*aria-labelledby="guidePageTitle"/, '
 assert.match(html, /id="guidePageTitle"/, 'guide page title id');
 assert.match(html, /id="guideContent"/, 'guide content host');
 assert.match(html, /data-v="guide"/, 'nav entry for guide');
-assert.match(html, /data-action="finishOnboard"\s+data-arg="guide"/, 'onboarding can open guide');
+// 9단계: 시작 팝업(환영 모달)을 없앤다. 사용방법은 홈 버튼·메뉴에서 연다.
 
 assert.match(css, /\.skip-link/, 'skip-link styles exist');
 assert.match(css, /:focus-visible/, 'focus-visible styles');
@@ -124,7 +124,6 @@ assert.match(host.innerHTML, /<h2 class="guide-heading"[^>]*tabindex="-1"/, 'hom
 assert.match(host.innerHTML, /<h2[^>]*id="guideTopicsHeading"[^>]*tabindex="-1"/, 'topics heading is h2 and focusable');
 assert.match(host.innerHTML, /role="img"[^>]*aria-label="[^"]+"/, 'decorative hero has accessible name');
 assert.match(host.innerHTML, /data-action="scrollGuideTopics"/, 'scroll to topics action');
-assert.match(host.innerHTML, /data-action="reopenGuideWelcome"/, 'reopen welcome action');
 
 // 카드: 버튼, type, data-action, 제목이 이름 역할
 const cardButtons = host.innerHTML.match(/<button\b[^>]*class="guide-topic-card"[^>]*>/g) || [];

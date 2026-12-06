@@ -2,9 +2,9 @@
 // 말씀의 길 UI 변경 2단계b(홈 버튼 단일화).
 // 홈 히어로 하단의 버튼 자리를 하나로 통일한다. 큰 금색 "오늘의 말씀 보기" 버튼은
 // 알약형과 중복이라 없애고, 남은 버튼 하나가 계획이 없으면 "순례 만들기",
-// 있으면 "순례의 길 걷기"로 바뀐다. 걷기는 위에 나온 "오늘의 순례" 분량과 같은
+// 있으면 "말씀의 길 걷기"(9단계)로 바뀐다. 걷기는 위에 나온 "오늘의 순례" 분량과 같은
 // 계획·분량으로 이어진다. 오늘 분량이 없으면 이어읽기로 간다.
-// E2E 동작은 test/ui-smoke.spec.js에서 CI가 확인한다.
+// 9단계: 홈 오늘의 말씀 알약 버튼을 다시 보인다. E2E 동작은 test/ui-smoke.spec.js에서 CI가 확인한다.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -22,10 +22,11 @@ const pkg = read('package.json');
 
 const homeSection = html.slice(html.indexOf('<section id="home">'), html.indexOf('</section>', html.indexOf('<section id="home">')));
 
-// --- 1) 홈 히어로 하단 버튼은 하나뿐 — 7단계: 오늘의 말씀 보기 알약은 홈에서 없애고 사용방법 안내를 둔다 ---
+// --- 1) 홈 히어로 하단 버튼은 하나뿐 — 9단계: 오늘의 말씀 보기 알약은 홈에 다시 보인다 ---
 assert.match(homeSection, /<button type="button" class="home-word-main" id="homeHeroPlanBtn" data-action="homeHeroPlan">순례 만들기<\/button>/, '히어로 하단 버튼 하나(큰 금색, 기본 문구 순례 만들기)');
-assert.equal((homeSection.match(/오늘의 말씀 보기<\/button>/g) || []).length, 0, '홈에 오늘의 말씀 보기 버튼은 없어야 한다 (7단계)');
-assert.ok(!homeSection.includes('class="home-word-pill"'), '알약형 오늘의 말씀 보기 버튼은 7단계에서 없앤다');
+assert.equal((homeSection.match(/오늘의 말씀 보기<\/button>/g) || []).length, 1, '홈에 오늘의 말씀 보기 버튼이 하나 있다 (9단계 복원)');
+assert.ok(homeSection.includes('class="alt home-word-pill"'), '알약형 오늘의 말씀 보기 버튼은 9단계에서 다시 보인다');
+assert.ok(css.includes('.home-word-pill{'), '오늘의 말씀 알약 버튼 CSS가 있다');
 assert.match(homeSection, /<button type="button" class="alt home-guide-btn" data-action="view" data-arg="guide">사용방법 안내<\/button>/, '사용방법 안내 버튼은 히어로 하단 주 버튼 아래에 둔다');
 assert.ok(!homeSection.includes('home-plan-create-btn'), '옛 순례 만들기 버튼은 없어져야 한다');
 assert.ok(!css.includes('.home-plan-create-btn'), '쓰지 않는 순례 만들기 버튼 CSS도 지운다');
@@ -56,7 +57,7 @@ assert.ok(!todayPortionBody.includes("openPlanReading(p.id,'today')"), '걷기�
 
 // --- 4) 버튼 문구 전환과 액션 연결 ---
 assert.match(plansUi, /function renderHomeHeroPlanBtn\(\)\{/, '히어로 버튼 문구 렌더가 있다');
-assert.match(plansUi, /btn\.textContent=has\?'순례의 길 걷기':'순례 만들기'/, '계획 유무로 문구가 바뀐다');
+assert.match(plansUi, /btn\.textContent=has\?'말씀의 길 걷기':'순례 만들기'/, '계획 유무로 문구가 바뀐다');
 assert.match(plansUi, /function goHomeHeroPlan\(\)\{/, '히어로 버튼 동작(goHomeHeroPlan)이 있다');
 assert.match(plansUi, /if\(!getActivePlan\(\)\)\{ view\('plan'\); return; \}/, '계획이 없으면 순례 만들기로 간다');
 assert.match(appJs, /homeHeroPlan: function\(\)\{ goHomeHeroPlan\(\); \}/, 'data-action homeHeroPlan이 goHomeHeroPlan으로 연결된다');
@@ -68,7 +69,7 @@ assert.ok(!newCode.includes('store.'), '새 코드는 저장소를 만지지 않
 assert.ok(!newCode.includes('localStorage'), '새 코드는 localStorage를 직접 만지지 않는다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v124-malssumgil-step8-cert-yellow-nav'/, 'CACHE_VERSION은 v124-malssumgil-step8-cert-yellow-nav (7단계에서 올림)');
+assert.match(sw, /CACHE_VERSION = 'v125-malssumgil-step9-plan-restore'/, 'CACHE_VERSION은 v125-malssumgil-step9-plan-restore (7단계에서 올림)');
 assert.ok(pkg.includes('node test/malssumgil-step2b-home-button.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 6) 동작 테스트: todayPortionPick (vm으로 함수만 실행) ---
@@ -180,8 +181,8 @@ function runWith(src, name, ctx) {
 
   ctx.getActivePlan = () => ({ id: 'a' });
   render();
-  assert.equal(btn.textContent, '순례의 길 걷기', '계획이 있으면 순례의 길 걷기');
-  assert.equal(btn.attrs['aria-label'], '순례의 길 걷기 — 오늘의 순례 분량으로 이동', '걷기 버튼의 접근성 이름');
+  assert.equal(btn.textContent, '말씀의 길 걷기', '계획이 있으면 말씀의 길 걷기');
+  assert.equal(btn.attrs['aria-label'], '말씀의 길 걷기 — 오늘의 순례 분량으로 이동', '걷기 버튼의 접근성 이름');
   go();
   assert.deepEqual(calls, [['view', 'plan'], ['openTodayPortion']], '계획이 있으면 오늘의 순례 분량으로 간다');
 }

@@ -19,7 +19,14 @@ function renderReadPlanPreview(){
     return;
   }
   const pr=planProgress(p);
-  if(meta) meta.innerHTML='<b class="color-navy">'+safe(p.name)+'</b> · '+pr.done+'/'+pr.total+' ('+pr.pct+'%) · '+safe(pr.status);
+  // 9단계: 읽기 화면 위쪽 카드에 순례 계획의 내용을 함께 보인다 (이름·범위·
+  // 시작일·기간·진도). 순례 만들기 화면의 저장된 계획 목록과 같은 내용을
+  // 두 곳에 따로 두지 않고, 여기서 편집 버튼으로 바로 고칠 수 있다.
+  const rangeLabel=(typeof planTypeLabel==='function')?planTypeLabel(p.planType):'';
+  const durText=(p.days||'')+'일'+(p.skipSundays?' · 주일 제외':'');
+  const endText=pr.endStr?(' · '+pr.endStr+'까지'):'';
+  if(meta) meta.innerHTML='<b class="color-navy">'+safe(p.name)+'</b> · '+safe(rangeLabel)+' · '+(p.start?safe(p.start)+' 시작 · ':'')+safe(durText)+endText+' · '+pr.done+'/'+pr.total+' ('+pr.pct+'%) · '+safe(pr.status)+
+    ' <button type="button" class="alt btn-compact-sm" data-action="editSavedPlan" data-plan-id="'+safe(p.id)+'">편집</button>';
 
   let html='';
 

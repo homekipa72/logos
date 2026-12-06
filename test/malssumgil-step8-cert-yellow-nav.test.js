@@ -21,6 +21,7 @@ const css = read('css/app.css');
 const vaultJs = read('js/certificate-vault.js');
 const plansUi = read('js/plans-ui.js');
 const guideJs = read('js/guide.js');
+const appJs = read('js/app.js');
 const sw = read('sw.js');
 const pkg = read('package.json');
 
@@ -28,7 +29,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf('</section>', html.indexOf('<section id="plan"')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v124-malssumgil-step8-cert-yellow-nav'/, 'CACHE_VERSION은 v124-malssumgil-step8-cert-yellow-nav');
+assert.match(sw, /CACHE_VERSION = 'v125-malssumgil-step9-plan-restore'/, 'CACHE_VERSION은 v125-malssumgil-step9-plan-restore');
 assert.ok(pkg.includes('node test/malssumgil-step8-cert-yellow-nav.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 1) 인증서 발급·인증서 보기 버튼: 통독 완료 배지와 같은 크기·형태, 노란색 테두리 알약 ---
@@ -97,38 +98,30 @@ assert.ok(pkg.includes('node test/malssumgil-step8-cert-yellow-nav.test.js'), '�
   assert.ok(guideJs.includes('화면 하단 중앙에 떠 있는 이전·이 장 완료·다음 장 버튼으로 장을 옮깁니다.'), '읽기 안내: 장 이동 버튼은 하단 중앙 플로팅 막대');
 }
 
-// --- 3) 만들기 기간 설정: 기간 버튼 먼저 + 버튼 바로 아래 드롭다운 ---
+// --- 3) 만들기 기간 설정: 9단계에서 기간 버튼(드롭다운)은 선택 상자로 바뀐다 ---
 {
-  // 순서: 기간 버튼이 먼저, 주일 제외가 뒤.
-  assert.ok(planSection.indexOf('id="planDurationBtn"') < planSection.indexOf('id="skipSundayBtn"'), '기간 버튼은 주일 제외 버튼보다 먼저 있다');
-  // 드롭다운: 버튼과 메뉴가 같은 래퍼에 있고, 메뉴가 버튼 바로 뒤에 있다.
-  assert.ok(planSection.includes('<span class="plan-duration-wrap">'), '기간 버튼과 메뉴는 같은 래퍼에 있다');
-  const wrapAt = planSection.indexOf('<span class="plan-duration-wrap">');
-  const wrap = planSection.slice(wrapAt, planSection.indexOf('</span>', wrapAt));
-  assert.ok(wrap.includes('id="planDurationBtn"'), '래퍼 안에 기간 버튼이 있다');
-  assert.ok(wrap.includes('id="planDurationMenu"'), '래퍼 안에 기간 메뉴가 있다');
-  assert.ok(wrap.indexOf('id="planDurationBtn"') < wrap.indexOf('id="planDurationMenu"'), '메뉴는 버튼 바로 뒤에 있다');
-  assert.ok(planSection.includes('기간 · 1년 ▾'), '기간 버튼에 펼침 표시(▾)가 있다');
-  // 메뉴는 버튼 바로 아래에 펼쳐지는 절대 위치 드롭다운이다.
-  const menuCss = css.slice(css.indexOf('.plan-duration-menu{'), css.indexOf('}', css.indexOf('.plan-duration-menu{')) + 1);
-  assert.ok(menuCss.includes('position:absolute'), '기간 메뉴는 절대 위치 드롭다운이다');
-  assert.ok(menuCss.includes('top:calc(100% + 4px)'), '기간 메뉴는 버튼 바로 아래에 펼쳐진다');
-  assert.ok(menuCss.includes('min-width:220px'), '기간 메뉴는 버튼보다 넓게 펼쳐진다');
-  assert.ok(menuCss.includes('max-width:calc(100vw - 28px)'), '기간 메뉴는 화면 폭을 넘지 않는다');
-  assert.ok(css.includes('.plan-duration-wrap{position:relative'), '드롭다운 기준은 버튼 래퍼이다');
-  // 메뉴 항목은 그대로 4개 값만 둔다.
-  const menuMatch = planSection.match(/<div id="planDurationMenu"[^>]*>([\s\S]*?)<\/div>/);
-  assert.ok(menuMatch, '기간 메뉴가 있다');
-  const durations = [...menuMatch[1].matchAll(/data-arg="(\d+)">([^<]+)<\/button>/g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(durations, [['100', '100일'], ['280', '40주간'], ['365', '1년'], ['730', '2년']], '기간 메뉴는 100일·40주간·1년·2년만 둔다');
-  // 버튼 라벨에 펼침 표시를 단다.
-  assert.ok(plansUi.includes("btn.textContent='기간 · '+(PLAN_DURATION_LABELS[n]||(n+'일'))+' ▾'"), '기간 버튼 라벨에 펼침 표시를 단다');
-  assert.ok(plansUi.includes("btn.textContent='기간 ▾'"), '하루 분량 방식이어도 펼침 표시를 단다');
-  // 아래쪽 프리셋 줄은 건드리지 않는다.
-  assert.ok(planSection.includes('data-action="autoPlanPreset" data-arg="40"'), '프리셋 40일은 그대로 둔다');
-  assert.ok(planSection.includes('data-action="autoPlanPreset" data-arg="per:3"'), '프리셋 하루 3장은 그대로 둔다');
-  // 진행 방식·읽기 순서는 메뉴보다 아래 줄에 그대로 둔다.
-  assert.ok(planSection.indexOf('id="planDurationMenu"') < planSection.indexOf('id="planPaceMode"'), '진행 방식은 기간 메뉴보다 아래 줄에 있다');
+  // 순서: 기간 선택 상자가 먼저, 주일 제외가 뒤.
+  assert.ok(planSection.indexOf('id="planDurationSelect"') < planSection.indexOf('id="skipSundayBtn"'), '기간 선택 상자는 주일 제외 버튼보다 먼저 있다');
+  // 버튼·메뉴·래퍼는 없어지고, 읽기 순서처럼 선택 상자가 있다.
+  assert.ok(!planSection.includes('id="planDurationBtn"'), '기간 버튼은 없어져야 한다 (9단계)');
+  assert.ok(!planSection.includes('id="planDurationMenu"'), '기간 메뉴는 없어져야 한다 (9단계)');
+  assert.ok(!planSection.includes('plan-duration-wrap'), '기간 드롭다운 래퍼는 없어져야 한다 (9단계)');
+  assert.ok(!css.includes('.plan-duration-menu{'), '기간 메뉴 CSS는 지운다');
+  const selectMatch = planSection.match(/<select id="planDurationSelect"[^>]*>([\s\S]*?)<\/select>/);
+  assert.ok(selectMatch, '기간 선택 상자가 있다');
+  assert.ok(selectMatch[0].includes('data-change="onPlanDurationSelect"'), '기간 선택 상자는 onPlanDurationSelect로 연결된다');
+  const options = [...selectMatch[1].matchAll(/<option value="([^"]+)"[^>]*>([^<]+)<\/option>/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(options, [['100', '100일'], ['280', '40주간'], ['365', '1년'], ['730', '2년'], ['custom', '직접 입력']], '기간 선택 상자는 100일·40주간·1년·2년·직접 입력만 둔다');
+  assert.ok(appJs.includes('onPlanDurationSelect: function(){ onPlanDurationSelect(); },'), '기간 선택 동작이 연결된다');
+  assert.ok(!plansUi.includes('togglePlanDurationMenu'), '기간 메뉴 토글 함수는 없어져야 한다');
+  assert.ok(!plansUi.includes('PLAN_DURATION_LABELS'), '기간 버튼 라벨 맵은 없어져야 한다');
+  // 9단계: 아래쪽 프리셋 줄은 지운다. 하루 분량은 방식 '하루 분량' + 하루 장 수 입력으로 정한다.
+  assert.ok(!planSection.includes('autoPlanPreset'), '프리셋 줄은 없어져야 한다 (9단계)');
+  assert.ok(!plansUi.includes('function autoPlanPreset('), '프리셋 함수는 없어져야 한다');
+  assert.ok(!appJs.includes('autoPlanPreset:'), '프리셋 액션 연결은 없어져야 한다');
+  assert.ok(planSection.includes('id="autoPerDay"'), '하루 장 수 입력은 그대로 둔다');
+  // 진행 방식·읽기 순서는 선택 상자보다 아래 줄에 그대로 둔다.
+  assert.ok(planSection.indexOf('id="planDurationSelect"') < planSection.indexOf('id="planPaceMode"'), '진행 방식은 기간 선택 상자보다 아래 줄에 있다');
 }
 
 console.log('malssumgil-step8-cert-yellow-nav tests: OK (cert yellow pill, floating nav bar, duration order and dropdown)');

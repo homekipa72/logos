@@ -15,8 +15,6 @@ test.describe('말씀의 길 인증서 이미지 연결', () => {
     await page.addInitScript(() => {
       if (sessionStorage.getItem('__certSeeded')) return;
       sessionStorage.setItem('__certSeeded', '1');
-      const midnight = new Date(); midnight.setHours(24, 0, 0, 0);
-      localStorage.setItem('onboardHideUntil_v1', String(midnight.getTime()));
       localStorage.setItem('badgeCertificateName', '김요한');
       localStorage.setItem('badgeCertificateBaptismName', '요한');
       const award = { count: 1, firstAt: '2026-11-30T09:00:00.000Z', lastAt: '2026-11-30T09:00:00.000Z' };

@@ -80,7 +80,7 @@ const html = read('index.html');
 const appSrc = read('js/app.js');
 const navSrc = read('js/navigation.js');
 const previewSrc = read('js/read-preview.js');
-const appAllSrc = ['js/navigation.js','js/dialogs.js','js/onboarding.js','js/verse-selection.js','js/verse-shelf.js','js/verse-note.js','js/home.js','js/read-preview.js','js/pwa-install.js','js/app.js'].map(read).join('\n');
+const appAllSrc = ['js/navigation.js','js/dialogs.js','js/verse-selection.js','js/verse-shelf.js','js/verse-note.js','js/home.js','js/read-preview.js','js/pwa-install.js','js/app.js'].map(read).join('\n');
 const badgesSrc = ['js/badge-definitions.js', 'js/badge-progress.js', 'js/certificate-issue.js', 'js/certificate-vault.js', 'js/certificate-share.js'].map(read).join('\n');
 
 // --- 1) 두 보관함에 검색 UI가 없다 (정적 검사) ---

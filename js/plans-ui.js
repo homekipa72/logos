@@ -5,7 +5,7 @@ function renderCompletedPlans(){const el=$('completedPlansList');if(!el)return;e
 /* 6단계: 홈 하단 순례 계획 카드(홈 계획 목록)를 없앤다. renderHomePlans는
  * 그 목록만 그리던 함수라 함께 지운다. 계획 데이터·계획 관리(저장된 말씀의 길
  * 목록·완료 기록·캘린더 알림)는 그대로 둔다. 홈 진입점은 히어로 하단
- * "순례의 길 걷기 / 순례 만들기" 버튼 하나뿐이다. */
+ * "말씀의 길 걷기 / 순례 만들기" 버튼 하나뿐이다. */
 /* 책이 속한 성경 범위 이름 (변경 설계도 2쪽 표기).
  * 경계는 증표·인증서 보관함의 CERT_ERAS를 재사용하고, 표시 이름만 설계도 표기로 맞춘다
  * (지혜서 → 시서와 지혜서, 묵시록 → 요한 묵시록). */
@@ -28,7 +28,7 @@ function todayPortionLabel(items){
   }
   return first.label+(items.length>1?' · 외 '+(items.length-1)+'개':'');
 }
-/* 오늘의 순례 분량 고르기 — 홈에 보이는 분량과 히어로 하단 "순례의 길 걷기" 버튼이
+/* 오늘의 순례 분량 고르기 — 홈에 보이는 분량과 히어로 하단 "말씀의 길 걷기" 버튼이
  * 같은 계획·분량으로 이어지게, 고르는 기준을 한곳에 둔다. 활성 계획을 먼저 보고,
  * 활성 계획에 아직 안 읽은 오늘 분량이 없으면 다른 진행 중 계획을 본다.
  * 아직 안 읽은 오늘 분량이 하나도 없으면 null을 돌려준다(호출하는 쪽이 이어읽기로 간다).
@@ -45,7 +45,7 @@ function todayPortionPick(){
 }
 /* 홈 히어로의 "오늘의 순례" 블록. 실제 통독 기록에서 오늘 분량·범위·전체 진행률을 읽는다.
  * 설계도 3쪽: 홈에 "오늘 분량 읽기" 바로가기 버튼은 따로 두지 않으므로, 이 블록에는 버튼을 두지 않는다.
- * 히어로 하단의 버튼 하나가 "순례의 길 걷기"일 때 이 블록과 같은 분량으로 이어진다.
+ * 히어로 하단의 버튼 하나가 "말씀의 길 걷기"일 때 이 블록과 같은 분량으로 이어진다.
  * 묵상은 버튼이 아니라 안내 문장으로만 잇는다. */
 function renderHomeTodayCta(){
   const el=$('homeTodayCta'); if(!el) return;
@@ -95,7 +95,7 @@ function openPlanReading(planId, mode){
       if(lr){ bi=lr.book; ch=lr.chapter; }
     }
   } else if(mode==='todayPortion'){
-    // 히어로 하단 "순례의 길 걷기": 홈에 보이는 오늘의 순례 분량(아직 안 읽은
+    // 히어로 하단 "말씀의 길 걷기": 홈에 보이는 오늘의 순례 분량(아직 안 읽은
     // 오늘 배정)의 첫 분량으로 간다. 밀린 분량부터 가는 'today'와 다르다.
     // 오늘 분량이 없으면 이어읽기로 간다(마지막 읽은 곳 → 시작 분량).
     const todays=todayItemsForPlan(p).filter(x=>!x.done);
@@ -136,14 +136,14 @@ function openTodayPortion(){
   if(!getActivePlan()){ view('plan'); return; }
   resumeLastRead();
 }
-/* 홈 히어로 하단 버튼 하나(2단계b): 계획이 없으면 "순례 만들기", 있으면 "순례의 길 걷기".
+/* 홈 히어로 하단 버튼 하나(2단계b): 계획이 없으면 "순례 만들기", 있으면 "말씀의 길 걷기"(9단계).
  * 문구만 바꾸고 data-action은 homeHeroPlan 하나로 고정한다. dashboard()가 부르므로
  * 계획을 만들거나 삭제하면 문구가 바로 바뀐다. */
 function renderHomeHeroPlanBtn(){
   const btn=$('homeHeroPlanBtn'); if(!btn) return;
   const has=!!getActivePlan();
-  btn.textContent=has?'순례의 길 걷기':'순례 만들기';
-  btn.setAttribute('aria-label', has?'순례의 길 걷기 — 오늘의 순례 분량으로 이동':'순례 만들기 — 순례 계획 만들기');
+  btn.textContent=has?'말씀의 길 걷기':'순례 만들기';
+  btn.setAttribute('aria-label', has?'말씀의 길 걷기 — 오늘의 순례 분량으로 이동':'순례 만들기 — 순례 계획 만들기');
 }
 function goHomeHeroPlan(){
   if(!getActivePlan()){ view('plan'); return; }
@@ -270,7 +270,7 @@ function syncPeriodFromAuto(){
   }
   const toggle=$('skipSundayBtn');
   if(toggle){toggle.classList.toggle('on',planSkipSundays);toggle.setAttribute('aria-pressed',String(planSkipSundays))}
-  syncPlanDurationBtn();
+  syncPlanDurationSelect();
   const notice=$('sundaySkipNotice');
   if(notice){notice.classList.toggle('hidden',!planSkipSundays);if(planSkipSundays){const end=new Date(startStr+'T00:00:00');end.setDate(end.getDate()+calendarDays-1);notice.textContent='주일을 제외해 총 '+calendarDays+'일 중 실제 읽기 '+nDays+'일로 배분합니다. 예상 종료일은 '+end.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'})+'입니다.'}}
   renderPlanCardPreview();
@@ -280,7 +280,7 @@ function renderSavedPlans(){
   try{ renderIcsOptions(); }catch(e){}
   const el=$('savedPlansList');
   const lab=$('planCountLabel');
-  if(lab) lab.textContent='('+savedPlans.length+'/4)';
+  if(lab) lab.textContent='('+savedPlans.length+'/1)';
   if(!el) return;
   if(!savedPlans.length){
     el.innerHTML='<p class="muted small">아직 저장된 계획이 없습니다.</p>';
@@ -366,23 +366,25 @@ function onPlanTypeChange(){
   renderRangePreview();
   syncPeriodFromAuto();
 }
-/* 6단계: 순례 만들기 기간 버튼 — 주일 제외 옆에서 아래로 펼쳐진다.
+/* 9단계: 순례 만들기 기간 선택 상자 — 아래쪽 '읽기 순서' 선택 상자와 같은 방식.
  * 100일·40주간(280일)·1년(365일)·2년(730일)만 고른다. 고르면 총 일수
- * 방식(autoDays)으로 기간이 정해진다. */
-const PLAN_DURATION_LABELS={100:'100일',280:'40주간',365:'1년',730:'2년'};
-function syncPlanDurationBtn(){
-  const btn=$('planDurationBtn'); if(!btn) return;
+ * 방식(autoDays)으로 기간이 정해진다. 목록에 없는 일수(직접 입력)는
+ * '직접 입력'으로 보이고, 고르면 일수 입력란으로 이동한다.
+ * 하루 분량(하루 3장·5장)은 방식 '하루 분량' + '하루 장 수' 입력으로 정한다.
+ * 6단계의 프리셋 줄(40일·100일·1년·2년·하루 3장·하루 5장)은 9단계에서 지웠다. */
+function syncPlanDurationSelect(){
+  const sel=$('planDurationSelect'); if(!sel) return;
   const mode=($('autoMode')&&$('autoMode').value)||'days';
-  // 8단계: 펼침 표시(▾)를 달아 아래로 펼쳐지는 드롭다운임을 보이게 한다.
-  if(mode!=='days'){ btn.textContent='기간 ▾'; return; }
+  sel.disabled=mode!=='days';
+  if(mode!=='days'){ sel.value=''; return; }
   const n=Math.max(7, Math.min(2000, +($('autoDays')&&$('autoDays').value)||365));
-  btn.textContent='기간 · '+(PLAN_DURATION_LABELS[n]||(n+'일'))+' ▾';
+  sel.value=[100,280,365,730].includes(n)?String(n):'custom';
 }
-function togglePlanDurationMenu(){
-  const menu=$('planDurationMenu'); if(!menu) return;
-  const hiddenNow=menu.classList.toggle('hidden');
-  const btn=$('planDurationBtn');
-  if(btn) btn.setAttribute('aria-expanded',String(!hiddenNow));
+function onPlanDurationSelect(){
+  const sel=$('planDurationSelect'); if(!sel) return;
+  const v=sel.value;
+  if(v==='custom'){ const d=$('autoDays'); if(d) d.focus(); return; }
+  setPlanDuration(v);
 }
 function setPlanDuration(n){
   n=Math.max(7, Math.min(2000, Math.round(+n)||365));
@@ -390,11 +392,7 @@ function setPlanDuration(n){
   if($('autoMode')) $('autoMode').value='days';
   if($('autoDays')) $('autoDays').value=String(n);
   onAutoModeChange();
-  const menu=$('planDurationMenu');
-  if(menu) menu.classList.add('hidden');
-  const btn=$('planDurationBtn');
-  if(btn) btn.setAttribute('aria-expanded','false');
-  syncPlanDurationBtn();
+  syncPlanDurationSelect();
 }
 async function rebuildPlanSeqAsync(){
   if (!_workerMetaReady) await initWorkerMeta();
@@ -460,19 +458,6 @@ function toggleSundaySkip(){
   planSkipSundays=!planSkipSundays;
   syncPeriodFromAuto();
 }
-function autoPlanPreset(kind){
-  planSkipSundays=false;
-  if(String(kind).startsWith('per:')){
-    if($('autoMode')) $('autoMode').value='perDay';
-    if($('autoPerDay')) $('autoPerDay').value=String(kind).slice(4);
-    onAutoModeChange();
-  } else {
-    if($('autoMode')) $('autoMode').value='days';
-    if($('autoDays')) $('autoDays').value=kind;
-    onAutoModeChange();
-  }
-  syncPeriodFromAuto();
-}
 function setPlanDaysUI(n){
   n=Math.max(7, Math.min(2000, Math.round(n)||365));
   days=n;
@@ -497,8 +482,10 @@ function savePlan(){
     return;
   }
   const existing=editingPlanId?savedPlans.find(x=>x.id===editingPlanId):null;
-  if(!existing&&savedPlans.length>=4){
-    appAlert('말씀의 길은 최대 4개까지 저장할 수 있습니다. 기존 계획을 삭제한 뒤 다시 저장해 주세요.');
+  // 9단계: 계획은 1개만 만든다. 이미 저장된 계획은 그대로 보이고 읽힌다.
+  // 편집 중인 계획을 다시 저장하는 경우는 개수 제한에 걸리지 않는다.
+  if(!existing&&savedPlans.length>=1){
+    appAlert('말씀의 길은 1개만 저장할 수 있습니다. 기존 계획을 편집하거나 삭제한 뒤 다시 저장해 주세요.');
     renderSavedPlans();return;
   }
   const enteredName=$('planName')?$('planName').value.trim():'';
@@ -530,7 +517,7 @@ function savePlan(){
   renderSavedPlans();
   dashboard();
   preview();
-  appAlert('「'+name+'」 계획을 저장했습니다. ('+savedPlans.length+'/4)');
+  appAlert('「'+name+'」 계획을 저장했습니다. ('+savedPlans.length+'/1)');
 }
 function completeToday(){
   const p=getActivePlan()||savedPlans[0];

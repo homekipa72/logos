@@ -431,12 +431,6 @@ body.read-mode .read-typebar{bottom:80px}
 .badge-card.badge-book{min-height:120px;padding:12px 8px}
 .badge-card.badge-book .badge-name{font-size:12px}
 
-#onboardModal .modal-box button{width:100%}
-#onboardModal .onboard-footer{margin-top:14px}
-#onboardModal .onboard-footer button{width:auto;flex:1}
-#onboardModal .modal-box button.modal-close{position:absolute;top:6px;right:6px;width:auto;min-width:0;padding:6px 10px;border:0;background:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
-#onboardModal .modal-box button.modal-close:hover{color:var(--navy)}
-
 .badge-svg{display:grid;place-items:center;width:40px;height:40px;color:var(--muted)}
 .badge-svg.on{color:var(--navy)}
 .badge-svg svg{width:40px;height:40px;display:block}
@@ -473,7 +467,7 @@ body.read-mode .read-typebar{bottom:80px}
   min-height: 40px;
 }
 /* 6단계: 홈 하단 순례 계획 카드(홈 계획 목록)를 없앤다. 계획 데이터·관리
- * 기능은 그대로 두고 화면만 뺀다. 히어로 하단 "순례의 길 걷기 / 순례 만들기"
+ * 기능은 그대로 두고 화면만 뺀다. 히어로 하단 "말씀의 길 걷기 / 순례 만들기"
  * 버튼 하나만 남는다. */
 .home-source{
   margin-top: 18px;
@@ -501,6 +495,8 @@ body.read-mode .read-typebar{bottom:80px}
 .home-today-progress{height:3px;background:#3a4556;border-radius:3px;overflow:hidden;margin-top:12px}
 .home-today-progress .progress-fill{background:#C9A227}
 .home-word-main{width:100%;min-height:52px;margin-top:20px;border:0;border-radius:12px;background:#C9A227;color:#16233C;font-size:17px;font-weight:700}
+/* 9단계: 홈 오늘의 말씀 알약 버튼을 다시 보인다 (7단계에서 숨김). 매일미사는 홈 버튼으로 들어간다. */
+.home-word-pill{margin-top:18px;min-height:44px;padding:10px 22px;border:1px solid #C9A227;border-radius:999px;background:transparent;color:#E6CF8F;font-weight:600}
 /* 7단계: 홈 사용방법 안내 보조 버튼 — 히어로 하단 주 버튼 아래에 둔다. */
 .home-guide-btn{width:100%;min-height:44px;margin-top:10px;border-radius:12px}
 .home-hero button:focus-visible{outline:2px solid #E6CF8F;outline-offset:2px}
@@ -1548,11 +1544,5 @@ main .pilgrim-map button.pilgrim-dot{position:static;width:20px;height:20px;min-
 .pilgrim-detail-state{margin:0 0 10px;color:var(--muted)}
 .pilgrim-detail-cta{background:var(--gold);color:var(--navy)}
 
-/* 말씀의 길 6단계: 순례 만들기 기간 버튼 아래로 펼쳐지는 기간 선택.
- * 100일·40주간·1년·2년만 둔다. 펼친 상태에서는 네 버튼이 모두 보인다. */
-/* 8단계: 기간 메뉴는 기간 버튼 바로 아래로 펼쳐지는 드롭다운이다. 버튼을 감싸는
- * .plan-duration-wrap을 기준으로 절대 위치에 둔다. 6단계의 줄 아래 펼침 박스를
- * 버튼에 붙은 드롭다운으로 바꿨다. */
-.plan-duration-wrap{position:relative;display:inline-flex}
-.plan-duration-menu{position:absolute;top:calc(100% + 4px);left:0;z-index:60;min-width:220px;max-width:calc(100vw - 28px);display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 8px 24px #00000026}
-main .plan-duration-menu button.alt{min-height:36px;padding:8px 12px;font-size:13px;text-align:left}
+/* 9단계: 미발급 범위 인증서 자리 안내 문구는 보관함 그리드 한 줄을 차지한다. */
+.cert-placeholder-note{grid-column:1/-1;margin:0}

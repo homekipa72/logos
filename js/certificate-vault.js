@@ -273,9 +273,18 @@ function setBadgeEra(era){ ensureBadgeState();
   renderBadges();
 }
 
+/* 9단계: 증표함 보기 — 범위만 / 전체 / 권별만. 시대 탭으로 바뀌면서
+ * 범위 증표만 모아 보는 자리가 사라져 범위 항목이 안 보이는 것처럼 느껴졌다.
+ * 보기만 바꾸고, 발급 조건·수여 로직은 건드리지 않는다. */
+function setBadgeView(view){ ensureBadgeState();
+  badgeView=(view==='range'||view==='book')?view:'all';
+  try{ store.badgeView=badgeView; }catch(e){}
+  renderBadges();
+}
+
 function setBadgeTab(tab){ ensureBadgeState();
-  // 구버전 호환: 범위/권별 탭은 이제 시대 탭으로 통합되어 전체 탭을 보여준다.
-  setBadgeEra('all');
+  // 구버전 호환: 범위/권별 탭은 이제 보기(범위/전체/권별)로 되돌렸다.
+  setBadgeView(tab==='book'?'book':'range');
 }
 
 function renderBadges(){ ensureBadgeState();
@@ -283,22 +292,31 @@ function renderBadges(){ ensureBadgeState();
   const grid=$('badgeGrid'); if(!grid) return;
   const fullList=badgesForEra(badgeEra);
   // 증표함 검색·상태 필터는 삭제됐다 (2026-12-04 직전 패키지의 되돌림). 범위·권별 모두 항상 보인다.
-  const rangeList=fullList.filter(d=>d.bookIndex==null);
-  const bookFull=fullList.filter(d=>d.bookIndex!=null);
+  // 9단계: 보기(범위/전체/권별)로 목록을 좁힌다. 기본 전체는 지금까지와 같다.
+  const viewList=badgeView==='range'?fullList.filter(d=>d.bookIndex==null)
+    :badgeView==='book'?fullList.filter(d=>d.bookIndex!=null)
+    :fullList;
+  const rangeList=viewList.filter(d=>d.bookIndex==null);
+  const bookFull=viewList.filter(d=>d.bookIndex!=null);
   const bookList=bookFull;
   const list=rangeList.concat(bookList);
-  let unlocked=0, total=fullList.length, shownUnlocked=0;
+  let unlocked=0, total=list.length, shownUnlocked=0;
   const near=[];
   // 시대 탭 UI 상태
   document.querySelectorAll('[data-badge-era]').forEach(btn=>{
     btn.classList.toggle('on', btn.getAttribute('data-badge-era')===badgeEra);
   });
-  // 전체 탭 기준 획득 수는 fullList로 집계
-  fullList.forEach(def=>{
+  // 보기 탭 UI 상태
+  document.querySelectorAll('[data-badge-view]').forEach(btn=>{
+    btn.classList.toggle('on', btn.getAttribute('data-badge-view')===badgeView);
+  });
+  // 보이는 목록 기준으로 획득 수를 집계한다 (전체 보기면 시대 탭 전체와 같다).
+  list.forEach(def=>{
     const award=badgeAwards[def.id];
     if(award&&award.count>0) unlocked++;
   });
   const eraLabel=(CERT_ERAS.find(e=>e.id===badgeEra)||{}).label||'전체';
+  const viewLabel=badgeView==='range'?' · 범위':badgeView==='book'?' · 권별':'';
   const html=list.map(def=>{
     const prog=badgeProgress(def);
     const award=badgeAwards[def.id];
@@ -332,7 +350,7 @@ function renderBadges(){ ensureBadgeState();
   }).join('');
   grid.innerHTML=html||'<p class="muted small">표시할 증표가 없습니다.</p>';
   if($('badgeSummary')){
-    $('badgeSummary').textContent='획득 '+unlocked+' · 전체 '+total+' ('+eraLabel+')';
+    $('badgeSummary').textContent='획득 '+unlocked+' · 전체 '+total+' ('+eraLabel+viewLabel+')';
   }
   const nearBox=$('badgeNear');
   if(nearBox){
@@ -431,6 +449,32 @@ function openCertificateVaultForDef(def){
   setRecognitionTab('certificates');
 }
 
+/* 9단계: 아직 발급받지 않은 범위 인증서 자리.
+ * 인증서함은 발급된 기록만 보여줘서, 미발급 범위 인증서(11종: 8개 범위 +
+ * 구약성경·신약성경·연대기)는 항목 자체가 안 보이는 것처럼 느껴졌다.
+ * 발급 조건·발급 로직·인증서 번호는 건드리지 않고, 미발급 범위 인증서를
+ * 잠긴 자리로 함께 보여준다. 누르면 증표 상세로 가서 발급할 수 있다.
+ * 권별 인증서는 지금까지처럼 발급된 것만 보인다. */
+function rangeCertificatePlaceholders(){
+  ensureBadgeState();
+  const issuedIds=new Set(Object.values(certificateRecords).map(r=>r&&r.defId));
+  return allBadgeDefs().filter(d=>d.bookIndex==null && !issuedIds.has(d.id));
+}
+function rangeCertificatePlaceholderHtml(def){
+  const prog=badgeProgress(def);
+  const award=badgeAwards[def.id];
+  const has=award&&award.count>0;
+  const state=has?'증표 획득 · 인증서 발급 가능':(prog.done>0?'말씀의 길 순례 중':'아직 걸어보지 않은 길');
+  return '<button type="button" class="badge-card locked cert-placeholder" data-action="openBadgeDetail" data-arg="'+def.id+'" aria-label="'+safe(def.name)+' · '+safe(state)+' · '+prog.pct+'%">'+
+    '<span class="badge-ico" aria-hidden="true">'+badgeIconHtml(def,false)+'</span>'+
+    '<span class="badge-name">'+safe(def.name)+'</span>'+
+    '<span class="badge-line">'+safe(badgeCertificateKind(def))+'</span>'+
+    '<span class="badge-cert-chip">미발급</span>'+
+    '<span class="badge-mini-bar" aria-hidden="true"><span data-pct="'+prog.pct+'" class="progress-fill"></span></span>'+
+    '<span class="small muted">'+prog.pct+'% · '+safe(state)+'</span>'+
+    '</button>';
+}
+
 /* 인증서함 검색·상태 필터는 삭제됐다 (2026-12-04 직전 패키지의 되돌림). 시대 탭 필터만 남는다. */
 function renderCertificateVault(){
   ensureBadgeState();
@@ -461,8 +505,13 @@ function renderCertificateVault(){
     return new Date(b.issuedAt)-new Date(a.issuedAt);
   });
   if($('certificateVaultSummary')) $('certificateVaultSummary').textContent='보관 '+totalRecords+'개';
+  // 9단계: 미발급 범위 인증서 자리를 함께 보인다. 보관 개수는 발급된 기록만 센다.
+  const placeholders=rangeCertificatePlaceholders().filter(d=>certEra==='all'||defEraId(d)===certEra);
+  const placeholderHtml=placeholders.length
+    ? '<p class="small muted cert-placeholder-note">아직 발급받지 않은 범위 인증서 — 증표를 누르면 발급할 수 있습니다.</p>'+placeholders.map(rangeCertificatePlaceholderHtml).join('')
+    : '';
   if(!rows.length){
-    grid.innerHTML='<p class="small muted">아직 발급된 '+(certEra==='all'?'':'('+eraLabel+') ')+'인증서가 없습니다. 해당 증표를 받은 뒤 「인증서 발급」을 누르면 이곳에 보관됩니다.</p>';
+    grid.innerHTML='<p class="small muted">아직 발급된 '+(certEra==='all'?'':'('+eraLabel+') ')+'인증서가 없습니다. 해당 증표를 받은 뒤 「인증서 발급」을 누르면 이곳에 보관됩니다.</p>'+placeholderHtml;
     return;
   }
   grid.innerHTML=rows.map(r=>{
@@ -487,7 +536,7 @@ function renderCertificateVault(){
       '<span class="badge-line">'+safe(mid)+'</span>'+
       '<span class="small muted">'+safe(date)+' · '+safe(r.certificateNo)+'</span>'+
       '<span class="badge-line">열어서 공유·저장</span>'+statusChip+'</button>';
-  }).join('');
+  }).join('')+placeholderHtml;
   // 카드마다 해당 발급 기록의 실제 인증서 이미지(합성)로 교체한다. 합성 실패 시 기본 캔버스를 유지한다.
   grid.querySelectorAll('.cert-vault-full').forEach(im=>{
     const card=im.closest('button'); const no=card?card.getAttribute('data-arg'):'';
@@ -514,6 +563,7 @@ try{
   window.openBadgeDetail = openBadgeDetail;
   window.closeBadgeModal = closeBadgeModal;
   window.setBadgeTab = setBadgeTab;
+  window.setBadgeView = setBadgeView;
   window.setBadgeEra = setBadgeEra;
   window.setCertEra = setCertEra;
   window.renderBadges = renderBadges;
