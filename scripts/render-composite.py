@@ -54,7 +54,7 @@ def draw_field(im, field, value):
     size = field['size']
     ink = field['ink']
     align = field.get('align', 'center')
-    f = font(size)
+    f = font(size, bold=True)  # 앱은 weight 600 — 볼드로 재야 실제 폭(cover 확장)에 가깝다.
     real_w = f.getlength(value)
     PAD = 6
     left, right = cx, cx + cw
@@ -86,23 +86,28 @@ def render_book(idx, outdir):
     return out
 
 def render_range(def_id, outdir):
-    """범위 레이아웃은 certificate-assets.js의 CERT_IMAGE_LAYOUTS를 읽어 합성한다."""
+    """범위 레이아웃은 certificate-assets.js의 CERT_IMAGE_LAYOUTS를 직접 읽어 합성한다.
+    (구버전의 하드코딩 행 중심은 폐기 — 앱 규격과 합성 규격이 어긋나지 않게 한다.)"""
     text = (REPO / 'js/certificate-assets.js').read_text()
     # 범위 이미지 키
     m = re.search(r"const CERT_RANGE_IMAGES=\{(.*?)\};", text, re.S)
     ranges = dict(re.findall(r'"(\w+)":\s*"([^"]+)"', m.group(1)))
     key = 'logos-range-certificates-era/' + ranges[def_id]
     im = Image.open(REPO / 'certificates' / f'{key}.webp').convert('RGB')
-    # 범위 레이아웃 파싱 (간단: CERT_IMAGE_LAYOUTS의 해당 항목)
-    lm = re.search(rf"{def_id}:\s*\[([^\]]+)\]", text)
-    # 실제로는 layouts 객체가 복잡하므로, 측정된 범위 규격을 하드코딩으로 대체
-    # 여기서는 모세오경만 처리 (행 중심 y는 기존 측정값 사용)
-    rows = {'pentateuch': [1164, 1254, 1335], 'history': [1189, 1261, 1337], 'wisdom': [1232, 1288, 1346], 'prophets': [1205, 1270, 1336], 'gospels': [1223, 1282, 1343], 'acts': [1055, 1145, 1238], 'epistles': [1234, 1296, 1360], 'revelation': [1081, 1184, 1292], 'ot': [1095, 1160, 1226], 'nt': [1115, 1180, 1246], 'chrono': [1182, 1263, 1347]}[def_id]
-    vals = [NAME, DATE, 'LOG-20261201-RNG001']
-    for ry, v in zip(rows, vals):
-        f = {'cover': [670, ry - 28, 480, 56], 'x': 750, 'y': ry,
-             'size': 40, 'ink': '#f4e9c2', 'align': 'left'}
-        draw_field(im, f, v)
+    # CERT_IMAGE_LAYOUTS에서 해당 범위의 fields를 파싱한다 (앱과 동일한 규격).
+    lm = re.search(rf"^\s+{def_id}:\{{fields:\[(.*?)\]\}},\n", text, re.S | re.M)
+    assert lm, f'layout not found: {def_id}'
+    fields = []
+    pat = re.compile(r"\{kind:'(\w+)', cover:\[([\d,\s]+)\], x:(\d+), y:(\d+), align:'(\w+)', size:(\d+), weight:(\d+), ink:'(#[0-9a-fA-F]+)', maxW:(\d+)\}")
+    for fm in pat.finditer(lm.group(1)):
+        kind, cover_s, x, y, align, size, weight, ink, maxW = fm.groups()
+        fields.append({'kind': kind, 'cover': [int(v) for v in cover_s.split(',')],
+                       'x': int(x), 'y': int(y), 'align': align, 'size': int(size),
+                       'ink': ink, 'maxW': int(maxW)})
+    assert len(fields) == 3, f'{def_id}: expected 3 fields, got {len(fields)}'
+    vals = {'name': NAME, 'date': DATE, 'no': 'LOG-20261201-RNG001'}
+    for f in fields:
+        draw_field(im, f, vals[f['kind']])
     out = outdir / f'range_{def_id}.png'
     im.save(out)
     return out

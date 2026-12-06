@@ -79,7 +79,7 @@ for (const [fg, bg, label] of [
 }
 
 // --- 6) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v114-malssumgil-step1-home'/, 'CACHE_VERSION은 1단계용으로 한 번만 올린다');
+assert.match(sw, /CACHE_VERSION = 'v115-malssumgil-step1-range'/, 'CACHE_VERSION은 1단계용으로 한 번만 올린다');
 assert.ok(pkg.includes('node test/malssumgil-step1-home.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 console.log('malssumgil-step1-home tests: OK (hero order, word buttons, single create entry, today pilgrimage, tokens, cache)');

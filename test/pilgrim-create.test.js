@@ -45,7 +45,7 @@ assert.match(vault, /class="badge-cert-chip read-cert-ready" data-action="issueC
 assert.match(vault, /class="badge-cert-chip read-cert-done" data-action="openLatestCertificate"[^>]*>인증서 보기<\/button>/, '통독 화면 보기 버튼은 녹색 pill');
 assert.match(html, /id="badgeViewCertBtn" data-action="openLatestCertificate">인증서 보기<\/button>/, '모달 인증서 보기 버튼');
 const sw = read('sw.js');
-assert.match(sw, /CACHE_VERSION = 'v114-malssumgil-step1-home'/, '서비스 워커 캐시 버전이 올라가 배포 시 옛 캐시가 정리된다');
+assert.match(sw, /CACHE_VERSION = 'v115-malssumgil-step1-range'/, '서비스 워커 캐시 버전이 올라가 배포 시 옛 캐시가 정리된다');
 
 // --- 4) 통독 현황: 현황이 펼쳐져 있을 때만 글꼴 바 숨김, 바 자체는 유지 ---
 assert.match(html, /id="readTypeBar"/, '글꼴 바(#readTypeBar)는 지우지 않는다');

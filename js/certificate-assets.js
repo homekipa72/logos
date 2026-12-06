@@ -36,54 +36,54 @@ const CERT_IMAGE_LAYOUTS={
     {kind:'no', cover:[670,1307,480,56], x:750, y:1335, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
   ]},
   history:{fields:[
-    {kind:'name', cover:[670,1161,480,56], x:750, y:1189, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'date', cover:[670,1233,480,56], x:750, y:1261, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'no', cover:[670,1309,480,56], x:750, y:1337, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+    {kind:'name', cover:[442,1259,196,71], x:454, y:1294, align:'left', size:48, weight:600, ink:'#5caa71', maxW:184},
+    {kind:'date', cover:[857,1263,363,63], x:869, y:1294, align:'left', size:48, weight:600, ink:'#5eaa6f', maxW:351},
+    {kind:'no', cover:[700,1394,366,42], x:712, y:1414, align:'left', size:38, weight:600, ink:'#69af79', maxW:354}
   ]},
   wisdom:{fields:[
-    {kind:'name', cover:[670,1204,480,56], x:750, y:1232, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'date', cover:[670,1260,480,56], x:750, y:1288, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'no', cover:[670,1318,480,56], x:750, y:1346, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+    {kind:'name', cover:[556,1264,129,48], x:568, y:1287, align:'left', size:34, weight:600, ink:'#b9aeda', maxW:117},
+    {kind:'date', cover:[972,1266,202,42], x:984, y:1286, align:'left', size:32, weight:600, ink:'#b5a2dc', maxW:190},
+    {kind:'no', cover:[712,1391,332,40], x:724, y:1410, align:'left', size:40, weight:600, ink:'#180a49', maxW:320}
   ]},
   prophets:{fields:[
-    {kind:'name', cover:[670,1177,480,56], x:750, y:1205, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'date', cover:[670,1242,480,56], x:750, y:1270, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'no', cover:[670,1308,480,56], x:750, y:1336, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+    {kind:'name', cover:[727,1283,135,51], x:739, y:1308, align:'left', size:36, weight:600, ink:'#6b9cdf', maxW:123},
+    {kind:'date', cover:[728,1352,207,41], x:740, y:1372, align:'left', size:34, weight:600, ink:'#70a0de', maxW:195},
+    {kind:'no', cover:[729,1414,316,40], x:741, y:1433, align:'left', size:38, weight:600, ink:'#6293d6', maxW:304}
   ]},
   gospels:{fields:[
-    {kind:'name', cover:[670,1195,480,56], x:750, y:1223, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'date', cover:[670,1254,480,56], x:750, y:1282, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'no', cover:[670,1315,480,56], x:750, y:1343, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+    {kind:'name', cover:[785,1223,127,48], x:797, y:1246, align:'left', size:34, weight:600, ink:'#e4ddba', maxW:115},
+    {kind:'date', cover:[786,1282,202,41], x:798, y:1302, align:'left', size:32, weight:600, ink:'#e5d8aa', maxW:190},
+    {kind:'no', cover:[711,1338,343,41], x:723, y:1358, align:'left', size:40, weight:600, ink:'#e5d6a6', maxW:331}
   ]},
   acts:{fields:[
-    {kind:'name', cover:[670,1027,480,56], x:750, y:1055, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'date', cover:[670,1117,480,56], x:750, y:1145, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'no', cover:[670,1210,480,56], x:750, y:1238, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+    {kind:'name', cover:[400,1200,194,71], x:412, y:1235, align:'left', size:56, weight:600, ink:'#e2e4e6', maxW:182},
+    {kind:'date', cover:[905,1204,360,63], x:917, y:1235, align:'left', size:56, weight:600, ink:'#e2e4e7', maxW:348},
+    {kind:'no', cover:[706,1360,372,42], x:718, y:1380, align:'left', size:44, weight:600, ink:'#fcfcfd', maxW:360}
   ]},
   epistles:{fields:[
-    {kind:'name', cover:[670,1206,480,56], x:750, y:1234, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'date', cover:[670,1268,480,56], x:750, y:1296, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'no', cover:[670,1332,480,56], x:750, y:1360, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+    {kind:'name', cover:[785,1218,151,56], x:797, y:1245, align:'left', size:42, weight:600, ink:'#e3e6e7', maxW:139},
+    {kind:'date', cover:[784,1295,227,45], x:796, y:1317, align:'left', size:38, weight:600, ink:'#d3d6d9', maxW:215},
+    {kind:'no', cover:[726,1365,279,34], x:738, y:1381, align:'left', size:32, weight:600, ink:'#c2c8d0', maxW:267}
   ]},
   revelation:{fields:[
-    {kind:'name', cover:[670,1053,480,56], x:750, y:1081, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'date', cover:[670,1156,480,56], x:750, y:1184, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'no', cover:[670,1264,480,56], x:750, y:1292, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+    {kind:'name', cover:[718,1121,164,57], x:800, y:1149, align:'center', size:46, weight:600, ink:'#e4eaee', maxW:152},
+    {kind:'date', cover:[701,1236,197,39], x:800, y:1255, align:'center', size:36, weight:600, ink:'#dae0e7', maxW:185},
+    {kind:'no', cover:[639,1333,322,39], x:800, y:1352, align:'center', size:36, weight:600, ink:'#cad1d8', maxW:310}
   ]},
   chrono:{fields:[
-    {kind:'name', cover:[670,1154,480,56], x:750, y:1182, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'date', cover:[670,1235,480,56], x:750, y:1263, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'no', cover:[670,1319,480,56], x:750, y:1347, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+    {kind:'name', cover:[424,1267,183,66], x:436, y:1299, align:'left', size:52, weight:600, ink:'#c39be6', maxW:171},
+    {kind:'date', cover:[927,1272,303,55], x:939, y:1299, align:'left', size:52, weight:600, ink:'#c59ae7', maxW:291},
+    {kind:'no', cover:[687,1413,378,41], x:699, y:1433, align:'left', size:44, weight:600, ink:'#b994dd', maxW:366}
   ]},
   ot:{fields:[
-    {kind:'name', cover:[670,1067,480,56], x:750, y:1095, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'date', cover:[670,1132,480,56], x:750, y:1160, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'no', cover:[670,1198,480,56], x:750, y:1226, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+    {kind:'name', cover:[829,1170,150,55], x:841, y:1197, align:'left', size:42, weight:600, ink:'#86c9c9', maxW:138},
+    {kind:'date', cover:[784,1250,228,45], x:796, y:1272, align:'left', size:38, weight:600, ink:'#6fbdbc', maxW:216},
+    {kind:'no', cover:[699,1320,383,45], x:711, y:1342, align:'left', size:42, weight:600, ink:'#6bbbbb', maxW:371}
   ]},
   nt:{fields:[
-    {kind:'name', cover:[670,1087,480,56], x:750, y:1115, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'date', cover:[670,1152,480,56], x:750, y:1180, align:'left', size:40, weight:600, ink:'#f4e9c2', maxW:400},
-    {kind:'no', cover:[670,1218,480,56], x:750, y:1246, align:'left', size:36, weight:600, ink:'#f4e9c2', maxW:400}
+    {kind:'name', cover:[457,1157,161,59], x:469, y:1186, align:'left', size:46, weight:600, ink:'#e4d7ab', maxW:149},
+    {kind:'date', cover:[905,1161,275,51], x:917, y:1186, align:'left', size:46, weight:600, ink:'#e7d197', maxW:263},
+    {kind:'no', cover:[707,1251,326,38], x:719, y:1269, align:'left', size:38, weight:600, ink:'#dbd2a8', maxW:314}
   ]},
 };
 /* 권별 73권 제자리 규격(1600x1600 기준).
