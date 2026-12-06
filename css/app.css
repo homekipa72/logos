@@ -1677,3 +1677,29 @@ button.badge-cert-chip{min-height:0;padding:1px 8px;font-size:.72rem;line-height
 .cert-admin-detail-row{display:flex;gap:12px;align-items:baseline}
 .cert-admin-detail-row dt{min-width:96px;color:var(--muted, #6b6252);font-size:.85rem}
 .cert-admin-detail-row dd{margin:0;font-weight:600}
+
+/* 말씀의 길 3단계 순례 지도 (조합형 A · 설계도 5쪽) — 가는 금선, 시대 색은 점과 라벨에만 */
+.pilgrim-map-card{margin-bottom:14px}
+.pilgrim-milestone{font-family:Georgia,"Noto Serif KR",serif;font-size:17px;color:var(--navy);margin:10px 0 4px}
+.pilgrim-map{position:relative;width:100%;aspect-ratio:360/520;margin-top:6px}
+.pilgrim-svg{position:absolute;inset:0;width:100%;height:100%}
+.pilgrim-route{fill:none;stroke:#d9c98f;stroke-width:2;stroke-linecap:round;stroke-dasharray:1 6}
+.pilgrim-traveled{fill:none;stroke:#b08a2e;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.pilgrim-range{position:absolute;transform:translateY(-50%);font-size:11px;font-weight:700;white-space:nowrap;color:#5c5540}
+.pilgrim-range.is-right{transform:translate(-100%,-50%)}
+.pilgrim-range i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.pilgrim-dot{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid;padding:0;cursor:pointer}
+.pilgrim-dot.is-unread{opacity:.55}
+.pilgrim-dot.is-current{box-shadow:0 0 0 3px rgba(201,162,39,.35)}
+.pilgrim-dot.is-selected{outline:2px solid var(--navy);outline-offset:2px}
+.pilgrim-dot:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.pilgrim-legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.pilgrim-legend-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.pilgrim-legend-done{background:#7c3aed}
+.pilgrim-legend-current{background:#FDFBF5;border:2px solid #C9A227}
+.pilgrim-legend-todo{background:#FDFBF5;border:1.5px solid #b8ab84}
+.pilgrim-detail{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.pilgrim-detail-era{font-size:12px;font-weight:700}
+.pilgrim-detail-book{margin:4px 0;font-size:20px;color:var(--navy)}
+.pilgrim-detail-state{margin:0 0 10px;color:var(--muted)}
+.pilgrim-detail-cta{background:var(--gold);color:var(--navy)}

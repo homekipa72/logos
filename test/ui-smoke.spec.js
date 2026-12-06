@@ -49,6 +49,23 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#plan')).toBeVisible();
   });
 
+  test('홈 3단계: 순례 지도에 73개 점이 있고, 점을 누르면 상세 카드가 바뀐다', async ({ page }) => {
+    await page.locator('.bottom-nav button[data-v="stats"]').click();
+    await expect(page.locator('#stats')).toBeVisible();
+    await expect(page.locator('#stats h1')).toHaveText('나의 순례 지도');
+    await expect(page.locator('#pilgrimMapMilestone')).toHaveText('다음 이정표 · 창세기에서 탈출기로');
+    await expect(page.locator('#pilgrimMap .pilgrim-dot')).toHaveCount(73);
+    await expect(page.locator('#pilgrimMapDetail .pilgrim-detail-book')).toHaveText('창세기');
+
+    await page.locator('#pilgrimMap .pilgrim-dot[data-book="2"]').click();
+    await expect(page.locator('#pilgrimMapDetail .pilgrim-detail-book')).toHaveText('레위기');
+    await expect(page.locator('#pilgrimMapDetail .pilgrim-detail-state')).toContainText('아직 읽지 않았습니다');
+
+    await page.locator('#pilgrimMapDetail .pilgrim-detail-cta').click();
+    await expect(page.locator('#read')).toBeVisible();
+    await expect(page.locator('#verseBook')).toHaveValue('2');
+  });
+
   test('환경 설정은 테마·읽기 표시·각주 설정을 저장하고 다시 적용한다', async ({ page }) => {
     await page.locator('.bottom-nav button[data-v="settings"]').click();
     await page.locator('#themePrefSelect').selectOption('dark');
@@ -481,7 +498,7 @@ test.describe('UI smoke after modularization', () => {
   // ===== 접근성·반응형 회귀 테스트 =====
   const hOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
-  test('A11Y-01 768px 이하 폭에서 통계 화면이 가로로 넘치지 않는다', async ({ page }) => {
+  test('A11Y-01 768px 이하 폭에서 순례 지도 화면이 가로로 넘치지 않는다', async ({ page }) => {
     for (const width of [768, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => view('stats'));
@@ -489,7 +506,7 @@ test.describe('UI smoke after modularization', () => {
       expect(await hOverflow(page), `${width}px 문서 가로 오버플로`).toBeLessThanOrEqual(0);
       const escaped = await page.evaluate(() => {
         const limit = document.documentElement.clientWidth + 1;
-        return [...document.querySelectorAll('#stats .stats-metrics > *, #stats .chart-box, #stats .chart-box-220, #stats .chart-box-260, #stats canvas')]
+        return [...document.querySelectorAll('#stats .stats-metrics > *, #stats .chart-box, #stats .chart-box-220, #stats .chart-box-260, #stats canvas, #stats .pilgrim-map *')]
           .filter((el) => el.getClientRects().length && el.getBoundingClientRect().right > limit)
           .map((el) => el.className || el.tagName);
       });
@@ -517,7 +534,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('main#main')).toHaveAttribute('tabindex', '-1');
     const screens = [
       ['missa', '오늘의 말씀'], ['home', '말씀의 길'], ['plan', '나만의 말씀의 길'], ['read', '성경 읽기'],
-      ['notes', '말씀의 길 노트'], ['badges', '말씀의 길 인증'], ['stats', '말씀의 길 통계'],
+      ['notes', '말씀의 길 노트'], ['badges', '말씀의 길 인증'], ['stats', '나의 순례 지도'],
       ['guide', '사용 안내'], ['settings', '환경 설정']
     ];
     for (const [id, title] of screens) {

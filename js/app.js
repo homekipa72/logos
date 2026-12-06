@@ -215,7 +215,11 @@ function applyDataStyles(root){
       selectBook(Number(el.dataset.book));
       selectChapter(Number(el.dataset.chapter));
       renderReadPlanPreview();
-    }
+    },
+    // 말씀의 길 3단계 순례 지도: 점을 누르면 상세 카드가 그 책으로 바뀐다.
+    selectPilgrimBook: function(el){ selectPilgrimBook(Number(el.dataset.book)); },
+    // 말씀의 길 3단계 순례 지도: 상세 카드의 "이어서 읽기"로 읽기 화면에 들어간다.
+    openPilgrimBook: function(el){ openPilgrimBook(Number(el.dataset.book)); }
   };
   document.addEventListener('click', function(e){
     // backdrop close (modal dim area)

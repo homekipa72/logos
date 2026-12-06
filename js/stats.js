@@ -163,7 +163,193 @@ function applyChartData(d){
 }
 
 
+/* ── 말씀의 길 3단계 순례 지도 (조합형 A · 설계도 5쪽) ─────────────────────
+ * 통독 현황(#stats)의 얼굴을 카드 목록에서 금선 지도로 바꾼다. 진도 데이터는
+ * 그대로 쓴다: 책별 완료는 전역 통독 기록 chapterRead, 현재 위치는 활성 계획의
+ * 아직 안 읽은 첫 분량(없으면 누적 기록의 첫 미완독 책). 범위 구분·책 순서·
+ * 장 수는 data.js와 CERT_ERAS를 그대로 쓰고, 저장 키를 만들지 않는다.
+ * 점 상태(설계도 5쪽·시안 A): 다 읽은 책은 시대 색으로 채우고, 지금 읽는 책은
+ * 금색 테두리로 밝히고, 아직 안 읽은 책은 흐리게 둔다. 시대 색은 점과 범위
+ * 라벨의 작은 지점에만 쓴다. */
+const PILGRIM_MAP_W = 360;
+const PILGRIM_MAP_H = 520;
+/* 시대 색은 설계도 2쪽 표(모세오경 빨강, 역사서 초록, 시서와 지혜서 보라,
+ * 예언서 파랑, 복음서 머스터드 골드, 사도행전·서간·요한 묵시록 은백)를 쓴다.
+ * 은백은 종이빛 바탕에서 보이게 채움(#d8d5cc)과 선(#8f8a7d)을 나눈다. */
+const PILGRIM_MAP_ROWS = [
+  { id:'pentateuch', label:'모세오경', color:'#dc2626', line:'#dc2626', range:[0,4] },
+  { id:'history', label:'역사서', color:'#16a34a', line:'#16a34a', range:[5,20] },
+  { id:'wisdom', label:'시서와 지혜서', color:'#7c3aed', line:'#7c3aed', range:[21,27] },
+  { id:'prophets', label:'예언서', color:'#0ea5e9', line:'#0ea5e9', range:[28,45] },
+  { id:'gospels', label:'복음서', color:'#C9A227', line:'#C9A227', range:[46,49] },
+  { id:'acts', label:'사도행전', color:'#d8d5cc', line:'#8f8a7d', range:[50,50] },
+  { id:'epistles', label:'서간', color:'#d8d5cc', line:'#8f8a7d', range:[51,71] },
+  { id:'revelation', label:'요한 묵시록', color:'#d8d5cc', line:'#8f8a7d', range:[72,72] },
+];
+let pilgrimSelectedBook = null;
+
+function pilgrimEraForBook(bi){
+  for(const e of PILGRIM_MAP_ROWS){ if(bi>=e.range[0]&&bi<=e.range[1]) return e; }
+  return PILGRIM_MAP_ROWS[0];
+}
+/* 73개 점의 위치. 범위를 한 줄씩 구불구불 이어 배치한다(짝수 줄 왼쪽→오른쪽,
+ * 홀수 줄 오른쪽→왼쪽). 순서는 책 순서와 같다. */
+function pilgrimMapPositions(){
+  const pts=[];
+  PILGRIM_MAP_ROWS.forEach((era,ri)=>{
+    const n=era.range[1]-era.range[0]+1;
+    const y=52+ri*58;
+    const ltr=ri%2===0;
+    for(let k=0;k<n;k++){
+      const bi=era.range[0]+k;
+      const x=n===1?PILGRIM_MAP_W/2:28+(ltr?k:(n-1-k))*(304/(n-1));
+      pts.push({bi, x:Math.round(x*10)/10, y, era:era.id});
+    }
+  });
+  return pts;
+}
+function pilgrimMapPath(pts){ return pts.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' '); }
+function pilgrimBookDone(bi){
+  const total=books[bi]?books[bi][2]:0;
+  let done=0;
+  for(let c=1;c<=total;c++){ if(chapterRead[verseKey(bi,c)]) done++; }
+  return {done,total};
+}
+/* 현재 위치: 활성 계획이 있으면 그 계획에서 아직 안 읽은 첫 분량의 책,
+ * 없으면 누적 기록에서 첫 미완독 책. 73권을 다 읽었으면 null이다.
+ * 홈의 "오늘의 순례"와 같은 기록에서 나오므로, 계획이 있을 때 두 화면의
+ * 현재 위치는 같은 책을 가리킨다(설계도 5쪽 홈과 연결). */
+function pilgrimCurrentBook(){
+  try{
+    const p=typeof getActivePlan==='function'?getActivePlan():null;
+    if(p){
+      const seq=buildSeqForPlan(p);
+      for(const it of seq){ if(!planChapterDone(p.id,verseKey(it.book,it.chapter))) return +it.book; }
+    }
+  }catch(e){}
+  for(let bi=0;bi<books.length;bi++){ const d=pilgrimBookDone(bi); if(d.done<d.total) return bi; }
+  return null;
+}
+function pilgrimBookState(bi,current){
+  const d=pilgrimBookDone(bi);
+  if(d.total>0&&d.done>=d.total) return 'done';
+  if(bi===current) return 'current';
+  return 'unread';
+}
+/* 조사: 받침이 있는 이름은 '으로', 없는 이름은 '로' (시편으로, 레위기로). */
+function pilgrimEulo(name){
+  const last=name.charCodeAt(name.length-1);
+  return (last>=0xAC00&&last<=0xD7A3&&(last-0xAC00)%28!==0)?'으로':'로';
+}
+/* 이정표 문구: 퍼센트 숫자보다 "창세기에서 레위기로" 같은 다음 책 문장을 앞세운다. */
+function pilgrimMilestone(current){
+  if(current==null) return '73권을 모두 읽었습니다 · 새로운 순례를 시작해 보세요';
+  const cur=books[current][0];
+  if(current>=books.length-1) return '마지막 이정표 · '+cur+'을 읽고 있습니다';
+  const next=books[current+1][0];
+  return '다음 이정표 · '+cur+'에서 '+next+pilgrimEulo(next);
+}
+function pilgrimFirstUnreadChapter(bi){
+  const total=books[bi]?books[bi][2]:0;
+  for(let c=1;c<=total;c++){ if(!chapterRead[verseKey(bi,c)]) return c; }
+  return 1;
+}
+/* 상세 카드 HTML. 범위 이름·읽기 상태·이어서 읽기 버튼을 보여준다(설계도 5쪽).
+ * 다 읽은 책은 1장부터 다시 읽는다. */
+function pilgrimDetailHtml(bi){
+  const era=typeof eraLabelForBook==='function'?eraLabelForBook(bi):pilgrimEraForBook(bi).label;
+  const d=pilgrimBookDone(bi);
+  const cur=pilgrimCurrentBook();
+  const st=pilgrimBookState(bi,cur);
+  const stateText=st==='done'?'다 읽었습니다':st==='current'?'지금 읽는 책입니다':'아직 읽지 않았습니다';
+  return '<div class="pilgrim-detail-era" data-era-color="'+pilgrimEraForBook(bi).line+'">'+safe(era)+'</div>'
+    +'<h3 class="pilgrim-detail-book">'+safe(books[bi][0])+'</h3>'
+    +'<p class="pilgrim-detail-state">'+stateText+' · '+d.done+'/'+d.total+'장</p>'
+    +'<button type="button" class="pilgrim-detail-cta" data-action="openPilgrimBook" data-book="'+bi+'" aria-label="'+safe(books[bi][0])+' 이어서 읽기">이어서 읽기</button>';
+}
+/* 지도 안쪽 HTML(점·범위 라벨·금선). 위치·색은 renderPilgrimMap에서 JS로 입힌다. */
+function pilgrimMapInnerHtml(current,selected){
+  const pts=pilgrimMapPositions();
+  const upto=current==null?pts.length:pts.findIndex(p=>p.bi===current)+1;
+  let html='<svg class="pilgrim-svg" viewBox="0 0 '+PILGRIM_MAP_W+' '+PILGRIM_MAP_H+'" aria-hidden="true">'
+    +'<path class="pilgrim-route" d="'+pilgrimMapPath(pts)+'"/>'
+    +'<path class="pilgrim-traveled" d="'+pilgrimMapPath(pts.slice(0,Math.max(upto,1)))+'"/>'
+    +'</svg>';
+  html+=PILGRIM_MAP_ROWS.map((era,ri)=>{
+    const y=52+ri*58;
+    const ltr=ri%2===0;
+    return '<span class="pilgrim-range'+(ltr?'':' is-right')+'" data-px="'+(ltr?8:PILGRIM_MAP_W-8)+'" data-py="'+(y-16)+'" data-era-color="'+era.line+'"><i data-era-dot="'+era.line+'"></i>'+safe(era.label)+'</span>';
+  }).join('');
+  html+=pts.map(p=>{
+    const st=pilgrimBookState(p.bi,current);
+    const d=pilgrimBookDone(p.bi);
+    const label=books[p.bi][0]+' · '+(st==='done'?'다 읽음':st==='current'?'지금 읽는 책':'아직 안 읽음')+' · '+d.done+'/'+d.total+'장';
+    return '<button type="button" class="pilgrim-dot is-'+st+(p.bi===selected?' is-selected':'')+'" data-action="selectPilgrimBook" data-book="'+p.bi+'" data-px="'+p.x+'" data-py="'+p.y+'" data-era-color="'+pilgrimEraForBook(p.bi).line+'" data-era-fill="'+pilgrimEraForBook(p.bi).color+'" aria-label="'+safe(label)+'" aria-pressed="'+(p.bi===selected)+'"></button>';
+  }).join('');
+  return html;
+}
+function renderPilgrimMap(){
+  const box=$('pilgrimMap'); if(!box) return;
+  const current=pilgrimCurrentBook();
+  const selected=(pilgrimSelectedBook!=null&&pilgrimSelectedBook>=0&&pilgrimSelectedBook<books.length)?pilgrimSelectedBook:(current==null?books.length-1:current);
+  const ms=$('pilgrimMapMilestone'); if(ms) ms.textContent=pilgrimMilestone(current);
+  box.innerHTML=pilgrimMapInnerHtml(current,selected);
+  // 위치·색은 JS에서 입힌다(CSP: 인라인 style 속성을 쓰지 않는다).
+  box.querySelectorAll('[data-px]').forEach(function(el){
+    el.style.left=(Number(el.getAttribute('data-px'))/PILGRIM_MAP_W*100)+'%';
+    el.style.top=(Number(el.getAttribute('data-py'))/PILGRIM_MAP_H*100)+'%';
+  });
+  box.querySelectorAll('.pilgrim-range').forEach(function(el){ el.style.color=el.getAttribute('data-era-color')||''; });
+  box.querySelectorAll('.pilgrim-range i').forEach(function(el){ el.style.background=el.getAttribute('data-era-dot')||''; });
+  box.querySelectorAll('.pilgrim-dot').forEach(function(el){
+    const eraFill=el.getAttribute('data-era-fill'), eraLine=el.getAttribute('data-era-color');
+    if(el.classList.contains('is-done')){ el.style.background=eraFill; el.style.borderColor=eraLine; }
+    else if(el.classList.contains('is-current')){ el.style.background='#FDFBF5'; el.style.borderColor='#C9A227'; }
+    else { el.style.background='#FDFBF5'; el.style.borderColor=eraLine; }
+  });
+  renderPilgrimMapDetail(selected);
+}
+function renderPilgrimMapDetail(bi){
+  const el=$('pilgrimMapDetail'); if(!el) return;
+  el.innerHTML=pilgrimDetailHtml(bi);
+  const era=el.querySelector('.pilgrim-detail-era');
+  if(era) era.style.color=era.getAttribute('data-era-color')||'';
+}
+/* 지도에서 점을 누르면 아래 상세 카드가 그 책으로 바뀐다(설계도 5쪽). */
+function selectPilgrimBook(bi){
+  bi=+bi; if(!Number.isInteger(bi)||bi<0||bi>=books.length) return;
+  pilgrimSelectedBook=bi;
+  const box=$('pilgrimMap');
+  if(box){
+    box.querySelectorAll('.pilgrim-dot').forEach(function(el){
+      const on=+el.getAttribute('data-book')===bi;
+      el.classList.toggle('is-selected',on);
+      el.setAttribute('aria-pressed',on?'true':'false');
+    });
+  }
+  renderPilgrimMapDetail(bi);
+}
+/* 상세 카드의 "이어서 읽기": 그 책의 첫 안 읽은 장으로 읽기 화면에 들어간다.
+ * 그 책을 포함한 계획이 있으면 그 계획 범위로, 없으면 계획 없이 전체 범위로 읽는다.
+ * 활성 계획 자체는 바꾸지 않는다. */
+function openPilgrimBook(bi){
+  bi=+bi; if(!Number.isInteger(bi)||bi<0||bi>=books.length) return;
+  const ch=pilgrimFirstUnreadChapter(bi);
+  let planId='';
+  try{
+    for(const p of (savedPlans||[])){
+      const seq=buildSeqForPlan(p);
+      if(seq.some(function(it){ return +it.book===bi; })){ planId=p.id; break; }
+    }
+  }catch(e){}
+  view('read', planId||undefined);
+  selectBook(bi);
+  selectChapter(ch);
+  renderReadPlanPreview();
+}
+
 function stats(){
+  renderPilgrimMap();
   renderBackupReminder();
   if($('chartDetails')) $('chartDetails').open = window.innerWidth >= 760;
   updateCharts();

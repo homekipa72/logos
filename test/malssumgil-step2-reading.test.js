@@ -108,7 +108,7 @@ assert.ok(!read('js/home.js').includes('missaReadings'), 'home.js는 오늘의 �
 assert.ok(!navigationJs.includes('순례 지도'), '3단계 순례 지도 문구는 이 단계에서 만들지 않는다');
 
 // --- 5) 배포: 캐시 버전은 2단계용으로 올린다 (2단계b v117처럼 뒤 단계에서 또 올려도 된다) ---
-assert.match(sw, /const CACHE_VERSION = 'v(11[6-9]|[2-9]\d\d)-malssumgil-step2/, 'CACHE_VERSION은 2단계(v116) 이후 단계 버전이어야 한다');
+assert.match(sw, /const CACHE_VERSION = 'v(11[6-9]|[2-9]\d\d)-malssumgil-step\d/, 'CACHE_VERSION은 2단계(v116) 이후 단계 버전이어야 한다');
 assert.ok(pkg.scripts.test.includes('node test/malssumgil-step2-reading.test.js'), 'npm test에 2단계 테스트를 연결한다');
 
 console.log('malssumgil step2 reading tests: OK');
