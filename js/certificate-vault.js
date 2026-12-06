@@ -38,8 +38,8 @@ function showBadgeModal(def,count,opts){ ensureBadgeState();
     }
     // 다시 순례 확인 박스 초기화 (모달을 열 때마다 숨긴 상태)
     const restartBox=$('badgeRestartConfirm'); if(restartBox) restartBox.classList.add('hidden');
-    const seal=$('badgeModalSeal');
-    if(seal){ seal.style.borderColor=def.accent||''; seal.style.boxShadow='0 0 0 6px '+(def.accent||'#C9A227')+'33, 0 8px 28px '+(def.accent||'#C9A227')+'55'; }
+    // 4단계 지도 문법: 인장 테두리는 증표별 색이 아니라 얇은 금선 하나로 통일한다.
+    // CSS(.badge-seal)의 금색 2px 테두리를 그대로 쓴다. 글로우는 쓰지 않는다.
     const canIssue=!!(award&&award.count>0);
     const issueBtn=$('badgeIssueCertBtn');
     if(issueBtn){
@@ -320,7 +320,7 @@ function renderBadges(){ ensureBadgeState();
     const verseSnippet=def.sentence
       ? ('<span class="badge-verse small muted">「'+safe(def.sentence.length>28?def.sentence.slice(0,28)+'…':def.sentence)+'」</span>')
       : '';
-    return '<button type="button" class="'+cls+'" data-badge="'+def.id+'" data-action="openBadgeDetail" data-arg="'+def.id+'" data-border-color="'+(has&&def.accent?def.accent+'88':'')+'" aria-label="'+safe(def.name)+' · '+safe(line)+' · '+prog.pct+'%">'+
+    return '<button type="button" class="'+cls+'" data-badge="'+def.id+'" data-action="openBadgeDetail" data-arg="'+def.id+'" aria-label="'+safe(def.name)+' · '+safe(line)+' · '+prog.pct+'%">'+
       (has?'<span class="badge-count">'+countLabel+'</span>':'')+
       '<span class="badge-ico" aria-hidden="true">'+(has||inProgress?badgeIconHtml(def,true):badgeIconHtml(def,false))+'</span>'+
       '<span class="badge-name">'+safe(def.name)+'</span>'+

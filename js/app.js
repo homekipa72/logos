@@ -14,7 +14,8 @@ try{
 
 try{ refreshReadBookSelect(); }catch(e){ $('verseBook').innerHTML=books.map((b,n)=>'<option value="'+n+'">'+b[0]+'</option>').join(''); }
 
-/** data-pct / data-bg / data-color / data-border / data-style-* → element.style (CSP style attr 회피) */
+/** data-pct / data-bg / data-color / data-border / data-style-* → element.style (CSP style attr 회피)
+ * data-border-color는 4단계 지도 문법에서 증표 카드 테두리의 증표별 색을 없애며 함께 제거했다. */
 function applyDataStyles(root){
   if(!root||!root.querySelectorAll) return;
   root.querySelectorAll('[data-pct]').forEach(function(el){
@@ -29,9 +30,6 @@ function applyDataStyles(root){
   });
   root.querySelectorAll('[data-border]').forEach(function(el){
     const v=el.getAttribute('data-border'); if(v) el.style.border=v;
-  });
-  root.querySelectorAll('[data-border-color]').forEach(function(el){
-    const v=el.getAttribute('data-border-color'); if(v) el.style.borderColor=v;
   });
   root.querySelectorAll('[data-border-left]').forEach(function(el){
     el.style.borderLeft=el.getAttribute('data-border-left')||'';

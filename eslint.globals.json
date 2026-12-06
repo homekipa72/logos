@@ -529,7 +529,6 @@
   "restartBtn": "writable",
   "canRestart": "writable",
   "restartBox": "writable",
-  "seal": "writable",
   "canIssue": "writable",
   "issueBtn": "writable",
   "kindLabel": "writable",
