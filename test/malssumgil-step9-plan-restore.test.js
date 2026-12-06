@@ -109,13 +109,23 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 
 // --- 6) 범위 증표·범위 인증서 복원 ---
 {
-  // 증표함: 범위/전체/권별 보기가 있다.
-  assert.ok(html.includes('id="badgeViewTabs"'), '증표함 보기 탭이 있다');
-  for (const [arg, label] of [['range', '범위'], ['all', '전체'], ['book', '권별']]) {
-    assert.ok(html.includes('data-badge-view="' + arg + '" data-action="setBadgeView" data-arg="' + arg + '">' + label + '</button>'), '보기 탭: ' + label);
+  // 증표함: 범위/전체/권별 보기가 있다. (10단계: 보기 탭과 시대 칩을 한 줄로 합쳤다.)
+  assert.ok(html.includes('id="badgeFilterTabs"'), '증표함 필터가 한 줄로 합쳐져 있다');
+  assert.ok(!html.includes('id="badgeViewTabs"'), '옛 보기 탭 줄은 없어야 한다');
+  assert.ok(!html.includes('id="badgeEraTabs"'), '옛 시대 탭 줄은 없어야 한다');
+  assert.ok(html.includes('data-badge-view="range" data-action="setBadgeView" data-arg="range">범위</button>'), '보기 탭: 범위');
+  assert.ok(html.includes('data-badge-view="all" data-action="resetBadgeFilters">전체</button>'), '전체 칩은 보기와 시대를 함께 전체로 되돌린다');
+  assert.ok(html.includes('data-badge-view="book" data-action="setBadgeView" data-arg="book">권별</button>'), '보기 탭: 권별');
+  {
+    const rowStart = html.indexOf('id="badgeFilterTabs"');
+    const row = html.slice(rowStart, html.indexOf('</div>', rowStart));
+    assert.ok(row.indexOf('>범위<') < row.indexOf('모세오경'), '범위는 모세오경 왼쪽에 있다');
+    assert.ok(row.indexOf('묵시록') < row.indexOf('>권별<'), '권별은 묵시록 다음에 있다');
   }
   assert.ok(vaultJs.includes('function setBadgeView(view){'), '보기 전환 함수(setBadgeView)가 있다');
   assert.ok(appJs.includes("setBadgeView: function(el){ setBadgeView(el.dataset.arg || 'all'); },"), '보기 전환 액션이 연결된다');
+  assert.ok(vaultJs.includes('function resetBadgeFilters(){'), '전체 되돌리기 함수(resetBadgeFilters)가 있다');
+  assert.ok(appJs.includes('resetBadgeFilters: function(){ resetBadgeFilters(); },'), '전체 되돌리기 액션이 연결된다');
   assert.ok(vaultJs.includes("badgeView==='range'?fullList.filter(d=>d.bookIndex==null)"), '범위 보기는 범위 증표만 보인다');
   // 인증서함: 미발급 범위 인증서 자리가 있다.
   assert.ok(vaultJs.includes('function rangeCertificatePlaceholders(){'), '미발급 범위 인증서 자리 함수가 있다');
@@ -128,7 +138,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v125-malssumgil-step9-plan-restore'/, 'CACHE_VERSION은 v125-malssumgil-step9-plan-restore');
+assert.match(sw, /CACHE_VERSION = 'v126-malssumgil-step10-plan-fixes'/, 'CACHE_VERSION은 v126-malssumgil-step10-plan-fixes');
 assert.ok(pkg.includes('node test/malssumgil-step9-plan-restore.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---
@@ -303,13 +313,15 @@ function extractFn(src, name) {
   // 인증서함: 발급된 기록이 없어도 미발급 범위 인증서 자리가 보인다.
   // 범위 인증서는 13종(8개 범위 + 구약·신약·연대기 + 전체 통독·말씀의 길 완료)이다.
   run('renderCertificateVault()');
-  assert.equal((vaultGridEl.innerHTML.match(/class="badge-card locked cert-placeholder"/g) || []).length, 13, '미발급 범위 인증서 자리 13종이 보인다');
+  // 10단계: 미발급 자리는 증표 카드가 아니라 인증서 형태다 (증표 아이콘 없음, 인증서 이미지 자리 있음).
+  assert.equal((vaultGridEl.innerHTML.match(/class="cert-placeholder-frame"/g) || []).length, 13, '미발급 범위 인증서 자리 13종이 보인다');
+  assert.ok(!vaultGridEl.innerHTML.includes('badge-ico'), '인증서함 미발급 자리에는 증표 아이콘이 없어야 한다');
   assert.ok(vaultGridEl.innerHTML.includes('아직 발급된'), '발급된 인증서가 없다는 안내도 함께 보인다');
   assert.equal(vaultSummaryEl.textContent, '보관 0개', '보관 개수는 발급된 기록만 센다');
   // 사도행전 범위 인증서를 발급한 뒤에는 자리가 12종으로 줄고 발급 카드가 보인다.
   run("certificateRecords['LOGOS-2026-0001']={certificateNo:'LOGOS-2026-0001',defId:'acts',count:1,seq:1,issuedAt:'2026-12-01T09:00:00.000Z',completedAt:'2026-12-01T09:00:00.000Z',kind:'범위 완독 인증서',category:'range',title:'사도행전 완독 인증',memberName:'이철희',baptismName:'사도요한',chaptersDone:28,chaptersTotal:28,versesDone:0,versesTotal:0,planName:'',periodStart:'',immutable:true};");
   run('renderCertificateVault()');
-  assert.equal((vaultGridEl.innerHTML.match(/class="badge-card locked cert-placeholder"/g) || []).length, 12, '발급한 범위 인증서 자리는 빠진다');
+  assert.equal((vaultGridEl.innerHTML.match(/class="cert-placeholder-frame"/g) || []).length, 12, '발급한 범위 인증서 자리는 빠진다');
   assert.ok(vaultGridEl.innerHTML.includes('사도행전'), '발급된 사도행전 인증서 카드가 보인다');
   assert.equal(vaultSummaryEl.textContent, '보관 1개', '보관 개수는 발급된 기록만 센다');
 }

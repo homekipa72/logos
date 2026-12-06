@@ -108,11 +108,14 @@ const setPlanFn = plansStorage.slice(plansStorage.indexOf('function setPlanChapt
 assert.ok(setPlanFn.includes('mirrorChapterDoneGlobal(key'), '계획으로 장을 완료하면 전역 통독 기록에도 반영되어야 합니다.');
 assert.ok(plansStorage.includes('chapterRead[key]=true'), '전역 장 기록(chapterRead)이 함께 갱신되어야 합니다.');
 
-// --- 8) 통독 화면에 현황 섹션이 있다 (정적 확인) ---
-const appSrc = read('js/read-preview.js');
-assert.ok(appSrc.includes('나의 성경 통독 현황'), '통독 화면에 나의 성경 통독 현황 섹션이 있어야 합니다.');
-assert.ok(appSrc.includes('readBookCertHtml'), '통독 화면이 인증서 상태 표시를 재사용해야 합니다.');
-assert.ok(appSrc.includes('checkBadgeAwards()'), '통독 화면을 그릴 때 완료된 권의 증표가 먼저 수여되어야 합니다.');
+// --- 8) 통독 현황 섹션이 있다 (정적 확인) ---
+// 10단계: '나의 성경 통독 현황'은 읽기 화면에서 순례 지도 화면으로 옮겼다.
+// 인증서 상태 표시(readBookCertHtml) 재사용과 증표 먼저 수여(checkBadgeAwards)는 그대로 둔다.
+const appSrc = read('js/stats.js');
+assert.ok(appSrc.includes('나의 성경 통독 현황'), '순례 지도 화면에 나의 성경 통독 현황 섹션이 있어야 합니다.');
+assert.ok(appSrc.includes('readBookCertHtml'), '통독 현황이 인증서 상태 표시를 재사용해야 합니다.');
+assert.ok(appSrc.includes('checkBadgeAwards()'), '통독 현황을 그릴 때 완료된 권의 증표가 먼저 수여되어야 합니다.');
+assert.ok(!read('js/read-preview.js').includes('class="read-books-details'), '읽기 화면 미리보기에는 통독 현황이 없어야 한다');
 
 // --- 9) 증표 상세 모달에 디자인 이미지·이름 입력란이 없다 (정적 확인) ---
 const html = read('index.html');

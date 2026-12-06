@@ -50,16 +50,27 @@ const ERA_LABELS = {
     assert.equal((html.match(re) || []).length, 2, '범위 탭 "' + label + '"에 점이 양쪽 보관함에 있다');
     assert.ok(css.includes('.era-dot.era-' + id + '{background:' + ERA_DOTS[id] + '}'), '점 색은 설계도 시대 색과 같다: ' + label);
   }
-  assert.ok(html.includes('data-badge-era="all" data-action="setBadgeEra" data-arg="all">전체</button>'), '전체 탭은 점 없이 그대로');
+  assert.ok(html.includes('data-badge-view="all" data-action="resetBadgeFilters">전체</button>'), '증표함 전체 칩은 점 없이 그대로 (10단계: 보기와 시대를 함께 전체로 되돌린다)');
   assert.ok(html.includes('data-cert-era="all" data-action="setCertEra" data-arg="all">전체</button>'), '인증서함 전체 탭도 점 없이 그대로');
-  // 탭 순서와 문구는 그대로다.
-  const tabOrder = ['전체', '모세오경', '역사서', '지혜서', '예언서', '복음서', '사도행전', '서간', '묵시록'];
-  for (const attr of ['data-badge-era', 'data-cert-era']) {
-    const section = html.slice(html.indexOf(attr + '="all"') - 200, html.indexOf(attr + '="revelation"') + 200);
+  // 탭 순서와 문구는 그대로다 (10단계: 증표함은 범위·권별을 양끝에 둔 한 줄).
+  {
+    const rowStart = html.indexOf('id="badgeFilterTabs"');
+    const row = html.slice(rowStart, html.indexOf('</div>', rowStart));
+    const tabOrder = ['범위', '전체', '모세오경', '역사서', '지혜서', '예언서', '복음서', '사도행전', '서간', '묵시록', '권별'];
+    let at = -1;
+    for (const label of tabOrder) {
+      const i = row.indexOf('>' + label + '</button>', at + 1);
+      assert.ok(i > at, '증표함 필터 순서가 그대로여야 한다: ' + label);
+      at = i;
+    }
+  }
+  {
+    const tabOrder = ['전체', '모세오경', '역사서', '지혜서', '예언서', '복음서', '사도행전', '서간', '묵시록'];
+    const section = html.slice(html.indexOf('data-cert-era="all"') - 200, html.indexOf('data-cert-era="revelation"') + 200);
     let at = -1;
     for (const label of tabOrder) {
       const i = section.indexOf('>' + label + '</button>', at + 1);
-      assert.ok(i > at, '범위 탭 순서가 그대로여야 한다: ' + label);
+      assert.ok(i > at, '인증서함 범위 탭 순서가 그대로여야 한다: ' + label);
       at = i;
     }
   }
@@ -118,7 +129,7 @@ const ERA_LABELS = {
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v125-malssumgil-step9-plan-restore'/, 'CACHE_VERSION은 v125-malssumgil-step9-plan-restore (7단계에서 올림)');
+assert.match(sw, /CACHE_VERSION = 'v126-malssumgil-step10-plan-fixes'/, 'CACHE_VERSION은 v126-malssumgil-step10-plan-fixes (7단계에서 올림)');
 assert.ok(pkg.includes('node test/malssumgil-step4-vaults.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 8) 동작 테스트: vm으로 renderBadges를 실행한다 (vault-cleanup 테스트와 같은 방식) ---

@@ -158,7 +158,6 @@ async function loadChapter(force){
   $('verseChapter').value=String(selectedChapter);
   $('chapterHeading').textContent=chLabel(selectedBook,selectedChapter);
   $('readerTitle').textContent=chLabel(selectedBook,selectedChapter);
-  $('chapterStatus').textContent='본문 확인 중…';
   renderChapterGrid();
   try{
     const result=await window.BibleContent.getChapter({
@@ -169,26 +168,15 @@ async function loadChapter(force){
     });
     currentVerses=result.verses||[];
     renderChapter();
-    if(result.source==='offline-cache'){
-      $('chapterStatus').textContent='온라인 연결 실패 · 기기에 저장된 본문 '+currentVerses.length+'절을 표시합니다.';
-    } else {
-      // 기존 문구 유지: force 새로고침만 원문 재취득 안내, 그 외(캐시 hit·네트워크 후 저장)는 기기 저장본 안내
-      $('chapterStatus').textContent='본문 '+currentVerses.length+'절 · '+(force?'공식 사이트에서 새로 가져와 저장했습니다.':'기기 저장본을 사용했습니다.');
-    }
   }catch(e){
-    $('chapterStatus').textContent='본문을 불러오지 못했습니다: '+e.message;
+    // 10단계: 본문 확인 문구를 성경 본문 선택에서 지웠다.
+    // 불러오기에 실패하면 본문 영역이 그대로 남는다.
   }
 }
-function renderChapter(){ try{updateMarkButtons()}catch(e){} let key=verseKey(selectedBook,selectedChapter),marked=activeReadPlanId?(planChapterDone(activeReadPlanId,key)?currentVerses.map(v=>v.n):planVerseMarks(activeReadPlanId,key)):(verseRead[key]||[]);let host=$('bibleText');host.innerHTML='';currentVerses.forEach(v=>{let row=document.createElement('div');row.className='bible-verse'+(marked.includes(v.n)?' read':'')+(selectMode&&selectSel.has(v.n)?' sel':'');row.title=selectMode?'본문을 눌러 구절을 선택/해제':'본문을 누르면 읽음 표시가 바뀝니다';let num=document.createElement('span');num.className='num';num.textContent=v.n;let words=document.createElement('span');words.className='words';words.innerHTML=fmtVerse(v.text);row.append(num,words);row.onclick=()=>selectMode?toggleSelectVerse(v.n):toggleVerse(v.n);host.appendChild(row)});let chapterDone=activeReadPlanId?planChapterDone(activeReadPlanId,key):!!chapterRead[key];$('chapterProgress').textContent=chLabel(selectedBook,selectedChapter)+' · '+marked.length+'/'+currentVerses.length+'절 읽음'+(chapterDone?' · 완료':'');if(currentVerses.length&&verseTotal[key]!==currentVerses.length){verseTotal[key]=currentVerses.length;saveTotals()}renderChapterGrid();applyTextStyle();dashboard();
+function renderChapter(){ try{updateMarkButtons()}catch(e){} let key=verseKey(selectedBook,selectedChapter),marked=activeReadPlanId?(planChapterDone(activeReadPlanId,key)?currentVerses.map(v=>v.n):planVerseMarks(activeReadPlanId,key)):(verseRead[key]||[]);let host=$('bibleText');host.innerHTML='';currentVerses.forEach(v=>{let row=document.createElement('div');row.className='bible-verse'+(marked.includes(v.n)?' read':'')+(selectMode&&selectSel.has(v.n)?' sel':'');row.title=selectMode?'본문을 눌러 구절을 선택/해제':'본문을 누르면 읽음 표시가 바뀝니다';let num=document.createElement('span');num.className='num';num.textContent=v.n;let words=document.createElement('span');words.className='words';words.innerHTML=fmtVerse(v.text);row.append(num,words);row.onclick=()=>selectMode?toggleSelectVerse(v.n):toggleVerse(v.n);host.appendChild(row)});let chapterDone=activeReadPlanId?planChapterDone(activeReadPlanId,key):!!chapterRead[key];if(currentVerses.length&&verseTotal[key]!==currentVerses.length){verseTotal[key]=currentVerses.length;saveTotals()}renderChapterGrid();applyTextStyle();dashboard();
   try{
-    const pct=currentVerses.length?Math.round(100*marked.length/currentVerses.length):0;
-    const bar=$('readChProgressBar');
-    if(bar){
-      bar.setAttribute('aria-valuenow',String(pct));
-      bar.setAttribute('aria-label','이 장 읽음 '+pct+'%');
-      const span=bar.querySelector('span'); if(span) span.style.width=pct+'%';
-      bar.classList.toggle('is-done', !!chapterDone);
-    }
+    // 10단계: 장 목록 아래 절 읽음 표시와 진행 막대를 지웠다.
+    // 장·절 읽음은 위쪽 요약(#readSelectSummaryMeta)에만 둔다.
     const meta=$('readSelectSummaryMeta');
     if(meta) meta.textContent=chLabel(selectedBook,selectedChapter)+(chapterDone?' · 완료':' · '+marked.length+'/'+currentVerses.length+'절');
   }catch(e){}
@@ -263,11 +251,6 @@ function openChapterDetail(c, opts){
       try{ host.scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){ try{host.scrollIntoView(true);}catch(_){}}
     }
   }).catch(function(){});
-  if($('chapterStatus')){
-    const st=chStatus(selectedBook,c);
-    const state=st==='done'?'완료':(st==='part'?'일부 읽음':'미완료');
-    $('chapterStatus').textContent=chLabel(selectedBook,c)+' · '+state+' · 본문을 표시합니다.';
-  }
   const meta=$('readSelectSummaryMeta');
   if(meta) meta.textContent=chLabel(selectedBook,c);
   // 장 선택 후 목록은 접어 본문에 집중

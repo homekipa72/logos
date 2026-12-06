@@ -417,8 +417,41 @@ function openPilgrimBook(bi){
   renderReadPlanPreview();
 }
 
+/* 10단계: '나의 성경 통독 현황' — 읽기 화면에서 순례 지도 화면으로 옮겼다.
+ * 내용은 그대로 둔다(활성 계획의 책별 진도 + 완료된 권의 인증서 발급).
+ * 완료된 권의 증표가 먼저 수여되게 한다 (그래야 발급 버튼이 바로 동작한다). */
+function renderStatsBooksStatus(){
+  const box=$('statsBooksStatus'); if(!box) return;
+  let p=null;
+  try{ p=typeof getActivePlan==='function'?getActivePlan():null; }catch(e){ p=null; }
+  if(!p){ box.innerHTML='<p class="small muted m-0">말씀의 길이 없습니다. 홈에서 「순례 만들기」로 저장해 주세요.</p>'; return; }
+  try{ checkBadgeAwards(); }catch(e){}
+  const pr=planProgress(p);
+  const seq=pr.seq||[];
+  const byBook=new Map();
+  for(const it of seq){
+    if(!byBook.has(it.book)) byBook.set(it.book,{done:0,total:0});
+    const o=byBook.get(it.book); o.total++;
+    if(planChapterDone(p.id,verseKey(it.book,it.chapter))) o.done++;
+  }
+  if(!byBook.size){ box.innerHTML='<p class="small muted m-0">아직 책별 진도가 없습니다.</p>'; return; }
+  let html='';
+  for(const [bi,o] of [...byBook.entries()].sort((a,b)=>a[0]-b[0])){
+    const done=o.done>=o.total;
+    const bp=o.total?Math.round(o.done/o.total*100):0;
+    html+='<div class="read-book-row">'+
+      '<div class="row justify-between"><span><b>'+safe(books[bi][0])+'</b>'+(done?' <span class="badge-cert-chip read-cert-done">통독 완료</span>':'')+'</span>'+
+      '<span class="muted">'+o.done+'/'+o.total+' · '+bp+'%</span></div>'+
+      '<div class="progress"><span data-pct="'+bp+'" class="progress-fill"></span></div>'+
+      (typeof readBookCertHtml==='function'?readBookCertHtml('book_'+bi,o.done,o.total):'')+
+      '</div>';
+  }
+  box.innerHTML=html;
+}
+
 function stats(){
   renderPilgrimMap();
+  renderStatsBooksStatus();
   renderBackupReminder();
   if($('chartDetails')) $('chartDetails').open = window.innerWidth >= 760;
   updateCharts();

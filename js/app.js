@@ -90,6 +90,7 @@ function applyDataStyles(root){
     toggleSundaySkip: function(){ toggleSundaySkip(); },
     onPlanDurationSelect: function(){ onPlanDurationSelect(); },
     setBadgeView: function(el){ setBadgeView(el.dataset.arg || 'all'); },
+    resetBadgeFilters: function(){ resetBadgeFilters(); },
     setNoteFilter: function(el){ setNoteFilter(el.dataset.arg || 'all'); },
     setBadgeTab: function(el){ setBadgeTab(el.dataset.arg || 'range'); },
     setBadgeEra: function(el){ setBadgeEra(el.dataset.arg || 'all'); },

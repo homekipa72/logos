@@ -282,6 +282,15 @@ function setBadgeView(view){ ensureBadgeState();
   renderBadges();
 }
 
+/* 10단계: 증표함 필터 한 줄의 '전체' 칩 — 보기와 시대를 함께 전체로 되돌린다.
+ * 보기 탭의 '전체'와 시대 '전체' 칩을 하나로 합쳤기 때문에, 이 칩 하나가
+ * 두 상태를 함께 초기화한다. */
+function resetBadgeFilters(){ ensureBadgeState();
+  badgeEra='all'; badgeView='all';
+  try{ store.badgeEra='all'; store.badgeView='all'; }catch(e){}
+  renderBadges();
+}
+
 function setBadgeTab(tab){ ensureBadgeState();
   // 구버전 호환: 범위/권별 탭은 이제 보기(범위/전체/권별)로 되돌렸다.
   setBadgeView(tab==='book'?'book':'range');
@@ -460,13 +469,17 @@ function rangeCertificatePlaceholders(){
   const issuedIds=new Set(Object.values(certificateRecords).map(r=>r&&r.defId));
   return allBadgeDefs().filter(d=>d.bookIndex==null && !issuedIds.has(d.id));
 }
+/* 10단계: 미발급 범위 인증서 자리는 증표 카드가 아니라 인증서 형태로 보인다.
+ * 증표 아이콘·증표 카드 모양을 쓰지 않고, 발급된 인증서 카드와 같은 틀에
+ * 인증서 이미지 자리(테두리만 있는 빈 틀) + 인증서 정보(종류·미발급·진도)를
+ * 둔다. 인증서함에는 인증서만 보관된다. 누르면 증표 상세로 가서 발급할 수 있다. */
 function rangeCertificatePlaceholderHtml(def){
   const prog=badgeProgress(def);
   const award=badgeAwards[def.id];
   const has=award&&award.count>0;
   const state=has?'증표 획득 · 인증서 발급 가능':(prog.done>0?'말씀의 길 순례 중':'아직 걸어보지 않은 길');
-  return '<button type="button" class="badge-card locked cert-placeholder" data-action="openBadgeDetail" data-arg="'+def.id+'" aria-label="'+safe(def.name)+' · '+safe(state)+' · '+prog.pct+'%">'+
-    '<span class="badge-ico" aria-hidden="true">'+badgeIconHtml(def,false)+'</span>'+
+  return '<button type="button" class="badge-card unlocked certificate-vault-card cert-placeholder" data-action="openBadgeDetail" data-arg="'+def.id+'" aria-label="'+safe(def.name)+' · '+safe(state)+' · '+prog.pct+'%">'+
+    '<span class="cert-placeholder-frame" aria-hidden="true"><span class="cert-placeholder-frame-title">'+safe(badgeCertificateKind(def))+'</span><span class="cert-placeholder-frame-note">아직 발급받지 않았습니다</span></span>'+
     '<span class="badge-name">'+safe(def.name)+'</span>'+
     '<span class="badge-line">'+safe(badgeCertificateKind(def))+'</span>'+
     '<span class="badge-cert-chip">미발급</span>'+
@@ -508,7 +521,7 @@ function renderCertificateVault(){
   // 9단계: 미발급 범위 인증서 자리를 함께 보인다. 보관 개수는 발급된 기록만 센다.
   const placeholders=rangeCertificatePlaceholders().filter(d=>certEra==='all'||defEraId(d)===certEra);
   const placeholderHtml=placeholders.length
-    ? '<p class="small muted cert-placeholder-note">아직 발급받지 않은 범위 인증서 — 증표를 누르면 발급할 수 있습니다.</p>'+placeholders.map(rangeCertificatePlaceholderHtml).join('')
+    ? '<p class="small muted cert-placeholder-note">아직 발급받지 않은 범위 인증서 — 카드를 누르면 발급할 수 있습니다.</p>'+placeholders.map(rangeCertificatePlaceholderHtml).join('')
     : '';
   if(!rows.length){
     grid.innerHTML='<p class="small muted">아직 발급된 '+(certEra==='all'?'':'('+eraLabel+') ')+'인증서가 없습니다. 해당 증표를 받은 뒤 「인증서 발급」을 누르면 이곳에 보관됩니다.</p>'+placeholderHtml;
@@ -564,6 +577,7 @@ try{
   window.closeBadgeModal = closeBadgeModal;
   window.setBadgeTab = setBadgeTab;
   window.setBadgeView = setBadgeView;
+  window.resetBadgeFilters = resetBadgeFilters;
   window.setBadgeEra = setBadgeEra;
   window.setCertEra = setCertEra;
   window.renderBadges = renderBadges;

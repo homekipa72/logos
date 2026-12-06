@@ -1,4 +1,5 @@
-/* read-preview.js — 읽기 화면 미리보기(오늘·밀린 분량·통독 현황·일정) */
+/* read-preview.js — 읽기 화면 미리보기(오늘·밀린 분량·일정).
+ * '나의 성경 통독 현황'은 10단계에서 순례 지도 화면으로 옮겼다. */
 
 'use strict';
 
@@ -10,7 +11,6 @@ function renderReadPlanPreview(){
   const wasOpen=(sel,def)=>{ const d=box.querySelector(sel); return d?d.open:def; };
   const todayOpen=wasOpen('.read-today-details',false);
   const backlogOpen=wasOpen('.read-backlog-details',false);
-  const booksOpen=wasOpen('.read-books-details',false);
   const p=getActivePlan();
   if(!p){
     if(meta) meta.textContent='말씀의 길이 없습니다. 홈에서 「순례 만들기」로 저장해 주세요.';
@@ -22,11 +22,16 @@ function renderReadPlanPreview(){
   // 9단계: 읽기 화면 위쪽 카드에 순례 계획의 내용을 함께 보인다 (이름·범위·
   // 시작일·기간·진도). 순례 만들기 화면의 저장된 계획 목록과 같은 내용을
   // 두 곳에 따로 두지 않고, 여기서 편집 버튼으로 바로 고칠 수 있다.
+  // 10단계: 위쪽 계획 카드를 '성경 본문 선택' 카드처럼 제목이 있는 섹션 카드로
+  // 보인다. 이름·범위·시작일을 윗줄, 기간·종료일·진도·상태를 아랫줄에 둔다.
+  // 계획 이름이 범위와 같으면(예: 이름 없이 저장한 연대기별 계획) 한 번만 보인다.
   const rangeLabel=(typeof planTypeLabel==='function')?planTypeLabel(p.planType):'';
+  const namePart=(p.name&&p.name!==rangeLabel)?'<b class="color-navy">'+safe(p.name)+'</b> · ':'';
   const durText=(p.days||'')+'일'+(p.skipSundays?' · 주일 제외':'');
   const endText=pr.endStr?(' · '+pr.endStr+'까지'):'';
-  if(meta) meta.innerHTML='<b class="color-navy">'+safe(p.name)+'</b> · '+safe(rangeLabel)+' · '+(p.start?safe(p.start)+' 시작 · ':'')+safe(durText)+endText+' · '+pr.done+'/'+pr.total+' ('+pr.pct+'%) · '+safe(pr.status)+
-    ' <button type="button" class="alt btn-compact-sm" data-action="editSavedPlan" data-plan-id="'+safe(p.id)+'">편집</button>';
+  if(meta) meta.innerHTML=namePart+'<b class="color-navy">'+safe(rangeLabel)+'</b> · '+(p.start?safe(p.start)+' 시작':'')+
+    ' <button type="button" class="alt btn-compact-sm" data-action="editSavedPlan" data-plan-id="'+safe(p.id)+'">편집</button>'+
+    '<br><span class="read-plan-sub">'+safe(durText)+endText+' · '+pr.done+'/'+pr.total+' ('+pr.pct+'%) · '+safe(pr.status)+'</span>';
 
   let html='';
 
@@ -68,38 +73,10 @@ function renderReadPlanPreview(){
     html+='</div></details>';
   }
 
-  // 나의 성경 통독 현황 — 책별 진도 + 인증서 발급
-  // 완료된 권의 증표가 먼저 수여되게 한다 (그래야 발급 버튼이 바로 동작한다).
-  try{ checkBadgeAwards(); }catch(e){}
-  const seq=pr.seq||[];
-  const byBook=new Map();
-  for(const it of seq){
-    if(!byBook.has(it.book)) byBook.set(it.book,{done:0,total:0});
-    const o=byBook.get(it.book); o.total++;
-    if(planChapterDone(p.id,verseKey(it.book,it.chapter))) o.done++;
-  }
-  if(byBook.size){
-    html+='<details class="read-books-details mt-10"'+(booksOpen?' open':'')+'><summary class="read-progress-label">나의 성경 통독 현황</summary>';
-    html+='<div class="mt-8">';
-    for(const [bi,o] of [...byBook.entries()].sort((a,b)=>a[0]-b[0])){
-      const done=o.done>=o.total;
-      const bp=o.total?Math.round(o.done/o.total*100):0;
-      html+='<div class="read-book-row">'+
-        '<div class="row justify-between"><span><b>'+safe(books[bi][0])+'</b>'+(done?' <span class="badge-cert-chip read-cert-done">통독 완료</span>':'')+'</span>'+
-        '<span class="muted">'+o.done+'/'+o.total+' · '+bp+'%</span></div>'+
-        '<div class="progress"><span data-pct="'+bp+'" class="progress-fill"></span></div>'+
-        (typeof readBookCertHtml==='function'?readBookCertHtml('book_'+bi,o.done,o.total):'')+
-        '</div>';
-    }
-    html+='</div></details>';
-  }
-
+  // 10단계: '나의 성경 통독 현황'은 읽기 화면에서 빼서 순례 지도 화면으로
+  // 옮겼다 (js/stats.js renderStatsBooksStatus). 내용은 그대로 둔다.
   box.innerHTML=html;
-  // 현황이 펼쳐져 있는 동안 하단 글꼴 바(#readTypeBar, sticky)가 현황 목록을
-  // 가리지 않게 숨긴다. 바 자체는 지우지 않고, 현황을 접으면 다시 보인다.
   syncBooksTypebar();
-  const booksDetails=box.querySelector('.read-books-details');
-  if(booksDetails) booksDetails.addEventListener('toggle',syncBooksTypebar);
 }
 
 function syncBooksTypebar(){

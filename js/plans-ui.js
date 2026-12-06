@@ -372,17 +372,53 @@ function onPlanTypeChange(){
  * '직접 입력'으로 보이고, 고르면 일수 입력란으로 이동한다.
  * 하루 분량(하루 3장·5장)은 방식 '하루 분량' + '하루 장 수' 입력으로 정한다.
  * 6단계의 프리셋 줄(40일·100일·1년·2년·하루 3장·하루 5장)은 9단계에서 지웠다. */
+/* 10단계: 하루 분량·종료일 방식의 계산된 읽기 일수.
+ * syncPeriodFromAuto()와 같은 계산(미리보기와 같은 값)을 쓴다.
+ * 하루 분량: 총 분량 / 하루 장 수. 종료일: 시작일~종료일 일수. */
+function planComputedReadingDays(){
+  const mode=($('autoMode')&&$('autoMode').value)||'days';
+  if(mode==='perDay'){
+    const total=totalChapters();
+    const per=Math.max(1, Math.min(50, +($('autoPerDay')&&$('autoPerDay').value)||3));
+    return Math.max(7, Math.ceil((total||1)/per));
+  }
+  if(mode==='endDate'){
+    const startStr=($('start')&&$('start').value)||start||new Date().toISOString().slice(0,10);
+    const endStr=$('autoEnd')&&$('autoEnd').value;
+    if(endStr){
+      const s=new Date(startStr+'T00:00:00'), e=new Date(endStr+'T00:00:00');
+      return Math.max(7, Math.min(2000, Math.floor((e-s)/86400000)+1));
+    }
+    return days||365;
+  }
+  return Math.max(7, Math.min(2000, +($('autoDays')&&$('autoDays').value)||365));
+}
 function syncPlanDurationSelect(){
   const sel=$('planDurationSelect'); if(!sel) return;
   const mode=($('autoMode')&&$('autoMode').value)||'days';
   sel.disabled=mode!=='days';
-  if(mode!=='days'){ sel.value=''; return; }
+  if(mode!=='days'){
+    // 10단계: 하루 분량·종료일 방식이면 선택 상자가 비어 있던 오류를 고친다.
+    // 계산된 읽기 일수(예: 하루 3장 × 총 1328분량 = 443일)를 보여준다.
+    // 선택 상자는 비활성화 상태로 두고, 값만 계산된 기간으로 둔다.
+    const n=planComputedReadingDays();
+    let opt=null;
+    if(typeof sel.querySelector==='function') opt=sel.querySelector('option[value="computed"]');
+    if(!opt && typeof document!=='undefined' && typeof document.createElement==='function'){
+      opt=document.createElement('option'); opt.value='computed';
+      if(typeof sel.appendChild==='function') sel.appendChild(opt);
+    }
+    if(opt) opt.textContent=n+'일';
+    sel.value='computed';
+    return;
+  }
   const n=Math.max(7, Math.min(2000, +($('autoDays')&&$('autoDays').value)||365));
   sel.value=[100,280,365,730].includes(n)?String(n):'custom';
 }
 function onPlanDurationSelect(){
   const sel=$('planDurationSelect'); if(!sel) return;
   const v=sel.value;
+  if(v==='computed') return; // 계산된 기간 표시(하루 분량·종료일 방식) — 바꿀 값이 아니다.
   if(v==='custom'){ const d=$('autoDays'); if(d) d.focus(); return; }
   setPlanDuration(v);
 }

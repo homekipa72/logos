@@ -38,7 +38,7 @@ const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf(
 const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexOf('</section>', html.indexOf('<section id="stats"')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v125-malssumgil-step9-plan-restore'/, 'CACHE_VERSION은 v125-malssumgil-step9-plan-restore (7단계에서 올림)');
+assert.match(sw, /CACHE_VERSION = 'v126-malssumgil-step10-plan-fixes'/, 'CACHE_VERSION은 v126-malssumgil-step10-plan-fixes (7단계에서 올림)');
 assert.ok(pkg.includes('node test/malssumgil-step6-phone-map-create.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 1) 읽기 화면 폰 표시: 글자 바는 한 줄, 읽기 도구 버튼은 두 줄로 풀린다 ---
@@ -312,6 +312,8 @@ function loadMapFns(ctx) {
     planDurationSelect: fakeEl('365'),
     autoMode: fakeEl('days'),
     autoDays: fakeEl('365'),
+    autoPerDay: fakeEl('3'),
+    autoEnd: fakeEl(''),
   };
   const calls = [];
   els.autoDays.focus = () => calls.push('focusAutoDays');
@@ -319,10 +321,15 @@ function loadMapFns(ctx) {
     $: (id) => els[id] || null,
     planSkipSundays: false,
     onAutoModeChange: () => calls.push('onAutoModeChange'),
+    // 10단계: 하루 분량·종료일 방식의 계산된 기간을 보여주므로 총 분량이 필요하다.
+    totalChapters: () => 1328,
+    start: '2026-12-06',
+    days: 365,
   };
   vm.createContext(ctx);
   vm.runInContext(
-    extractFn(plansUi, 'syncPlanDurationSelect') + '\n'
+    extractFn(plansUi, 'planComputedReadingDays') + '\n'
+    + extractFn(plansUi, 'syncPlanDurationSelect') + '\n'
     + extractFn(plansUi, 'onPlanDurationSelect') + '\n'
     + extractFn(plansUi, 'setPlanDuration') + '\n',
     ctx,
@@ -348,9 +355,12 @@ function loadMapFns(ctx) {
   els.planDurationSelect.value = 'custom';
   ctx.onPlanDurationSelect();
   assert.ok(calls.includes('focusAutoDays'), '직접 입력을 고르면 일수 입력란으로 이동한다');
-  // 하루 분량 방식이면 기간 선택 상자가 비활성화된다.
+  // 하루 분량 방식이면 기간 선택 상자가 비활성화되고, 계산된 기간이 보인다 (10단계).
+  // 총 1328분량 / 하루 3장 = 443일. 빈 칸이 되어서는 안 된다.
   els.autoMode.value = 'perDay'; ctx.syncPlanDurationSelect();
   assert.equal(els.planDurationSelect.disabled, true, '하루 분량 방식이면 기간 선택 상자는 비활성화된다');
+  assert.equal(els.planDurationSelect.value, 'computed', '하루 분량 방식이면 계산된 기간 표시로 바뀐다');
+  assert.equal(ctx.planComputedReadingDays(), 443, '하루 3장이면 계산된 기간은 443일');
   els.autoMode.value = 'days'; ctx.syncPlanDurationSelect();
   assert.equal(els.planDurationSelect.disabled, false, '총 일수 방식이면 기간 선택 상자가 활성화된다');
 }

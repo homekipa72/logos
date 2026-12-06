@@ -352,7 +352,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(today).toHaveAttribute('open', '');
   });
 
-  test('통독 현황을 펼치면 하단 글꼴 바가 숨고 접으면 다시 보인다', async ({ page }) => {
+  test('통독 현황은 순례 지도 화면에 있고 읽기 화면에는 없다 (10단계)', async ({ page }) => {
     const plan = {
       id: 'pw-read-typebar', name: '글꼴 바 검사', planType: 'customBooks',
       customBookSet: [71], customPeriodSet: [],
@@ -369,17 +369,15 @@ test.describe('UI smoke after modularization', () => {
       localStorage.setItem('planReadingState_v1', JSON.stringify({}));
     }, plan);
     await page.reload({ waitUntil: 'domcontentloaded' });
+    // 읽기 화면: 계획 카드(제목 있는 섹션)는 있지만 통독 현황은 없다.
     await page.evaluate(() => view('read'));
-    const books = page.locator('#readPlanPreview details.read-books-details');
-    await expect(books).toHaveCount(1);
-    const typebar = page.locator('#readTypeBar');
-    await expect(typebar).toBeVisible();
-    await books.locator('summary').click();
-    await expect(books).toHaveAttribute('open', '');
-    await expect(typebar).toBeHidden();
-    await books.locator('summary').click();
-    await expect(books).not.toHaveAttribute('open', '');
-    await expect(typebar).toBeVisible();
+    await expect(page.locator('#readPlanBar h3')).toContainText('말씀의 길 걷기 계획');
+    await expect(page.locator('#readPlanPreview details.read-books-details')).toHaveCount(0);
+    await expect(page.locator('#readTypeBar')).toBeVisible();
+    // 순례 지도 화면: 통독 현황이 책별 행으로 보인다.
+    await page.evaluate(() => view('stats'));
+    await expect(page.locator('#statsBooksStatus .read-book-row')).toHaveCount(1);
+    await expect(page.locator('#statsBooksStatus')).toContainText('유다 서간');
   });
 
   test('말씀의 길 7단계: 글꼴 바는 크기·글꼴 전환만 두고 읽기 도구 버튼 5개는 없다', async ({ page }) => {
