@@ -76,7 +76,10 @@ async function asUser(client, userId, text, params = []) {
   await client.query('begin');
   try {
     await client.query('set local role authenticated');
-    await client.query('set local "request.jwt.claims" to $1', [claims]);
+    // SET 문에는 $1 같은 바인딩 변수를 쓸 수 없어서(Postgres 문법 오류),
+    // claims JSON을 리터럴로 이스케이프해 직접 넣습니다.
+    // claims는 테스트가 만든 uuid만 들어 있어 안전합니다.
+    await client.query(`set local "request.jwt.claims" = ${client.escapeLiteral(claims)}`);
     const result = await client.query(text, params);
     await client.query('commit');
     return { rows: result.rows, rowCount: result.rowCount };
