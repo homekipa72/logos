@@ -38,7 +38,7 @@ const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf(
 const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexOf('</section>', html.indexOf('<section id="stats"')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v123-malssumgil-step7-buttons-guide'/, 'CACHE_VERSION은 v123-malssumgil-step7-buttons-guide (7단계에서 올림)');
+assert.match(sw, /CACHE_VERSION = 'v124-malssumgil-step8-cert-yellow-nav'/, 'CACHE_VERSION은 v124-malssumgil-step8-cert-yellow-nav (7단계에서 올림)');
 assert.ok(pkg.includes('node test/malssumgil-step6-phone-map-create.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 1) 읽기 화면 폰 표시: 글자 바는 한 줄, 읽기 도구 버튼은 두 줄로 풀린다 ---
@@ -154,9 +154,12 @@ assert.ok(pkg.includes('node test/malssumgil-step6-phone-map-create.test.js'), '
   assert.ok(planSection.includes('id="chronoInfoCard" class="card hidden"') || planSection.includes('<div class="card hidden" id="chronoInfoCard">'), '연대순 안내 카드는 기본 숨김이다');
   assert.ok(planSection.includes('연대기별은 아래 <b>12시대 핵심 본문</b>만 포함합니다'), '연대순 안내 문구는 그대로 둔다');
   assert.ok(plansUi.includes("classList.toggle('hidden', !(planType==='chrono'||planType==='custom'))"), '연대순 안내는 연대순(chrono·custom) 선택 시에만 보인다');
-  // 5d) 기간 버튼: 주일 제외 오른쪽, 아래로 펼쳐지는 메뉴에 4개 값만 있다.
-  assert.ok(planSection.indexOf('id="skipSundayBtn"') < planSection.indexOf('id="planDurationBtn"'), '기간 버튼은 주일 제외 버튼 오른쪽에 있다');
+  // 5d) 기간 버튼: 주일 제외보다 먼저, 버튼 바로 아래로 펼쳐지는 드롭다운에 4개 값만 있다 (8단계 순서 변경).
+  assert.ok(planSection.indexOf('id="planDurationBtn"') < planSection.indexOf('id="skipSundayBtn"'), '기간 버튼은 주일 제외 버튼보다 먼저 있다');
   assert.ok(planSection.indexOf('id="planDurationBtn"') < planSection.indexOf('id="planDurationMenu"'), '기간 메뉴는 기간 버튼 아래에 펼쳐진다');
+  assert.ok(planSection.indexOf('id="planDurationMenu"') < planSection.indexOf('id="skipSundayBtn"'), '기간 메뉴는 기간 버튼 바로 뒤에 있다');
+  assert.ok(planSection.includes('<span class="plan-duration-wrap">'), '기간 버튼과 메뉴는 같은 래퍼에 있다');
+  assert.ok(planSection.includes('기간 · 1년 ▾'), '기간 버튼에 펼침 표시(▾)가 있다');
   const menuMatch = planSection.match(/<div id="planDurationMenu"[^>]*>([\s\S]*?)<\/div>/);
   assert.ok(menuMatch, '기간 메뉴가 있다');
   assert.ok(menuMatch[0].includes('class="plan-duration-menu hidden"'), '기간 메뉴는 기본 접혀 있다');
@@ -170,7 +173,7 @@ assert.ok(pkg.includes('node test/malssumgil-step6-phone-map-create.test.js'), '
   assert.ok(planSection.indexOf('id="planPaceMode"') < planSection.indexOf('id="planReadOrder"'), '진행 방식·읽기 순서는 같은 줄에 있다');
   const paceRowAt = planSection.lastIndexOf('<div class="row flex-wrap-gap-10 mt-10"');
   assert.ok(paceRowAt > 0 && paceRowAt < planSection.indexOf('id="planPaceMode"'), '진행 방식·읽기 순서는 별도 행으로 내린다');
-  assert.ok(!planSection.slice(planSection.indexOf('id="skipSundayBtn"'), planSection.indexOf('id="planDurationMenu"')).includes('planPaceMode'), '진행 방식은 주일 제외와 같은 줄에 남지 않는다');
+  assert.ok(!planSection.slice(planSection.indexOf('id="planDurationBtn"'), planSection.indexOf('id="planDurationMenu"')).includes('planPaceMode'), '진행 방식은 기간 버튼과 메뉴 사이에 남지 않는다');
   // data.js는 건드리지 않는다.
   assert.ok(!statsJs.includes('const books='), '지도 코드가 books를 재정의하지 않는다');
 }
@@ -341,19 +344,19 @@ function loadMapFns(ctx) {
   assert.ok(calls.includes('onAutoModeChange'), '기간 선택 뒤 기간 동기화를 한다');
   assert.ok(els.planDurationMenu.classList.contains('hidden'), '선택하면 메뉴가 닫힌다');
   assert.equal(els.planDurationBtn.getAttribute('aria-expanded'), 'false', '닫힌 상태에서는 aria-expanded=false');
-  assert.equal(els.planDurationBtn.textContent, '기간 · 40주간', '선택값이 버튼에 표시된다');
+  assert.equal(els.planDurationBtn.textContent, '기간 · 40주간 ▾', '선택값이 버튼에 표시된다');
   // 라벨 동기화: 100일·1년·2년·직접 입력.
   els.autoDays.value = '100'; ctx.syncPlanDurationBtn();
-  assert.equal(els.planDurationBtn.textContent, '기간 · 100일', '100일 라벨');
+  assert.equal(els.planDurationBtn.textContent, '기간 · 100일 ▾', '100일 라벨');
   els.autoDays.value = '365'; ctx.syncPlanDurationBtn();
-  assert.equal(els.planDurationBtn.textContent, '기간 · 1년', '1년 라벨');
+  assert.equal(els.planDurationBtn.textContent, '기간 · 1년 ▾', '1년 라벨');
   els.autoDays.value = '730'; ctx.syncPlanDurationBtn();
-  assert.equal(els.planDurationBtn.textContent, '기간 · 2년', '2년 라벨');
+  assert.equal(els.planDurationBtn.textContent, '기간 · 2년 ▾', '2년 라벨');
   els.autoDays.value = '200'; ctx.syncPlanDurationBtn();
-  assert.equal(els.planDurationBtn.textContent, '기간 · 200일', '목록에 없는 일수는 N일로 표시한다');
+  assert.equal(els.planDurationBtn.textContent, '기간 · 200일 ▾', '목록에 없는 일수는 N일로 표시한다');
   // 하루 분량 방식이면 기간 버튼에 값을 달지 않는다.
   els.autoMode.value = 'perDay'; ctx.syncPlanDurationBtn();
-  assert.equal(els.planDurationBtn.textContent, '기간', '하루 분량 방식이면 기간 값 표시를 뺀다');
+  assert.equal(els.planDurationBtn.textContent, '기간 ▾', '하루 분량 방식이면 기간 값 표시를 뺀다');
 }
 
 console.log('malssumgil-step6-phone-map-create tests: OK (phone reading, shelf removed, range map, home plan removed, create simplified, map by plan type)');

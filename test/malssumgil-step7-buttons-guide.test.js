@@ -30,7 +30,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const homeSection = html.slice(html.indexOf('<section id="home"'), html.indexOf('</section>', html.indexOf('<section id="home">')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v123-malssumgil-step7-buttons-guide'/, 'CACHE_VERSION은 v123-malssumgil-step7-buttons-guide');
+assert.match(sw, /CACHE_VERSION = 'v124-malssumgil-step8-cert-yellow-nav'/, 'CACHE_VERSION은 v124-malssumgil-step8-cert-yellow-nav');
 assert.ok(pkg.includes('node test/malssumgil-step7-buttons-guide.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 1) 버튼 역할별 통일: main button 규칙(명시도 0,2,2)에 지던 작은 버튼 규칙을 같은 명시도로 뒤에 둔다 ---
@@ -39,15 +39,19 @@ assert.ok(pkg.includes('node test/malssumgil-step7-buttons-guide.test.js'), '신
 // 이겼다. 그래서 "발급 가능" span은 12px 알약인데 "인증서 발급하기" button은
 // 40px 주 버튼 크기로 커졌다. 5단계 점 타원과 같은 원인이다.
 {
-  // 알약 버튼: 같은 명시도(0,2,2)로 뒤에 두어 이긴다.
-  assert.ok(css.includes('main button.badge-cert-chip{'), '알약 버튼 규칙은 main button 규칙과 같은 명시도로 뒤에 둔다');
-  const chipRule = css.slice(css.indexOf('main button.badge-cert-chip{'), css.indexOf('}', css.indexOf('main button.badge-cert-chip{')) + 1);
+  // 알약 버튼: :not(.alt)로 명시도(0,2,2)까지 올려 뒤에 두어 이긴다.
+  // (7단계의 main button.badge-cert-chip(0,1,2)은 전역 규칙(0,2,2)에 져서
+  // 40px·10px 14px가 먹혔고, 금색 알약이 배지보다 크게 보였다. 8단계에서 고친다.)
+  assert.ok(css.includes('main button.badge-cert-chip:not(.alt){'), '알약 버튼 규칙은 :not(.alt)로 명시도 0,2,2까지 올린다');
+  const chipRule = css.slice(css.indexOf('main button.badge-cert-chip:not(.alt){'), css.indexOf('}', css.indexOf('main button.badge-cert-chip:not(.alt){')) + 1);
   assert.ok(chipRule.includes('min-height:0'), '알약 버튼은 최소 높이를 0으로 한다');
   assert.ok(chipRule.includes('padding:1px 8px'), '알약 버튼 여백은 배지와 같다');
   assert.ok(chipRule.includes('font-size:.72rem'), '알약 버튼 글자는 배지와 같다');
-  // span(상태 표시)은 테두리만, button(동작)은 금색 채움으로 역할을 구분한다.
-  assert.ok(css.includes('main button.badge-cert-chip.read-cert-ready'), '알약 동작 버튼은 금색 채움 규칙이 있다');
-  assert.ok(css.includes('main button.badge-cert-chip.read-cert-done'), '알약 보기 버튼도 금색 채움 규칙이 있다');
+  // 8단계: span(상태 표시)은 초록 테두리 그대로, button(동작)은 노란색 테두리 알약이다 (금색 채움 아님).
+  const chipColorRule = css.slice(css.indexOf('main button.badge-cert-chip.read-cert-ready,'), css.indexOf('}', css.indexOf('main button.badge-cert-chip.read-cert-ready,')) + 1);
+  assert.ok(chipColorRule.includes('background:transparent'), '알약 동작 버튼은 채움이 없다');
+  assert.ok(chipColorRule.includes('color:var(--gold-text)'), '알약 동작 버튼은 노란색 글자이다');
+  assert.ok(css.includes('main button.badge-cert-chip.read-cert-done'), '알약 보기 버튼도 노란색 테두리 규칙이 있다');
   // 작은 버튼: btn-compact*도 같은 원인으로 40px이 되던 것을 고친다.
   assert.ok(css.includes('main button.btn-compact{min-height:32px'), '작은 버튼은 32px 높이가 먹힌다');
   assert.ok(css.includes('main button.btn-compact-sm{min-height:30px'), '작은 버튼(sm)은 30px 높이가 먹힌다');
@@ -93,21 +97,29 @@ assert.ok(pkg.includes('node test/malssumgil-step7-buttons-guide.test.js'), '신
   // 구절 선택 함수는 E2E(test/ui-smoke.spec.js)가 복사 기능을 직접 구동할 때 쓰므로 둔다.
   assert.ok(verseSelJs.includes('function toggleSelectMode(force)'), '구절 선택 함수는 E2E 복사 테스트용으로 둔다');
 
-  // 2b) 장 이동 버튼은 본문 아래에 있다 (본문 카드 뒤, 본문과 같이 스크롤된다).
+  // 2b) 장 이동 버튼: DOM 순서는 본문 뒤 그대로 두고, CSS로 화면 하단 중앙에 떠 있게 한다 (8단계).
+  // 7단계의 본문 아래 배치를 되돌린다. 스크롤해도 계속 보인다.
   const bibleTextAt = readSection.indexOf('id="bibleText"');
   const navAt = readSection.indexOf('read-nav-bottom');
   assert.ok(bibleTextAt > 0 && navAt > bibleTextAt, '장 이동 줄은 본문(bibleText)보다 아래에 있다');
   const navRow = readSection.slice(navAt, readSection.indexOf('</div>', navAt));
-  assert.ok(navRow.includes('id="btnPrevCh"'), '본문 아래 줄에 이전 장 버튼이 있다');
-  assert.ok(navRow.includes('id="btnMarkCh"'), '본문 아래 줄에 이 장 완료 버튼이 있다');
-  assert.ok(navRow.includes('id="btnNextCh"'), '본문 아래 줄에 다음 장 버튼이 있다');
+  assert.ok(navRow.includes('id="readNavFloat"'), '장 이동 줄은 플로팅 막대이다');
+  assert.ok(navRow.includes('id="btnPrevCh"'), '플로팅 줄에 이전 장 버튼이 있다');
+  assert.ok(navRow.includes('id="btnMarkCh"'), '플로팅 줄에 이 장 완료 버튼이 있다');
+  assert.ok(navRow.includes('id="btnNextCh"'), '플로팅 줄에 다음 장 버튼이 있다');
   assert.ok(navRow.includes('data-action="moveChapter" data-arg="-1"'), '이전 장은 moveChapter(-1)이다');
   assert.ok(navRow.includes('data-action="markChapter"'), '이 장 완료는 markChapter이다');
   assert.ok(navRow.includes('data-action="moveChapter" data-arg="1"'), '다음 장은 moveChapter(1)이다');
   assert.ok(readSection.indexOf('id="btnPrevCh"') > bibleTextAt, '이전 장 버튼은 본문보다 아래에 있다');
   assert.ok(readSection.indexOf('id="btnMarkCh"') > bibleTextAt, '이 장 완료 버튼은 본문보다 아래에 있다');
   assert.ok(readSection.indexOf('id="btnNextCh"') > bibleTextAt, '다음 장 버튼은 본문보다 아래에 있다');
-  assert.ok(css.includes('.read-nav-bottom{'), '본문 아래 장 이동 줄 여백 규칙이 있다');
+  const navCss = css.slice(css.indexOf('.read-nav-bottom{'), css.indexOf('}', css.indexOf('.read-nav-bottom{')) + 1);
+  assert.ok(navCss.includes('position:fixed'), '장 이동 줄은 고정 위치이다');
+  assert.ok(navCss.includes('left:50%'), '장 이동 줄은 화면 중앙에 있다');
+  assert.ok(navCss.includes('transform:translateX(-50%)'), '장 이동 줄은 중앙 정렬이다');
+  assert.ok(navCss.includes('bottom:calc(72px'), '장 이동 줄은 하단 네비보다 위에 있다');
+  assert.ok(css.includes('@media(min-width:761px){\n  .read-nav-bottom{bottom:16px}'), '데스크톱에서는 화면 하단 16px에 둔다');
+  assert.ok(css.includes('body.read-mode .read-typebar{bottom:80px}'), '글자 바는 플로팅 바보다 위에 있다');
 
   // 2c) moveChapter는 이동 여부를 돌려주고, 장을 옮긴 뒤 본문 맨 위로 이동한다 (vm).
   assert.ok(readerJs.includes('function scrollToChapterTop(){'), '본문 맨 위 이동 함수가 있다');
@@ -179,7 +191,7 @@ assert.ok(pkg.includes('node test/malssumgil-step7-buttons-guide.test.js'), '신
   assert.ok(guideJs.includes('진행 방식과 읽기 순서를 확인합니다.'), '만들기 안내: 진행 방식·읽기 순서');
   assert.ok(guideJs.includes('12시대 핵심 본문만 포함합니다'), '만들기 안내: 연대순은 12시대 핵심 본문만');
   assert.ok(!guideJs.includes('구약·신약·복음서·시편 또는 원하는 성경 범위'), '만들기 안내에 옛 범위 선택지는 남지 않는다');
-  assert.ok(guideJs.includes('본문 아래의 이전·이 장 완료·다음 장 버튼으로 장을 옮깁니다.'), '읽기 안내: 장 이동 버튼은 본문 아래');
+  assert.ok(guideJs.includes('화면 하단 중앙에 떠 있는 이전·이 장 완료·다음 장 버튼으로 장을 옮깁니다.'), '읽기 안내: 장 이동 버튼은 하단 중앙 플로팅 막대 (8단계)');
   assert.ok(guideJs.includes('이 장 완료를 누르면 다음 장으로 바로 넘어갑니다.'), '읽기 안내: 완료 시 다음 장 자동 이동');
   assert.ok(guideJs.includes('나의 증표함과 나의 인증서함에서 범위별 증표와 인증서를 살펴봅니다.'), '인증 안내: 증표함·인증서함');
   assert.ok(guideJs.includes('범위별 카드에서 진행 막대와 n/m권·다음 책을 확인합니다.'), '지도 안내: 범위별 카드');

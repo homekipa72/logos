@@ -108,6 +108,8 @@ textarea{width:100%;min-height:90px}.row{display:flex;gap:9px;align-items:center
   .bottom-nav button .ico{font-size:16px;line-height:1}
   .bottom-nav button.active,.bottom-nav button:hover{color:#e6d3a7;background:#ffffff14}
   .copybar{bottom:calc(56px + env(safe-area-inset-bottom,0px));width:100%;border-radius:0;border-left:0;border-right:0}
+  /* 8단계: 모바일에서는 글자 바를 하단 플로팅 바(72px + 높이 ~54px)보다 위에 둔다. */
+  body.read-mode .read-typebar{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
   .toast{bottom:150px}
   .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   main{padding:14px 14px 24px}.reader{grid-template-columns:minmax(0,1fr)}
@@ -423,6 +425,8 @@ body.read-books-open .read-typebar{display:none}
 /* 말씀의 길 2단계 읽기(C): 읽는 동안 글꼴 바는 투명하게 가라앉고, 화면을 손대거나
    위로 올리면 다시 나타난다. 현황이 열렸을 때의 display:none(v113)은 그대로 둔다. */
 body.typebar-sunk .read-typebar{opacity:0;transform:translateY(10px);pointer-events:none}
+/* 8단계: 글자 바가 하단 플로팅 바(장 이동 막대)와 겹치지 않게, 글자 바는 플로팅 바보다 위에 둔다. */
+body.read-mode .read-typebar{bottom:80px}
 .typebar-sep{width:1px;align-self:stretch;background:var(--line);margin:2px}
 .badge-card.badge-book{min-height:120px;padding:12px 8px}
 .badge-card.badge-book .badge-name{font-size:12px}
@@ -737,10 +741,21 @@ html{
   gap:8px;
   flex-wrap:wrap;
 }
-/* 7단계: 본문 아래 장 이동 줄 — 본문 카드와 떨어뜨려 본문과 같이 스크롤된다. */
+/* 8단계: 장 이동 줄은 화면 하단 중앙에 떠 있는 막대 — 스크롤해도 계속 보인다.
+ * 7단계의 본문 아래 배치를 되돌린다. DOM 순서는 본문 뒤 그대로 두고 CSS만 고정한다.
+ * 모바일 하단 네비(높이 ~64px)보다 위, 글자 바보다 아래에 둔다. */
 .read-nav-bottom{
-  margin:16px 2px 4px;
+  position:fixed;left:50%;transform:translateX(-50%);z-index:45;
+  bottom:calc(72px + env(safe-area-inset-bottom,0px));
+  margin:0;padding:6px 8px;gap:8px;flex-wrap:nowrap;width:max-content;max-width:calc(100vw - 24px);
+  background:color-mix(in srgb, var(--surface) 94%, transparent);
+  border:1px solid var(--line);border-radius:999px;box-shadow:0 6px 20px #00000026;
 }
+@media(min-width:761px){
+  .read-nav-bottom{bottom:16px}
+}
+/* 8단계: 하단 플로팅 바가 본문 끝 내용을 가리지 않게 읽기 화면 아래 여백을 둔다. */
+#read{padding-bottom:56px}
 .read-nav-row #btnMarkCh{
   background:var(--navy);
   color:#fff;
@@ -1460,12 +1475,17 @@ html[data-theme="dark"] .badge-delete-confirm{background:#2a1d1d;border-color:#6
 .cert-vault-full{display:block;width:100%;height:auto;border-radius:10px;background:#0f1a2e;margin:0 0 8px}
 .badge-cert-chip{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;font-size:.72rem;line-height:1.5}
 /* 알약 버튼 — 배지(.badge-cert-chip)와 같은 크기·테두리. 통독 현황 행과 증표 모달의 발급/보기 버튼.
- * span(상태 표시)은 테두리만, button(동작)은 금색 채움으로 역할을 구분한다.
- * 7단계: main button 규칙(명시도 0,2,2)이 이 규칙(0,1,1)을 이겨 알약 버튼이
- * 40px 주 버튼 크기로 커지던 문제(5단계 점 타원과 같은 원인)를 같은 명시도로 뒤에 두어 고친다. */
-main button.badge-cert-chip{min-height:0;padding:1px 8px;font-size:.72rem;line-height:1.5;cursor:pointer}
+ * 8단계: 발급/보기 버튼을 '통독 완료' 배지와 같은 크기·형태로 하되 노란색 테두리 알약으로 한다
+ * (7단계의 금색 채움 아님). span(상태 표시)은 초록 테두리 그대로, button(동작)은 노란색 테두리.
+ * 주의: 7단계 규칙 main button.badge-cert-chip(명시도 0,1,2)은 전역 main button 규칙
+ * (0,2,2)에 져서 min-height:40px·padding:10px 14px가 먹혔다. 그래서 금색 알약이
+ * 초록 테두리 배지보다 크게 보였다. :not(.alt)로 명시도를 0,2,2까지 올려 뒤에 두어 이긴다. */
+main button.badge-cert-chip:not(.alt){min-height:0;padding:1px 8px;font-size:.72rem;line-height:1.5;cursor:pointer}
 main button.badge-cert-chip.read-cert-ready,
-main button.badge-cert-chip.read-cert-done{background:var(--gold);border-color:var(--gold);color:#16233C}
+main button.badge-cert-chip.read-cert-done{background:transparent;border-color:currentColor;color:var(--gold-text)}
+/* 증표 모달 버튼 줄(.badge-share-actions)은 버튼을 늘이는데(flex:1 1 120px),
+ * 알약 버튼은 늘리지 않고 내용 크기대로 둔다. */
+.badge-share-actions button.badge-cert-chip{flex:0 0 auto;min-width:0}
 .cert-status-invalid{color:#9b2c2c;border-color:#e2b3b3}
 .cert-status-reissued{color:#7a5a12;border-color:#d9c27a}
 .certificate-vault-card.cert-invalid{opacity:.75}
@@ -1530,5 +1550,9 @@ main .pilgrim-map button.pilgrim-dot{position:static;width:20px;height:20px;min-
 
 /* 말씀의 길 6단계: 순례 만들기 기간 버튼 아래로 펼쳐지는 기간 선택.
  * 100일·40주간·1년·2년만 둔다. 펼친 상태에서는 네 버튼이 모두 보인다. */
-.plan-duration-menu{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
-.plan-duration-menu button{flex:1 1 auto;min-height:40px}
+/* 8단계: 기간 메뉴는 기간 버튼 바로 아래로 펼쳐지는 드롭다운이다. 버튼을 감싸는
+ * .plan-duration-wrap을 기준으로 절대 위치에 둔다. 6단계의 줄 아래 펼침 박스를
+ * 버튼에 붙은 드롭다운으로 바꿨다. */
+.plan-duration-wrap{position:relative;display:inline-flex}
+.plan-duration-menu{position:absolute;top:calc(100% + 4px);left:0;z-index:60;min-width:220px;max-width:calc(100vw - 28px);display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 8px 24px #00000026}
+main .plan-duration-menu button.alt{min-height:36px;padding:8px 12px;font-size:13px;text-align:left}

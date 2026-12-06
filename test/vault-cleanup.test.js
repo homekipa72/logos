@@ -128,13 +128,15 @@ assert.ok(readyHtml.includes('>인증서 발급</button>'), '인증서 발급 �
 assert.ok(!readyHtml.includes('class="chip '), '인증서 발급 버튼에 chip 클래스가 없어야 합니다.');
 const css = read('css/app.css');
 assert.ok(css.includes('main button.badge-cert-chip'), '알약 버튼 스타일이 main button 규칙을 이겨야 합니다.');
-assert.ok(css.includes('main button.badge-cert-chip.read-cert-ready'), '알약 동작 버튼은 금색 채움으로 상태 표시와 구분한다.');
+assert.ok(css.includes('main button.badge-cert-chip.read-cert-ready'), '알약 동작 버튼은 노란색 테두리로 상태 표시와 구분한다 (8단계, 금색 채움 아님).');
 
-// --- 6) 모달의 인증서 보기 버튼은 닫기와 같은 형태(alt) + 닫기는 화면 유지 ---
+// --- 6) 모달의 인증서 보기 버튼은 책 행의 인증서 보기 버튼과 같은 노란 알약이다 (8단계) ---
+// 7단계까지는 닫기와 같은 alt 형태였으나, 사용자가 발급·보기 버튼을 통독 완료 배지와
+// 같은 크기·형태의 노란색으로 바꾸라고 해서 모달 버튼도 알약으로 바꾼다. 닫기는 alt 그대로 둔다.
 const viewBtn = html.match(/<button[^>]*id="badgeViewCertBtn"[^>]*>/);
 assert.ok(viewBtn, '모달에 인증서 보기 버튼이 있어야 합니다.');
-assert.ok(viewBtn[0].includes('class="alt'), '인증서 보기 버튼은 닫기와 같은 alt 형태여야 합니다.');
-assert.ok(!viewBtn[0].includes('badge-cert-chip'), '인증서 보기 버튼에 알약 클래스가 없어야 합니다.');
+assert.ok(viewBtn[0].includes('class="badge-cert-chip read-cert-done'), '인증서 보기 버튼은 노란 알약 형태여야 합니다.');
+assert.ok(!viewBtn[0].includes('class="alt'), '인증서 보기 버튼은 alt 형태가 아니다 (8단계).');
 assert.ok(html.includes('data-action="closeBadgeModal">닫기</button>'), '닫기 버튼이 있어야 합니다.');
 const closeFn = badgesSrc.slice(badgesSrc.indexOf('function closeBadgeModal(){'), badgesSrc.indexOf('/* 인증서 삭제'));
 assert.ok(!closeFn.includes('openCertificateVaultForDef'), '닫기에서 인증서함으로 자동 이동하면 안 됩니다.');

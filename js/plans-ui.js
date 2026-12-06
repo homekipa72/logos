@@ -373,9 +373,10 @@ const PLAN_DURATION_LABELS={100:'100일',280:'40주간',365:'1년',730:'2년'};
 function syncPlanDurationBtn(){
   const btn=$('planDurationBtn'); if(!btn) return;
   const mode=($('autoMode')&&$('autoMode').value)||'days';
-  if(mode!=='days'){ btn.textContent='기간'; return; }
+  // 8단계: 펼침 표시(▾)를 달아 아래로 펼쳐지는 드롭다운임을 보이게 한다.
+  if(mode!=='days'){ btn.textContent='기간 ▾'; return; }
   const n=Math.max(7, Math.min(2000, +($('autoDays')&&$('autoDays').value)||365));
-  btn.textContent='기간 · '+(PLAN_DURATION_LABELS[n]||(n+'일'));
+  btn.textContent='기간 · '+(PLAN_DURATION_LABELS[n]||(n+'일'))+' ▾';
 }
 function togglePlanDurationMenu(){
   const menu=$('planDurationMenu'); if(!menu) return;

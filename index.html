@@ -153,9 +153,10 @@
 </div>
 <div class="card"><div class="row row-between-center" ><h3 id="chapterHeading" class="m-0">성경 본문</h3></div><div id="selectHint" class="notice hidden m-10-0" >본문의 구절을 눌러 선택한 뒤 전체 선택, 복사 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><label class="copy-nums small"><input type="checkbox" id="copyNums" checked> 절 번호</label><button type="button" class="alt" data-action="selectAllVerses">전체</button><button type="button" data-action="doCopyVerses">복사</button><button type="button" class="alt" data-action="openSelectedVerseNote">구절 묵상</button><button type="button" class="alt" data-action="clearSelectMode">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
 <div id="bibleText" class="bible-text bible-verses"><p class="muted">성경의 책과 장을 선택하면 본문이 표시됩니다.</p></div></div>
-<!-- 7단계: 장 이동 버튼은 본문 아래에 둔다. 본문과 같이 스크롤되고, 고정 독은 없앤다.
+<!-- 8단계: 장 이동 버튼은 화면 하단 중앙에 떠 있는 막대 — 스크롤해도 계속 보인다.
+     7단계의 본문 아래 배치를 되돌린다. DOM 순서는 본문 뒤 그대로 두고 CSS(.read-nav-bottom)만 고정한다.
      이 장 완료를 누르면 다음 장으로 넘어가 넘어간 본문의 맨 위로 이동한다. -->
-<div class="row read-nav-row read-nav-bottom">
+<div class="row read-nav-row read-nav-bottom" id="readNavFloat">
   <button type="button" class="alt" id="btnPrevCh" data-action="moveChapter" data-arg="-1">← 이전 장</button>
   <button type="button" id="btnMarkCh" data-action="markChapter">이 장 완료</button>
   <button type="button" class="alt" id="btnNextCh" data-action="moveChapter" data-arg="1">다음 장 →</button>
@@ -222,18 +223,20 @@
 </select>
 </label>
 <label id="autoDaysWrap">일수 <input type="number" id="autoDays" min="7" max="2000" value="365" class="w-90" data-change="syncPeriodFromAuto"></label>
-<button type="button" id="skipSundayBtn" class="alt" aria-pressed="false" data-action="toggleSundaySkip">주일 제외</button>
-<button type="button" id="planDurationBtn" class="alt" aria-expanded="false" aria-haspopup="true" data-action="togglePlanDurationMenu">기간 · 1년</button>
-<label id="autoPerDayWrap" class="hidden">하루 장 수 <input type="number" id="autoPerDay" min="1" max="50" value="3" class="w-70" data-change="syncPeriodFromAuto"></label>
-<label id="autoEndWrap" class="hidden">종료일 <input type="date" id="autoEnd" data-change="syncPeriodFromAuto"></label>
-</div>
-<!-- 6단계: 기간 버튼을 누르면 아래로 펼쳐진다. 100일·40주간(280일)·1년(365일)·2년(730일)만
-     고른다. 고르면 총 일수 방식(autoDays)으로 기간이 정해진다. -->
+<!-- 8단계: 기간 버튼이 먼저, 주일 제외가 뒤. 기간 버튼을 누르면 바로 아래로
+     펼쳐지는 드롭다운(100일·40주간(280일)·1년(365일)·2년(730일))이 열린다.
+     6단계의 줄 아래 펼침 박스를 버튼에 붙은 드롭다운으로 바꿨다. 고르면 총 일수
+     방식(autoDays)으로 기간이 정해진다. -->
+<span class="plan-duration-wrap"><button type="button" id="planDurationBtn" class="alt" aria-expanded="false" aria-haspopup="true" data-action="togglePlanDurationMenu">기간 · 1년 ▾</button>
 <div id="planDurationMenu" class="plan-duration-menu hidden" role="group" aria-label="기간 선택">
 <button type="button" class="alt" data-action="setPlanDuration" data-arg="100">100일</button>
 <button type="button" class="alt" data-action="setPlanDuration" data-arg="280">40주간</button>
 <button type="button" class="alt" data-action="setPlanDuration" data-arg="365">1년</button>
 <button type="button" class="alt" data-action="setPlanDuration" data-arg="730">2년</button>
+</div></span>
+<button type="button" id="skipSundayBtn" class="alt" aria-pressed="false" data-action="toggleSundaySkip">주일 제외</button>
+<label id="autoPerDayWrap" class="hidden">하루 장 수 <input type="number" id="autoPerDay" min="1" max="50" value="3" class="w-70" data-change="syncPeriodFromAuto"></label>
+<label id="autoEndWrap" class="hidden">종료일 <input type="date" id="autoEnd" data-change="syncPeriodFromAuto"></label>
 </div>
 <div class="row flex-wrap-gap-10 mt-10" >
 <label class="small">진행 방식
@@ -856,8 +859,8 @@
       <p class="small muted" id="badgeModalMeta" class="text-center-mt-10"></p>
 <div class="badge-progress-bar mt-14" id="badgeModalBarWrap"><span id="badgeModalBar"></span></div>
       <div class="row badge-share-actions mt-14">
-        <button type="button" class="badge-share-primary" id="badgeIssueCertBtn" data-action="issueCertificateFromBadge">인증서 발급</button>
-<button type="button" class="alt hidden" id="badgeViewCertBtn" data-action="openLatestCertificate">인증서 보기</button>
+        <button type="button" class="badge-cert-chip read-cert-ready" id="badgeIssueCertBtn" data-action="issueCertificateFromBadge">인증서 발급</button>
+<button type="button" class="badge-cert-chip read-cert-done hidden" id="badgeViewCertBtn" data-action="openLatestCertificate">인증서 보기</button>
         <button type="button" class="alt hidden" id="badgeRestartBtn" data-action="requestRestartPilgrimage">다시 순례하기</button>
         <button type="button" class="alt" data-action="closeBadgeModal">닫기</button>
       </div>
