@@ -203,7 +203,12 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#verseShelfSection')).toHaveCount(0);
     await expect(page.locator('#verseShelfList')).toHaveCount(0);
     // 보관 기록 데이터는 그대로 둔다 — 저장 함수가 여전히 동작한다.
-    await expect(page.evaluate(() => typeof addVerseShelf === 'function')).toBeTruthy();
+    // (CI run 135에서 뜬 'page.evaluate: Test ended' 원인:
+    // expect(page.evaluate(...))는 Promise를 기다리지 않아서,
+    // 평가가 끝나기 전에 테스트가 끝나면 페이지가 닫히며 잘린다.
+    // evaluate를 먼저 await한 뒤 값으로 단언한다.)
+    const hasAddVerseShelf = await page.evaluate(() => typeof addVerseShelf === 'function');
+    await expect(hasAddVerseShelf).toBeTruthy();
   });
 
   test('사용방법 메뉴에서 8개 가이드를 열고 기존 기능으로 이동한다', async ({ page }) => {
