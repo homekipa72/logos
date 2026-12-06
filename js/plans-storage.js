@@ -26,6 +26,13 @@ if(!savedPlans.length && store.planType && store.start){
   if(!Array.isArray(savedPlans[0].customBookSet)) savedPlans[0].customBookSet=[...Array(books.length).keys()];
   store.savedPlans=JSON.stringify(savedPlans);
 }
+/* 이관은 한 번만: 원인 키(planType·start)를 매 로드마다 치운다. 이관 조건은
+ * savedPlans가 비었을 때만 보므로, 이관을 안 한 로드(계획이 남아 있을 때)에
+ * 키가 남아 있으면, 마지막 계획을 삭제한 뒤 다시 들어올 때 이관이 다시
+ * 발동해 계획이 되살아난다. 저장 키의 뜻을 바꾸는 것이 아니라, 이관의
+ * 입력이 된 낡은 키를 치우는 것이다. planType 폼 기본값은 이 시점에 이미
+ * in-memory 변수에 읽혀 있고, reader.js의 days·start 폴백은 365일·오늘이다. */
+try{ store.removeItem('planType'); store.removeItem('start'); }catch(e){}
 if(savedPlans.length>4){ savedPlans=savedPlans.slice(0,4); store.savedPlans=JSON.stringify(savedPlans); }
 let planSkipSundays=false;
 let planCalendarDays=365;

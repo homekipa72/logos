@@ -1185,6 +1185,7 @@
   "pilgrimSelectedBook": "writable",
   "pts": "writable",
   "ltr": "writable",
+  "wy": "writable",
   "p0": "writable",
   "c1x": "writable",
   "c2x": "writable",

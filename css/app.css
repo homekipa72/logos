@@ -1699,7 +1699,12 @@ button.badge-cert-chip{min-height:0;padding:1px 8px;font-size:.72rem;line-height
 .pilgrim-traveled{fill:none;stroke:#b08a2e;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .pilgrim-range{position:absolute;transform:translateY(-50%);font-size:11px;font-weight:700;white-space:nowrap;color:#5c5540}
 .pilgrim-range i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
-.pilgrim-dot{position:absolute;width:20px;height:20px;aspect-ratio:1/1;box-sizing:border-box;flex:none;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid;padding:0;cursor:pointer}
+/* 5단계: 점이 세로 타원(32×40)으로 보이던 원인 — main button 규칙
+ * (main button:not(.alt):not(.chip), 명시도 (0,2,2))이 .pilgrim-dot(0,1,0)을
+ * 이겨 min-height:40px·padding:10px 14px을 입혔기 때문이다. v119의
+ * aspect-ratio 추가만으로는 안 됐다. 같은 명시도(0,2,2)에 뒤에 두어 이기고,
+ * min-width·min-height·padding을 0으로 못 박아 진짜 원(20×20)으로 만든다. */
+main .pilgrim-map button.pilgrim-dot{position:absolute;width:20px;height:20px;min-width:0;min-height:0;aspect-ratio:1/1;box-sizing:border-box;flex:none;margin:-10px 0 0 -10px;border-radius:50%;border:2px solid;padding:0;cursor:pointer}
 .pilgrim-dot.is-unread{opacity:.55}
 .pilgrim-dot.is-current{box-shadow:0 0 0 3px rgba(201,162,39,.35)}
 .pilgrim-dot.is-selected{outline:2px solid var(--navy);outline-offset:2px}

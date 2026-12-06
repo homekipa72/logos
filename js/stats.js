@@ -192,23 +192,28 @@ function pilgrimEraForBook(bi){
   for(const e of PILGRIM_MAP_ROWS){ if(bi>=e.range[0]&&bi<=e.range[1]) return e; }
   return PILGRIM_MAP_ROWS[0];
 }
-/* 73개 점의 위치. 범위를 한 줄씩 구불구불 이어 배치한다(짝수 줄 왼쪽→오른쪽,
- * 홀수 줄 오른쪽→왼쪽). 순서는 책 순서와 같다. */
+/* 73개 점의 위치. 범위를 한 줄씩 구불구불 이어 배치한다. 순서는 책 순서와 같다.
+ * 5단계: 뱀 방향은 줄 홀짝이 아니라 앞 줄이 끝난 쪽으로 잇는다. 한 권짜리 줄은
+ * 방향을 바꾸지 않으므로 홀짝으로 정하면 사도행전(오른쪽 끝) 다음 서간이
+ * 왼쪽에서 시작해 지도 전체를 가로지르는 긴 대각선이 생겼다. 방향을 이어가면
+ * 모든 행 연결이 짧은 수직 곡선이 된다.
+ * 줄마다 완만한 물결(진폭 6, 줄 양끝에서는 0)도 준다. Catmull-Rom은 일직선
+ * 점들 사이에서는 직선이 되므로, 물결이 없으면 행이 직선 점선으로 보인다. */
 function pilgrimMapPositions(){
   const pts=[];
+  let ltr=true;
   PILGRIM_MAP_ROWS.forEach((era,ri)=>{
     const n=era.range[1]-era.range[0]+1;
     const y=52+ri*58;
-    const ltr=ri%2===0;
     for(let k=0;k<n;k++){
       const bi=era.range[0]+k;
-      /* 한 권짜리 줄(사도행전·요한 묵시록)은 가운데가 아니라 뱀이 들어오는
-       * 쪽 끝에 둔다. 가운데에 두면 앞뒤 행과 긴 대각선 두 개로 이어져
-       * 조잡해 보인다. 들어오는 쪽 끝에 두면 앞 행과는 수직으로 떨어지고,
-       * 다음 행으로만 한 번의 굽은 곡선으로 이어진다. */
+      const t=n===1?0:k/(n-1);
+      /* 한 권짜리 줄(사도행전·요한 묵시록)은 뱀이 들어오는 쪽 끝에 둔다. */
       const x=n===1?(ltr?28:PILGRIM_MAP_W-28):28+(ltr?k:(n-1-k))*(304/(n-1));
-      pts.push({bi, x:Math.round(x*10)/10, y, era:era.id});
+      const wy=y+Math.round(6*Math.sin(2*Math.PI*t)*10)/10;
+      pts.push({bi, x:Math.round(x*10)/10, y:wy, era:era.id});
     }
+    if(n>1) ltr=!ltr;
   });
   return pts;
 }

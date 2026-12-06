@@ -70,7 +70,7 @@ assert.ok(spec.includes("['stats', '나의 순례 지도']"), 'E2E 제목 단언
 assert.ok(spec.includes('순례 지도'), 'E2E에 순례 지도 테스트가 있다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v120-malssumgil-step4-vaults'/, 'CACHE_VERSION은 v120-malssumgil-step4-vaults (4단계에서 올림)');
+assert.match(sw, /CACHE_VERSION = 'v121-malssumgil-step5-map-plan-fix'/, 'CACHE_VERSION은 v121-malssumgil-step5-map-plan-fix (5단계에서 올림)');
 assert.ok(pkg.includes('node test/malssumgil-step3-map.test.js'), '신규 테스트를 npm test 체인에 연결한다');
 
 // --- 6) 동작 테스트: vm으로 함수만 실행 ---
@@ -166,7 +166,14 @@ const mapFns = loadMapFns(baseCtx());
     assert.ok(p.x >= 0 && p.x <= 360, 'x가 지도 안에 있다');
     assert.ok(p.y >= 0 && p.y <= 520, 'y가 지도 안에 있다');
   });
-  for (let i = 1; i < pts.length; i++) assert.ok(pts[i].y >= pts[i - 1].y, 'y는 책 순서대로 아래로만 흐른다');
+  /* 5단계: 물결을 넣어 y가 줄 기준선에서 ±6까지 흔들리므로 단조 증가 대신
+   * 줄 밴드로 확인한다. 줄은 여전히 위에서 아래로 흐른다. */
+  const rows = mapFns.__rows;
+  pts.forEach((p) => {
+    const ri = rows.findIndex((r) => p.bi >= r.range[0] && p.bi <= r.range[1]);
+    assert.ok(ri >= 0, '점이 속한 범위가 있다');
+    assert.ok(Math.abs(p.y - (52 + ri * 58)) <= 6, '점은 자기 줄 기준선 ±6 안에 있다');
+  });
   assert.ok(mapFns.pilgrimMapPath(pts).startsWith('M'), '금선 경로는 M으로 시작한다');
 }
 

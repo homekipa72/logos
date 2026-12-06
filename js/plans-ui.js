@@ -524,7 +524,11 @@ function savePlan(){
   if($('cancelPlanEditBtn'))$('cancelPlanEditBtn').classList.add('hidden');
   setActivePlan(plan.id);
   persistPlans();
-  store.days=days; store.start=start; store.planType=planType;
+  /* 5단계: 낡은 단일 계획 키(days·start·planType)를 저장하지 않는다.
+   * 저장할 때마다 이관 조건(store.planType && store.start)이 다시 갖춰져,
+   * 마지막 계획을 삭제한 뒤 다시 들어오면 계획이 되살아났다. 계획 자체는
+   * savedPlans에 있고, 폼 기본값은 in-memory 변수와 365일·오늘·'전체통독'
+   * 폴백으로 충분하다. */
   store.customPeriods=JSON.stringify(customPeriodSet);
   store.customBooks=JSON.stringify(customBookSet);
   renderSavedPlans();
