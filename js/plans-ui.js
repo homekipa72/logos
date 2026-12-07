@@ -33,10 +33,13 @@ function todayPortionLabel(items){
  * 활성 계획에 아직 안 읽은 오늘 분량이 없으면 다른 진행 중 계획을 본다.
  * 아직 안 읽은 오늘 분량이 하나도 없으면 null을 돌려준다(호출하는 쪽이 이어읽기로 간다).
  * 완료된 계획은 archiveIfComplete가 savedPlans에서 빼므로 여기에 들어오지 않는다. */
+function homePlanOrder(){
+  const active=getActivePlan&&getActivePlan();
+  return active?[active,...savedPlans.filter(p=>p.id!==active.id)]:savedPlans.slice();
+}
 function todayPortionPick(){
   if(!savedPlans.length) return null;
-  const active=getActivePlan&&getActivePlan();
-  const order=active?[active,...savedPlans.filter(p=>p.id!==active.id)]:savedPlans.slice();
+  const order=homePlanOrder();
   for(const p of order){
     const items=todayItemsForPlan(p).filter(x=>!x.done);
     if(items.length) return {plan:p, items};
@@ -67,7 +70,8 @@ function renderHomeTodayCta(){
       '<div class="home-today-label">오늘의 순례</div>'+
       '<div class="home-today-row"><span class="home-today-portion">'+safe(pick.name)+'</span>'+
       '<span class="home-today-meta">'+(allDone?'오늘 분량 완료':'오늘 배정 없음')+' · 전체 '+pr.pct+'%</span></div>'+
-      '<div class="home-today-progress" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+safe(pick.name)+' 진행률 '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>';
+      '<div class="home-today-progress" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+safe(pick.name)+' 진행률 '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>'+
+      (allDone?'<button type="button" class="alt" data-action="view" data-arg="stats">나의 순례 지도 보기</button>':'');
     return;
   }
   const pr=planProgress(pick);
@@ -136,17 +140,63 @@ function openTodayPortion(){
   if(!getActivePlan()){ view('plan'); return; }
   resumeLastRead();
 }
-/* 홈 히어로 하단 버튼 하나(2단계b): 계획이 없으면 "순례 만들기", 있으면 "말씀의 길 걷기"(9단계).
- * 문구만 바꾸고 data-action은 homeHeroPlan 하나로 고정한다. dashboard()가 부르므로
- * 계획을 만들거나 삭제하면 문구가 바로 바뀐다. */
+/* 홈 대표 버튼의 상태를 한곳에서 정한다. 표시(renderHomeHeroPlanBtn)와 클릭(goHomeHeroPlan)이
+ * 같은 결과를 보게 해서, 버튼 문구·힌트에 적힌 장과 실제로 열리는 장이 어긋나지 않게 한다.
+ *  noPlan   : 계획 없음 → 순례 만들기
+ *  today    : 안 읽은 오늘 분량 있음 → 오늘 분량의 첫 장(todayPortionPick과 동일)
+ *  backlog  : 오늘 분량은 없지만 밀린 분량 있음 → startItemsForPlan의 첫 장
+ *  todayDone: 오늘 분량을 모두 읽음(밀린 분량 없음) → 오늘의 말씀(매일미사)
+ *  resume   : 오늘 배정 없음 등 → 기존 이어 읽기 */
+function homeHeroState(){
+  const active=getActivePlan&&getActivePlan();
+  if(!active) return {kind:'noPlan'};
+  const found=todayPortionPick();
+  if(found) return {kind:'today', plan:found.plan, item:found.items[0]};
+  for(const p of homePlanOrder()){
+    const items=startItemsForPlan(p);
+    if(items.length) return {kind:'backlog', plan:p, item:items[0]};
+  }
+  const today=todayItemsForPlan(active);
+  if(today.length && today.every(x=>x.done)) return {kind:'todayDone', plan:active};
+  return {kind:'resume', plan:active};
+}
+function homeChapterLabel(item){
+  return books[item.book][0]+' '+item.chapter+unit(item.book);
+}
+/* 홈 히어로 하단 버튼 하나(2단계b): 계획이 없으면 "순례 만들기", 있으면 상태에 따라 문구가 바뀐다.
+ * data-action은 homeHeroPlan 하나로 고정한다. dashboard()가 부르므로
+ * 계획을 만들거나 삭제하거나 분량을 읽으면 문구가 바로 바뀐다. */
 function renderHomeHeroPlanBtn(){
   const btn=$('homeHeroPlanBtn'); if(!btn) return;
-  const has=!!getActivePlan();
-  btn.textContent=has?'말씀의 길 걷기':'순례 만들기';
-  btn.setAttribute('aria-label', has?'말씀의 길 걷기 — 오늘의 순례 분량으로 이동':'순례 만들기 — 순례 계획 만들기');
+  const st=homeHeroState();
+  const labels={noPlan:'순례 만들기', today:'말씀의 길 걷기', backlog:'남은 분량 이어 읽기', todayDone:'오늘의 말씀 보기', resume:'말씀의 길 걷기'};
+  const planName=(st.plan&&st.plan.name)||'말씀의 길';
+  const chapter=st.item?homeChapterLabel(st.item):'';
+  const desc={
+    noPlan:'순례 계획 만들기',
+    today:planName+', '+chapter+' 읽기',
+    backlog:planName+', 밀린 분량 '+chapter+' 읽기',
+    todayDone:'오늘의 말씀 보기',
+    resume:planName+' 이어 읽기'
+  };
+  btn.textContent=labels[st.kind];
+  btn.dataset.homeState=st.kind;
+  btn.setAttribute('aria-label', labels[st.kind]+' — '+desc[st.kind]);
+  const hint=$('homeHeroPlanHint');
+  if(hint){
+    hint.textContent=st.item?(planName+' · 다음 읽기: '+chapter)
+      :(st.kind==='noPlan'?'범위와 기간을 정해 나만의 순례를 시작해 보세요.':'');
+  }
+  /* 대표 버튼이 이미 "오늘의 말씀 보기"일 때만 위쪽 알약 버튼을 숨겨 같은 행동이 두 번 보이지 않게 한다. */
+  const pill=document.querySelector('#home .home-word-pill');
+  if(pill){ const hide=st.kind==='todayDone'; pill.hidden=hide; pill.style.display=hide?'none':''; }
 }
 function goHomeHeroPlan(){
-  if(!getActivePlan()){ view('plan'); return; }
+  const st=homeHeroState();
+  if(st.kind==='noPlan'){ view('plan'); return; }
+  if(st.kind==='today'){ openPlanReading(st.plan.id,'todayPortion'); return; }
+  if(st.kind==='backlog'){ openPlanReading(st.plan.id,'today'); return; }
+  if(st.kind==='todayDone'){ view('missa'); return; }
   openTodayPortion();
 }
 function completePlanToday(planId){

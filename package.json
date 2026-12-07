@@ -10,6 +10,7 @@
     "test": "node scripts/run-tests.js",
     "test:list": "node scripts/run-tests.js --list",
     "test:rls": "node test/integration/rls.test.js",
+    "test:rls:supabase": "node test/integration/supabase-auth-postgrest.test.js",
     "check:cache": "node scripts/check-cache.js",
     "predeploy": "npm test && npm run check:cache",
     "deploy": "npm run predeploy && vercel --prod",

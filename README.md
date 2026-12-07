@@ -310,10 +310,11 @@ Vercel CLI 환경을 사용하려면 `vercel dev` 또는 `npm run dev:vercel`을
 npm ci                # lockfile 기준 개발 의존성 설치
 npx playwright install chromium # 첫 브라우저 테스트 전에 설치
 npm test              # Node 단위·서버 스모크·접근성 마크업·색 대비 테스트 (scripts/run-tests.js 실행기)
-npm run test:list     # 실행할 테스트 파일 목록(48개)만 출력
+npm run test:list     # 실행할 테스트 파일 목록 출력
 npm run lint          # 클라이언트 JavaScript ESLint
 npm run test:e2e      # Playwright 브라우저 테스트
 npm run test:rls      # Supabase RLS 통합 테스트 (Postgres 필요, 없으면 건너뜀)
+npm run test:rls:supabase # Auth 로그인 + PostgREST 경로를 포함한 RLS 테스트
 npm run check:cache   # 정적 자산 변경 시 CACHE_VERSION 무결성 검사
 npm run vendor:supabase # supabase-js 번들을 js/vendor/에 복사 (아래 참고)
 ```
@@ -322,7 +323,7 @@ npm run vendor:supabase # supabase-js 번들을 js/vendor/에 복사 (아래 참
 
 ### 가이드 테스트 현황 (2026-12-06 기준)
 
-`npm test`는 `scripts/run-tests.js` 실행기가 Node 단위·서버 스모크·접근성 마크업·색 대비 테스트 48개를 순서대로 실행합니다. RLS 통합 테스트(`test/integration/rls.test.js`)는 DB가 필요해서 `npm test`에 포함되지 않고 `npm run test:rls`로 따로 돌립니다. 실행기는 실패해도 끝까지 돌린 뒤 요약을 보여주고, 실패가 하나라도 있으면 종료 코드 1로 끝냅니다. 새 테스트 파일을 추가하면 `scripts/run-tests.js`의 `TEST_FILES`에도 추가해야 합니다. 빼먹으면 실행기가 목록 불일치로 실패합니다. `test/vendor-supabase.test.js`는 `js/vendor/supabase.umd.js`가 있어야 통과하므로, 파일이 없으면 일부러 실패합니다(만드는 법: `npm install --no-save @supabase/supabase-js@2 && npm run vendor:supabase`). `A11Y-04`(axe)는 `@axe-core/playwright`가 devDependencies에 있고, 패키지가 없으면 실패합니다(건너뛰지 않습니다). Playwright E2E(`npm run test:e2e`)는 GitHub Actions CI에서 실행합니다. E2E-12는 아직 스펙에 없으므로, 통과 수가 12개 설계 시나리오 전체의 통과를 뜻하지 않습니다.
+`npm test`는 `scripts/run-tests.js` 실행기가 Node 단위·서버 스모크·접근성 마크업·색 대비 테스트를 순서대로 실행합니다. RLS 통합 테스트(`test/integration/rls.test.js`)는 DB가 필요해서 `npm test`에 포함되지 않고 `npm run test:rls`로 따로 돌립니다. 실행기는 실패해도 끝까지 돌린 뒤 요약을 보여주고, 실패가 하나라도 있으면 종료 코드 1로 끝냅니다. 새 테스트 파일을 추가하면 `scripts/run-tests.js`의 `TEST_FILES`에도 추가해야 합니다. 빼먹으면 실행기가 목록 불일치로 실패합니다. `test/vendor-supabase.test.js`는 `js/vendor/supabase.umd.js`가 있어야 통과하므로, 파일이 없으면 일부러 실패합니다(만드는 법: `npm install --no-save @supabase/supabase-js@2 && npm run vendor:supabase`). `A11Y-04`(axe)는 `@axe-core/playwright`가 devDependencies에 있고, 패키지가 없으면 실패합니다(건너뛰지 않습니다). Playwright E2E(`npm run test:e2e`)는 GitHub Actions CI에서 실행합니다. E2E-12는 아직 스펙에 없으므로, 통과 수가 12개 설계 시나리오 전체의 통과를 뜻하지 않습니다.
 
 명세(`docs/LOGOS_GUIDE_FRONTEND_API_TESTS.md` §6) E2E 시나리오와 구현 현황:
 
@@ -358,6 +359,21 @@ DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run test:r
 Postgres에 연결할 수 없으면 건너뜁니다(SKIP). GitHub Actions는 별도 `rls-integration`
 잡에서 Postgres 서비스를 띄우고 `RLS_TEST_REQUIRE_DB=1`로 실행해 테스트가 실제로
 돌았는지 보장합니다.
+
+### Supabase Auth + PostgREST RLS 통합 테스트
+
+`npm run test:rls:supabase`는 별도의 로컬 Supabase 스택이 필요합니다. Auth 관리 API로 임시 사용자를 만들고 비밀번호 로그인으로 받은 access token을 사용해 PostgREST를 호출합니다. 테이블과 관리자 RPC의 허용·차단 동작을 실제 Auth/JWT/API 경로에서 검증합니다. 서비스 역할 키는 임시 계정 생성·정리에만 사용하고, 권한 검증 요청에는 anon 키와 사용자 access token만 사용합니다. 테스트는 `SUPABASE_URL`과 `SUPABASE_DB_URL`이 loopback 주소가 아니면 실행을 거부하므로 운영 Supabase 프로젝트를 실수로 변경하지 않습니다.
+
+전용 설정은 `supabase/config.toml`에 있습니다. 로컬에서 실행할 때는 Docker와 Supabase CLI가 필요합니다.
+
+```bash
+npx supabase@2 start
+eval "$(npx supabase@2 status -o env --override-name api.url=SUPABASE_URL --override-name auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY)"
+npm run test:rls:supabase
+npx supabase@2 stop --no-backup
+```
+
+테스트는 저장소의 `supabase-schema.sql`을 전용 로컬 DB에 적용합니다. GitHub Actions는 표준 PostgreSQL 테스트와 별도로 Supabase 로컬 스택을 시작해 이 테스트를 실행합니다.
 
 ## 참고
 

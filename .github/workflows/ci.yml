@@ -87,3 +87,41 @@ jobs:
 
       - name: RLS integration tests
         run: npm run test:rls
+
+  # Supabase Auth가 발급한 JWT를 사용해 PostgREST API 경로의 RLS도 검증합니다.
+  supabase-auth-postgrest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Set up Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: '2.x'
+
+      - name: Start local Supabase stack
+        run: supabase start
+
+      - name: Export local Supabase credentials
+        run: |
+          supabase status -o env \
+            --override-name api.url=SUPABASE_URL \
+            --override-name auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY \
+            >> "$GITHUB_ENV"
+
+      - name: Supabase Auth and PostgREST RLS integration tests
+        run: npm run test:rls:supabase
+
+      - name: Stop local Supabase stack
+        if: always()
+        run: supabase stop --no-backup || true
