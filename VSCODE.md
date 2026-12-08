@@ -1,13 +1,16 @@
 # VS Code에서 작업하기 (Logos)
 
-현재 상태: `origin/main` `8b830a8` 기준, v145 작업이 staged된 미커밋 상태입니다.
-`CACHE_VERSION=v145-rebase-home-stats-dst`. 커밋·푸시는 아직 하지 않았습니다.
+현재 상태: 말씀의 길 v146, `origin/main` `538724d` 기준입니다.
+`CACHE_VERSION=v146-e2e-home-cert`. 로컬 작업 폴더는 `~/Projects/bible`,
+원격은 GitHub `homekipa72/logos`입니다. (폴더명 bible은 로컬 이름일 뿐,
+프로젝트 이름은 말씀의 길입니다.)
 
 ## 열기
 
 1. 이 폴더를 VS Code에서 엽니다 (`File > Open Folder`, 또는 `code .`).
 2. 권장 확장을 설치합니다 (ESLint, Playwright Test, Prettier, GitLens — VS Code가 물어봅니다).
-3. 터미널에서 의존성을 설치합니다: `npm ci` (Node 24 필요)
+3. 터미널에서 Node 버전을 맞추고 의존성을 설치합니다: `nvm use` 후 `npm ci`
+   (Node 24 필요, `.nvmrc` 기준)
 
 ## 자주 쓰는 명령 (터미널 또는 Cmd+Shift+P > Run Task)
 
@@ -17,7 +20,14 @@
 | `npm run lint` | ESLint |
 | `npm run check:cache` | `CACHE_VERSION`·셸 해시 검사 (`sw.js`나 앱 파일을 바꾸면 버전 올리기) |
 | `npm start` | 개발 서버 `http://localhost:3000` |
-| `npm run test:e2e` | Playwright e2e — Mac에서 실행 (이 저장소의 VM 환경에서는 브라우저 문제로 실행 불가) |
+| `npm run test:e2e` | Playwright e2e — 아래 Mac 실행법 참고. GitHub Actions CI에서도 실행됩니다 |
+
+Mac에서 e2e를 실행할 때는 시스템 Chrome을 지정합니다. macOS 13에서는
+Playwright headless-shell이 지원되지 않기 때문입니다.
+
+```bash
+PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm run test:e2e
+```
 
 ## 커밋하기
 

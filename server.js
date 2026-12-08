@@ -63,7 +63,6 @@ const files = new Map([
   ['/js/guide.js', ['js/guide.js', 'application/javascript; charset=utf-8']],
   ['/js/navigation.js', ['js/navigation.js', 'application/javascript; charset=utf-8']],
   ['/js/dialogs.js', ['js/dialogs.js', 'application/javascript; charset=utf-8']],
-  ['/js/onboarding.js', ['js/onboarding.js', 'application/javascript; charset=utf-8']],
   ['/js/verse-selection.js', ['js/verse-selection.js', 'application/javascript; charset=utf-8']],
   ['/js/verse-shelf.js', ['js/verse-shelf.js', 'application/javascript; charset=utf-8']],
   ['/js/verse-note.js', ['js/verse-note.js', 'application/javascript; charset=utf-8']],
