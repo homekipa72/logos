@@ -259,8 +259,13 @@ async function main() {
     assert.equal(result.data[0].role, 'admin');
 
     // Activity and error logging are owner-write/admin-read only.
+    // return=minimal: with return=representation PostgREST SELECTs the inserted
+    // row to return it, but the SELECT policy is admin-only, so the owner's
+    // SELECT is denied (42501) and the whole INSERT fails. The insert itself
+    // is verified below by the admin read.
     result = await rest(config, alice, 'activity_events', {
       method: 'POST', body: { user_id: alice.id, event_name: 'app_open', metadata: { source: 'rls-test' } },
+      prefer: 'return=minimal',
     });
     assert.equal(result.status, 201, 'Alice can insert her own activity event: ' + JSON.stringify(result.data));
     result = await rest(config, alice, 'activity_events', {
@@ -272,8 +277,11 @@ async function main() {
     result = await rest(config, admin, 'activity_events', { query: 'select=id&user_id=eq.' + encodeURIComponent(alice.id) });
     expectRows(result, 1, 'Admin can read Alice activity events');
 
+    // Same return=minimal reason as activity_events above: the SELECT policy
+    // is admin-only, so returning the inserted row would deny the owner.
     result = await rest(config, alice, 'client_error_events', {
       method: 'POST', body: { user_id: alice.id, operation: 'sync', error_code: 'RLS_TEST' },
+      prefer: 'return=minimal',
     });
     assert.equal(result.status, 201, 'Alice can insert her own client error event: ' + JSON.stringify(result.data));
     result = await rest(config, alice, 'client_error_events', {
