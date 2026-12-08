@@ -114,9 +114,13 @@ jobs:
 
       - name: Export local Supabase credentials
         run: |
+          # supabase status -o env emits QUOTED values (e.g. SUPABASE_URL="http://...").
+          # Piping them verbatim into $GITHUB_ENV keeps the literal quotes in the
+          # variable, so strip the surrounding quotes first.
           supabase status -o env \
             --override-name api.url=SUPABASE_URL \
             --override-name auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY \
+            | sed -E 's/^([A-Za-z_]+)="(.*)"$/\1=\2/' \
             >> "$GITHUB_ENV"
 
       - name: Supabase Auth and PostgREST RLS integration tests
