@@ -15,6 +15,11 @@ function startItemsForPlan(p){
   return [...backlog,...today.filter(t=>!backlog.some(b=>b.key===t.key))];
 }
 
+/* 홈 대표 버튼: 정식 구현은 js/plans-ui.js의 homeHeroState()
+ * (v141, 원격) — 표시와 이동이 한곳의 판정을 공유한다.
+ * 로컬 Step 1의 homeNextAction()/applyHomeHeroAction()은 같은 기능의
+ * 병렬 구현이어서 리베이스에서 제거했다. */
+
 function dashboard(){
   const t=$('today');
   if(t) t.textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});

@@ -42,7 +42,7 @@ function planProgress(p){
   const endStr=isNaN(end.getTime())?'':end.toISOString().slice(0,10);
   const today=new Date(); today.setHours(0,0,0,0);
   let status='진행 중';
-  const elapsedCalendarDays=isNaN(start.getTime())?0:Math.floor((today-start)/86400000)+1;
+  const elapsedCalendarDays=calendarDaysInclusive(start,today);
   const expired=!isNaN(end.getTime())&&today>end;
   if(!isNaN(start.getTime()) && today<start) status='시작 전';
   else if(seq.length>0 && done>=seq.length) status='완료';
@@ -96,12 +96,20 @@ function countReadingDaysElapsed(startStr, untilDate, skipSundays){
   }
   return count;
 }
+/* 달력 일수(양끝 포함): 로컬 자정끼리 빼면 DST 전환을 지나는 구간에서 23시간짜리
+ * 날 때문에 하루가 적게 나온다(2027-03-14 전환 포함 구간). Date.UTC 기준 날짜만으로
+ * 세면 시간대와 무관하게 정확하다. plans-domain.js와 plans-ui.js에 같은 헬퍼가
+ * 있다: 테스트가 plans-ui 함수를 단독으로 꺼내 실행하기 때문이다. */
+function calendarDaysInclusive(a,b){
+  if(!a||!b||isNaN(a.getTime())||isNaN(b.getTime())) return 0;
+  return Math.floor((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000)+1;
+}
 function rawPlanReadingDay(p,atDate){
   const t=new Date(atDate||Date.now());t.setHours(0,0,0,0);
   const startStr=p.start||start;
   if(p.skipSundays)return countReadingDaysElapsed(startStr,t,true);
   const s=new Date(startStr+'T00:00:00');
-  return isNaN(s.getTime())?0:Math.floor((t-s)/86400000)+1;
+  return calendarDaysInclusive(s,t);
 }
 function flexibleScheduleState(p,seq){
   const totalDays=Math.max(1,+p.days||1),seqItems=seq||buildSeqForPlan(p),raw=Math.max(1,rawPlanReadingDay(p));
@@ -178,7 +186,7 @@ function rebuildPlanSeq(){
 }
 function totalChapters(){return planSeq.length}
 function flatChapter(index){if(index<0)index=0;if(index>=planSeq.length)index=planSeq.length-1;return planSeq[index]}
-function dailyRange(){let elapsed=Math.max(1,Math.floor((Date.now()-new Date(start+'T00:00:00'))/86400000)+1),day=Math.min(days,elapsed),total=totalChapters(),{a,z}=chapterRangeForDay(day,total,days);return{day,a,z}}
+function dailyRange(){let elapsed=Math.max(1,calendarDaysInclusive(new Date(start+'T00:00:00'),new Date())),day=Math.min(days,elapsed),total=totalChapters(),{a,z}=chapterRangeForDay(day,total,days);return{day,a,z}}
 function effectiveDays(){
   // 통합 흐름: autoDays / 숨은 days 셀렉트 동기화값 사용
   if($('days') && $('days').value==='customDays') return Math.max(7, Math.min(2000, +($('customDays')&&$('customDays').value)||365));
@@ -194,7 +202,7 @@ function rawDayIndex(p){
   const startStr=p.start||start;
   if(p.skipSundays) return countReadingDaysElapsed(startStr,t,true);
   const s0=new Date(startStr+'T00:00:00');
-  return Math.floor((t-s0)/86400000)+1;
+  return calendarDaysInclusive(s0,t);
 }
 function backlogForPlan(p,seq){
   if(p.catchUp==='follow') return [];

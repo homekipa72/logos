@@ -3,6 +3,62 @@
 // Chart.js instances (실시간 바인딩)
 let periodChart=null, testamentChart=null, otChart=null, ntChart=null, bookChart=null;
 
+/* Logos 설계 Step 2 — Chart.js 지연 로더.
+ * 초기 HTML은 Chart.js를 요청하지 않는다. 통계 화면에 처음 들어올 때만
+ * 로컬 벤더 파일(/js/vendor/chart.umd.min.js)을 받아온다.
+ * 진행 중 Promise를 재사용해 빠른 연속 진입·재진입에도 스크립트를
+ * 중복 삽입하지 않는다. 실패하면 Promise를 비워 재시도가 가능하다.
+ * 새 CDN이나 integrity/crossorigin은 도입하지 않는다(기존 초기 로딩과
+ * 같은 파일·같은 방식이다). */
+const CHART_URL = '/js/vendor/chart.umd.min.js';
+let chartLoadPromise = null;
+let chartScriptInserted = false;
+
+function loadChartJs(){
+  if(typeof Chart !== 'undefined') return Promise.resolve(Chart);
+  if(chartLoadPromise) return chartLoadPromise;
+  chartLoadPromise = new Promise(function(resolve, reject){
+    const script = document.createElement('script');
+    script.src = CHART_URL;
+    script.setAttribute('data-chart-loader', '1');
+    script.onload = function(){ resolve(window.Chart); };
+    script.onerror = function(){
+      chartLoadPromise = null;
+      chartScriptInserted = false;
+      showChartLoadError('차트를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+      reject(new Error('Chart.js load failed'));
+    };
+    chartScriptInserted = true;
+    document.head.appendChild(script);
+  });
+  return chartLoadPromise;
+}
+
+function showChartLoadError(message){
+  const box = (typeof $ === 'function') ? $('chartLoadError') : null;
+  if(!box) return;
+  const text = $('chartLoadErrorText');
+  if(text) text.textContent = message;
+  box.classList.remove('hidden');
+}
+
+function hideChartLoadError(){
+  const box = (typeof $ === 'function') ? $('chartLoadError') : null;
+  if(box) box.classList.add('hidden');
+}
+
+let chartRetryBound = false;
+function bindChartRetry(){
+  if(chartRetryBound) return;
+  const b = (typeof $ === 'function') ? $('chartRetryBtn') : null;
+  if(!b || typeof b.addEventListener !== 'function') return;
+  chartRetryBound = true;
+  b.addEventListener('click', function(){
+    hideChartLoadError();
+    loadChartJs().then(function(){ updateCharts(); }).catch(function(){});
+  });
+}
+
 
 function updateCharts(){
   if(typeof Chart==='undefined') return;
@@ -527,7 +583,7 @@ function openPilgrimBook(bi){
       if(seq.some(function(it){ return +it.book===bi; })){ planId=p.id; break; }
     }
   }catch(e){}
-  view('read', planId||undefined);
+  view('read', planId||undefined, 'continue');
   selectBook(bi);
   selectChapter(ch);
   renderReadPlanPreview();
@@ -537,10 +593,23 @@ function stats(){
   renderPilgrimMap();
   renderBackupStatus();
   if($('chartDetails')) $('chartDetails').open = window.innerWidth >= 760;
-  updateCharts();
   renderPlanItemProgress();
   renderWeeklySummary();
+  /* Logos 설계 Step 2: 숫자 요약은 차트 없이 먼저 그린다. 차트는 통계
+   * 화면에 들어온 뒤에야 지연 로딩한다. 오프라인이면 차트 요청을 하지 않고
+   * 안내만 띄운다(숫자 요약은 그대로 보인다). */
+  renderStatsNumbers();
+  bindChartRetry();
+  if(typeof navigator !== 'undefined' && navigator.onLine === false && typeof Chart === 'undefined'){
+    showChartLoadError('오프라인입니다. 차트는 인터넷에 연결된 뒤 다시 불러올 수 있습니다. 숫자 요약은 위에 그대로 보입니다.');
+  } else {
+    loadChartJs().then(function(){ updateCharts(); }).catch(function(){ /* 실패 안내는 로더가 표시한다 */ });
+  }
+}
 
+/* 통계 숫자 요약(차트 없이 그린다). stats()에서 분리한 것으로, 계산은
+ * 그대로 두고 그리는 순서만 앞으로 당겼다. */
+function renderStatsNumbers(){
   const total = Math.max(1, books.reduce((n,b)=>n+(Number(b[2])||0),0));
   const doneKeys = Object.keys(chapterRead).filter(k => {
     if(!chapterRead[k]) return false;

@@ -1,0 +1,1 @@
+{"configurations":[{"console":"integratedTerminal","env":{"PORT":"3000"},"name":"서버 실행 (server.js)","program":"${workspaceFolder}/server.js","request":"launch","type":"node"},{"args":["${file}"],"console":"integratedTerminal","name":"단위 테스트 디버그 (현재 파일)","program":"${workspaceFolder}/node_modules/.bin/node","request":"launch","type":"node"}],"version":"0.2.0"}

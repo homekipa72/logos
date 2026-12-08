@@ -1,10 +1,12 @@
 /* Logos 서비스 워커
- * - 앱 화면(index, manifest, 아이콘, Chart.js)을 캐시해 오프라인에서도 앱이 열리도록 합니다.
+ * - 앱 화면(index, manifest, 아이콘)을 캐시해 오프라인에서도 앱이 열리도록 합니다.
+ * - Chart.js는 설치 시 미리 받지 않습니다(Logos 설계 Step 2). 통계 화면에서
+ *   처음 필요할 때 받아오며, 받아온 뒤에는 아래 fetch 정책으로 캐시됩니다.
  * - 성경 본문(/api/bible)은 앱이 IndexedDB에 직접 저장하므로 여기서는 건드리지 않습니다.
  * - 매일미사(/api/missa)는 원문에서 실시간 조회하며 저장하지 않습니다.
  * - 앱 파일을 바꿀 때는 CACHE_VERSION 숫자를 올리면 이전 캐시가 정리됩니다.
  */
-const CACHE_VERSION = 'v141-design3-step1-home-button';
+const CACHE_VERSION = 'v146-e2e-home-cert';
 const CACHE_NAME = 'logos-shell-' + CACHE_VERSION;
 const CHART_URL = '/js/vendor/chart.umd.min.js';
 const SHELL = [
@@ -83,8 +85,6 @@ self.addEventListener('install', event => {
     const cache = await caches.open(CACHE_NAME);
     // 하나가 실패해도 설치 자체는 계속되도록 개별 처리
     await Promise.all(SHELL.map(u => cache.add(u).catch(() => {})));
-    // 외부 스크립트(Chart.js)는 불투명 응답(no-cors)으로 저장
-    try { await cache.put(CHART_URL, await fetch(new Request(CHART_URL, { mode: 'no-cors' }))); } catch (e) {}
     await self.skipWaiting();
   })());
 });

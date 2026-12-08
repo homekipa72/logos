@@ -31,7 +31,6 @@
 <link rel="stylesheet" href="/css/utilities.css">
 <link rel="stylesheet" href="/css/guide.css">
 <link rel="stylesheet" href="/css/cert-map.css">
-<script src="/js/vendor/chart.umd.min.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -122,6 +121,9 @@
     <p class="muted m-0" id="readerTitle">한국천주교주교회의 성경 본문</p>
   </div>
   <div class="read-header-actions">
+    <!-- Logos 설계 Step 3: 이어 읽기 진입에서는 본문을 먼저 보여주고,
+         계획 카드와 책·장 선택은 이 버튼으로 연다. -->
+    <button type="button" class="alt hidden" id="btnChangeBook" aria-label="책·장 변경 — 계획 카드와 성경 본문 선택 열기">책·장 변경</button>
     <button type="button" class="alt" id="btnBackHome" data-action="exitReading" data-arg="home">홈으로</button>
     <button type="button" class="alt" id="btnBackPlan" data-action="exitReading" data-arg="plan">계획으로</button>
   </div>
@@ -476,6 +478,12 @@
 
   <div class="stats-otnt mt-18" >
     <h3 class="stats-subh">구약 · 신약 진도</h3>
+    <!-- Logos 설계 Step 2: Chart.js 지연 로딩 실패·오프라인 안내.
+         숫자 요약은 위에 그대로 보이고, 이 영역에만 안내와 재시도가 뜬다. -->
+    <div id="chartLoadError" class="notice hidden mt-8" role="alert">
+      <span id="chartLoadErrorText">차트를 불러오지 못했습니다.</span>
+      <button type="button" class="alt" id="chartRetryBtn">차트 다시 불러오기</button>
+    </div>
     <div id="testamentProgress" class="stats-otnt-bars"></div>
     <div class="stats-otnt-charts">
       <div class="stats-otnt-chart">

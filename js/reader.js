@@ -342,9 +342,11 @@ function markChapter(){
   }catch(e){}
 }
 async function clearCurrentChapter(){let key=verseKey(selectedBook,selectedChapter);if(!(await appConfirm(chLabel(selectedBook,selectedChapter)+'의 읽음 기록을 지울까요?','읽음 기록 삭제')))return;if(activeReadPlanId)setPlanChapterDone(activeReadPlanId,key,false,[]);else{delete verseRead[key];delete chapterRead[key];saveVerseData()}renderChapter()}
-function openReading(bi, ch, planId){
+/* Logos 설계 Step 3: 특정 장으로 들어가는 진입은 본문 우선(continue)이다.
+ * entry를 명시하면 그 값을 쓴다. */
+function openReading(bi, ch, planId, entry){
   if(planId){ setActivePlan(planId); activeReadPlanId=planId; }
-  view('read',planId||'');
+  view('read',planId||'', entry || 'continue');
   refreshReadBookSelect(false);
   selectedBook=+bi;
   refreshReadBookSelect(true);

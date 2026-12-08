@@ -263,6 +263,14 @@ function renderPlanCardPreview(){
         
       '</div></div>';
 }
+/* 달력 일수(양끝 포함): 로컬 자정끼리 빼면 DST 전환을 지나는 구간에서 23시간짜리
+ * 날 때문에 하루가 적게 나온다(2027-03-14 전환 포함 구간). Date.UTC 기준 날짜만으로
+ * 세면 시간대와 무관하게 정확하다. plans-domain.js와 plans-ui.js에 같은 헬퍼가
+ * 있다: 테스트가 plans-ui 함수를 단독으로 꺼내 실행하기 때문이다. */
+function calendarDaysInclusive(a,b){
+  if(!a||!b||isNaN(a.getTime())||isNaN(b.getTime())) return 0;
+  return Math.floor((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000)+1;
+}
 function syncPeriodFromAuto(){
   const mode=($('autoMode')&&$('autoMode').value)||'days';
   rebuildPlanSeq();
@@ -278,7 +286,7 @@ function syncPeriodFromAuto(){
     const endStr=$('autoEnd')&&$('autoEnd').value;
     if(endStr){
       const s=new Date(startStr+'T00:00:00'), e=new Date(endStr+'T00:00:00');
-      nDays=Math.floor((e-s)/86400000)+1;
+      nDays=calendarDaysInclusive(s,e);
       if(nDays<7) nDays=7;
       if(nDays>2000) nDays=2000;
     } else nDays=days||365;
@@ -443,7 +451,7 @@ function planComputedReadingDays(){
     const endStr=$('autoEnd')&&$('autoEnd').value;
     if(endStr){
       const s=new Date(startStr+'T00:00:00'), e=new Date(endStr+'T00:00:00');
-      return Math.max(7, Math.min(2000, Math.floor((e-s)/86400000)+1));
+      return Math.max(7, Math.min(2000, calendarDaysInclusive(s,e)));
     }
     return days||365;
   }

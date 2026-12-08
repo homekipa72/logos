@@ -4,6 +4,48 @@
  */
 const { test, expect } = require('@playwright/test');
 
+const PLAN_ID = 'pw-logos-home-stats-read';
+const JUDE_BOOK_INDEX = 71; // data.js의 성경 책 목록에서 유다서
+
+function todayLocal() {
+  const d = new Date();
+  const offset = d.getTimezoneOffset();
+  return new Date(d.getTime() - offset * 60_000).toISOString().slice(0, 10);
+}
+
+async function seedOneChapterPlan(page) {
+  const plan = {
+    id: PLAN_ID,
+    name: 'PW 이어 읽기 검사',
+    planType: 'customBooks',
+    customBookSet: [JUDE_BOOK_INDEX],
+    customPeriodSet: [],
+    start: todayLocal(),
+    days: 1,
+    skipSundays: false,
+    paceMode: 'fixed',
+    catchUp: 'fixed',
+  };
+  await page.addInitScript(({ plan, planId }) => {
+    const seededKey = `pw-state-seeded:${planId}`;
+    if (sessionStorage.getItem(seededKey) === '1') return;
+    localStorage.clear();
+    localStorage.setItem('savedPlans', JSON.stringify([plan]));
+    localStorage.setItem('activePlanId', planId);
+    localStorage.setItem('planReadingState_v1', JSON.stringify({}));
+    localStorage.setItem('cumulativeReading_v1', JSON.stringify({}));
+    localStorage.setItem('completedPlans_v1', JSON.stringify([]));
+    localStorage.setItem('verseShelf_v1', JSON.stringify([]));
+    localStorage.setItem('planReadingMigrated_v1', '1');
+    sessionStorage.setItem(seededKey, '1');
+  }, { plan, planId: PLAN_ID });
+  await page.goto('/', { waitUntil: 'domcontentloaded' });
+  await expect.poll(() => page.evaluate(() => {
+    const raw = localStorage.getItem('savedPlans');
+    return raw ? JSON.parse(raw).some((p) => p.id === 'pw-logos-home-stats-read') : false;
+  })).toBe(true);
+}
+
 test.describe('UI smoke after modularization', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -40,9 +82,9 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#home .home-today-label')).toHaveText('오늘의 순례');
     await expect(page.locator('#home .home-guide-btn')).toHaveCount(1);
 
-    // 오늘의 말씀은 홈 버튼으로 연다. 사이드·하단 네비의 오늘의 말씀 항목은 숨긴다.
+    // 오늘의 말씀은 홈 대표 버튼으로 연다. 사이드·하단 네비의 오늘의 말씀 항목은 숨긴다.
     await expect(page.locator('.bottom-nav button[data-v="missa"]')).toBeHidden();
-    await page.locator('#home .home-word-pill').click();
+    await page.locator('#home #homeHeroPlanBtn').click();
     await expect(page.locator('#missa')).toBeVisible();
 
     await page.locator('.bottom-nav button[data-v="home"]').click();
@@ -213,14 +255,14 @@ test.describe('UI smoke after modularization', () => {
   });
 
   test('매일미사 화면 진입과 data-action 버튼이 존재한다', async ({ page }) => {
-    await page.locator('#home .home-word-pill').click();
+    await page.locator('#home #homeHeroPlanBtn').click();
     await expect(page.locator('#missa')).toBeVisible();
     await expect(page.locator('#missaPrev[data-action="moveMissaDate"]')).toHaveCount(1);
     await expect(page.locator('#missaToday[data-action="loadMissa"]')).toHaveCount(1);
   });
 
   test('말씀의 길 2단계: 오늘의 말씀 보기에서 홈으로 돌아가기로 홈에 돌아간다', async ({ page }) => {
-    await page.locator('#home .home-word-pill').click();
+    await page.locator('#home #homeHeroPlanBtn').click();
     await expect(page.locator('#missa')).toBeVisible();
     await expect(page.locator('#missa [data-action="backFromMissa"]')).toHaveText('← 홈으로 돌아가기');
     await expect(page.locator('#missa .missa-sub')).toHaveText('오늘의 전례독서와 복음 · 매일미사');
@@ -862,5 +904,64 @@ test.describe('UI smoke after modularization', () => {
     expect(noNums).toContain('한처음에 하느님께서 하늘과 땅을 창조하셨다. 땅은 아직 꼴을 갖추지 못하고 비어 있었는데, 어둠이 심연을 덮고 하느님의 영이 그 물 위를 감돌고 있었다.');
     expect(noNums).not.toContain('\n1 한처음에');
     expect(noNums).not.toContain('\n2 땅은');
+  });
+
+  test('Step 2: 홈 초기 로드에는 Chart.js 요청이 없고, 통계 첫 진입에만 1회 온다', async ({ page }) => {
+    const chartRequests = [];
+    page.on('request', (req) => {
+      if (req.url().includes('chart.umd.min.js')) chartRequests.push(req.url());
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#home')).toBeVisible();
+    expect(chartRequests).toEqual([]);
+
+    await page.locator('.bottom-nav button[data-v="stats"]').click();
+    await expect(page.locator('#stats')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => typeof window.Chart)).toBe('function');
+    expect(chartRequests).toHaveLength(1);
+
+    await page.locator('.bottom-nav button[data-v="home"]').click();
+    await expect(page.locator('#home')).toBeVisible();
+    await page.locator('.bottom-nav button[data-v="stats"]').click();
+    await expect(page.locator('#stats')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => typeof window.Chart)).toBe('function');
+    expect(chartRequests).toHaveLength(1);
+  });
+
+  test('Step 2: 오프라인에서도 통계 숫자는 보이고 차트 영역에만 안내가 뜬다', async ({ page }) => {
+    await page.context().setOffline(true);
+    await page.locator('.bottom-nav button[data-v="stats"]').click();
+    await expect(page.locator('#stats')).toBeVisible();
+    await expect(page.locator('#sDone')).toBeVisible();
+    await expect(page.locator('#chartLoadError')).toBeVisible();
+    await expect(page.locator('#chartLoadError')).toContainText('오프라인입니다');
+  });
+
+  test('Step 3: 홈 이어 읽기는 본문을 먼저 보여주고 책·장 변경으로 선택을 연다', async ({ page }) => {
+    await seedOneChapterPlan(page);
+    await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('말씀의 길 이어 읽기');
+    await page.locator('#home #homeHeroPlanBtn').click();
+    await expect(page.locator('#read')).toBeVisible();
+    await expect(page.locator('#readPlanBar')).toBeHidden();
+    await expect(page.locator('#readSelectCard')).toBeHidden();
+    await expect(page.locator('#btnChangeBook')).toBeVisible();
+    await expect(page.locator('#bibleText')).toBeVisible();
+
+    await page.locator('#btnChangeBook').click();
+    await expect(page.locator('#readPlanBar')).toBeVisible();
+    await expect(page.locator('#readSelectCard')).toBeVisible();
+    await expect(page.locator('#btnChangeBook')).toBeHidden();
+  });
+
+  test('Step 3: 직접 장 탐색은 책·장 선택을 처음부터 보여준다', async ({ page }) => {
+    // 직접 탐색은 계획 화면의 "말씀의 길 걷기"로 들어간다. 계획이 없을 때 계획
+    // 화면으로 가는 길은 홈 보조 버튼 "순례 만들기"다. 알약 버튼은 매일미사행이다.
+    await page.locator('#home #homeHeroSubBtn').click();
+    await expect(page.locator('#plan')).toBeVisible();
+    await page.locator('#plan button', { hasText: '말씀의 길 걷기' }).click();
+    await expect(page.locator('#read')).toBeVisible();
+    await expect(page.locator('#readPlanBar')).toBeVisible();
+    await expect(page.locator('#readSelectCard')).toBeVisible();
+    await expect(page.locator('#btnChangeBook')).toBeHidden();
   });
 });

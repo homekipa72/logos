@@ -34,7 +34,10 @@ async function shareBadge(){
   if(blob){
     try{
       const file=new File([blob],fileName,{type:'image/png'});
-      if(navigator.canShare && navigator.canShare({files:[file]})){
+      // 데스크톱 Chrome에서는 navigator.share()가 공유 시트를 열어 다운로드가
+      // 일어나지 않고, 헤드리스에서는 공유 창이 뜨지 않아 그대로 멈춘다.
+      // saveBlobFile()과 같은 기준(모바일만 공유 시트)으로 파일을 공유한다.
+      if(typeof isMobileLike==='function' && isMobileLike() && navigator.canShare && navigator.canShare({files:[file]})){
         await navigator.share({ files:[file], title:def.name+' · 순례의 증표', text:text });
         return;
       }

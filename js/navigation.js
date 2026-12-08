@@ -14,7 +14,31 @@ function announceView(id){
   }catch(e){}
 }
 
-function view(id,planId){
+/* Logos 설계 Step 3 — 읽기 진입 구분.
+ *  continue: 홈 이어 읽기·지도에서 책 열기·특정 장 딥링크. 본문·제목을 먼저
+ *            보여주고 계획 카드와 책·장 선택은 '책·장 변경'으로 연다.
+ *  direct:   직접 장 탐색(계획 화면의 "말씀의 길 걷기" 등, planId 없음).
+ *            책·장 선택을 처음부터 열어둔다.
+ * 구분은 기존 호출 계약에서 온다. planId가 있으면 특정 책·장으로 들어가는
+ * 진입이므로 continue, 없으면 직접 탐색이므로 direct가 기본이다.
+ * 명시적으로 entry를 넘긴 호출은 그 값을 쓴다. 새 URL 체계나 전역 플래그는
+ * 만들지 않는다. */
+function readEntryMode(planId, entry){
+  if(entry === 'continue' || entry === 'direct') return entry;
+  return planId ? 'continue' : 'direct';
+}
+
+function applyReadEntry(entry){
+  const showPicker = entry !== 'continue';
+  const planBar = $('readPlanBar');
+  const selectCard = $('readSelectCard');
+  const changeBtn = $('btnChangeBook');
+  if(planBar) planBar.classList.toggle('hidden', !showPicker);
+  if(selectCard) selectCard.classList.toggle('hidden', !showPicker);
+  if(changeBtn) changeBtn.classList.toggle('hidden', showPicker);
+}
+
+function view(id,planId,entry){
   if(id==='admin'&&!(window.cloudAccount&&window.cloudAccount.isAdmin)){ try{toast('관리자 화면 권한이 필요합니다.')}catch(e){} id='home'; }
   if(id==='certAdmin'&&!(window.cloudAccount&&window.cloudAccount.isAdmin)){ try{toast('관리자 화면 권한이 필요합니다.')}catch(e){} id='home'; }
   if(id==='verseShelf') id='notes';
@@ -46,7 +70,7 @@ function view(id,planId){
   if(id==='badges'){checkBadgeAwards();renderBadges();}
   if(id==='settings'){ try{ applyTextStyle(); }catch(e){} if(window.syncSettingsIdentity) window.syncSettingsIdentity(); try{ if(typeof renderBackupStatus==='function') renderBackupStatus(); }catch(e){} }
   if(id==='guide'&&window.renderGuide) window.renderGuide();
-  if(id==='read'){refreshReadBookSelect(true);refreshReadChapterSelect(selectedChapter);loadChapter(false);renderReadPlanPreview();updateMarkButtons();try{ showReadTypebar(); }catch(e){}}
+  if(id==='read'){refreshReadBookSelect(true);refreshReadChapterSelect(selectedChapter);loadChapter(false);renderReadPlanPreview();updateMarkButtons();try{ showReadTypebar(); }catch(e){} applyReadEntry(readEntryMode(planId, entry));}
   announceView(id);
   window.scrollTo(0,0);
 }
@@ -64,3 +88,15 @@ window.addEventListener('popstate', function(){
 document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').forEach(function(b){
   b.addEventListener('click', function(){ view(b.dataset.v); });
 });
+
+/* Logos 설계 Step 3: '책·장 변경'은 계획 카드와 책·장 선택을 다시 연다. */
+(function(){
+  const b = document.getElementById('btnChangeBook');
+  if(b && typeof b.addEventListener === 'function'){
+    b.addEventListener('click', function(){
+      applyReadEntry('direct');
+      const sel = document.getElementById('verseBook');
+      if(sel && typeof sel.focus === 'function') sel.focus();
+    });
+  }
+})();

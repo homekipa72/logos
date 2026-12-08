@@ -1,0 +1,23 @@
+{
+  // Logos (말씀의 길) — VS Code 작업 설정. Node 24 기준.
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "editor.formatOnSave": false,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "eslint.validate": ["javascript"],
+  "eslint.workingDirectories": [{ "mode": "auto" }],
+  "files.eol": "\n",
+  "files.trimTrailingWhitespace": true,
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/test-results": true,
+    "**/supabase/.temp": true
+  },
+  // Playwright e2e는 Mac에서 실행 (이 저장소의 test:e2e는 localhost:3000 사용)
+  "playwright.env": {
+    "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH": ""
+  },
+  "terminal.integrated.defaultProfile.osx": "zsh"
+}
