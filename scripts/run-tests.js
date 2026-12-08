@@ -87,6 +87,7 @@ const TEST_FILES = [
   'test/logos-brand-v2.test.js',
   'test/design2-5-weekly-summary.test.js',
   'test/design2-all-remaining.test.js',
+  'test/design3-step1-home-button.test.js',
 ];
 
 function isTestFile(name) {

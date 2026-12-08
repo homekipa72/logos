@@ -20,7 +20,7 @@ const pkg = read('package.json');
 
 // --- 1) 홈 히어로 고정 순서 ---
 const homeSection = html.slice(html.indexOf('<section id="home">'), html.indexOf('</section>', html.indexOf('<section id="home">')));
-const order = ['home-hero-icon', 'home-hero-title', 'home-hero-verse', 'homeTodayCta', 'homeHeroPlanBtn', 'home-guide-btn'];
+const order = ['home-hero-icon', 'home-hero-title', 'home-hero-verse', 'homeTodayCta', 'homeHeroPlanBtn', 'homeHeroSubBtn', 'home-guide-btn'];
 let prev = -1;
 for (const cls of order) {
   const idx = homeSection.indexOf(cls);
@@ -41,10 +41,14 @@ assert.match(homeSection, /<button type="button" class="alt home-guide-btn" data
 assert.ok(!homeSection.includes('class="home-word-main" data-action="view" data-arg="missa"'), '큰 금색 오늘의 말씀 보기 버튼은 없어져야 한다');
 assert.ok(!homeSection.includes('오늘의 기도'), '옛 문구 오늘의 기도는 홈에 남지 않아야 한다');
 
-// --- 3) 히어로 하단 버튼은 하나 — 계획 없으면 "순례 만들기", 있으면 "말씀의 길 걷기" ---
-assert.match(homeSection, /<button type="button" class="home-word-main" id="homeHeroPlanBtn" data-action="homeHeroPlan">순례 만들기<\/button>/, '히어로 하단 버튼 하나(큰 금색, 기본 문구는 순례 만들기)');
+// --- 3) 히어로 하단 대표 버튼은 하나 — 설계 3 단계 1: 문구는 상태별로 바뀐다 ---
+// 정적 HTML의 기본 문구는 순례 만들기(첫 진입·JS 실행 전)이고, 보조 버튼(#homeHeroSubBtn)은
+// 숨긴 채로 순례 만들기 기본 문구를 둔다. 실행 중에는 renderHomeHeroPlanBtn()이 둘 다
+// 상태에 맞게 바꾸고, 보이는 순례 만들기 버튼은 언제나 하나뿐이다.
+assert.match(homeSection, /<button type="button" class="home-word-main" id="homeHeroPlanBtn" data-action="homeHeroPlan">순례 만들기<\/button>/, '히어로 하단 대표 버튼 하나(큰 금색, 기본 문구는 순례 만들기)');
+assert.match(homeSection, /<button type="button" class="alt home-hero-sub-btn hidden" id="homeHeroSubBtn" data-action="homeHeroSub">순례 만들기<\/button>/, '상태별 보조 버튼이 대표 버튼 아래에 있다(기본 숨김)');
 assert.ok(!html.includes('home-plan-create-btn'), '옛 순례 만들기 버튼 클래스(home-plan-create-btn)는 없어져야 한다');
-assert.equal((homeSection.match(/>순례 만들기<\/button>/g) || []).length, 1, '홈의 순례 만들기 버튼은 하나뿐이어야 한다');
+assert.equal((homeSection.match(/>순례 만들기<\/button>/g) || []).length, 2, '정적 HTML의 순례 만들기 문구는 대표 기본값 + 숨긴 보조 버튼 2개다');
 assert.ok(!html.includes('homePlanShortcut'), '② 카드(homePlanShortcut)는 제거된다');
 assert.ok(!homeJs.includes('homePlanShortcut'), 'home.js도 ② 카드 토글을 하지 않는다');
 

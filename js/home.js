@@ -4,8 +4,7 @@
 
 function startItemsForPlan(p){
   const backlog=backlogForPlan(p).map(it=>({...it,done:false,planName:p.name||'',period:0}));
-  /* 완료한 오늘 분량은 "다음에 읽을 곳" 후보에서 뺀다. */
-  const today=todayItemsForPlan(p).filter(it=>!it.done);
+  const today=todayItemsForPlan(p);
   const mode=p.readOrder||'backlogFirst';
   if(mode==='todayFirst')return [...today,...backlog.filter(b=>!today.some(t=>t.key===b.key))];
   if(mode==='mix'){

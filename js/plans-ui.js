@@ -33,18 +33,38 @@ function todayPortionLabel(items){
  * 활성 계획에 아직 안 읽은 오늘 분량이 없으면 다른 진행 중 계획을 본다.
  * 아직 안 읽은 오늘 분량이 하나도 없으면 null을 돌려준다(호출하는 쪽이 이어읽기로 간다).
  * 완료된 계획은 archiveIfComplete가 savedPlans에서 빼므로 여기에 들어오지 않는다. */
-function homePlanOrder(){
-  const active=getActivePlan&&getActivePlan();
-  return active?[active,...savedPlans.filter(p=>p.id!==active.id)]:savedPlans.slice();
-}
 function todayPortionPick(){
   if(!savedPlans.length) return null;
-  const order=homePlanOrder();
+  const active=getActivePlan&&getActivePlan();
+  const order=active?[active,...savedPlans.filter(p=>p.id!==active.id)]:savedPlans.slice();
   for(const p of order){
     const items=todayItemsForPlan(p).filter(x=>!x.done);
     if(items.length) return {plan:p, items};
   }
   return null;
+}
+/* 설계 3 단계 1 — 홈 대표 버튼 상태. 표시(문구·부가 정보)와 이동(클릭 목적지)이
+ * 같은 판정을 쓰도록 한곳에서 정한다. 새 전역 상태나 중복 진도 계산은 만들지 않고,
+ * 이미 있는 결정 결과(todayPortionPick·todayItemsForPlan·backlogForPlan)만 재사용한다.
+ * - noPlan: 계획 없음 → 오늘의 말씀 보기 (순례 만들기는 보조 버튼)
+ * - continue: 안 읽은 오늘 분량 있음 → 말씀의 길 이어 읽기 (오늘 분량 첫 장으로)
+ * - backlog: 오늘 분량 완료(또는 오늘 배정 없음) + 밀린 분량 있음 → 남은 분량 이어 읽기
+ * - done: 오늘 읽을 분량 모두 끝남(밀린 분량 없음) → 오늘의 말씀 보기 (순례 지도는 보조 버튼) */
+function homeHeroState(){
+  if(!savedPlans.length) return {state:'noPlan'};
+  const found=todayPortionPick();
+  if(found) return {state:'continue', plan:found.plan, items:found.items};
+  const active=getActivePlan&&getActivePlan();
+  const order=active?[active,...savedPlans.filter(p=>p.id!==active.id)]:savedPlans.slice();
+  for(const p of order){
+    const backlog=backlogForPlan(p);
+    if(backlog.length){
+      const items=todayItemsForPlan(p);
+      const todayDone=items.length>0 && items.every(x=>x.done);
+      return {state:'backlog', plan:p, backlog, todayDone, todayItems:items};
+    }
+  }
+  return {state:'done', plan:active||savedPlans[0]};
 }
 /* 홈 히어로의 "오늘의 순례" 블록. 실제 통독 기록에서 오늘 분량·범위·전체 진행률을 읽는다.
  * 설계도 3쪽: 홈에 "오늘 분량 읽기" 바로가기 버튼은 따로 두지 않으므로, 이 블록에는 버튼을 두지 않는다.
@@ -66,12 +86,14 @@ function renderHomeTodayCta(){
     items=todayItemsForPlan(pick);
     const pr=planProgress(pick);
     const allDone=items.length && items.every(x=>x.done);
+    // 설계 3 단계 1: 오늘 분량이 없어도 밀린 분량이 있으면 그 내용을 함께 보인다.
+    const backlog=backlogForPlan(pick);
     el.innerHTML=
       '<div class="home-today-label">오늘의 순례</div>'+
       '<div class="home-today-row"><span class="home-today-portion">'+safe(pick.name)+'</span>'+
-      '<span class="home-today-meta">'+(allDone?'오늘 분량 완료':'오늘 배정 없음')+' · 전체 '+pr.pct+'%</span></div>'+
+      '<span class="home-today-meta">'+(allDone?'오늘 분량 완료':'오늘 배정 없음')+(backlog.length?' · 밀린 분량 '+backlog.length+'개':'')+' · 전체 '+pr.pct+'%</span></div>'+
       '<div class="home-today-progress" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+safe(pick.name)+' 진행률 '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>'+
-      (allDone?'<button type="button" class="alt" data-action="view" data-arg="stats">나의 순례 지도 보기</button>':'');
+      (backlog.length?'<p class="home-today-hint">밀린 분량은 '+safe(todayPortionLabel(backlog))+'입니다. 아래 「남은 분량 이어 읽기」로 이어 읽을 수 있습니다.</p>':'');
     return;
   }
   const pr=planProgress(pick);
@@ -79,7 +101,7 @@ function renderHomeTodayCta(){
   el.innerHTML=
     '<div class="home-today-label">오늘의 순례</div>'+
     '<div class="home-today-row"><span class="home-today-portion">'+safe(todayPortionLabel(items))+'</span>'+
-    '<span class="home-today-meta">'+safe(era)+(era?' · ':'')+'전체 '+pr.pct+'%</span></div>'+
+    '<span class="home-today-meta">'+safe(pick.name)+(era?' · '+safe(era):'')+' · 전체 '+pr.pct+'%</span></div>'+
     '<div class="home-today-progress" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+safe(pick.name)+' 진행률 '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>'+
     '<p class="home-today-hint">읽은 뒤 「오늘의 묵상 작성」에서 구절과 묵상을 기록해 주세요.</p>';
 }
@@ -140,64 +162,50 @@ function openTodayPortion(){
   if(!getActivePlan()){ view('plan'); return; }
   resumeLastRead();
 }
-/* 홈 대표 버튼의 상태를 한곳에서 정한다. 표시(renderHomeHeroPlanBtn)와 클릭(goHomeHeroPlan)이
- * 같은 결과를 보게 해서, 버튼 문구·힌트에 적힌 장과 실제로 열리는 장이 어긋나지 않게 한다.
- *  noPlan   : 계획 없음 → 순례 만들기
- *  today    : 안 읽은 오늘 분량 있음 → 오늘 분량의 첫 장(todayPortionPick과 동일)
- *  backlog  : 오늘 분량은 없지만 밀린 분량 있음 → startItemsForPlan의 첫 장
- *  todayDone: 오늘 분량을 모두 읽음(밀린 분량 없음) → 오늘의 말씀(매일미사)
- *  resume   : 오늘 배정 없음 등 → 기존 이어 읽기 */
-function homeHeroState(){
-  const active=getActivePlan&&getActivePlan();
-  if(!active) return {kind:'noPlan'};
-  const found=todayPortionPick();
-  if(found) return {kind:'today', plan:found.plan, item:found.items[0]};
-  for(const p of homePlanOrder()){
-    const items=startItemsForPlan(p);
-    if(items.length) return {kind:'backlog', plan:p, item:items[0]};
-  }
-  const today=todayItemsForPlan(active);
-  if(today.length && today.every(x=>x.done)) return {kind:'todayDone', plan:active};
-  return {kind:'resume', plan:active};
-}
-function homeChapterLabel(item){
-  return books[item.book][0]+' '+item.chapter+unit(item.book);
-}
-/* 홈 히어로 하단 버튼 하나(2단계b): 계획이 없으면 "순례 만들기", 있으면 상태에 따라 문구가 바뀐다.
- * data-action은 homeHeroPlan 하나로 고정한다. dashboard()가 부르므로
- * 계획을 만들거나 삭제하거나 분량을 읽으면 문구가 바로 바뀐다. */
+/* 설계 3 단계 1 — 홈 히어로 하단 대표 버튼 하나: homeHeroState()의 네 상태에 따라
+ * 문구와 보조 버튼이 바뀐다. 대표 버튼의 data-action은 homeHeroPlan 하나로 고정하고,
+ * 보조 버튼의 data-action은 homeHeroSub 하나로 고정한다. dashboard()가 부르므로
+ * 계획을 만들거나 삭제하거나 읽음 상태가 바뀌면 문구가 바로 바뀐다.
+ * - 계획 없음: 대표 "오늘의 말씀 보기"(→ 매일미사), 보조 "순례 만들기"(→ 순례 만들기)
+ * - 읽을 분량 남음: 대표 "말씀의 길 이어 읽기"(→ 오늘 분량), 보조 숨김
+ * - 오늘 완료 + 밀림 있음: 대표 "남은 분량 이어 읽기"(→ 밀린 분량), 보조 숨김
+ * - 오늘 모두 끝남: 대표 "오늘의 말씀 보기"(→ 매일미사), 보조 "순례 지도 보기"(→ 순례 지도) */
 function renderHomeHeroPlanBtn(){
   const btn=$('homeHeroPlanBtn'); if(!btn) return;
   const st=homeHeroState();
-  const labels={noPlan:'순례 만들기', today:'말씀의 길 걷기', backlog:'남은 분량 이어 읽기', todayDone:'오늘의 말씀 보기', resume:'말씀의 길 걷기'};
-  const planName=(st.plan&&st.plan.name)||'말씀의 길';
-  const chapter=st.item?homeChapterLabel(st.item):'';
-  const desc={
-    noPlan:'순례 계획 만들기',
-    today:planName+', '+chapter+' 읽기',
-    backlog:planName+', 밀린 분량 '+chapter+' 읽기',
-    todayDone:'오늘의 말씀 보기',
-    resume:planName+' 이어 읽기'
-  };
-  btn.textContent=labels[st.kind];
-  btn.dataset.homeState=st.kind;
-  btn.setAttribute('aria-label', labels[st.kind]+' — '+desc[st.kind]);
-  const hint=$('homeHeroPlanHint');
-  if(hint){
-    hint.textContent=st.item?(planName+' · 다음 읽기: '+chapter)
-      :(st.kind==='noPlan'?'범위와 기간을 정해 나만의 순례를 시작해 보세요.':'');
+  const label={
+    noPlan:['오늘의 말씀 보기','오늘의 말씀 보기 — 오늘의 말씀으로 이동'],
+    continue:['말씀의 길 이어 읽기','말씀의 길 이어 읽기 — 오늘의 순례 분량으로 이동'],
+    backlog:['남은 분량 이어 읽기','남은 분량 이어 읽기 — 밀린 분량부터 이동'],
+    done:['오늘의 말씀 보기','오늘의 말씀 보기 — 오늘의 말씀으로 이동']
+  }[st.state];
+  btn.textContent=label[0];
+  btn.setAttribute('aria-label', label[1]);
+  const sub=$('homeHeroSubBtn');
+  if(!sub) return;
+  if(st.state==='noPlan'){
+    sub.classList.remove('hidden');
+    sub.textContent='순례 만들기';
+    sub.setAttribute('aria-label','순례 만들기 — 순례 계획 만들기');
+  } else if(st.state==='done'){
+    sub.classList.remove('hidden');
+    sub.textContent='순례 지도 보기';
+    sub.setAttribute('aria-label','순례 지도 보기 — 순례 지도로 이동');
+  } else {
+    sub.classList.add('hidden');
   }
-  /* 대표 버튼이 이미 "오늘의 말씀 보기"일 때만 위쪽 알약 버튼을 숨겨 같은 행동이 두 번 보이지 않게 한다. */
-  const pill=document.querySelector('#home .home-word-pill');
-  if(pill){ const hide=st.kind==='todayDone'; pill.hidden=hide; pill.style.display=hide?'none':''; }
 }
 function goHomeHeroPlan(){
   const st=homeHeroState();
-  if(st.kind==='noPlan'){ view('plan'); return; }
-  if(st.kind==='today'){ openPlanReading(st.plan.id,'todayPortion'); return; }
-  if(st.kind==='backlog'){ openPlanReading(st.plan.id,'today'); return; }
-  if(st.kind==='todayDone'){ view('missa'); return; }
-  openTodayPortion();
+  if(st.state==='noPlan'){ view('missa'); return; }
+  if(st.state==='continue'){ openTodayPortion(); return; }
+  if(st.state==='backlog'){ readBacklog(st.plan.id); return; }
+  view('missa');
+}
+function goHomeHeroSub(){
+  const st=homeHeroState();
+  if(st.state==='noPlan'){ view('plan'); return; }
+  if(st.state==='done'){ view('stats'); return; }
 }
 function completePlanToday(planId){
   const p=savedPlans.find(x=>x.id===planId)||getActivePlan();

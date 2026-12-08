@@ -83,8 +83,9 @@
 <section id="home">
 <!-- 말씀의 길 2단계b 홈 버튼 단일화: 고정 순서 — 금선 성경 아이콘, 말씀의 길, 시편 119,105,
      오늘의 순례와 얇은 진행선, 히어로 하단 버튼 하나.
-     하단 버튼은 하나뿐이다. 계획이 없으면 "순례 만들기"(계획 생성으로 이동),
-     계획이 있으면 "말씀의 길 걷기"(오늘의 순례 분량으로 이동)로 문구가 바뀐다.
+     설계 3 단계 1: 대표 버튼 하나가 계획 상태에 따라 다음 행동을 표시한다.
+     계획 없음 → "오늘의 말씀 보기"(보조 "순례 만들기"), 읽을 분량 남음 → "말씀의 길 이어 읽기",
+     오늘 완료 + 밀림 있음 → "남은 분량 이어 읽기", 오늘 모두 끝남 → "오늘의 말씀 보기"(보조 "순례 지도 보기").
      9단계: 홈의 오늘의 말씀 알약 버튼을 다시 보인다. 매일미사는 홈 버튼으로
      들어가고, 사이드·하단 네비의 오늘의 말씀 항목은 숨긴다. 말씀의 길 안내는
      히어로 하단 보조 버튼으로 둔다. -->
@@ -103,7 +104,9 @@
   <!-- 오늘의 순례: renderHomeTodayCta()가 실제 통독 기록으로 채운다 -->
   <div class="home-today" id="homeTodayCta"></div>
   <button type="button" class="home-word-main" id="homeHeroPlanBtn" data-action="homeHeroPlan">순례 만들기</button>
-  <p id="homeHeroPlanHint" class="small muted home-hero-plan-hint"></p>
+  <!-- 설계 3 단계 1: 상태별 보조 버튼. 계획 없음 → 순례 만들기, 오늘 모두 끝남 → 순례 지도 보기.
+       그 외 상태에서는 renderHomeHeroPlanBtn()이 숨긴다. -->
+  <button type="button" class="alt home-hero-sub-btn hidden" id="homeHeroSubBtn" data-action="homeHeroSub">순례 만들기</button>
   <button type="button" class="alt home-guide-btn" data-action="view" data-arg="guide">말씀의 길 안내</button>
 </div>
 

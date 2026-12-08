@@ -44,7 +44,7 @@
 .home-hero-divider{height:1px;background:color-mix(in srgb,#C9A227 45%,transparent);margin:22px 0 0}
 .home-today{text-align:left;margin-top:18px}
 .home-today-label{color:#9AA8C0;font-size:13px;letter-spacing:2px}
-.home-today-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:6px}
+.home-today-row{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px;margin-top:6px}
 .home-today-portion{font-family:Georgia,"Noto Serif KR",serif;font-size:22px;color:#FDFBF5}
 .home-today-meta{color:#9AA8C0;font-size:13px;white-space:nowrap}
 .home-today-note{color:#FDFBF5;font-size:15px;line-height:1.6;margin:6px 0 0}
@@ -65,5 +65,6 @@ main .home-hero button.home-word-pill{margin-top:18px;border:0;border-radius:999
 main .home-hero button.home-word-pill:hover{background:#C9A227;filter:brightness(1.08)}
 /* 7단계: 홈 사용방법 안내 보조 버튼 — 히어로 하단 주 버튼 아래에 둔다. */
 .home-guide-btn{width:100%;min-height:44px;margin-top:10px;border-radius:12px}
+.home-hero-sub-btn{width:100%;min-height:44px;margin-top:10px;border-radius:12px}
 .home-hero button:focus-visible{outline:2px solid #E6CF8F;outline-offset:2px}
 

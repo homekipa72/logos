@@ -170,6 +170,7 @@ assert.ok(swSrc.includes('self.clients.claim()'), 'sw.js activate에서 clients.
 assert.ok(swSrc.includes("k.startsWith('logos-shell-')"), 'sw.js activate에서 옛 캐시를 정리해야 합니다.');
 // CACHE_VERSION은 단계마다 한 번씩 올린다 (2단계에서 v116). v115 이후 단계 버전이면 된다.
 // v130부터 13x대라 패턴을 1[12]에서 1[23]으로 넓혔다 (v120-v139 허용).
-assert.match(swSrc, /CACHE_VERSION = 'v(1[23]\d|[2-9]\d\d)-/, 'CACHE_VERSION이 v115 이후여야 합니다.');
+// v140부터 14x대라 패턴을 1[23]에서 1[234]로 넓혔다 (v120-v149 허용).
+assert.match(swSrc, /CACHE_VERSION = 'v(1[234]\d|[2-9]\d\d)-/, 'CACHE_VERSION이 v115 이후여야 합니다.');
 
 console.log('restart-guard tests: OK (restart gated until issued, recovery notice, cert view label, SW skipWaiting/claim)');

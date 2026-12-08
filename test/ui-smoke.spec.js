@@ -29,12 +29,14 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#home')).toBeVisible();
   });
 
-  test('홈 9단계: 오늘의 말씀 보기는 홈에 있고, 하단 버튼 하나는 계획 없으면 순례 만들기로 간다', async ({ page }) => {
+  test('홈 9단계 + 설계 3 단계 1: 계획 없으면 대표 버튼은 오늘의 말씀 보기, 보조 버튼은 순례 만들기', async ({ page }) => {
     await expect(page.locator('#home .home-hero-title')).toHaveText('말씀의 길');
     await expect(page.locator('#home .home-word-pill')).toHaveCount(1);
     await expect(page.locator('#home .home-word-pill')).toHaveText('오늘의 말씀 보기');
     await expect(page.locator('#home #homeHeroPlanBtn')).toHaveCount(1);
-    await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('순례 만들기');
+    await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('오늘의 말씀 보기');
+    await expect(page.locator('#home #homeHeroSubBtn')).toBeVisible();
+    await expect(page.locator('#home #homeHeroSubBtn')).toHaveText('순례 만들기');
     await expect(page.locator('#home .home-today-label')).toHaveText('오늘의 순례');
     await expect(page.locator('#home .home-guide-btn')).toHaveCount(1);
 
@@ -53,8 +55,106 @@ test.describe('UI smoke after modularization', () => {
     await page.locator('.bottom-nav button[data-v="home"]').click();
     await expect(page.locator('#home')).toBeVisible();
 
+    // 대표 버튼은 매일미사로, 보조 버튼은 순례 만들기로 간다.
     await page.locator('#home #homeHeroPlanBtn').click();
+    await expect(page.locator('#missa')).toBeVisible();
+
+    await page.locator('.bottom-nav button[data-v="home"]').click();
+    await expect(page.locator('#home')).toBeVisible();
+
+    await page.locator('#home #homeHeroSubBtn').click();
     await expect(page.locator('#plan')).toBeVisible();
+  });
+
+  test('설계 3 단계 1: 읽을 분량이 남으면 대표 버튼은 말씀의 길 이어 읽기', async ({ page }) => {
+    const plan = {
+      id: 'pw-d3s1-continue', name: '전체통독', planType: 'customBooks',
+      customBookSet: [0], customPeriodSet: [],
+      start: await page.evaluate(() => {
+        const d = new Date();
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 10);
+      }),
+      days: 2, skipSundays: false, paceMode: 'fixed', catchUp: 'fixed'
+    };
+    await page.evaluate((fixture) => {
+      localStorage.setItem('savedPlans', JSON.stringify([fixture]));
+      localStorage.setItem('activePlanId', fixture.id);
+      localStorage.setItem('planReadingState_v1', JSON.stringify({}));
+    }, plan);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('말씀의 길 이어 읽기');
+    await expect(page.locator('#home #homeHeroSubBtn')).toBeHidden();
+    // 오늘의 순례 블록에 계획 이름과 실제로 열릴 첫 장이 보인다.
+    await expect(page.locator('#homeTodayCta')).toContainText('창세기 1–25장');
+    await expect(page.locator('#homeTodayCta')).toContainText('전체통독');
+    // 클릭하면 표시된 첫 장(창세기 1장)이 열린다.
+    await page.locator('#home #homeHeroPlanBtn').click();
+    await expect(page.locator('#read')).toBeVisible();
+    await expect(page.locator('#chapterHeading')).toHaveText('창세기 1장');
+  });
+
+  test('설계 3 단계 1: 오늘 완료 + 밀림이 있으면 대표 버튼은 남은 분량 이어 읽기', async ({ page }) => {
+    const plan = {
+      id: 'pw-d3s1-backlog', name: '전체통독', planType: 'customBooks',
+      customBookSet: [0], customPeriodSet: [],
+      start: await page.evaluate(() => {
+        const d = new Date(); d.setDate(d.getDate() - 1);
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 10);
+      }),
+      days: 2, skipSundays: false, paceMode: 'fixed', catchUp: 'fixed'
+    };
+    await page.evaluate((fixture) => {
+      const chapters = {};
+      for (let c = 26; c <= 50; c++) chapters['0:' + c] = true; // 오늘 분량(26–50장) 완료
+      localStorage.setItem('savedPlans', JSON.stringify([fixture]));
+      localStorage.setItem('activePlanId', fixture.id);
+      localStorage.setItem('planReadingState_v1', JSON.stringify({ [fixture.id]: { chapters, verses: {} } }));
+    }, plan);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('남은 분량 이어 읽기');
+    await expect(page.locator('#home #homeHeroSubBtn')).toBeHidden();
+    await expect(page.locator('#homeTodayCta')).toContainText('오늘 분량 완료');
+    await expect(page.locator('#homeTodayCta')).toContainText('밀린 분량 25개');
+    await expect(page.locator('#homeTodayCta')).toContainText('창세기 1–25장');
+    // 클릭하면 밀린 분량 첫 장(창세기 1장)이 열린다.
+    await page.locator('#home #homeHeroPlanBtn').click();
+    await expect(page.locator('#read')).toBeVisible();
+    await expect(page.locator('#chapterHeading')).toHaveText('창세기 1장');
+  });
+
+  test('설계 3 단계 1: 오늘 모두 끝남이면 대표 버튼은 오늘의 말씀 보기, 보조는 순례 지도 보기', async ({ page }) => {
+    // 오늘 분량(1일차 1–25장)은 다 읽었고, 아직 남은 분량(2일차)이 있어 계획이
+    // 완료 아카이브로 넘어가지 않는 상태. (전부 다 읽은 계획은 로드 시 완료
+    // 기록으로 옮겨져 계획 없음 상태가 되므로, 오늘 완료 상태는 이렇게 만든다.)
+    const plan = {
+      id: 'pw-d3s1-done', name: '전체통독', planType: 'customBooks',
+      customBookSet: [0], customPeriodSet: [],
+      start: await page.evaluate(() => {
+        const d = new Date();
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 10);
+      }),
+      days: 2, skipSundays: false, paceMode: 'fixed', catchUp: 'fixed'
+    };
+    await page.evaluate((fixture) => {
+      const chapters = {};
+      for (let c = 1; c <= 25; c++) chapters['0:' + c] = true; // 오늘 분량(1–25장) 완료
+      localStorage.setItem('savedPlans', JSON.stringify([fixture]));
+      localStorage.setItem('activePlanId', fixture.id);
+      localStorage.setItem('planReadingState_v1', JSON.stringify({ [fixture.id]: { chapters, verses: {} } }));
+    }, plan);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('오늘의 말씀 보기');
+    await expect(page.locator('#home #homeHeroSubBtn')).toBeVisible();
+    await expect(page.locator('#home #homeHeroSubBtn')).toHaveText('순례 지도 보기');
+    await expect(page.locator('#homeTodayCta')).toContainText('오늘 분량 완료');
+    await expect(page.locator('#homeTodayCta')).not.toContainText('밀린 분량');
+    // 보조 버튼은 순례 지도로 간다.
+    await page.locator('#home #homeHeroSubBtn').click();
+    await expect(page.locator('#stats')).toBeVisible();
+    await expect(page.locator('#stats h1')).toHaveText('나의 순례 지도');
   });
 
   test('홈 3단계: 순례 지도에 책 점이 없고, 책 목록 행을 누르면 바로 읽기 화면으로 간다', async ({ page }) => {

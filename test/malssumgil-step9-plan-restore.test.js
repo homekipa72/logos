@@ -97,7 +97,9 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 
 // --- 5) 홈 문구 + 오늘의 말씀 자리 ---
 {
-  assert.match(plansUi, /btn\.textContent=has\?'말씀의 길 걷기':'순례 만들기'/, '계획이 있으면 홈 버튼은 말씀의 길 걷기');
+  assert.match(plansUi, /function homeHeroState\(\)\{/, '홈 대표 버튼 상태는 homeHeroState() 한곳에서 정한다 (설계 3 단계 1)');
+  assert.match(plansUi, /continue:\['말씀의 길 이어 읽기'/, '읽을 분량이 남으면 대표 버튼은 말씀의 길 이어 읽기');
+  assert.match(plansUi, /backlog:\['남은 분량 이어 읽기'/, '오늘 완료 + 밀림이 있으면 대표 버튼은 남은 분량 이어 읽기');
   assert.ok(homeSection.includes('class="alt home-word-pill"'), '홈 오늘의 말씀 알약 버튼이 있다');
   assert.ok(homeSection.includes('data-action="view" data-arg="missa"'), '홈 오늘의 말씀 버튼은 매일미사 화면으로 간다');
   assert.ok(css.includes('.home-word-pill{'), '오늘의 말씀 알약 버튼 CSS가 있다');
@@ -138,7 +140,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v139-design2-all-remaining'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v141-design3-step1-home-button'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step9-plan-restore.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---

@@ -27,11 +27,14 @@ assert.ok(!read('js/guide.js').includes('reopenGuideWelcome'), '사용방법의 
 assert.ok(!read('sw.js').includes('/js/onboarding.js'), '서비스 워커 캐시 목록에 onboarding.js가 없어야 한다');
 
 // --- 2) 순례 만들기: 홈 생성 진입점은 히어로 하단 버튼 하나로 고정 (1단계, 2단계b에서 단일 버튼으로) ---
-// ② 카드는 없어졌고, 홈의 순례 만들기 버튼은 히어로 하단의 것 하나뿐이다.
+// ② 카드는 없어졌고, 홈의 순례 만들기 진입은 히어로 하단에서만 한다.
 // 2단계b: 큰 금색 "오늘의 말씀 보기" 버튼이 없어지고 하단 버튼 하나(#homeHeroPlanBtn)가
 // 계획 없으면 "순례 만들기", 있으면 "말씀의 길 걷기"로 바뀐다.
+// 설계 3 단계 1: 대표 버튼이 상태별로 바뀌어 계획 없음 상태에서는 보조 버튼(#homeHeroSubBtn)이
+// 순례 만들기를 맡는다. 정적 HTML의 순례 만들기 문구는 대표 기본값 + 숨긴 보조 버튼 2개이고,
+// 실행 중에는 보이는 순례 만들기 버튼이 하나뿐이다.
 assert.match(html, /<button type="button" class="home-word-main" id="homeHeroPlanBtn" data-action="homeHeroPlan">순례 만들기<\/button>/, '홈 히어로 하단 버튼 하나(기본 문구 순례 만들기)');
-assert.equal((html.match(/>순례 만들기<\/button>/g) || []).length, 1, 'index.html의 순례 만들기 버튼은 하나뿐이어야 한다');
+assert.equal((html.match(/>순례 만들기<\/button>/g) || []).length, 2, 'index.html의 순례 만들기 문구는 대표 기본값 + 숨긴 보조 버튼 2개다');
 assert.ok(!html.includes('homePlanShortcut'), '② 카드(homePlanShortcut)는 1단계에서 제거된다');
 assert.match(html, /<h1 class="h1 home-hero-title" tabindex="-1">말씀의 길<\/h1>/, '홈 H1 프로그램명은 말씀의 길 그대로');
 assert.match(html, /<span class="nav-label">말씀의 길<\/span>/, '하단 네비 프로그램명은 말씀의 길 그대로');
@@ -50,7 +53,8 @@ const sw = read('sw.js');
 // CACHE_VERSION은 단계마다 한 번씩 올린다 (2단계에서 v116). v115 이후 단계 버전이면 된다.
 // (모듈화 3차: 버전 이름이 malssumgil-step 형식이 아닐 수도 있어 접미사는 묻지 않는다.)
 // v130부터 13x대라 패턴을 1[12]에서 1[23]으로 넓혔다 (v120-v139 허용).
-assert.match(sw, /CACHE_VERSION = 'v(1[23]\d|[2-9]\d\d)-/, '서비스 워커 캐시 버전이 올라가 배포 시 옛 캐시가 정리된다');
+// v140부터 14x대라 패턴을 1[23]에서 1[234]로 넓혔다 (v120-v149 허용).
+assert.match(sw, /CACHE_VERSION = 'v(1[234]\d|[2-9]\d\d)-/, '서비스 워커 캐시 버전이 올라가 배포 시 옛 캐시가 정리된다');
 
 // --- 4) 통독 현황: 현황이 펼쳐져 있을 때만 글꼴 바 숨김, 바 자체는 유지 ---
 // 10단계: 통독 현황은 읽기 화면에서 순례 지도 화면으로 옮겼으므로, 읽기 화면의

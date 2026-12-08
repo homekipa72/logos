@@ -172,9 +172,11 @@ function applyDataStyles(root){
     viewCertificateVault: function(el){ view('badges'); const arg=(el&&el.dataset&&el.dataset.arg)||'certificates'; const era=(el&&el.dataset&&el.dataset.era)||null; if(era) setCertEra(era); else if(arg==='book'||arg==='certificates-book') setCertEra('all'); setRecognitionTab('certificates'); try{closeBadgeModal()}catch(e){} },
     // dynamic plan/read
     openPlanReading: function(el){ openPlanReading(el.dataset.planId || el.dataset.arg, el.dataset.mode || 'today'); },
-    // 말씀의 길 2단계b 홈 버튼 단일화: 히어로 하단 버튼 하나 — 계획 없으면 순례 만들기,
-    // 있으면 말씀의 길 걷기(오늘의 순례 분량으로 이동). 분기는 goHomeHeroPlan이 한다.
+    // 말씀의 길 2단계b 홈 버튼 단일화 + 설계 3 단계 1 상태별 대표 버튼: 히어로 하단
+    // 대표 버튼 하나(문구·목적지는 homeHeroState()가 정한다). 분기는 goHomeHeroPlan이 하고,
+    // 상태별 보조 버튼(순례 만들기 / 순례 지도 보기)은 goHomeHeroSub이 한다.
     homeHeroPlan: function(){ goHomeHeroPlan(); },
+    homeHeroSub: function(){ goHomeHeroSub(); },
     openReading: function(el){
       const bi = Number(el.dataset.book);
       const ch = Number(el.dataset.chapter);
