@@ -38,3 +38,12 @@
 .verse-list{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 .verse-list button{min-width:42px}.verse-list button.done:before{content:"✓ "}
 
+
+/* 묶음 2: 본문이 오기 전 빈 화면 대신 제목·본문 줄 모양의 스켈레톤 */
+.missa-skeleton-line{height:14px;border-radius:7px;background:#ffffff26;margin:0 0 12px;animation:missa-skeleton-pulse 1.4s ease-in-out infinite}
+.missa-skeleton-line:last-child{margin-bottom:0}
+.missa-skeleton-line.w25{width:25%}.missa-skeleton-line.w40{width:40%}
+.missa-skeleton-line.w60{width:60%}.missa-skeleton-line.w70{width:70%}
+.missa-skeleton-line.w85{width:85%}
+@keyframes missa-skeleton-pulse{0%,100%{opacity:.45}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.missa-skeleton-line{animation:none}}

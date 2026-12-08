@@ -10,6 +10,18 @@ const FETCH_TIMEOUT_MS = 12000;
 // 목록·오늘 날짜는 5분, 날짜별 본문은 1시간 보관해 원문 사이트 호출을 줄입니다.
 const shortCache = createCache({ ttlMs: 5 * 60 * 1000, max: 8 });
 const massCache = createCache({ ttlMs: 60 * 60 * 1000, max: 120 });
+// 묶음 2: 인스턴스가 새로 뜬 직후 같은 요청이 몰려도 원문 호출은 한 번만 한다.
+// 진행 중인 Promise를 공유하고, 끝나면(성공·실패 모두) 비운다.
+const inflight = new Map();
+function dedupe(key, load) {
+  const pending = inflight.get(key);
+  if (pending) return pending;
+  const promise = Promise.resolve().then(load).finally(() => {
+    if (inflight.get(key) === promise) inflight.delete(key);
+  });
+  inflight.set(key, promise);
+  return promise;
+}
 const allowRequest = createRateLimiter({ limit: 120, windowMs: 60 * 1000 });
 const SECTION_LABELS = new Set([
   '오늘 전례', '입당송', '본기도', '제1독서', '제2독서', '화답송',
@@ -150,6 +162,12 @@ function parseSections(html) {
 async function fetchList() {
   const cachedList = shortCache.get('list');
   if (cachedList) return cachedList;
+  return dedupe('list', loadList);
+}
+
+async function loadList() {
+  const cachedList = shortCache.get('list');
+  if (cachedList) return cachedList;
   const response = await fetch(LIST_URL, {
     headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/xhtml+xml' },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
@@ -171,11 +189,19 @@ function seoulDate() {
 }
 
 // 클라이언트는 '오늘'을 기기 로컬 날짜로 직접 ?date=로 요청한다 (설계 2-2번 안 A).
-// findToday()는 원문 사이트의 '오늘' 페이지에서 KST 날짜를 읽어, 목록에
+// fetchTodayDate()는 원문 사이트의 '오늘' 페이지에서 KST 날짜를 읽어, 목록에
 // 기기 날짜가 없을 때의 폴백(today=1)·목록 조회(?list=1)에만 쓴다.
-async function findToday(items) {
+// 묶음 2: 날짜 읽기는 목록 조회와 독립적이므로 둘을 병렬로 시작하고,
+// 목록에서 항목을 찾는 일만 목록 결과를 기다린다 (3단 순차 → 2단).
+async function fetchTodayDate() {
   const cachedDate = shortCache.get('todayDate');
-  if (cachedDate) return items.find(item => item.date === cachedDate);
+  if (cachedDate) return cachedDate;
+  return dedupe('todayDate', loadTodayDate);
+}
+
+async function loadTodayDate() {
+  const cachedDate = shortCache.get('todayDate');
+  if (cachedDate) return cachedDate;
   const response = await fetch(VIEW_URL + '?today=on', {
     headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/xhtml+xml' },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS)
@@ -187,10 +213,33 @@ async function findToday(items) {
   const parts = dateText.match(/(\d{4})\s*\/\s*(\d{1,2})\s*[./]\s*(\d{1,2})/);
   const date = parts ? parts[1] + '-' + parts[2].padStart(2, '0') + '-' + parts[3].padStart(2, '0') : seoulDate();
   shortCache.set('todayDate', date);
-  return items.find(item => item.date === date);
+  return date;
+}
+
+// 묶음 2: today=1 응답은 KST 자정에 내용이 바뀌므로, 자정까지 남은 시간과
+// 300초 중 짧은 쪽까지만 엣지 캐시를 허용한다. 자정을 넘긴 캐시가 어제
+// 본문을 오늘로 보여주는 일이 없다.
+function secondsUntilKstMidnight(now) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+  }).formatToParts(now || new Date());
+  const value = Object.fromEntries(parts.map(part => [part.type, Number(part.value)]));
+  const elapsed = (value.hour % 24) * 3600 + value.minute * 60 + value.second;
+  return 86400 - elapsed;
+}
+
+function todayCacheControl(now) {
+  const maxAge = Math.max(0, Math.min(300, secondsUntilKstMidnight(now)));
+  return 'public, s-maxage=' + maxAge + ', stale-while-revalidate=60';
 }
 
 async function fetchMass(item) {
+  const cachedMass = massCache.get(item.date);
+  if (cachedMass) return cachedMass;
+  return dedupe('mass:' + item.date, () => loadMass(item));
+}
+
+async function loadMass(item) {
   const cachedMass = massCache.get(item.date);
   if (cachedMass) return cachedMass;
   const body = new URLSearchParams(item.fields);
@@ -254,20 +303,26 @@ module.exports = async function handler(req, res) {
 
   try {
     const query = req.query || {};
-    const items = await fetchList();
     // '오늘' 판별은 부가 정보이므로 실패해도 목록·날짜별 본문 조회는 계속 제공한다.
     // 설계 2-2번 안 A: 날짜를 직접 지정한 조회(?date=)는 '오늘' 판별이 필요
     // 없어 원문 '오늘' 확인 요청을 건너뛴다. today=1(KST 폴백)·목록 조회 때만
-    // findToday()로 원문의 오늘 날짜를 확인한다.
+    // 원문의 오늘 날짜를 확인한다. 묶음 2: 목록 조회와 오늘 날짜 확인은
+    // 서로 독립적이므로 병렬로 시작한다.
     const needsToday = query.today === '1' || query.list === '1';
+    const todayPromise = needsToday
+      ? fetchTodayDate().then(date => ({ date }), error => ({ error }))
+      : null;
+    const items = await fetchList();
     let active = null;
     if (needsToday) {
-      try { active = await findToday(items); }
-      catch (error) {
-        console.warn('Daily Mass today lookup failed:', error && error.message);
-        if (query.today === '1') throw error;
+      const today = await todayPromise;
+      if (today.error) {
+        console.warn('Daily Mass today lookup failed:', today.error && today.error.message);
+        if (query.today === '1') throw today.error;
         const fallback = seoulDate();
         active = items.find(item => item.date === fallback) || null;
+      } else {
+        active = items.find(item => item.date === today.date) || null;
       }
     }
     if (query.list === '1') {
@@ -285,10 +340,12 @@ module.exports = async function handler(req, res) {
       return res.status(404).json({ error: '이 날짜는 원문 목록에서 찾을 수 없습니다.' });
     }
     const mass = await fetchMass(item);
-    // today=1은 KST 날짜가 바뀌면 내용이 달라지므로 공유 캐시를 사용하지 않는다.
-    // 명시적 date 조회만 날짜별 고정 응답으로 캐시한다. today=1은 기기 날짜가
-    // 원문 목록에 없을 때의 KST 폴백으로만 쓴다 (설계 2-2번 안 A).
-    if(query.today === '1') res.setHeader('Cache-Control', 'no-store');
+    // 묶음 2: today=1은 KST 자정까지 남은 시간(최대 300초)까지만 엣지
+    // 캐시를 허용한다. 자정을 넘기면 캐시가 만료돼 어제 본문이 오늘로
+    // 보이지 않는다. 명시적 date 조회는 날짜별 고정 응답으로 캐시한다.
+    // today=1은 기기 날짜가 원문 목록에 없을 때의 KST 폴백으로만 쓴다
+    // (설계 2-2번 안 A).
+    if(query.today === '1') res.setHeader('Cache-Control', todayCacheControl());
     else res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
     return res.status(200).json({ mass, items: publicItems(items), activeDate: active ? active.date : null, sourceUrl: SOURCE_URL });
   } catch (error) {
@@ -308,3 +365,5 @@ module.exports.parseSections = parseSections;
 module.exports.extractMissaSource = extractMissaSource;
 module.exports.htmlText = htmlText;
 module.exports.SECTION_LABELS = SECTION_LABELS;
+module.exports.secondsUntilKstMidnight = secondsUntilKstMidnight;
+module.exports.todayCacheControl = todayCacheControl;

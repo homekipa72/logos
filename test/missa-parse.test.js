@@ -49,4 +49,17 @@ assert.deepEqual(
   { source: null, body: '요한 계시록의 말씀입니다. 나는 새 하늘과 새 땅을 보았습니다.' }
 );
 
+
+// 묶음 2: today=1 엣지 캐시는 KST 자정을 넘기지 않는다.
+assert.equal(missa.secondsUntilKstMidnight(new Date('2026-12-08T14:59:00Z')), 60, 'KST 23:59에는 자정까지 60초');
+assert.equal(missa.secondsUntilKstMidnight(new Date('2026-12-08T15:00:00Z')), 86400, 'KST 자정에는 다음 자정까지 하루');
+assert.equal(missa.todayCacheControl(new Date('2026-12-08T14:59:00Z')), 'public, s-maxage=60, stale-while-revalidate=60', '자정 1분 전에는 캐시 60초');
+assert.equal(missa.todayCacheControl(new Date('2026-12-08T03:00:00Z')), 'public, s-maxage=300, stale-while-revalidate=60', '평소에는 최대 300초');
+
+// 묶음 2: 로딩 스켈레톤이 화면·스타일·스크립트에 연결돼 있다.
+const root = path.join(__dirname, '..');
+assert.ok(fs.readFileSync(path.join(root, 'index.html'), 'utf8').includes('id="missaSkeleton"'), '스켈레톤 마크업이 있어야 한다');
+assert.ok(fs.readFileSync(path.join(root, 'css/missa.css'), 'utf8').includes('.missa-skeleton-line'), '스켈레톤 스타일이 있어야 한다');
+assert.ok(fs.readFileSync(path.join(root, 'js/missa.js'), 'utf8').includes('missaSkeleton'), '스켈레톤 표시·숨김이 연결돼야 한다');
+
 console.log('missa parse tests: OK (' + items.length + ' dates, ' + sections.length + ' sections)');

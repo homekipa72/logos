@@ -66,7 +66,7 @@ assert.ok(css.includes('.home-hero-banner{width:100%;height:44px'), '히어로 �
 assert.ok(css.includes('.guide-emblem{display:block;width:150px'), '가이드 엠블럼 규칙이 있어야 한다');
 
 // --- 6) 캐시 버전과 SHELL ---
-assert.match(sw, /CACHE_VERSION = 'v146-e2e-home-cert'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v147-missa-loading'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of ['/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png', '/icons/logos-mark.png', '/icons/home-banner.png', '/icons/malssumgil-emblem.png', '/icons/og-image.png']) {
   assert.ok(shell.includes(`'${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);

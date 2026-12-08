@@ -30,6 +30,8 @@ function moveMissaDate(delta){const index=missaItems.findIndex(item=>item.date==
 async function loadMissa(date){
   const request=++missaRequestSeq;const today=!date;
   setMissaStatus('매일미사를 불러오는 중…');$('missaContent').classList.add('hidden');
+  // 묶음 2: 본문이 오기 전 빈 화면 대신 스켈레톤을 보여준다.
+  const skeleton=$('missaSkeleton');if(skeleton)skeleton.classList.remove('hidden');
   const note=$('missaFallbackNote');if(note)note.classList.add('hidden');
   try{
     // 오늘은 기기 로컬 날짜로 직접 요청한다. 목록에 그 날짜가 없으면(404)
@@ -63,6 +65,7 @@ async function loadMissa(date){
       const text=document.createElement('p');text.className='textpage reading-text';text.textContent=section.text;
       card.appendChild(text);list.appendChild(card);
     }
+    if(skeleton)skeleton.classList.add('hidden');
     $('missaContent').classList.remove('hidden');missaLoaded=true;
     setMissaStatus('한국어 매일미사를 원문에서 불러왔습니다.');
     // 폴백 안내: KST 오늘 날짜가 기기 날짜와 다를 때만 보여준다. 날짜가
@@ -72,6 +75,7 @@ async function loadMissa(date){
     try{ applyTextStyle(); }catch(e){}
   }catch(error){
     if(request!==missaRequestSeq)return;
+    if(skeleton)skeleton.classList.add('hidden');
     missaLoaded=false;setMissaStatus('오늘의 말씀을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.',true);
   }
 }

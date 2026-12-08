@@ -42,7 +42,7 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
 }
 
 // --- 3) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v146-e2e-home-cert'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v147-missa-loading'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step3b-map-polish.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 4) 동작 테스트: vm으로 함수만 실행 (3단계 테스트와 같은 방식) ---
