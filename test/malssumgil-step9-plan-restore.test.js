@@ -140,7 +140,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v147-missa-loading'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v148-sunday-skip-keep'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step9-plan-restore.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---
@@ -211,7 +211,9 @@ function extractFn(src, name) {
     + extractFn(plansUi, 'setPlanDuration') + '\n',
     ctx,
   );
+  ctx.planSkipSundays = true;
   ctx.setPlanDuration('280');
+  assert.equal(ctx.planSkipSundays, true, '기간을 바꿔도 주일 제외는 유지된다');
   assert.equal(els.autoMode.value, 'days', '기간 선택은 총 일수 방식으로 바꾼다');
   assert.equal(els.autoDays.value, '280', '40주간은 280일로 설정된다');
   ctx.syncPlanDurationSelect();

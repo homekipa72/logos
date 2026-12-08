@@ -488,7 +488,7 @@ function onPlanDurationSelect(){
 }
 function setPlanDuration(n){
   n=Math.max(7, Math.min(2000, Math.round(+n)||365));
-  planSkipSundays=false;
+  // 기간을 바꿔도 주일 제외 설정은 유지한다(2026-12-08 결정). 예상 종료일 안내가 함께 갱신된다.
   if($('autoMode')) $('autoMode').value='days';
   if($('autoDays')) $('autoDays').value=String(n);
   onAutoModeChange();
