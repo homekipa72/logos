@@ -64,11 +64,24 @@ function renderHomeVerse(){
   if(homeVersePicked)return;
   homeVersePicked=true;
   const v=pickHomeVerse();
-  const verseEl=$('homeHeroVerse'),sourceEl=$('homeHeroVerseSource');
+  const verseEl=$('homeHeroVerseText'),sourceEl=$('homeHeroVerseSource');
   if(verseEl)verseEl.textContent='“'+v.sentence+'.”';
   if(sourceEl)sourceEl.textContent=v.ref;
+  fitHomeVerse();
 }
 
+/* 구절 칸(너비·높이 고정) 안에 들어가도록 글자 크기를 자동으로 줄인다
+ * (v157, 2026-12-08). 짧은 구절은 30px, 긴 구절은 칸에 맞게 작아진다. */
+function fitHomeVerse(){
+  const box=$('homeHeroVerse'),text=$('homeHeroVerseText');
+  if(!box||!text)return;
+  let size=30;
+  box.style.fontSize=size+'px';
+  while(size>17&&text.offsetHeight>box.clientHeight){
+    size-=1;
+    box.style.fontSize=size+'px';
+  }
+}
 function dashboard(){
   try{ renderHomeVerse(); }catch(e){}
   const t=$('today');

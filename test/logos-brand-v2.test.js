@@ -68,7 +68,7 @@ assert.ok(!css.includes('.home-hero-banner'), '히어로 배너 규칙은 삭제
 assert.ok(css.includes('.guide-signature{display:block;width:100%;max-width:880px'), '가이드 시그니처 규칙이 있어야 한다 (v150)');
 
 // --- 6) 캐시 버전과 SHELL ---
-assert.match(sw, /CACHE_VERSION = 'v156-random-verse'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v157-verse-fit'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of ['/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png', '/icons/logos-mark.png', '/icons/malssumgil-main-signature.webp', '/icons/malssumgil-signature.webp', '/icons/og-image.png']) {
   assert.ok(shell.includes(`'${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);

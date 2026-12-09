@@ -38,7 +38,7 @@
 .home-hero-signature{width:100%;max-width:480px;height:auto;display:block;margin:0 auto 14px;border-radius:14px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .home-hero-title{color:#C9A227;letter-spacing:.35em;text-indent:.35em;font-size:26px;margin:0 0 18px}
-.home-hero-verse{font-family:Georgia,"Noto Serif KR",serif;font-size:clamp(24px,6vw,30px);line-height:1.6;margin:0;color:#FDFBF5}
+.home-hero-verse{font-family:Georgia,"Noto Serif KR",serif;font-size:30px;line-height:1.5;margin:0 auto;color:#FDFBF5;width:100%;max-width:560px;height:136px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .home-hero-verse-source{color:#C9A227;font-size:15px;letter-spacing:.08em;margin:10px 0 0}
 .home-hero-date{color:#C9B98A;font-size:13px;letter-spacing:.08em;margin:6px 0 0}
 .home-hero-divider{height:1px;background:color-mix(in srgb,#C9A227 45%,transparent);margin:22px 0 0}

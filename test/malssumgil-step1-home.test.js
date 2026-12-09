@@ -31,6 +31,7 @@ assert.match(homeSection, /<h1 class="h1 home-hero-title sr-only" tabindex="-1">
 assert.match(homeSection, /당신의 말씀은 제 발에 등불, 제 길에 빛입니다\./, '메인 구절 기본값은 시편 119,105 (v155·v156)');
 assert.equal((homeJs.match(/\{sentence:'/g)||[]).length,30,'메인 구절은 인증서 구절 중 짧은 30개 (v156)');
 assert.match(homeJs,/Math\.random\(\)/,'접속할 때마다 무작위로 고른다 (v156)');
+assert.match(homeJs,/function fitHomeVerse/,'구절 칸에 맞게 글자 크기를 자동 조절한다 (v157)');
 assert.match(homeSection, /시편 119,105/, '말씀 출처 시편 119,105');
 assert.match(homeSection, /id="today"/, '날짜(#today)는 히어로 안에 둔다');
 
