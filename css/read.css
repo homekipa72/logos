@@ -266,3 +266,12 @@ html{
   color:var(--muted, #667);
 }
 
+
+/* 화면 정리 B: 걷기 계획 카드 큰 제목(미리보기 형식) */
+.read-plan-title{font-size:20px;font-weight:800;color:var(--navy);letter-spacing:-.02em}
+/* 화면 정리 A: 완료한 말씀의 길 기록 접이식 */
+.completed-plan{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:12px 16px;margin-bottom:10px}
+.completed-plan summary{cursor:pointer}
+.completed-plans-more{margin-top:4px}
+.completed-plans-more>summary{cursor:pointer;padding:8px 2px}
+.completed-plans-more .completed-plan{margin-top:10px}

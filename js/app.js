@@ -43,10 +43,7 @@ function applyDataStyles(root){
 (function setupDataActionDelegation(){
   const ACTIONS = {
     view: function(el){ view(el.dataset.arg || el.dataset.v || 'home'); },
-    openGuideTopic: function(el){ if(window.openGuideTopic) window.openGuideTopic(el.dataset.arg); },
-    openGuideHome: function(){ if(window.openGuideHome) window.openGuideHome(); },
     openGuideDestination: function(el){ if(window.openGuideDestination) window.openGuideDestination(el.dataset.arg); },
-    scrollGuideTopics: function(){ if(window.scrollGuideTopics) window.scrollGuideTopics(); },
     installApp: function(){ if(window.promptPwaInstall) window.promptPwaInstall(); },
     showInstallHelp: function(){ if(window.togglePwaInstallHelp) window.togglePwaInstallHelp(); },
     markChapter: function(){ markChapter(); },
@@ -109,7 +106,7 @@ function applyDataStyles(root){
     setThemePref: function(el){ setThemePref(el.value || el.dataset.arg); },
     toggleNotes: function(){ toggleNotes(); },
     exportData: function(){ exportData(); },
-    // 설계 2-4번: 순례 지도 백업 상태 카드에서 백업·동기화 설정으로 이동한다.
+    // 화면 정리 A: 순례 지도 상단 백업 안내에서 백업·동기화 설정으로 이동한다.
     gotoSettingsBackup: function(){
       view('settings');
       setTimeout(()=>{

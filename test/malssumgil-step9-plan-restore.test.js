@@ -87,10 +87,10 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 // --- 4) 읽기 화면 계획 카드 + 편집 버튼 + 제목 ---
 {
   assert.match(readSection, /<h1 class="h1 mb-6" tabindex="-1">말씀의 길 걷기<\/h1>/, '읽기 화면 제목은 말씀의 길 걷기');
-  assert.ok(preview.includes("data-action=\"editSavedPlan\""), '읽기 화면 계획 카드에 편집 버튼이 있다');
+  assert.ok(preview.includes("data-action=\"editSavedPlan\""), '읽기 화면 계획 카드에 수정 버튼이 있다');
   assert.ok(preview.includes("planSummaryHtml(p,'compact')"), '읽기 화면 계획 카드는 축소형 공용 부품을 쓴다 (통합 3단계)');
   assert.ok(plansUi.includes("safe(p.start)+' 시작"), '축소형 공용 부품에 시작일을 보인다');
-  assert.ok(!preview.includes('durText'), '읽기 화면 계획 카드에 기간을 직접 적지 않는다 (축소형에는 기간이 없다)');
+  assert.ok(!preview.includes('durText'), '읽기 화면 계획 카드에 기간을 직접 적지 않는다 (공용 부품이 그린다)');
   assert.ok(guideJs.includes("title:'말씀의 길 걷기'"), '사용방법 02번 제목도 말씀의 길 걷기');
   assert.ok(guideJs.includes("destinationLabel:'말씀의 길 걷기'"), '사용방법 02번 이동 버튼도 말씀의 길 걷기');
 }
@@ -140,7 +140,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v148-sunday-skip-keep'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v149-screen-cleanup'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step9-plan-restore.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---
@@ -243,11 +243,11 @@ function extractFn(src, name) {
   vm.runInContext('renderReadPlanPreview()', ctx);
   assert.ok(metaEl.innerHTML.includes('전체통독'), '계획 카드에 계획 이름이 보인다');
   assert.ok(metaEl.innerHTML.includes('2026-12-06'), '계획 카드에 시작일이 보인다');
-  assert.ok(!metaEl.innerHTML.includes('365일'), '축소형에는 기간이 없다 (전체형에서 본다)');
-  assert.ok(!metaEl.innerHTML.includes('<br>'), '축소형은 한 줄이다');
-  assert.ok(metaEl.innerHTML.includes('10/100'), '계획 카드에 진도가 보인다');
-  assert.ok(metaEl.innerHTML.includes('data-action="editSavedPlan"'), '계획 카드에 편집 버튼이 있다');
-  assert.ok(metaEl.innerHTML.includes('data-plan-id="p1"'), '편집 버튼은 해당 계획으로 간다');
+  assert.ok(metaEl.innerHTML.includes('/ 365일'), '축소형 큰 제목에 기간이 보인다 (미리보기 형식)');
+  assert.ok(metaEl.innerHTML.includes('read-plan-title'), '축소형은 미리보기 형식이다');
+  assert.ok(metaEl.innerHTML.includes('<b>10</b>') && metaEl.innerHTML.includes('/ 100'), '계획 카드에 진도가 보인다');
+  assert.ok(metaEl.innerHTML.includes('data-action="editSavedPlan"'), '계획 카드에 수정 버튼이 있다');
+  assert.ok(metaEl.innerHTML.includes('data-plan-id="p1"'), '수정 버튼은 해당 계획으로 간다');
 }
 
 // 범위 증표·인증서: renderBadges 보기 + renderCertificateVault 미발급 자리

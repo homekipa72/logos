@@ -64,16 +64,17 @@ function runSummary(p, mode) {
   assert.ok(html.includes('0/27 · 0%'), '전체형에 신약 진도');
 }
 
-// --- 2) 축소형: 읽기 화면 계획 카드의 요약 한 줄 ---
+// --- 2) 축소형: 읽기 화면 계획 카드, 미리보기 형식(화면 정리 B) ---
 {
   const html = runSummary(plan, 'compact');
   assert.ok(html.includes('나의 첫 통독'), '축소형에 계획 이름');
   assert.ok(html.includes('전체통독'), '축소형에 범위');
   assert.ok(html.includes('2026-12-06 시작'), '축소형에 시작일');
-  assert.ok(html.includes('10/100 (10%)'), '축소형에 진도');
+  assert.ok(html.includes('총 100개 분량'), '축소형 큰 제목에 총 분량');
+  assert.ok(html.includes('<b>10</b>'), '축소형에 진도');
+  assert.ok(html.includes('10%'), '축소형에 진도율');
   assert.ok(html.includes('진행 중'), '축소형에 상태');
-  assert.ok(!html.includes('<br>'), '축소형은 한 줄이다');
-  assert.ok(!html.includes('365일'), '축소형에 기간이 없다 (전체형에서 본다)');
+  assert.ok(html.includes('read-plan-title'), '축소형은 미리보기 형식 큰 제목');
   assert.ok(!html.includes('2027-12-05까지'), '축소형에 종료일이 없다 (전체형에서 본다)');
   assert.ok(!html.includes('read-plan-sub'), '축소형에 아랫줄이 없다');
   // 이름이 범위와 같으면 한 번만 보인다.
@@ -85,14 +86,14 @@ function runSummary(p, mode) {
 assert.ok(plansUi.includes('function planSummaryHtml(p, mode)'), '공용 부품 함수가 있다');
 assert.ok(plansUi.includes('planSummaryHtml(p)'), '진행 중 카드는 전체형 공용 부품을 쓴다');
 assert.ok(preview.includes("planSummaryHtml(p,'compact')"), '읽기 화면 카드는 축소형 공용 부품을 쓴다');
-assert.ok(preview.includes('data-action="editSavedPlan"'), '읽기 화면 카드에 편집 버튼이 남는다');
+assert.ok(preview.includes('data-action="editSavedPlan"'), '읽기 화면 카드에 수정 버튼이 남는다');
 assert.ok(!preview.includes('read-plan-sub'), '읽기 화면 카드에 아랫줄이 없다');
 assert.ok(!preview.includes('durText'), '읽기 화면 카드에 기간을 직접 적지 않는다');
 assert.ok(!preview.includes('endText'), '읽기 화면 카드에 종료일을 직접 적지 않는다');
 assert.ok(!css.includes('.read-plan-sub{'), '아랫줄 CSS는 삭제한다');
 
 // --- 4) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v148-sunday-skip-keep'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v149-screen-cleanup'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/map-integration-step3.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('map-integration-step3 tests: OK (plan summary full/compact, both cards)');

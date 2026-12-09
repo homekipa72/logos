@@ -94,8 +94,8 @@ async function main() {
     const appSrc = fs.readFileSync(path.join(root, 'js/app.js'), 'utf8');
     const navSrc = fs.readFileSync(path.join(root, 'js/navigation.js'), 'utf8');
     assert.match(navSrc, /function view\(/);
-    assert.match(appSrc, /openGuideTopic/);
-    assert.match(fs.readFileSync(path.join(root, 'js/guide.js'), 'utf8'), /window\.logosGuideTopics\s*=\s*topics/);
+    assert.match(appSrc, /openGuideDestination/);
+    assert.match(fs.readFileSync(path.join(root, 'js/guide.js'), 'utf8'), /window\.logosGuideSteps\s*=\s*steps/);
 
     
     // 모든 클라이언트 JS에서 속성형 onclick= 금지

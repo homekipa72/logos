@@ -289,7 +289,9 @@ async function main() {
   assert.ok(navJs.includes('renderBackupStatus()'), '환경 설정 화면 진입 시 공유 표시기를 갱신한다');
   assert.ok(backupJs.includes('renderBackupStatus();'), 'JSON 내보내기 뒤에도 공유 표시기를 갱신한다');
   assert.ok(html.includes('id="settingsBackupStatus"'), '환경 설정 카드에 상태 표시 자리가 있다');
-  assert.ok(html.includes('data-action="gotoSettingsBackup"'), '지도 카드에 설정으로 가는 버튼이 있다');
+  assert.ok(!html.includes('id="backupStatusCard"'), '지도 백업 상태 카드는 제거됐다 (화면 정리 A)');
+  assert.ok(html.includes('id="backupReminder"'), '지도 상단 짧은 백업 안내 자리가 있다');
+  assert.ok(backupJs.includes('data-action="gotoSettingsBackup"'), '짧은 안내에 설정으로 가는 버튼이 있다');
   assert.ok(appJs.includes('gotoSettingsBackup: function'), '설정으로 가는 동작이 연결된다');
   assert.ok(html.includes('#syncStatus는 상태 표시가 아니라'), '#syncStatus는 동작 결과 메시지임을 주석으로 밝힌다');
 }
@@ -310,24 +312,24 @@ async function main() {
       Date,
     };
     vm.createContext(ctx);
-    vm.runInContext(extractFn(backupJs, 'backupStatusHtml') + '\n' + extractFn(backupJs, 'renderBackupStatus'), ctx);
+    vm.runInContext(extractFn(backupJs, 'backupStatusHtml') + '\n' + extractFn(backupJs, 'backupReminderHtml') + '\n' + extractFn(backupJs, 'renderBackupStatus'), ctx);
     vm.runInContext('renderBackupStatus()', ctx);
     return { mapEl, settingsEl };
   }
   const daysAgo = (n) => new Date(Date.now() - n * 86400000).toISOString();
   let r = runStatus({ lastBackupAt: '' }, { currentUser: null }, null);
-  assert.equal(r.mapEl.innerHTML, r.settingsEl.innerHTML, '지도와 설정의 표시가 같다 (백업 없음)');
-  assert.ok(r.mapEl.innerHTML.includes('첫 백업을 권장합니다'), '백업이 없으면 첫 백업을 권한다');
-  assert.ok(r.mapEl.innerHTML.includes('계정을 연결하면 동기화 상태가 여기에 보입니다'), '계정이 없으면 연결 안내가 보인다');
+  assert.ok(r.mapEl.innerHTML.includes('첫 백업을 권장합니다'), '지도 짧은 안내: 백업이 없으면 첫 백업을 권한다');
+  assert.ok(r.mapEl.innerHTML.includes('gotoSettingsBackup'), '지도 짧은 안내에 환경 설정 링크가 있다');
+  assert.ok(r.settingsEl.innerHTML.includes('계정을 연결하면 동기화 상태가 여기에 보입니다'), '설정 전체 상태: 계정이 없으면 연결 안내가 보인다');
   r = runStatus({ lastBackupAt: daysAgo(40) }, { currentUser: { email: 'a@b.c' } }, daysAgo(1));
-  assert.ok(r.mapEl.innerHTML.includes('최신 백업이 필요합니다'), '30일 이상이면 최신 백업이 필요하다');
-  assert.ok(r.mapEl.innerHTML.includes('마지막 클라우드 동기화 성공'), '계정이 있으면 동기화 성공 시각이 보인다');
-  assert.ok(r.mapEl.innerHTML.includes('이 기기 기준'), 'JSON 백업은 이 기기 기준임을 밝힌다');
+  assert.ok(r.mapEl.innerHTML.includes('최신 백업이 필요합니다'), '지도 짧은 안내: 30일 이상이면 최신 백업이 필요하다');
+  assert.ok(r.settingsEl.innerHTML.includes('마지막 클라우드 동기화 성공'), '설정 전체 상태: 계정이 있으면 동기화 성공 시각이 보인다');
+  assert.ok(r.settingsEl.innerHTML.includes('이 기기 기준'), 'JSON 백업은 이 기기 기준임을 밝힌다');
   r = runStatus({ lastBackupAt: daysAgo(10) }, { currentUser: null }, null);
-  assert.ok(r.mapEl.innerHTML.includes('최신 백업을 권장합니다'), '7일 이상이면 최신 백업을 권장한다');
+  assert.ok(r.mapEl.innerHTML.includes('최신 백업을 권장합니다'), '지도 짧은 안내: 7일 이상이면 최신 백업을 권장한다');
   r = runStatus({ lastBackupAt: daysAgo(2) }, { currentUser: null }, null);
-  assert.ok(r.mapEl.innerHTML.includes('최근 백업이 완료되었습니다'), '최근 백업이면 완료 문구가 보인다');
-  assert.equal(r.mapEl.innerHTML, r.settingsEl.innerHTML, '지도와 설정의 표시가 같다 (백업 있음)');
+  assert.ok(r.settingsEl.innerHTML.includes('최근 백업이 완료되었습니다'), '설정 전체 상태: 최근 백업이면 완료 문구가 보인다');
+  assert.equal(r.mapEl.innerHTML, '', '최근 백업이면 지도에는 아무것도 안 보인다');
 }
 
 // ---------- 6번: 영어 눈썹글 ----------
@@ -356,9 +358,9 @@ async function main() {
   assert.ok(!guideJs.includes('Logos 사용 안내'), 'guide.js에 "Logos 사용 안내"는 없다');
 }
 
-// 7번 토픽 순서·이름 (vm: guide.test.js와 같은 가짜 브라우저).
+// 7번 안내 한 화면 (화면 정리 C): 여정 5단계 + 자주 묻는 것 4개.
 {
-  const host = { innerHTML: '', querySelector: (sel) => (sel === '.guide-heading' ? { focus() {}, setAttribute() {} } : null) };
+  const host = { innerHTML: '', querySelector: () => null };
   const windowStub = {
     matchMedia: () => ({ matches: false }),
     setTimeout: (fn) => fn(),
@@ -366,32 +368,24 @@ async function main() {
     toast: () => {},
   };
   const documentStub = {
-    getElementById: (id) => (id === 'guideContent' ? host : id === 'guideTopics' ? { scrollIntoView: () => {} } : id === 'guideTopicsHeading' ? { focus() {}, id: 'guideTopicsHeading' } : { scrollIntoView() {}, focus() {} }),
+    getElementById: (id) => (id === 'guideContent' ? host : { scrollIntoView() {}, focus() {} }),
     querySelectorAll: () => [],
   };
   const ctx = { window: windowStub, document: documentStub, console, String, Array };
   vm.createContext(ctx);
   vm.runInContext(guideJs, ctx);
-  const topics = ctx.window.logosGuideTopics;
-  assert.deepEqual([...topics.map((t) => t.id)], ['reading-plan', 'bible-reading', 'daily-word', 'statistics', 'badges', 'meditation', 'backup-sync', 'app-settings'], '토픽 순서는 만들기 → 걷기 → 오늘의 말씀 → 지도 → 인증 → 노트 → 백업 → 설치이다');
-  assert.deepEqual([...topics.map((t) => t.number)], ['01', '02', '03', '04', '05', '06', '07', '08'], '토픽 번호는 01~08이다');
-  assert.deepEqual([...topics.map((t) => t.title)], ['순례 만들기', '말씀의 길 걷기', '오늘의 말씀', '나의 순례 지도', '말씀의 길 인증', '말씀의 길 노트', '기록 백업과 동기화', '앱 설치와 환경 설정'], '토픽 제목이 새 순서에 맞는다');
-  for (const topic of topics) assert.ok(topic.steps.length >= 3 && topic.steps.length <= 5, topic.id + ' 단계는 3~5개이다');
-  assert.ok(host.innerHTML.includes('말씀의 길 안내'), '안내 홈 H2는 말씀의 길 안내이다');
-  assert.ok(host.innerHTML.includes('기능별 안내'), '섹션 제목은 기능별 안내이다');
-  assert.ok(host.innerHTML.includes('말씀의 길을 처음 사용하시나요?'), '처음 안내 문구는 말씀의 길 기준이다');
-  assert.ok(host.innerHTML.includes('오늘의 말씀 읽기'), '처음 시작 3단계는 오늘의 말씀 읽기이다');
-  assert.ok(host.innerHTML.includes('나의 순례 지도 확인'), '처음 시작 4단계는 순례 지도 확인이다');
+  const steps = ctx.window.logosGuideSteps;
+  assert.deepEqual([...steps.map((t) => t.title)], ['순례 만들기', '말씀의 길 걷기', '오늘의 말씀', '나의 순례 지도', '말씀의 길 인증'], '여정 순서는 만들기 → 걷기 → 오늘의 말씀 → 지도 → 인증이다');
+  assert.equal(ctx.window.logosGuideFaqs.length, 4, '자주 묻는 것은 네 개이다');
+  assert.ok(host.innerHTML.includes('말씀의 길 안내'), '안내 H2는 말씀의 길 안내이다');
+  assert.ok(host.innerHTML.includes('여정 다섯 단계'), '단계 섹션 제목이 있다');
+  assert.ok(host.innerHTML.includes('자주 묻는 것'), 'FAQ 섹션 제목이 있다');
+  assert.ok(!host.innerHTML.includes('캡처 준비 중'), '캡처 자리 표시는 없다');
   assert.ok(!host.innerHTML.includes('오늘의 성경 읽기'), '옛 화면 이름 오늘의 성경 읽기는 없다');
-  assert.ok(!host.innerHTML.includes('인증과 통계 확인하기'), '옛 화면 이름 인증과 통계는 없다');
-  ctx.window.openGuideTopic('statistics');
-  assert.ok(host.innerHTML.includes('말씀의 길 안내 전체 보기'), '상세 뒤로 버튼은 말씀의 길 안내 전체 보기이다');
-  ctx.window.openGuideTopic('badges');
-  assert.ok(host.innerHTML.includes('말씀의 길 걷기로 이동해 읽음을 표시합니다'), '인증 토픽 05의 옛 화면 이름은 고쳤다');
 }
 
 // ---------- 캐시 버전·테스트 연결 ----------
-assert.match(sw, /CACHE_VERSION = 'v148-sunday-skip-keep'/, 'CACHE_VERSION은 v148-sunday-skip-keep');
+assert.match(sw, /CACHE_VERSION = 'v149-screen-cleanup'/, 'CACHE_VERSION은 v149-screen-cleanup');
 assert.ok(read('scripts/run-tests.js').includes('test/design2-all-remaining.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('design2-all-remaining tests: OK (1 plan-create, 2 local date + KST fallback, 3 install, 4 shared backup status, 6 eyebrows, 7 guide order)');

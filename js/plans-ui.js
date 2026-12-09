@@ -1,7 +1,27 @@
 /* plans-ui.js — 말씀의 길 UI (render·폼·버튼). 도메인: plans-domain, 저장: plans-storage */
 'use strict';
 async function deleteCompletedPlan(id){if(!(await appConfirm('완료 기록을 영구 삭제할까요?','완료 기록 삭제')))return;completedPlans=completedPlans.filter(x=>x.id!==id);persistCompletedPlans();renderCompletedPlans()}
-function renderCompletedPlans(){const el=$('completedPlansList');if(!el)return;el.innerHTML=completedPlans.length?completedPlans.slice().reverse().map(p=>{const pr=planProgress({...p,id:p.id});return '<article class="card"><b>'+safe(p.name)+'</b><div class="small muted">완료 '+new Date(p.completedAt).toLocaleDateString('ko-KR')+' · '+(p.start||'')+' · '+pr.done+'/'+pr.total+' ('+pr.pct+'%)</div><div class="row"><button class="alt" data-action="deleteCompletedPlan" data-plan-id="'+safe(p.id)+'">기록 삭제</button></div></article>'}).join(''):'<p class="small muted">완료한 말씀의 길이 여기에 보관됩니다.</p>'}
+/* 화면 정리 A: 완료한 말씀의 길 기록 — 최신 3개를 먼저 보이고 나머지는
+ * 접이식으로 둔다. 각 기록은 한 줄 요약, 펼치면 상세와 기록 삭제. */
+function completedPlanHtml(p){
+  const pr=planProgress({...p,id:p.id});
+  const doneDate=new Date(p.completedAt);
+  const doneLabel=isNaN(doneDate.getTime())?'':doneDate.toLocaleDateString('ko-KR');
+  const rangeLabel=(typeof planTypeLabel==='function')?planTypeLabel(p.planType):'';
+  return '<details class="completed-plan"><summary><b>'+safe(p.name)+'</b> <span class="small muted">완료 '+safe(doneLabel)+'</span></summary>'+
+    '<div class="small muted mt-8">'+(rangeLabel?safe(rangeLabel)+' · ':'')+(p.start?safe(p.start)+' 시작 · ':'')+pr.done+'/'+pr.total+' ('+pr.pct+'%)</div>'+
+    '<div class="row mt-8"><button class="alt" data-action="deleteCompletedPlan" data-plan-id="'+safe(p.id)+'">기록 삭제</button></div></details>';
+}
+function renderCompletedPlans(){
+  const el=$('completedPlansList'); if(!el) return;
+  if(!completedPlans.length){ el.innerHTML='<p class="small muted">완료한 말씀의 길이 여기에 보관됩니다.</p>'; return; }
+  const list=completedPlans.slice().reverse();
+  const head=list.slice(0,3).map(completedPlanHtml).join('');
+  const rest=list.slice(3);
+  el.innerHTML=head+(rest.length
+    ? '<details class="completed-plans-more"><summary class="small">이전 기록 보기 ('+rest.length+'개)</summary>'+rest.map(completedPlanHtml).join('')+'</details>'
+    : '');
+}
 /* 6단계: 홈 하단 순례 계획 카드(홈 계획 목록)를 없앤다. renderHomePlans는
  * 그 목록만 그리던 함수라 함께 지운다. 계획 데이터·계획 관리(저장된 말씀의 길
  * 목록·완료 기록·캘린더 알림)는 그대로 둔다. 홈 진입점은 히어로 하단
@@ -584,8 +604,8 @@ function completeToday(){
  * 계획 카드가 같은 요약을 쓴다.
  * - 전체형(mode 생략·'full'): 계획 이름·범위·시작일·종료일·진도 n/m장 · %·
  *   상태·오늘 n/m·밀림 n·건너뜀 n + 구약·신약 미니 막대.
- * - 축소형(mode 'compact'): 계획 이름·범위·시작일·진도·상태 한 줄.
- *   기간·종료일은 읽기 화면 카드에서 빼고, 전체형에서 본다.
+ * - 축소형(mode 'compact'): 미리보기 형식 — 제 N일차/M일 큰 제목, 부제
+ *   한 줄, 진행 막대, 재배분 모드 행(화면 정리 B).
  * 계획 이름이 범위와 같으면(예: 이름 없이 저장한 연대순 통독 계획) 한 번만
  * 보인다(읽기 화면 카드의 옛 규칙을 공용 부품으로 옮김). */
 function planSummaryHtml(p, mode){
@@ -598,8 +618,14 @@ function planSummaryHtml(p, mode){
     ? '<span>자동 재배분 중</span><button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="date">끄기</button>'
     : '<span>날짜 고정</span><button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="follow">자동 재배분 켜기</button>';
   if(mode==='compact'){
-    return namePart+'<b class="color-navy">'+safe(rangeLabel)+'</b> · '+(p.start?safe(p.start)+' 시작':'')+
-      ' · '+pr.done+'/'+pr.total+' ('+pr.pct+'%) · '+safe(pr.status)+' · '+modeHtml;
+    /* 화면 정리 B: 순례 만들기 미리보기와 같은 형식 — 큰 제목(일차/기간·
+     * 총 분량), 부제 한 줄, 진행 막대, 재배분 모드 행. */
+    const titleName=(p.name&&p.name!==rangeLabel)?safe(p.name)+' · ':'';
+    return '<div class="read-plan-title">제 '+(pr.day||1)+'일차 / '+(p.days||0)+'일 · 총 '+pr.total+'개 분량</div>'+
+      '<div class="small muted mt-3">'+titleName+safe(rangeLabel)+(p.start?' · '+safe(p.start)+' 시작':'')+' · '+safe(pr.status)+'</div>'+
+      '<div class="row mt-10 justify-between"><span><b>'+pr.done+'</b><span class="muted"> / '+pr.total+'</span></span><span class="muted">'+pr.pct+'%</span></div>'+
+      '<div class="progress mt-6" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="진도 '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>'+
+      '<div class="row small mt-10 gap-8 flex-wrap">'+modeHtml+'</div>';
   }
   const otnt=planOtNtProgress(p);
   const today=todayItemsForPlan(p);

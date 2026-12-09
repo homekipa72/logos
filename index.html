@@ -278,7 +278,7 @@
 <div class="card mt-16" >
 <h3>저장된 말씀의 길 <span class="small muted" id="planCountLabel">(0/1)</span></h3>
 <div id="savedPlansList"></div>
-<h3 class="mt-18">완료한 통독 기록</h3><div id="completedPlansList"></div>
+<h3 class="mt-18">완료한 말씀의 길 기록</h3><div id="completedPlansList"></div>
 </div>
 
 <div class="card" id="reminderCard">
@@ -429,6 +429,7 @@
 </section>
 
 <section id="stats" class="hidden"><h1 class="h1" tabindex="-1">나의 순례 지도</h1>
+<p class="small muted" id="backupReminder" role="status"></p>
 <p class="muted" id="planProgressLabel">73권의 순례 길 위에서 지금 어디까지 왔는지 확인합니다. 계획별 진도와 전체 누적 통계는 아래에서 이어서 볼 수 있습니다.</p>
 
 <div class="card pilgrim-map-card">
@@ -450,10 +451,6 @@
 
 <div class="card stats-section">
   <h3 class="m-0-0-8">이번 주 말씀의 길 요약</h3><div id="weeklySummary" class="small muted">기록을 계산하는 중입니다.</div>
-</div>
-<div class="card stats-section" id="backupStatusCard">
-  <h3 class="m-0-0-8">백업 상태</h3><div id="backupReminder" class="small muted"></div>
-  <div class="row mt-10"><button type="button" class="alt" data-action="gotoSettingsBackup">백업·동기화 설정으로 이동</button></div>
 </div>
 <div class="card stats-section">
   <div class="row row-between-base">
@@ -624,10 +621,17 @@
 
 <div class="card" id="settingsBackup"><h3>데이터 백업 · 기기 간 동기화 (선택)</h3>
 <p class="small muted">진도·노트·계획은 기본적으로 이 기기 브라우저에만 저장됩니다. 아래 방법으로 다른 기기와 옮기거나 백업할 수 있습니다.</p>
+<h4 class="mt-14">상태</h4>
 <div id="settingsBackupStatus" class="small muted"></div>
+<h4 class="mt-14">이 기기 백업</h4>
+<p class="small muted">JSON 파일로 완전한 백업과 복원을 합니다. 파일을 별도 장소에도 보관해 주세요.</p>
 <div class="row mt-10-wrap-gap-8">
 <button class="alt" data-action="exportData">JSON 내보내기</button>
 <label class="alt file-chip">JSON 가져오기<input type="file" id="importFile" accept="application/json,.json" data-change="importData" class="hidden-display"></label>
+</div>
+<h4 class="mt-14">기기 간 동기화</h4>
+<p class="small muted">동기화 코드를 복사해 다른 기기에 붙여 넣거나, 계정을 연결해 자동으로 맞춥니다. 계정 동기화는 JSON 파일 백업을 대체하지 않습니다.</p>
+<div class="row mt-10-wrap-gap-8">
 <button class="alt" data-action="copySyncCode">동기화 코드 복사</button>
 </div>
 <div class="row mt-10" >
@@ -635,8 +639,8 @@
 <button data-action="applySyncCode">코드로 복원</button>
 </div>
 <!-- #syncStatus는 상태 표시가 아니라 내보내기·가져오기·복원 같은 동작 직후의
-     일회성 결과 메시지이다. 백업·동기화 상태는 위 #settingsBackupStatus와
-     순례 지도 #backupReminder가 renderBackupStatus()로 함께 보여준다. -->
+     일회성 결과 메시지이다. 백업·동기화 상태는 위 #settingsBackupStatus가
+     전체를, 순례 지도 상단 #backupReminder가 짧은 안내를 보여준다. -->
 <p id="syncStatus" class="small mt-8" ></p>
 <p class="small muted">· <b>JSON 파일</b>: 완전한 백업/복원 (권장)<br>· <b>동기화 코드</b>: 압축된 텍스트로 메신저 등에 붙여 넣어 옮길 수 있습니다. 데이터가 많으면 길어질 수 있습니다.<br>· 가져오기/복원 전에 현재 데이터를 자동으로 보관합니다. 문제가 있으면 <button type="button" class="alt pad-2-8-sm" data-action="downloadRecovery">이전 데이터 내려받기</button> 로 되돌릴 수 있습니다.</p>
 </div>

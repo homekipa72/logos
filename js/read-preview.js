@@ -32,10 +32,10 @@ function renderReadPlanPreview(){
   const pr=planProgress(p);
   // 9단계: 읽기 화면 위쪽 카드에 순례 계획의 내용을 함께 보인다. 이름·범위·
   // 시작일·진도·상태는 공용 부품(planSummaryHtml, 축소형)으로 그리고,
-  // 편집 버튼만 카드에 남긴다. 기간·종료일은 순례 지도 진행 중 카드(전체형)에서 본다.
+  // 수정 버튼만 카드에 남긴다(삭제는 순례 만들기 화면에서만).
   // 10단계: 위쪽 계획 카드를 '성경 본문 선택' 카드처럼 제목이 있는 섹션 카드로 보인다.
   if(meta) meta.innerHTML=planSummaryHtml(p,'compact')+
-    ' <button type="button" class="alt btn-compact-sm" data-action="editSavedPlan" data-plan-id="'+safe(p.id)+'">편집</button>';
+    ' <button type="button" class="alt btn-compact-sm" data-action="editSavedPlan" data-plan-id="'+safe(p.id)+'">수정</button>';
 
   let html='';
 

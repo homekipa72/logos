@@ -1,7 +1,8 @@
 /* backup.js — JSON 백업·복원·동기화 코드 */
 'use strict';
-/* 설계 2-4번: 백업·동기화 상태를 한곳에서 만들어 순례 지도 카드와 환경 설정
- * 카드가 함께 쓴다. 두 곳은 항상 같은 내용을 보인다.
+/* 설계 2-4번 + 화면 정리 A: 백업·동기화 상태는 환경 설정 카드가 전체를
+ * 보여주고, 순례 지도 상단에는 백업이 없거나 오래됐을 때만 짧은 한 줄
+ * 안내(backupReminderHtml)를 남긴다. 정상일 때는 지도에 아무것도 안 보인다.
  * - 마지막 JSON 백업: 이 기기 로컬 값(store.lastBackupAt) 기준, 날짜·경과일·
  *   경고 문구(30일 이상 "최신 백업이 필요합니다", 7일 이상 "최신 백업을 권장합니다").
  * - 마지막 클라우드 동기화 성공: 계정을 연결했을 때만 보인다. 계정 모달의
@@ -19,7 +20,7 @@ function backupStatusHtml(){
       'JSON 백업을 아직 내보내지 않았습니다. ' +
       '<b>첫 백업을 권장합니다.</b><br>' +
       '기기 변경이나 브라우저 데이터 삭제에 대비해 ' +
-      '통독 기록 화면에서 JSON 내보내기를 실행하고, ' +
+      '환경 설정에서 JSON 내보내기를 실행하고, ' +
       '다운로드한 파일을 별도 장소에도 보관해 주세요.' +
       '<br><span class="muted">계정 동기화는 별도 JSON 파일 백업을 대체하지 않습니다.</span>';
   } else {
@@ -63,12 +64,24 @@ function backupStatusHtml(){
   }catch(e){ syncHtml = ''; }
   return html + syncHtml;
 }
+/* 화면 정리 A: 순례 지도 상단용 짧은 안내. 백업이 최근(7일 이내)이면
+ * 빈 문자열이라 지도 흐름을 끊지 않는다. */
+function backupReminderHtml(){
+  const last = store.lastBackupAt ? new Date(store.lastBackupAt) : null;
+  const link = ' <button type="button" class="alt pad-2-8-sm" data-action="gotoSettingsBackup">환경 설정으로</button>';
+  if (!last || isNaN(last.getTime())) {
+    return '백업이 아직 없습니다. 첫 백업을 권장합니다.' + link;
+  }
+  const age = Math.max(0, Math.floor((Date.now() - last.getTime()) / 86400000));
+  if (age >= 30) return '백업이 한 달 이상 오래됐습니다. 최신 백업이 필요합니다.' + link;
+  if (age >= 7) return '백업이 일주일 이상 오래됐습니다. 최신 백업을 권장합니다.' + link;
+  return '';
+}
 function renderBackupStatus(){
-  const html = backupStatusHtml();
   const mapEl = $('backupReminder');
-  if (mapEl) mapEl.innerHTML = html;
+  if (mapEl) mapEl.innerHTML = backupReminderHtml();
   const settingsEl = $('settingsBackupStatus');
-  if (settingsEl) settingsEl.innerHTML = html;
+  if (settingsEl) settingsEl.innerHTML = backupStatusHtml();
 }
 function renderBackupReminder(){
   renderBackupStatus();
