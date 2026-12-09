@@ -187,8 +187,9 @@ function openTodayPortion(){
  * 보조 버튼의 data-action은 homeHeroSub 하나로 고정한다. dashboard()가 부르므로
  * 계획을 만들거나 삭제하거나 읽음 상태가 바뀌면 문구가 바로 바뀐다.
  * - 계획 없음: 대표 "오늘의 말씀 보기"(→ 매일미사), 보조 "순례 만들기"(→ 순례 만들기)
- * - 읽을 분량 남음: 대표 "말씀의 길 이어 읽기"(→ 오늘 분량), 보조 숨김
- * - 오늘 완료 + 밀림 있음: 대표 "남은 분량 이어 읽기"(→ 밀린 분량), 보조 숨김
+ * - 읽을 분량 남음: 대표 "말씀의 길 이어 읽기"(→ 오늘 분량), 보조 "오늘의 말씀 보기"
+ * - 오늘 완료 + 밀림 있음: 대표 "남은 분량 이어 읽기"(→ 밀린 분량), 보조 "오늘의 말씀 보기"
+ *   (v150: 알약 버튼 삭제 후에도 매일미사 진입을 유지하기 위함)
  * - 오늘 모두 끝남: 대표 "오늘의 말씀 보기"(→ 매일미사), 보조 "순례 지도 보기"(→ 순례 지도) */
 function renderHomeHeroPlanBtn(){
   const btn=$('homeHeroPlanBtn'); if(!btn) return;
@@ -212,7 +213,9 @@ function renderHomeHeroPlanBtn(){
     sub.textContent='순례 지도 보기';
     sub.setAttribute('aria-label','순례 지도 보기 — 순례 지도로 이동');
   } else {
-    sub.classList.add('hidden');
+    sub.classList.remove('hidden');
+    sub.textContent='오늘의 말씀 보기';
+    sub.setAttribute('aria-label','오늘의 말씀 보기 — 오늘의 말씀으로 이동');
   }
 }
 function goHomeHeroPlan(){
@@ -226,6 +229,7 @@ function goHomeHeroSub(){
   const st=homeHeroState();
   if(st.state==='noPlan'){ view('plan'); return; }
   if(st.state==='done'){ view('stats'); return; }
+  view('missa');
 }
 function completePlanToday(planId){
   const p=savedPlans.find(x=>x.id===planId)||getActivePlan();
@@ -603,7 +607,7 @@ function completeToday(){
 /* 통합 3단계: 계획 요약 공용 부품. 순례 지도 진행 중 카드와 읽기 화면
  * 계획 카드가 같은 요약을 쓴다.
  * - 전체형(mode 생략·'full'): 계획 이름·범위·시작일·종료일·진도 n/m장 · %·
- *   상태·오늘 n/m·밀림 n·건너뜀 n + 구약·신약 미니 막대.
+ *   상태 + 구약·신약 미니 막대. (v150: 오늘·밀림 행과 재배분 행은 감춤)
  * - 축소형(mode 'compact'): 미리보기 형식 — 제 N일차/M일 큰 제목, 부제
  *   한 줄, 진행 막대, 재배분 모드 행(화면 정리 B).
  * 계획 이름이 범위와 같으면(예: 이름 없이 저장한 연대순 통독 계획) 한 번만
@@ -613,9 +617,9 @@ function planSummaryHtml(p, mode){
   const rangeLabel=(typeof planTypeLabel==='function')?planTypeLabel(p.planType):'';
   const namePart=(p.name&&p.name!==rangeLabel)?'<b class="color-navy">'+safe(p.name)+'</b> · ':'';
   // 통합 4단계: 재분배 모드 표시 + 켜기/끄기 버튼. follow면 '자동 재배분 중' +
-  // '끄기'(date로 바꿈), date면 '날짜 고정' + '자동 재배분 켜기'(follow로 바꿈).
+  // '날짜 고정으로'(date로 바꿈), date면 '날짜 고정' + '자동 재배분 켜기'(follow로 바꿈).
   const modeHtml=(p.catchUp==='follow')
-    ? '<span>자동 재배분 중</span><button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="date">끄기</button>'
+    ? '<span>자동 재배분 중</span><button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="date">날짜 고정으로</button>'
     : '<span>날짜 고정</span><button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="follow">자동 재배분 켜기</button>';
   if(mode==='compact'){
     /* 화면 정리 B: 순례 만들기 미리보기와 같은 형식 — 큰 제목(일차/기간·
@@ -628,8 +632,6 @@ function planSummaryHtml(p, mode){
       '<div class="row small mt-10 gap-8 flex-wrap">'+modeHtml+'</div>';
   }
   const otnt=planOtNtProgress(p);
-  const today=todayItemsForPlan(p);
-  const todayDone=today.filter(x=>x.done).length;
   const stClass=pr.status.indexOf('완료')>=0?'done':(pr.backlog&&pr.backlog.length?'warn':'');
   return '<div class="row row-between-start">'+
     '<div>'+
@@ -653,12 +655,7 @@ function planSummaryHtml(p, mode){
     '<div><span class="small">신약</span> <span class="muted">'+otnt.ntD+'/'+otnt.ntT+' · '+otnt.ntP+'%</span>'+
     '<div class="progress"><span data-pct="'+otnt.ntP+'" class="progress-nt"></span></div></div>'+
   '</div>'+
-  '<div class="row small mt-10 gap-8 flex-wrap">'+
-    '<span>오늘 <b>'+todayDone+'/'+today.length+'</b></span>'+
-    '<span>밀림 <b>'+(pr.backlog?pr.backlog.length:0)+'</b></span>'+
-    (pr.skipped?'<span>건너뜀 <b>'+pr.skipped+'</b></span>':'')+
-  '</div>'+
-  '<div class="row small mt-10 gap-8 flex-wrap">'+modeHtml+'</div>';
+  '';
 }
 function renderPlanItemProgress(){
   const box=$('planItemProgress');
@@ -676,21 +673,8 @@ function renderPlanItemProgress(){
     return;
   }
 
-  box.innerHTML=savedPlans.map(p=>{
-    const today=todayItemsForPlan(p);
-
-    return '<article class="stats-plan-card">'+
-      planSummaryHtml(p)+
-      '<div class="row mt-10 gap-8 flex-wrap">'+
-        '<button type="button" data-plan-id="'+safe(p.id)+'" data-action="openPlanReading" data-mode="today" aria-label="'+safe(p.name)+' 성경 읽기">성경 읽기</button>'+
-        '<button type="button" class="alt" data-plan-id="'+safe(p.id)+'" data-action="viewPilgrimMapForPlan" aria-label="'+safe(p.name)+' 순례 지도에서 보기">지도에서 보기</button>'+
-      '</div>'+
-      (today.length
-        ? '<details class="mt-10"><summary class="small cursor-strong">오늘 목록</summary>'+
-          '<div class="small mt-8"><b>오늘</b> · '+today.map(it=>safe(it.label)+(it.done?' ✓':'')).join(' · ')+'</div></details>'
-        : '')+
-    '</article>';
-  }).join('');
+  // v150: 진행 중 카드에서는 성경 읽기·지도에서 보기 버튼과 오늘 목록을 감춘다.
+  box.innerHTML=savedPlans.map(p=>'<article class="stats-plan-card">'+planSummaryHtml(p)+'</article>').join('');
 }
 /* 통합 2단계: 진행 중 카드의 "지도에서 보기" — 순례 지도로 이동해
  * 해당 계획의 첫 미완독 책을 선택 상태로 표시한다. 책별 진도를 보는

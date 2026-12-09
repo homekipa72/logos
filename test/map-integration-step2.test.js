@@ -187,10 +187,10 @@ function loadMapFns(ctx) {
   vm.runInContext(extractFn(plansUi, 'planSummaryHtml'), ctx);
   vm.runInContext(extractFn(plansUi, 'renderPlanItemProgress'), ctx);
   vm.runInContext('renderPlanItemProgress()', ctx);
-  assert.ok(boxEl.innerHTML.includes('지도에서 보기'), '진행 중 카드에 지도에서 보기 버튼');
-  assert.ok(boxEl.innerHTML.includes('data-action="viewPilgrimMapForPlan"'), '지도에서 보기는 순례 지도 이동 액션');
-  assert.ok(boxEl.innerHTML.includes('오늘 목록'), '오늘 목록 접기는 남는다');
-  assert.ok(boxEl.innerHTML.includes('오늘</b> · 창세기 3장'), '오늘 목록 내용이 있다');
+  // v150: 진행 중 카드에서 성경 읽기·지도에서 보기 버튼과 오늘 목록은 감춘다.
+  assert.ok(!boxEl.innerHTML.includes('지도에서 보기'), '진행 중 카드에 지도에서 보기 버튼은 없다 (v150)');
+  assert.ok(!boxEl.innerHTML.includes('성경 읽기'), '진행 중 카드에 성경 읽기 버튼은 없다 (v150)');
+  assert.ok(!boxEl.innerHTML.includes('오늘 목록'), '오늘 목록 접기는 없다 (v150)');
   assert.ok(!boxEl.innerHTML.includes('stats-book-row'), '책별 진도 행은 없다');
   assert.ok(!boxEl.innerHTML.includes('책별 진도'), '책별 진도 접기는 없다');
   assert.ok(plansUi.includes('function viewPilgrimMapForPlan('), '지도에서 보기 함수가 있다');
@@ -237,7 +237,7 @@ assert.ok(css.includes('.pilgrim-book-list{'), '책 목록 CSS가 있다');
 assert.ok(css.includes('main button.pilgrim-book-row-btn{'), '책 행 버튼 CSS가 있다(다크 버튼 규칙을 이기는 명시도)');
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v149-screen-cleanup'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v151-read-plan-tidy'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/map-integration-step2.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('map-integration-step2 tests: OK (range/period expand, plan card, view map)');

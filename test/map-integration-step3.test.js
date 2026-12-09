@@ -56,8 +56,9 @@ function runSummary(p, mode) {
   assert.ok(html.includes('<b>10</b><span class="muted"> / 100장</span>'), '전체형에 진도 n/m장');
   assert.ok(html.includes('10%'), '전체형에 %');
   assert.ok(html.includes('진행 중'), '전체형에 상태');
-  assert.ok(html.includes('오늘 <b>1/2</b>'), '전체형에 오늘 n/m');
-  assert.ok(html.includes('밀림 <b>1</b>'), '전체형에 밀림 n');
+  // v150: 전체형에서 오늘·밀림 행은 감춘다.
+  assert.ok(!html.includes('오늘 <b>1/2</b>'), '전체형에 오늘 n/m은 없다 (v150)');
+  assert.ok(!html.includes('밀림 <b>1</b>'), '전체형에 밀림 n은 없다 (v150)');
   assert.ok(html.includes('구약'), '전체형에 구약 미니 막대');
   assert.ok(html.includes('10/39 · 26%'), '전체형에 구약 진도');
   assert.ok(html.includes('신약'), '전체형에 신약 미니 막대');
@@ -86,14 +87,14 @@ function runSummary(p, mode) {
 assert.ok(plansUi.includes('function planSummaryHtml(p, mode)'), '공용 부품 함수가 있다');
 assert.ok(plansUi.includes('planSummaryHtml(p)'), '진행 중 카드는 전체형 공용 부품을 쓴다');
 assert.ok(preview.includes("planSummaryHtml(p,'compact')"), '읽기 화면 카드는 축소형 공용 부품을 쓴다');
-assert.ok(preview.includes('data-action="editSavedPlan"'), '읽기 화면 카드에 수정 버튼이 남는다');
+assert.ok(preview.includes('btnEditPlan'), '수정 버튼은 계획 카드 오른쪽 위에 있다 (v151)');
 assert.ok(!preview.includes('read-plan-sub'), '읽기 화면 카드에 아랫줄이 없다');
 assert.ok(!preview.includes('durText'), '읽기 화면 카드에 기간을 직접 적지 않는다');
 assert.ok(!preview.includes('endText'), '읽기 화면 카드에 종료일을 직접 적지 않는다');
 assert.ok(!css.includes('.read-plan-sub{'), '아랫줄 CSS는 삭제한다');
 
 // --- 4) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v149-screen-cleanup'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v151-read-plan-tidy'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/map-integration-step3.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('map-integration-step3 tests: OK (plan summary full/compact, both cards)');

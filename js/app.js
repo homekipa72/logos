@@ -174,6 +174,13 @@ function applyDataStyles(root){
     // 상태별 보조 버튼(순례 만들기 / 순례 지도 보기)은 goHomeHeroSub이 한다.
     homeHeroPlan: function(){ goHomeHeroPlan(); },
     homeHeroSub: function(){ goHomeHeroSub(); },
+    // v150: 순례 지도 스티키 목차에서 해당 섹션으로 이동한다.
+    gotoStatsSection: function(el){
+      const target=$(el.dataset.arg); if(!target) return;
+      let behavior='smooth';
+      try{ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) behavior='auto'; }catch(e){}
+      target.scrollIntoView({behavior,block:'start'});
+    },
     openReading: function(el){
       const bi = Number(el.dataset.book);
       const ch = Number(el.dataset.chapter);

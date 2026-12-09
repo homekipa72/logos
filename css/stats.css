@@ -1,4 +1,9 @@
 /* Stats layout */
+/* v150: 순례 지도 스티키 목차 — 스크롤해도 제목 바가 상단에 고정되고,
+ * 항목을 누르면 해당 섹션으로 이동한다. 섹션은 바 높이만큼 여유를 둔다. */
+.stats-toc{position:sticky;top:0;z-index:20;display:flex;gap:6px;flex-wrap:wrap;padding:10px 0;background:var(--bg)}
+.stats-toc button{flex:1 1 auto;min-height:40px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.stats-anchor{scroll-margin-top:64px}
 .stats-section h3{color:var(--navy)}
 .stats-plan-list{display:flex;flex-direction:column;gap:12px}
 .stats-plan-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--soft)}

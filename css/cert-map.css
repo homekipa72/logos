@@ -107,7 +107,7 @@ main button.badge-cert-chip.read-cert-done.pilgrim-pill-done{color:var(--ok-text
 .pilgrim-book-row-top{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
 /* 다크의 html[data-theme="dark"] button(0,1,1)이 단일 클래스 규칙을 이겨
  * 행 버튼에 남색 채움을 주는 것을 막으려 main button(0,2,2)으로 올린다.
- * (알약 패키지의 .home-word-pill과 같은 이유.) */
+ */
 main button.pilgrim-book-row-btn{display:block;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;font:inherit;flex:1;min-width:0}
 .pilgrim-book-row-count{flex-shrink:0}
 .pilgrim-book-row > .progress{display:block;margin-top:8px}

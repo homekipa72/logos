@@ -26,9 +26,10 @@ const homeSection = html.slice(html.indexOf('<section id="home">'), html.indexOf
 
 // --- 1) 홈 히어로 하단 버튼은 하나뿐 — 9단계: 오늘의 말씀 보기 알약은 홈에 다시 보인다 ---
 assert.match(homeSection, /<button type="button" class="home-word-main" id="homeHeroPlanBtn" data-action="homeHeroPlan">순례 만들기<\/button>/, '히어로 하단 버튼 하나(큰 금색, 기본 문구 순례 만들기)');
-assert.equal((homeSection.match(/오늘의 말씀 보기<\/button>/g) || []).length, 1, '홈에 오늘의 말씀 보기 버튼이 하나 있다 (9단계 복원)');
-assert.ok(homeSection.includes('class="alt home-word-pill"'), '알약형 오늘의 말씀 보기 버튼은 9단계에서 다시 보인다');
-assert.ok(css.includes('.home-word-pill{'), '오늘의 말씀 알약 버튼 CSS가 있다');
+// v150: 알약 버튼 삭제. 오늘의 말씀 진입은 대표·보조 버튼이 맡는다.
+assert.equal((homeSection.match(/오늘의 말씀 보기<\/button>/g) || []).length, 0, '홈 정적 HTML에 오늘의 말씀 보기 버튼은 없다 (v150)');
+assert.ok(!homeSection.includes('home-word-pill'), '알약형 오늘의 말씀 보기 버튼은 삭제됐다 (v150)');
+assert.ok(!css.includes('.home-word-pill{'), '오늘의 말씀 알약 버튼 CSS도 삭제됐다 (v150)');
 assert.match(homeSection, /<button type="button" class="alt home-guide-btn" data-action="view" data-arg="guide">말씀의 길 안내<\/button>/, '사용방법 안내 버튼은 히어로 하단 주 버튼 아래에 둔다');
 assert.match(homeSection, /<button type="button" class="alt home-hero-sub-btn hidden" id="homeHeroSubBtn" data-action="homeHeroSub">순례 만들기<\/button>/, '상태별 보조 버튼이 있다(기본 숨김, 기본 문구 순례 만들기)');
 assert.ok(css.includes('.home-hero-sub-btn{'), '상태별 보조 버튼 CSS가 있다');
@@ -78,7 +79,7 @@ assert.ok(!newCode.includes('store.'), '새 코드는 저장소를 만지지 않
 assert.ok(!newCode.includes('localStorage'), '새 코드는 localStorage를 직접 만지지 않는다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v149-screen-cleanup'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v151-read-plan-tidy'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step2b-home-button.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 6) 동작 테스트: todayPortionPick (vm으로 함수만 실행) ---
@@ -212,7 +213,8 @@ function runWith(src, name, ctx) {
   ctx.renderHomeHeroPlanBtn();
   assert.equal(btn.textContent, '말씀의 길 이어 읽기', '읽을 분량이 남으면 대표 버튼은 말씀의 길 이어 읽기');
   assert.equal(btn.attrs['aria-label'], '말씀의 길 이어 읽기 — 오늘의 순례 분량으로 이동', '이어 읽기 버튼의 접근성 이름');
-  assert.ok(classes.has('hidden'), '읽을 분량이 남으면 보조 버튼은 숨긴다');
+  // v150: 알약 삭제 후 보조 버튼은 오늘의 말씀 보기다.
+  assert.ok(!classes.has('hidden'), '읽을 분량이 남으면 보조 버튼이 보인다 (v150)');
   ctx.goHomeHeroPlan();
   assert.deepEqual(calls, [['view', 'missa'], ['view', 'plan'], ['openTodayPortion']], '읽을 분량이 남으면 오늘의 순례 분량으로 간다');
 }

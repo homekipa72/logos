@@ -39,11 +39,12 @@ function extractFn(src, name) {
   };
   vm.createContext(ctx);
   vm.runInContext(extractFn(plansUi, 'planSummaryHtml'), ctx);
-  const follow = vm.runInContext(`planSummaryHtml(${JSON.stringify(plan)})`, ctx);
+  // v150: 전체형에서는 재배분 행을 감추고, 축소형(읽기 화면)에서만 보인다.
+  const follow = vm.runInContext(`planSummaryHtml(${JSON.stringify(plan)}, 'compact')`, ctx);
   assert.ok(follow.includes('자동 재배분 중'), 'follow 모드면 자동 재배분 중이라고 보인다');
   assert.ok(follow.includes('data-action="setCatchUp"'), '모드 토글은 setCatchUp 동작이다');
   assert.ok(follow.includes('data-mode="date"'), '끄기 버튼은 date로 바꾼다');
-  assert.ok(follow.includes('>끄기</button>'), 'follow 모드면 끄기 버튼이 있다');
+  assert.ok(follow.includes('>날짜 고정으로</button>'), 'follow 모드면 같은 자리에서 날짜 고정으로 되돌린다 (v151)');
   const date = vm.runInContext(`planSummaryHtml(${JSON.stringify(Object.assign({}, plan, { catchUp: 'date' }))}, 'compact')`, ctx);
   assert.ok(date.includes('날짜 고정'), 'date 모드면 날짜 고정이라고 보인다');
   assert.ok(date.includes('data-mode="follow"'), '켜기 버튼은 follow로 바꾼다');
@@ -85,7 +86,7 @@ function extractFn(src, name) {
   assert.ok(boxEl.innerHTML.includes('밀린 분량 1개 · 자세히'), '밀린 분량이 있으면 개수가 보인다');
   assert.ok(boxEl.innerHTML.includes('창세기 1장'), '밀린 분량 목록이 보인다');
   assert.ok(boxEl.innerHTML.includes('밀린 분량부터 읽기'), '밀린 분량부터 읽기 버튼이 있다');
-  assert.ok(boxEl.innerHTML.includes('남은 기간에 다시 배분'), '다시 배분 버튼 문구는 setCatchUp 쪽과 같다');
+  assert.ok(!boxEl.innerHTML.includes('남은 기간에 다시 배분'), '밀린 분량의 중복 재배분 버튼은 제거했다 (v151)');
   assert.ok(boxEl.innerHTML.includes('건너뛰기'), '건너뛰기 버튼이 있다');
 }
 
@@ -110,13 +111,13 @@ function extractFn(src, name) {
 assert.ok(!plansUi.includes('function rebalanceRemainingPlan'), 'rebalanceRemainingPlan 함수는 삭제한다');
 assert.ok(!plansUi.includes('data-action="rebalanceRemainingPlan"'), '이번 주 요약에 rebalanceRemainingPlan 버튼이 없다');
 assert.ok(!appJs.includes('rebalanceRemainingPlan'), '액션에서도 rebalanceRemainingPlan을 지운다');
-assert.ok(plansUi.includes('남은 기간에 다시 배분'), '이번 주 요약의 재분배 버튼 문구는 읽기 화면과 같다');
+assert.ok(plansUi.includes('남은 기간에 다시 배분'), '이번 주 요약의 재분배 버튼은 그대로 둔다');
 assert.ok(plansUi.includes('data-action="setCatchUp" data-mode="follow"'), '이번 주 요약의 재분배 버튼도 setCatchUp이다');
 assert.ok(!preview.includes('function syncBooksTypebar'), 'syncBooksTypebar 함수는 삭제한다');
 assert.ok(!preview.includes('syncBooksTypebar()'), 'syncBooksTypebar 호출도 없다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v149-screen-cleanup'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v151-read-plan-tidy'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/map-integration-step4.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('map-integration-step4 tests: OK (backlog always, catch-up mode, today reason, deletions)');

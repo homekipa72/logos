@@ -30,7 +30,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const homeSection = html.slice(html.indexOf('<section id="home"'), html.indexOf('</section>', html.indexOf('<section id="home">')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v149-screen-cleanup'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v151-read-plan-tidy'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step7-buttons-guide.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 버튼 역할별 통일: main button 규칙(명시도 0,2,2)에 지던 작은 버튼 규칙을 같은 명시도로 뒤에 둔다 ---
@@ -67,7 +67,7 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step7-buttons-g
   assert.ok(copybarRule.includes('font-size:14px'), '선택 바 버튼 글자는 주 버튼과 같은 14px이다');
   // 버튼 이름 단순화: 라벨만 바꾼다 (ID·action 이름은 그대로 둔다).
   assert.ok(html.includes('id="btnBackHome" data-action="exitReading" data-arg="home">홈으로</button>'), '읽기 화면 뒤로 가기(홈)는 "홈으로"다');
-  assert.ok(html.includes('id="btnBackPlan" data-action="exitReading" data-arg="plan">계획으로</button>'), '읽기 화면 뒤로 가기(계획)는 "계획으로"다');
+  assert.ok(!html.includes('id="btnBackPlan"'), '계획으로 버튼은 삭제하고 수정은 계획 카드로 옮겼다 (v151)');
   assert.ok(!html.includes('data-action="exitReading" data-arg="home">말씀의 길</button>'), '똑같은 "말씀의 길" 라벨 두 개는 남지 않는다');
   assert.ok(vaultJs.includes('>인증서 발급 대기</button>'), '인증서 발급 대기 버튼 라벨은 "인증서 발급 대기"이다');
   assert.ok(!vaultJs.includes('인증서 발급하기'), '"인증서 발급하기" 옛 라벨은 남지 않는다');
@@ -168,9 +168,9 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step7-buttons-g
 
 // --- 3) 홈 오늘의 말씀 섹션 다시 보이기: 홈 버튼은 있고, 메뉴 항목은 숨긴다 (9단계) ---
 {
-  assert.ok(homeSection.includes('home-word-pill'), '홈 오늘의 말씀 알약 버튼은 다시 보여야 한다');
-  assert.ok(homeSection.includes('오늘의 말씀 보기'), '홈에 오늘의 말씀 보기 문구가 있어야 한다');
-  assert.ok(css.includes('.home-word-pill{'), '오늘의 말씀 알약 버튼 CSS가 있다');
+  // v150: 알약 버튼 삭제. 진입은 대표·보조 버튼이 맡는다.
+  assert.ok(!homeSection.includes('home-word-pill'), '홈 오늘의 말씀 알약 버튼은 삭제됐다 (v150)');
+  assert.ok(!css.includes('.home-word-pill{'), '오늘의 말씀 알약 버튼 CSS도 삭제됐다 (v150)');
   // 매일미사 화면 자체는 없애지 않는다. 홈 버튼으로 들어간다.
   assert.ok(html.includes('id="missaContent"'), '매일미사 화면은 그대로 둔다');
   // 사이드·하단 네비의 오늘의 말씀 항목은 숨긴다 (9단계). 버튼은 DOM에 남아 숨김 처리만 한다.

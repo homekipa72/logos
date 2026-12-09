@@ -41,8 +41,12 @@ const { CSS_FILES, readCss } = require('./css-all');
 // 묶음 2(v147)에서 오늘의 말씀 로딩 스켈레톤 규칙을 missa.css에 넣어
 // v147 기준값으로 고정했다.
 // 화면 정리(v149)에서 안내 CSS를 한 화면용으로 줄이고 걷기 계획 카드·
-// 완료 기록 규칙을 read.css에 넣어 아래 v149 기준값으로 다시 고정한다.
-const ORIGINAL_APP_CSS_SHA256 = '26e35800a48054365c9ec73cd29cf6deee003ca1f319203ae8930cd4a8bd26bd';
+// 완료 기록 규칙을 read.css에 넣어 v149 기준값으로 고정했다.
+// 화면 다듬기(v150, 2026-12-08)에서 알약 버튼 CSS를 지우고 안내 시그니처·
+// 순례 지도 스티키 목차 규칙을 넣어 아래 v150 기준값으로 다시 고정한다.
+// 읽기 계획 카드 정리(v151, 2026-12-08)에서 닫기·수정 버튼 행 규칙을 넣어
+// 아래 v151 기준값으로 다시 고정한다.
+const ORIGINAL_APP_CSS_SHA256 = '6eaacdc1410178e94ec01f3308363cc932bdb6eef6881c7ba863f14490520fd1';
 
 const css = readCss();
 const html = read('index.html');
@@ -59,7 +63,7 @@ assert.ok(!fs.existsSync(path.join(root, 'css', 'app.css')), 'css/app.css는 삭
 assert.strictEqual(
   crypto.createHash('sha256').update(css).digest('hex'),
   ORIGINAL_APP_CSS_SHA256,
-  '합친 CSS가 v149 기준값과 바이트 단위로 같아야 한다'
+  '합친 CSS가 v151 기준값과 바이트 단위로 같아야 한다'
 );
 
 // --- 2) index.html <link> 순서가 파일 순서와 같다 ---
@@ -68,7 +72,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v149-screen-cleanup'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v151-read-plan-tidy'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);

@@ -36,16 +36,14 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
   assert.ok(planSection.includes('<label>읽기 순서'), '읽기 순서 라벨은 위 줄과 같은 크기다');
 }
 
-// --- 2) 홈 오늘의 말씀 보기는 날짜 바로 아래 노란 알약 ---
+// --- 2) v150: 홈 오늘의 말씀 알약 버튼은 중복이라 삭제 ---
 {
-  const pill = homeSection.indexOf('home-word-pill');
   const divider = homeSection.indexOf('home-hero-divider');
   const today = homeSection.indexOf('homeTodayCta');
   const heroBtn = homeSection.indexOf('homeHeroPlanBtn');
-  assert.ok(pill >= 0 && divider > pill && today > divider && heroBtn > today,
-    '순서는 날짜 → 오늘의 말씀 보기 → 오늘의 순례 → 말씀의 길 걷기 버튼');
-  assert.ok(homeSection.includes('class="alt home-word-pill"'), '오늘의 말씀 보기 알약 버튼이 있다');
-  assert.ok(homeSection.includes('data-action="view" data-arg="missa">오늘의 말씀 보기</button>'), '오늘의 말씀 보기 버튼은 매일미사 화면으로 간다');
+  assert.ok(divider >= 0 && today > divider && heroBtn > today,
+    '순서는 날짜 → 오늘의 순례 → 말씀의 길 걷기 버튼');
+  assert.ok(!homeSection.includes('home-word-pill'), '오늘의 말씀 보기 알약 버튼은 삭제됐다 (v150)');
 }
 
 // --- 3-1) 읽기 화면 계획 카드 섹션화 + 통독 현황 삭제(통합 1단계) ---
@@ -110,7 +108,7 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v149-screen-cleanup'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v151-read-plan-tidy'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step10-plan-fixes.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---
@@ -226,8 +224,7 @@ function extractFn(src, name) {
   assert.ok(meta.includes('/ 240일'), '축소형 큰 제목에 기간이 보인다 (미리보기 형식)');
   assert.ok(meta.includes('총 379개 분량'), '계획 카드에 총 분량이 보인다');
   assert.ok(!meta.includes('read-plan-sub'), '축소형에 아랫줄이 없다');
-  assert.ok(meta.includes('data-action="editSavedPlan"'), '계획 카드에 수정 버튼이 있다');
-  assert.ok(meta.includes('>수정</button>'), '버튼 문구는 수정이다');
+  assert.ok(!meta.includes('data-action="editSavedPlan"'), '계획 요약 안에 수정 버튼이 중복되지 않는다 (v151)');
   // 이름이 따로 있으면 이름과 범위가 둘 다 보인다.
   meta = runMeta({ id: 'p2', name: '나의 첫 통독', planType: 'chrono', start: '2026-12-06', days: 240, skipSundays: true });
   assert.ok(meta.includes('나의 첫 통독'), '이름이 따로 있으면 이름이 보인다');

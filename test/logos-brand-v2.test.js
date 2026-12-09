@@ -54,7 +54,9 @@ assert.ok(html.includes('<span class="brand-text">Logos<small>가톨릭 성경 �
 assert.ok(html.includes('<img class="home-hero-icon" src="/icons/logos-mark.png" alt="" aria-hidden="true">'), '히어로 아이콘이 v2 마크 이미지여야 한다');
 assert.ok(!html.includes('<svg class="home-hero-icon"'), '히어로 인라인 SVG는 v2 이미지로 교체되어야 한다');
 assert.ok(html.includes('<img class="home-hero-banner" src="/icons/home-banner.png" alt="" aria-hidden="true">'), '히어로에 배너 v2 스트립이 있어야 한다');
-assert.ok(html.includes('<img class="guide-emblem" src="/icons/malssumgil-emblem.png"'), '사용 안내에 엠블럼 v2가 있어야 한다');
+// v150: 안내 상단은 세로 엠블럼 대신 가로형 웹 시그니처를 쓴다.
+assert.ok(html.includes('<img class="guide-signature" src="/icons/malssumgil-signature.webp"'), '사용 안내에 웹 시그니처가 있어야 한다 (v150)');
+assert.ok(!html.includes('guide-emblem'), '옛 세로 엠블럼 참조는 없다 (v150)');
 assert.ok(!html.includes('onboardModal'), '온보딩 모달은 9단계에서 삭제된 상태 그대로여야 한다 (v2 적용이 되살리면 안 된다)');
 assert.ok(!html.includes('js/onboarding.js'), 'onboarding.js 연결이 없어야 한다');
 assert.ok(!fs.existsSync(path.join(root, 'js/onboarding.js')), 'js/onboarding.js 파일이 없어야 한다');
@@ -63,12 +65,12 @@ assert.ok(!fs.existsSync(path.join(root, 'js/onboarding.js')), 'js/onboarding.js
 assert.ok(css.includes('.brand-mark{width:32px;height:32px'), '브랜드 마크 크기 규칙이 있어야 한다');
 assert.ok(css.includes('.home-hero-icon{width:96px;height:auto'), '히어로 아이콘은 이미지 비율 그대로 보여야 한다');
 assert.ok(css.includes('.home-hero-banner{width:100%;height:44px'), '히어로 배너 규칙이 있어야 한다');
-assert.ok(css.includes('.guide-emblem{display:block;width:150px'), '가이드 엠블럼 규칙이 있어야 한다');
+assert.ok(css.includes('.guide-signature{display:block;width:100%;max-width:880px'), '가이드 시그니처 규칙이 있어야 한다 (v150)');
 
 // --- 6) 캐시 버전과 SHELL ---
-assert.match(sw, /CACHE_VERSION = 'v149-screen-cleanup'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v151-read-plan-tidy'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
-for (const f of ['/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png', '/icons/logos-mark.png', '/icons/home-banner.png', '/icons/malssumgil-emblem.png', '/icons/og-image.png']) {
+for (const f of ['/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png', '/icons/logos-mark.png', '/icons/home-banner.png', '/icons/malssumgil-signature.webp', '/icons/og-image.png']) {
   assert.ok(shell.includes(`'${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);
 }
 assert.ok(read('scripts/run-tests.js').includes('test/logos-brand-v2.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');

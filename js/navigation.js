@@ -16,7 +16,7 @@ function announceView(id){
 
 /* Logos 설계 Step 3 — 읽기 진입 구분.
  *  continue: 홈 이어 읽기·지도에서 책 열기·특정 장 딥링크. 본문·제목을 먼저
- *            보여주고 계획 카드와 책·장 선택은 '책·장 변경'으로 연다.
+ *            보여주고 계획 카드와 책·장 선택은 '계획 보기'로 연다.
  *  direct:   직접 장 탐색(계획 화면의 "말씀의 길 걷기" 등, planId 없음).
  *            책·장 선택을 처음부터 열어둔다.
  * 구분은 기존 호출 계약에서 온다. planId가 있으면 특정 책·장으로 들어가는
@@ -35,7 +35,8 @@ function applyReadEntry(entry){
   const changeBtn = $('btnChangeBook');
   if(planBar) planBar.classList.toggle('hidden', !showPicker);
   if(selectCard) selectCard.classList.toggle('hidden', !showPicker);
-  if(changeBtn) changeBtn.classList.toggle('hidden', showPicker);
+  // v151: '계획 보기'는 항상 보여, 계획 카드를 닫은 뒤에도 다시 열 수 있게 한다.
+  if(changeBtn) changeBtn.classList.remove('hidden');
 }
 
 function view(id,planId,entry){
@@ -89,7 +90,9 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
   b.addEventListener('click', function(){ view(b.dataset.v); });
 });
 
-/* Logos 설계 Step 3: '책·장 변경'은 계획 카드와 책·장 선택을 다시 연다. */
+/* Logos 설계 Step 3: '계획 보기'는 계획 카드와 책·장 선택을 다시 연다.
+ * v151: 카드의 '닫기'는 걷기 계획 카드만 숨기고, 다시 여는 경로는
+ * 상단의 '계획 보기' 버튼이다. */
 (function(){
   const b = document.getElementById('btnChangeBook');
   if(b && typeof b.addEventListener === 'function'){
@@ -97,6 +100,15 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
       applyReadEntry('direct');
       const sel = document.getElementById('verseBook');
       if(sel && typeof sel.focus === 'function') sel.focus();
+    });
+  }
+  const closeBtn = document.getElementById('btnClosePlanCard');
+  if(closeBtn && typeof closeBtn.addEventListener === 'function'){
+    closeBtn.addEventListener('click', function(){
+      const planBar = document.getElementById('readPlanBar');
+      if(planBar) planBar.classList.add('hidden');
+      const openBtn = document.getElementById('btnChangeBook');
+      if(openBtn && typeof openBtn.focus === 'function') openBtn.focus();
     });
   }
 })();

@@ -205,6 +205,8 @@ html{
 .read-select-card{
   padding-top:12px;
 }
+/* v151: 계획 카드 오른쪽 위 닫기·수정 버튼. 제목 행의 pointer-events:none을 되돌린다. */
+.read-plan-actions{display:flex;gap:8px;pointer-events:auto}
 .read-select-summary{
   cursor:pointer;
   list-style:none;

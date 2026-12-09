@@ -57,7 +57,7 @@ assert.ok(plansUi.includes("if(st.state==='done'){ view('stats'); return; }"), '
 }
 
 // --- 4) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v149-screen-cleanup'/, 'CACHE_VERSION은 v149-screen-cleanup');
+assert.match(sw, /CACHE_VERSION = 'v151-read-plan-tidy'/, 'CACHE_VERSION은 v151-read-plan-tidy');
 assert.ok(read('scripts/run-tests.js').includes('test/design3-step1-home-button.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 5) 동작 테스트: 네 상태 (vm으로 함수만 실행) ---
@@ -148,7 +148,9 @@ function runState(name, setup) {
       assert.equal(st.items[0].key, '0:1', '첫 분량은 창세기 1장이다');
       c.renderHomeHeroPlanBtn();
       assert.equal(c.heroBtn.textContent, '말씀의 길 이어 읽기', '읽을 분량이 남으면 대표 버튼은 말씀의 길 이어 읽기');
-      assert.ok(c.subBtn.classList.contains('hidden'), '읽을 분량이 남으면 보조 버튼은 숨긴다');
+      // v150: 알약 삭제 후 이어 읽기 상태의 보조 버튼은 오늘의 말씀 보기다.
+      assert.ok(!c.subBtn.classList.contains('hidden'), '읽을 분량이 남으면 보조 버튼이 보인다 (v150)');
+      assert.equal(c.subBtn.textContent, '오늘의 말씀 보기', '보조 버튼은 오늘의 말씀 보기다 (v150)');
       c.goHomeHeroPlan();
       assert.deepEqual(c.calls[c.calls.length - 1], ['openTodayPortion'], '대표 버튼은 오늘 분량으로 이어 읽는다');
       c.renderHomeTodayCta();
@@ -181,7 +183,9 @@ function runState(name, setup) {
       assert.equal(st.backlog.length, 2, '밀린 분량 2개다');
       c.renderHomeHeroPlanBtn();
       assert.equal(c.heroBtn.textContent, '남은 분량 이어 읽기', '오늘 완료 + 밀림이 있으면 대표 버튼은 남은 분량 이어 읽기');
-      assert.ok(c.subBtn.classList.contains('hidden'), '밀린 분량이 있으면 보조 버튼은 숨긴다');
+      // v150: 밀림 상태의 보조 버튼도 오늘의 말씀 보기다.
+      assert.ok(!c.subBtn.classList.contains('hidden'), '밀린 분량이 있어도 보조 버튼이 보인다 (v150)');
+      assert.equal(c.subBtn.textContent, '오늘의 말씀 보기', '보조 버튼은 오늘의 말씀 보기다 (v150)');
       c.goHomeHeroPlan();
       assert.deepEqual(c.calls[c.calls.length - 1], ['readBacklog', 'a'], '대표 버튼은 밀린 분량 첫 장으로 간다');
       c.renderHomeTodayCta();

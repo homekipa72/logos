@@ -73,8 +73,8 @@ test.describe('UI smoke after modularization', () => {
 
   test('홈 9단계 + 설계 3 단계 1: 계획 없으면 대표 버튼은 오늘의 말씀 보기, 보조 버튼은 순례 만들기', async ({ page }) => {
     await expect(page.locator('#home .home-hero-title')).toHaveText('말씀의 길');
-    await expect(page.locator('#home .home-word-pill')).toHaveCount(1);
-    await expect(page.locator('#home .home-word-pill')).toHaveText('오늘의 말씀 보기');
+    // v150: 오늘의 말씀 알약 버튼은 중복이라 삭제됐다.
+    await expect(page.locator('#home .home-word-pill')).toHaveCount(0);
     await expect(page.locator('#home #homeHeroPlanBtn')).toHaveCount(1);
     await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('오늘의 말씀 보기');
     await expect(page.locator('#home #homeHeroSubBtn')).toBeVisible();
@@ -126,7 +126,7 @@ test.describe('UI smoke after modularization', () => {
     }, plan);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('말씀의 길 이어 읽기');
-    await expect(page.locator('#home #homeHeroSubBtn')).toBeHidden();
+    await expect(page.locator('#home #homeHeroSubBtn')).toHaveText('오늘의 말씀 보기'); // v150: 알약 삭제 후 보조 버튼이 매일미사 진입
     // 오늘의 순례 블록에 계획 이름과 실제로 열릴 첫 장이 보인다.
     await expect(page.locator('#homeTodayCta')).toContainText('창세기 1–25장');
     await expect(page.locator('#homeTodayCta')).toContainText('전체통독');
@@ -156,7 +156,7 @@ test.describe('UI smoke after modularization', () => {
     }, plan);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('남은 분량 이어 읽기');
-    await expect(page.locator('#home #homeHeroSubBtn')).toBeHidden();
+    await expect(page.locator('#home #homeHeroSubBtn')).toHaveText('오늘의 말씀 보기'); // v150: 알약 삭제 후 보조 버튼이 매일미사 진입
     await expect(page.locator('#homeTodayCta')).toContainText('오늘 분량 완료');
     await expect(page.locator('#homeTodayCta')).toContainText('밀린 분량 25개');
     await expect(page.locator('#homeTodayCta')).toContainText('창세기 1–25장');
@@ -574,11 +574,10 @@ test.describe('UI smoke after modularization', () => {
     // 설계 2-5번: 계획이 있으면 이번 주 요약이 그려진다 (계산 중 문구가 아니다).
     await expect(page.locator('#weeklySummary')).not.toContainText('기록을 계산하는 중입니다.');
     await expect(page.locator('#weeklySummary')).toContainText('이번 주 완료');
-    // 진행 중 카드: 책별 행은 없고, 지도에서 보기가 있다.
+    // 진행 중 카드: 책별 행도, 성경 읽기·지도에서 보기 버튼도 없다 (v150).
     await expect(page.locator('#planItemProgress .stats-book-row')).toHaveCount(0);
-    await expect(page.locator('#planItemProgress')).toContainText('지도에서 보기');
-    // 지도에서 보기: 해당 계획의 첫 미완독 책(탈출기)을 선택 상태로 표시한다.
-    await page.locator('#planItemProgress [data-action="viewPilgrimMapForPlan"]').click();
+    await expect(page.locator('#planItemProgress')).not.toContainText('지도에서 보기');
+    await expect(page.locator('#planItemProgress')).not.toContainText('성경 읽기');
     // 모세오경 카드를 펼치면 책 5행이 보이고, 창세기 행에는 통독 완료·인증서 버튼이 있다.
     const pentateuch = page.locator('.pilgrim-era-card[data-era="pentateuch"]');
     await expect(pentateuch.locator('.pilgrim-book-list')).toHaveCount(0);
@@ -620,13 +619,19 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#readPlanMeta')).toContainText('통합 3단계 검사');
     await expect(page.locator('#readPlanMeta')).toContainText('0 / 40');
     await expect(page.locator('#readPlanMeta .read-plan-title')).toContainText('일차 / 1일 · 총 40개 분량');
-    await expect(page.locator('#readPlanMeta [data-action="editSavedPlan"]')).toHaveText('수정');
-    // 순례 지도: 전체형 — 구약·신약 미니 막대와 오늘·밀림이 보인다.
+    await expect(page.locator('#btnEditPlan')).toHaveText('수정');
+    await expect(page.locator('#btnClosePlanCard')).toHaveText('닫기');
+    // 순례 지도: 전체형 — 구약·신약 미니 막대가 보이고, 오늘·밀림 행과
+    // 성경 읽기·지도에서 보기 버튼은 감춘다 (v150).
     await page.evaluate(() => view('stats'));
     await expect(page.locator('#planItemProgress')).toContainText('구약');
     await expect(page.locator('#planItemProgress')).toContainText('신약');
-    await expect(page.locator('#planItemProgress')).toContainText('오늘');
-    await expect(page.locator('#planItemProgress')).toContainText('지도에서 보기');
+    await expect(page.locator('#planItemProgress')).not.toContainText('밀림');
+    await expect(page.locator('#planItemProgress')).not.toContainText('지도에서 보기');
+    // 스티키 목차 네 항목이 순서대로 보인다 (v150).
+    await expect(page.locator('#stats .stats-toc button')).toHaveCount(4);
+    await expect(page.locator('#stats .stats-toc')).toContainText('1. 나의 순례 지도');
+    await expect(page.locator('#stats .stats-toc')).toContainText('4. 전체 누적 말씀의 길 통계');
   });
 
   test('밀린 분량 항상 표시 + 재분배 모드 토글 (통합 4단계)', async ({ page }) => {
@@ -678,13 +683,15 @@ test.describe('UI smoke after modularization', () => {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.locator('.bottom-nav button[data-v="stats"]').click();
     await expect(page.locator('#stats')).toBeVisible();
-    // 통계 화면 계획 카드에 날짜 고정 + 자동 재배분 켜기 버튼이 있다.
-    await expect(page.locator('#planItemProgress')).toContainText('날짜 고정');
-    await expect(page.locator('#planItemProgress [data-action="setCatchUp"]')).toContainText('자동 재배분 켜기');
-    // 켜기를 누르면 통계 화면이 다시 그려져 모드가 바뀐다.
-    await page.locator('#planItemProgress [data-action="setCatchUp"]').click();
-    await expect(page.locator('#planItemProgress')).toContainText('자동 재배분 중');
-    await expect(page.locator('#planItemProgress [data-action="setCatchUp"]')).toContainText('끄기');
+    // v150: 통계 화면 계획 카드에서는 날짜 고정·자동 재배분 행을 감춘다.
+    await expect(page.locator('#planItemProgress')).not.toContainText('날짜 고정');
+    await expect(page.locator('#planItemProgress [data-action="setCatchUp"]')).toHaveCount(0);
+    // 토글은 읽기 화면 계획 카드에서 그대로 동작한다.
+    await page.evaluate(() => view('read'));
+    await expect(page.locator('#readPlanMeta')).toContainText('날짜 고정');
+    await page.locator('#readPlanMeta [data-action="setCatchUp"]').click();
+    await expect(page.locator('#readPlanMeta')).toContainText('자동 재배분 중');
+    await expect(page.locator('#readPlanMeta [data-action="setCatchUp"]')).toContainText('날짜 고정으로');
   });
 
   test('오늘 배정이 없으면 이유를 표시한다 (통합 4단계)', async ({ page }) => {
@@ -923,7 +930,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#chartLoadError')).toContainText('오프라인입니다');
   });
 
-  test('Step 3: 홈 이어 읽기는 본문을 먼저 보여주고 책·장 변경으로 선택을 연다', async ({ page }) => {
+  test('Step 3: 홈 이어 읽기는 본문을 먼저 보여주고 계획 보기로 선택을 연다', async ({ page }) => {
     await seedOneChapterPlan(page);
     await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('말씀의 길 이어 읽기');
     await page.locator('#home #homeHeroPlanBtn').click();
@@ -933,21 +940,27 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#btnChangeBook')).toBeVisible();
     await expect(page.locator('#bibleText')).toBeVisible();
 
+    await expect(page.locator('#btnChangeBook')).toHaveText('계획 보기');
     await page.locator('#btnChangeBook').click();
     await expect(page.locator('#readPlanBar')).toBeVisible();
     await expect(page.locator('#readSelectCard')).toBeVisible();
-    await expect(page.locator('#btnChangeBook')).toBeHidden();
+    // v151: 계획 보기 버튼은 항상 보이고, 닫기로 카드를 숨긴 뒤 다시 연다.
+    await expect(page.locator('#btnChangeBook')).toBeVisible();
+    await page.locator('#btnClosePlanCard').click();
+    await expect(page.locator('#readPlanBar')).toBeHidden();
+    await page.locator('#btnChangeBook').click();
+    await expect(page.locator('#readPlanBar')).toBeVisible();
   });
 
   test('Step 3: 직접 장 탐색은 책·장 선택을 처음부터 보여준다', async ({ page }) => {
     // 직접 탐색은 계획 화면의 "말씀의 길 걷기"로 들어간다. 계획이 없을 때 계획
-    // 화면으로 가는 길은 홈 보조 버튼 "순례 만들기"다. 알약 버튼은 매일미사행이다.
+    // 화면으로 가는 길은 홈 보조 버튼 "순례 만들기"다. (v150: 알약 버튼 삭제)
     await page.locator('#home #homeHeroSubBtn').click();
     await expect(page.locator('#plan')).toBeVisible();
     await page.locator('#plan button', { hasText: '말씀의 길 걷기' }).click();
     await expect(page.locator('#read')).toBeVisible();
     await expect(page.locator('#readPlanBar')).toBeVisible();
     await expect(page.locator('#readSelectCard')).toBeVisible();
-    await expect(page.locator('#btnChangeBook')).toBeHidden();
+    await expect(page.locator('#btnChangeBook')).toBeVisible();
   });
 });

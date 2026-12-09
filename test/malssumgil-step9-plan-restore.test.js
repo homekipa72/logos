@@ -87,7 +87,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 // --- 4) 읽기 화면 계획 카드 + 편집 버튼 + 제목 ---
 {
   assert.match(readSection, /<h1 class="h1 mb-6" tabindex="-1">말씀의 길 걷기<\/h1>/, '읽기 화면 제목은 말씀의 길 걷기');
-  assert.ok(preview.includes("data-action=\"editSavedPlan\""), '읽기 화면 계획 카드에 수정 버튼이 있다');
+  assert.ok(preview.includes("btnEditPlan"), '수정 버튼은 계획 카드 오른쪽 위로 옮겼다 (v151)');
   assert.ok(preview.includes("planSummaryHtml(p,'compact')"), '읽기 화면 계획 카드는 축소형 공용 부품을 쓴다 (통합 3단계)');
   assert.ok(plansUi.includes("safe(p.start)+' 시작"), '축소형 공용 부품에 시작일을 보인다');
   assert.ok(!preview.includes('durText'), '읽기 화면 계획 카드에 기간을 직접 적지 않는다 (공용 부품이 그린다)');
@@ -100,13 +100,13 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
   assert.match(plansUi, /function homeHeroState\(\)\{/, '홈 대표 버튼 상태는 homeHeroState() 한곳에서 정한다 (설계 3 단계 1)');
   assert.match(plansUi, /continue:\['말씀의 길 이어 읽기'/, '읽을 분량이 남으면 대표 버튼은 말씀의 길 이어 읽기');
   assert.match(plansUi, /backlog:\['남은 분량 이어 읽기'/, '오늘 완료 + 밀림이 있으면 대표 버튼은 남은 분량 이어 읽기');
-  assert.ok(homeSection.includes('class="alt home-word-pill"'), '홈 오늘의 말씀 알약 버튼이 있다');
-  assert.ok(homeSection.includes('data-action="view" data-arg="missa"'), '홈 오늘의 말씀 버튼은 매일미사 화면으로 간다');
-  assert.ok(css.includes('.home-word-pill{'), '오늘의 말씀 알약 버튼 CSS가 있다');
+  // v150: 알약 버튼 삭제. 진입은 대표·보조 버튼이 맡는다.
+  assert.ok(!homeSection.includes('home-word-pill'), '홈 오늘의 말씀 알약 버튼은 삭제됐다 (v150)');
+  assert.ok(!css.includes('.home-word-pill{'), '오늘의 말씀 알약 버튼 CSS도 삭제됐다 (v150)');
   assert.ok(html.includes('<button type="button" class="hidden" data-v="missa">오늘의 말씀</button>'), '사이드 네비 오늘의 말씀 항목은 숨긴다');
   assert.ok(html.includes('<button type="button" class="hidden" data-v="missa">'), '하단 네비 오늘의 말씀 항목은 숨긴다');
   assert.ok(html.includes('id="missaContent"'), '매일미사 화면 자체는 그대로 둔다');
-  assert.ok(guideJs.includes('홈 화면의 「오늘의 말씀 보기」 버튼으로 오늘의 말씀을 엽니다.'), '사용방법 03번은 홈 버튼으로 연다고 안내한다');
+  assert.ok(guideJs.includes('홈 화면 아래쪽의 「오늘의 말씀 보기」 버튼으로 오늘의 말씀을 엽니다.'), '사용방법 03번은 홈 버튼으로 연다고 안내한다');
 }
 
 // --- 6) 범위 증표·범위 인증서 복원 ---
@@ -140,7 +140,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v149-screen-cleanup'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v151-read-plan-tidy'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step9-plan-restore.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---
@@ -246,8 +246,7 @@ function extractFn(src, name) {
   assert.ok(metaEl.innerHTML.includes('/ 365일'), '축소형 큰 제목에 기간이 보인다 (미리보기 형식)');
   assert.ok(metaEl.innerHTML.includes('read-plan-title'), '축소형은 미리보기 형식이다');
   assert.ok(metaEl.innerHTML.includes('<b>10</b>') && metaEl.innerHTML.includes('/ 100'), '계획 카드에 진도가 보인다');
-  assert.ok(metaEl.innerHTML.includes('data-action="editSavedPlan"'), '계획 카드에 수정 버튼이 있다');
-  assert.ok(metaEl.innerHTML.includes('data-plan-id="p1"'), '수정 버튼은 해당 계획으로 간다');
+  assert.ok(!metaEl.innerHTML.includes('data-action="editSavedPlan"'), '계획 요약 안에 수정 버튼이 중복되지 않는다 (v151)');
 }
 
 // 범위 증표·인증서: renderBadges 보기 + renderCertificateVault 미발급 자리

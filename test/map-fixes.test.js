@@ -33,7 +33,7 @@ const homeCss = read('css/home.css');
 const css = require('./css-all').readCss();
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v149-screen-cleanup'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v151-read-plan-tidy'/, 'CACHE_VERSION은 v137-map-cert-labels');
 
 function extractBlock(src, startMarker, endMarker) {
   const start = src.indexOf(startMarker);
@@ -281,14 +281,7 @@ function loadMapFns(ctx) {
   assert.ok(css.includes('main button.badge-cert-chip.read-cert-done.pilgrim-pill-done{color:var(--ok-text)}'), '통독 완료 알약은 초록색이다');
 }
 
-// --- 홈 오늘의 말씀 보기 노란색 알약은 그대로 둔다 ---
+// --- v150: 홈 오늘의 말씀 알약 버튼과 CSS는 삭제됐다 ---
 {
-  const pillStart = homeCss.indexOf('main .home-hero button.home-word-pill{');
-  assert.ok(pillStart >= 0, '홈 오늘의 말씀 알약 규칙은 전역 alt 규칙을 이기는 명시도여야 한다');
-  const pillRule = homeCss.slice(pillStart, homeCss.indexOf('}', pillStart));
-  assert.ok(pillRule.includes('background:#C9A227'), '오늘의 말씀 보기는 노란색으로 채운다');
-  assert.ok(pillRule.includes('border-radius:999px'), '오늘의 말씀 보기는 알약 둥글기를 유지한다');
-  assert.ok(pillRule.includes('color:#16233C'), '오늘의 말씀 보기 글자는 남색이다');
-  assert.ok(!pillRule.includes('min-height'), '오늘의 말씀 보기 크기는 전역 alt 버튼 규칙에 맡긴다(지금 크기 유지)');
-  assert.ok(homeCss.includes('main .home-hero button.home-word-pill:hover'), '다크에서 alt 호버가 금색을 덮지 않게 호버 규칙도 둔다');
+  assert.ok(!homeCss.includes('home-word-pill'), '알약 버튼 CSS는 삭제됐다 (v150)');
 }

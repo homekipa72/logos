@@ -52,17 +52,6 @@
 .home-today-progress{height:3px;background:#3a4556;border-radius:3px;overflow:hidden;margin-top:12px}
 .home-today-progress .progress-fill{background:#C9A227}
 .home-word-main{width:100%;min-height:52px;margin-top:20px;border:0;border-radius:12px;background:#C9A227;color:#16233C;font-size:17px;font-weight:700}
-/* 9단계: 홈 오늘의 말씀 알약 버튼을 다시 보인다 (7단계에서 숨김). 매일미사는 홈 버튼으로 들어간다. */
-/* 홈 오늘의 말씀 보기: 첫 시안의 노란색 알약 — 노란색(#C9A227)으로 채우고
- * 남색 글자, 알약 둥글기(999px)와 지금 크기(전역 alt 버튼의 40px·10px 14px)는
- * 그대로 둔다. (시안에는 '채움 + 알약'을 겸비한 버튼이 없어, 작은 테두리
- * 알약의 모양과 큰 금색 버튼의 채움 색상을 합친 해석이다.)
- * 명시도: 지금 규칙(.home-word-pill, 0,1,0)은 button.alt(0,1,1)와 다크의
- * html[data-theme="dark"] button.alt(0,2,1)에 져서 배경·글자색이 먹히지
- * 않았다. main .home-hero button.home-word-pill(0,2,2)로 올려 둘 다
- * 이긴다. 크기(min-height·padding·글자 크기)는 전역 alt 규칙에 맡긴다. */
-main .home-hero button.home-word-pill{margin-top:18px;border:0;border-radius:999px;background:#C9A227;color:#16233C;font-weight:700}
-main .home-hero button.home-word-pill:hover{background:#C9A227;filter:brightness(1.08)}
 /* 7단계: 홈 사용방법 안내 보조 버튼 — 히어로 하단 주 버튼 아래에 둔다. */
 .home-guide-btn{width:100%;min-height:44px;margin-top:10px;border-radius:12px}
 .home-hero-sub-btn{width:100%;min-height:44px;margin-top:10px;border-radius:12px}

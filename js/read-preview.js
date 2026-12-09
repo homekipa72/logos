@@ -26,16 +26,20 @@ function renderReadPlanPreview(){
   const p=getActivePlan();
   if(!p){
     if(meta) meta.textContent='말씀의 길이 없습니다. 홈에서 「순례 만들기」로 저장해 주세요.';
+    const editBtn=$('btnEditPlan');
+    if(editBtn) editBtn.classList.add('hidden');
     box.innerHTML='';
     return;
   }
   const pr=planProgress(p);
   // 9단계: 읽기 화면 위쪽 카드에 순례 계획의 내용을 함께 보인다. 이름·범위·
   // 시작일·진도·상태는 공용 부품(planSummaryHtml, 축소형)으로 그리고,
-  // 수정 버튼만 카드에 남긴다(삭제는 순례 만들기 화면에서만).
+  // 수정 버튼은 카드 오른쪽 위에 둔다(삭제는 순례 만들기 화면에서만).
   // 10단계: 위쪽 계획 카드를 '성경 본문 선택' 카드처럼 제목이 있는 섹션 카드로 보인다.
-  if(meta) meta.innerHTML=planSummaryHtml(p,'compact')+
-    ' <button type="button" class="alt btn-compact-sm" data-action="editSavedPlan" data-plan-id="'+safe(p.id)+'">수정</button>';
+  if(meta) meta.innerHTML=planSummaryHtml(p,'compact');
+  // v151: 수정 버튼은 계획 카드 오른쪽 위(#btnEditPlan)로 옮겼다.
+  const editBtn=$('btnEditPlan');
+  if(editBtn){ editBtn.dataset.planId=p.id; editBtn.classList.remove('hidden'); }
 
   let html='';
 
@@ -61,7 +65,7 @@ function renderReadPlanPreview(){
   html+='</div></details>';
 
   // 밀린 분량 — 클릭(접기/펼치기)으로 상세. 통합 4단계: 밀린 분량이 없어도
-  // 섹션을 항상 표시한다. 없으면 모드와 함께 없고, 있으면 목록 + 3개 버튼을 보인다.
+  // 섹션을 항상 표시한다. 없으면 모드와 함께 없고, 있으면 목록 + 밀린 분량부터 읽기·건너뛰기 버튼을 보인다. 재배분 토글은 위 재배분 행 한 곳에서만 한다(v151).
   const backlog=(pr.backlog&&pr.backlog.length)?pr.backlog:[];
   html+='<details class="read-backlog-details mt-12"'+(backlogOpen?' open':'')+'>';
   html+='<summary class="read-progress-label">'+(backlog.length?'밀린 분량 '+backlog.length+'개 · 자세히':(p.catchUp==='follow'?'밀린 분량 없음 · 자동 재배분 중입니다':'밀린 분량 없음'))+'</summary>';
@@ -74,7 +78,6 @@ function renderReadPlanPreview(){
     html+='</div>';
     html+='<div class="row flex-wrap-gap-6-mt-8">';
     html+='<button type="button" class="btn-compact" data-action="readBacklog" data-plan-id="'+p.id+'">밀린 분량부터 읽기</button>';
-    html+='<button type="button" class="alt btn-compact" data-action="setCatchUp" data-plan-id="'+p.id+'" data-mode="follow">남은 기간에 다시 배분</button>';
     html+='<button type="button" class="alt btn-compact" data-action="skipBacklog" data-plan-id="'+p.id+'">건너뛰기</button>';
     html+='</div>';
   } else {

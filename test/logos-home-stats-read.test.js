@@ -71,8 +71,10 @@ function elStub() {
   assert.match(homeSection,
     /<button type="button" class="alt home-hero-sub-btn hidden" id="homeHeroSubBtn" data-action="homeHeroSub">순례 만들기<\/button>/,
     '상태별 보조 버튼이 대표 버튼 아래에 있다(기본 숨김)');
-  assert.equal((homeSection.match(/오늘의 말씀 보기<\/button>/g) || []).length, 1,
-    '홈에 오늘의 말씀 보기 버튼은 알약 하나뿐이다');
+  // v150: 알약 삭제. 오늘의 말씀 문구는 대표·보조 버튼 런타임 문구로만 나온다.
+  assert.equal((homeSection.match(/오늘의 말씀 보기<\/button>/g) || []).length, 0,
+    '홈 정적 HTML에 오늘의 말씀 보기 버튼은 없다 (v150)');
+  assert.ok(!homeSection.includes('home-word-pill'), '알약 버튼은 삭제됐다 (v150)');
   assert.ok(!homeSection.includes('id="homeHeroSub"'),
     '제거된 로컬 부가 정보 자리(#homeHeroSub)는 없다');
   assert.ok(!homeSection.includes('id="homeSecondaryBtn"'),
@@ -176,7 +178,9 @@ function elStub() {
     assert.equal(st.items[0].key, '0:1', '첫 분량은 창세기 1장이다');
     c.renderHomeHeroPlanBtn();
     assert.equal(c.heroBtn.textContent, '말씀의 길 이어 읽기', '읽을 분량이 남으면 대표 버튼은 말씀의 길 이어 읽기');
-    assert.ok(c.subBtn.classList.contains('hidden'), '읽을 분량이 남으면 보조 버튼은 숨긴다');
+    // v150: 알약 삭제 후 보조 버튼은 오늘의 말씀 보기다.
+    assert.ok(!c.subBtn.classList.contains('hidden'), '읽을 분량이 남으면 보조 버튼이 보인다 (v150)');
+    assert.equal(c.subBtn.textContent, '오늘의 말씀 보기', '보조 버튼은 오늘의 말씀 보기다 (v150)');
     c.renderHomeTodayCta();
     assert.ok(c.ctaEl.innerHTML.includes('창세기 1–2장'), '오늘의 순례 블록에 표시되는 첫 분량이 보인다');
     assert.ok(c.ctaEl.innerHTML.includes('전체통독'), '오늘의 순례 블록에 계획 이름이 보인다');
@@ -275,7 +279,7 @@ function elStub() {
     ctx2.applyReadEntry('direct');
     assert.equal(ctx2.planBar.classes.has('hidden'), false, '책·장 변경을 누르면 계획 카드가 보인다');
     assert.equal(ctx2.selectCard.classes.has('hidden'), false, '책·장 변경을 누르면 책·장 선택이 보인다');
-    assert.equal(ctx2.changeBtn.classes.has('hidden'), true, '책·장 선택을 열면 변경 버튼은 숨긴다');
+    assert.equal(ctx2.changeBtn.classes.has('hidden'), false, '계획 보기 버튼은 닫은 뒤 다시 열 수 있게 항상 보인다 (v151)');
   }
   {
     const ctx3 = entryCtx();
@@ -283,7 +287,7 @@ function elStub() {
     ctx3.applyReadEntry('direct');
     assert.equal(ctx3.planBar.classes.has('hidden'), false, '직접 장 탐색에서는 계획 카드가 처음부터 보인다');
     assert.equal(ctx3.selectCard.classes.has('hidden'), false, '직접 장 탐색에서는 책·장 선택이 처음부터 보인다');
-    assert.equal(ctx3.changeBtn.classes.has('hidden'), true, '직접 장 탐색에서는 변경 버튼이 필요 없다');
+    assert.equal(ctx3.changeBtn.classes.has('hidden'), false, '직접 장 탐색에서도 계획 보기 버튼은 보인다 (v151)');
   }
 
   // view('read')가 진입 구분을 적용한다. 새 URL 체계·전역 플래그를 만들지 않는다.
@@ -300,7 +304,9 @@ function elStub() {
   const readSection = html.slice(html.indexOf('<section id="read"'),
     html.indexOf('</section>', html.indexOf('<section id="read"')));
   assert.ok(readSection.includes('id="btnChangeBook"'), '책·장 변경 버튼이 있다');
-  assert.ok(readSection.includes('책·장 변경'), '책·장 변경 버튼 문구');
+  assert.ok(readSection.includes('>계획 보기</button>'), '계획 보기 버튼 문구 (v151)');
+  assert.ok(readSection.includes('id="btnClosePlanCard"'), '계획 카드 닫기 버튼이 있다 (v151)');
+  assert.ok(readSection.includes('id="btnEditPlan" data-action="editSavedPlan"'), '계획 카드 오른쪽 위 수정 버튼이 있다 (v151)');
   assert.ok(readSection.includes('id="readPlanBar"'), '계획 카드가 있다');
   assert.ok(readSection.includes('id="readSelectCard"'), '책·장 선택 카드가 있다');
   assert.ok(readSection.includes('id="bibleText"'), '본문 영역이 있다');

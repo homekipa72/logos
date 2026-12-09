@@ -90,9 +90,9 @@
      설계 3 단계 1: 대표 버튼 하나가 계획 상태에 따라 다음 행동을 표시한다.
      계획 없음 → "오늘의 말씀 보기"(보조 "순례 만들기"), 읽을 분량 남음 → "말씀의 길 이어 읽기",
      오늘 완료 + 밀림 있음 → "남은 분량 이어 읽기", 오늘 모두 끝남 → "오늘의 말씀 보기"(보조 "순례 지도 보기").
-     9단계: 홈의 오늘의 말씀 알약 버튼을 다시 보인다. 매일미사는 홈 버튼으로
-     들어가고, 사이드·하단 네비의 오늘의 말씀 항목은 숨긴다. 말씀의 길 안내는
-     히어로 하단 보조 버튼으로 둔다. -->
+     v150: 오늘의 말씀 알약 버튼은 중복이라 삭제. 매일미사는 대표 버튼
+     (계획 없음·오늘 완료) 또는 보조 버튼(이어 읽기·밀림)으로 들어가고,
+     사이드·하단 네비의 오늘의 말씀 항목은 숨긴다. -->
 <div class="home-hero">
   <img class="home-hero-icon" src="/icons/logos-mark.png" alt="" aria-hidden="true">
   <h1 class="h1 home-hero-title" tabindex="-1">말씀의 길</h1>
@@ -100,10 +100,6 @@
   <p class="home-hero-verse-source">시편 119,105</p>
   <p class="home-hero-date" id="today"></p>
   <img class="home-hero-banner" src="/icons/home-banner.png" alt="" aria-hidden="true">
-  <!-- 10단계: 오늘의 말씀 보기 알약 버튼을 날짜 바로 아래로 옮긴다.
-       순서는 날짜 → 오늘의 말씀 보기(노란 알약) → 오늘의 순례 →
-       말씀의 길 걷기 버튼 → 말씀의 길 안내. -->
-  <button type="button" class="alt home-word-pill" data-action="view" data-arg="missa">오늘의 말씀 보기</button>
   <div class="home-hero-divider" aria-hidden="true"></div>
   <!-- 오늘의 순례: renderHomeTodayCta()가 실제 통독 기록으로 채운다 -->
   <div class="home-today" id="homeTodayCta"></div>
@@ -126,11 +122,11 @@
     <p class="muted m-0" id="readerTitle">한국천주교주교회의 성경 본문</p>
   </div>
   <div class="read-header-actions">
-    <!-- Logos 설계 Step 3: 이어 읽기 진입에서는 본문을 먼저 보여주고,
-         계획 카드와 책·장 선택은 이 버튼으로 연다. -->
-    <button type="button" class="alt hidden" id="btnChangeBook" aria-label="책·장 변경 — 계획 카드와 성경 본문 선택 열기">책·장 변경</button>
     <button type="button" class="alt" id="btnBackHome" data-action="exitReading" data-arg="home">홈으로</button>
-    <button type="button" class="alt" id="btnBackPlan" data-action="exitReading" data-arg="plan">계획으로</button>
+    <!-- v151: '책·장 변경'을 '계획 보기'로 바꾸고 홈으로 다음에 둔다.
+         이어 읽기 진입에서는 본문을 먼저 보여주고, 이 버튼으로 계획 카드와
+         책·장 선택을 연다. 계획 카드를 닫은 뒤에도 이 버튼으로 다시 연다. -->
+    <button type="button" class="alt" id="btnChangeBook" aria-label="계획 보기 — 계획 카드와 성경 본문 선택 열기">계획 보기</button>
   </div>
 </div>
 
@@ -140,6 +136,11 @@
 <div class="card" id="readPlanBar">
   <div class="read-select-heading">
     <h3 class="m-0">말씀의 길 걷기 계획</h3>
+    <!-- v151: 닫기·수정을 카드 오른쪽 위에 둔다. 수정은 기존 editSavedPlan 진입. -->
+    <div class="read-plan-actions">
+      <button type="button" class="alt btn-compact-sm" id="btnClosePlanCard">닫기</button>
+      <button type="button" class="alt btn-compact-sm" id="btnEditPlan" data-action="editSavedPlan">수정</button>
+    </div>
   </div>
   <div id="readPlanMeta" class="read-plan-meta muted mt-8">말씀의 길을 선택하면 진도 미리보기가 표시됩니다.</div>
   <div id="readPlanPreview" class="mt-12"></div>
@@ -418,43 +419,38 @@
     <div id="certificateVaultGrid" class="badge-grid mt-14"></div>
     <p class="small muted mt-12">인증서는 이 기기의 앱 저장 공간에 보관됩니다. 한 증표당 하나의 인증서가 발급됩니다.</p>
   </div>
-  <div class="card">
-    <h3 class="mt-0">안내</h3>
-    <p class="small muted m-0 line-1-55">
-      · 완료 기준은 이 기기에 기록된 <b>장 단위 읽음</b>입니다 (계획 삭제와 무관).<br>
-      · 연대기 증표는 앱의 12시대 범위에 포함된 장들을 모두 읽었을 때 수여됩니다.<br>
-      · 증표를 누르면 문장·완료일·횟수를 보고, 마음에 남는 문장을 공유할 수 있습니다.
-    </p>
-  </div>
 </section>
 
 <section id="stats" class="hidden"><h1 class="h1" tabindex="-1">나의 순례 지도</h1>
 <p class="small muted" id="backupReminder" role="status"></p>
 <p class="muted" id="planProgressLabel">73권의 순례 길 위에서 지금 어디까지 왔는지 확인합니다. 계획별 진도와 전체 누적 통계는 아래에서 이어서 볼 수 있습니다.</p>
+<nav class="stats-toc" aria-label="순례 지도 목차">
+  <button type="button" class="alt" data-action="gotoStatsSection" data-arg="statsMap">1. 나의 순례 지도</button>
+  <button type="button" class="alt" data-action="gotoStatsSection" data-arg="statsPlans">2. 진행 중인 말씀의 길</button>
+  <button type="button" class="alt" data-action="gotoStatsSection" data-arg="statsWeekly">3. 이번 주 말씀의 길 요약</button>
+  <button type="button" class="alt" data-action="gotoStatsSection" data-arg="statsOverall">4. 전체 누적 말씀의 길 통계</button>
+</nav>
 
-<div class="card pilgrim-map-card">
+<div class="card pilgrim-map-card stats-anchor" id="statsMap">
   <div class="row row-between-base">
-    <h3 class="m-0">나의 순례 지도</h3>
+    <h3 class="m-0">1. 나의 순례 지도</h3>
     <span class="small muted" id="pilgrimMapSubtitle">73권 · 여덟 범위</span>
   </div>
   <p class="pilgrim-milestone" id="pilgrimMapMilestone" aria-live="polite"></p>
   <div class="pilgrim-map" id="pilgrimMap" role="group" aria-label="73권 순례 지도"></div>
 </div>
 
-<div class="card stats-section">
-  <div class="row row-between-base">
-    <h3 class="m-0">1. 진행 중인 말씀의 길</h3>
-    <span class="small muted">계획마다 독립된 진도</span>
-  </div>
+<div class="card stats-section stats-anchor" id="statsPlans">
+  <h3 class="m-0">2. 진행 중인 말씀의 길</h3>
   <div id="planItemProgress" class="stats-plan-list mt-12" ></div>
 </div>
 
-<div class="card stats-section">
-  <h3 class="m-0-0-8">이번 주 말씀의 길 요약</h3><div id="weeklySummary" class="small muted">기록을 계산하는 중입니다.</div>
+<div class="card stats-section stats-anchor" id="statsWeekly">
+  <h3 class="m-0-0-8">3. 이번 주 말씀의 길 요약</h3><div id="weeklySummary" class="small muted">기록을 계산하는 중입니다.</div>
 </div>
-<div class="card stats-section">
+<div class="card stats-section stats-anchor" id="statsOverall">
   <div class="row row-between-base">
-    <h3 class="m-0">2. 전체 누적 말씀의 길 통계</h3>
+    <h3 class="m-0">4. 전체 누적 말씀의 길 통계</h3>
     <span class="small muted">계획 삭제 후에도 유지 · 백업 포함</span>
   </div>
 
@@ -524,7 +520,7 @@
 
 <section id="guide" class="hidden" aria-labelledby="guidePageTitle">
   <h1 class="h1" tabindex="-1" id="guidePageTitle">말씀의 길 안내</h1>
-  <img class="guide-emblem" src="/icons/malssumgil-emblem.png" width="524" height="1172" alt="말씀의 길 엠블럼 — 작은 성경에서 시작해 굽이치는 순례의 길이 십자가로 이어집니다">
+  <img class="guide-signature" src="/icons/malssumgil-signature.webp" width="2352" height="1008" alt="말씀의 길 — 다섯 사람이 손잡고 열린 성경에서 이어지는 빛나는 길을 함께 걷습니다">
   <div id="guideContent"></div>
 </section>
 
@@ -619,18 +615,17 @@
     </div>
   </div>
 
-<div class="card" id="settingsBackup"><h3>데이터 백업 · 기기 간 동기화 (선택)</h3>
-<p class="small muted">진도·노트·계획은 기본적으로 이 기기 브라우저에만 저장됩니다. 아래 방법으로 다른 기기와 옮기거나 백업할 수 있습니다.</p>
-<h4 class="mt-14">상태</h4>
+<div class="card" id="settingsBackup"><h3>백업 · 동기화 (선택)</h3>
+<p class="small muted">진도·노트·계획은 기본적으로 이 기기에만 저장됩니다.</p>
 <div id="settingsBackupStatus" class="small muted"></div>
-<h4 class="mt-14">이 기기 백업</h4>
-<p class="small muted">JSON 파일로 완전한 백업과 복원을 합니다. 파일을 별도 장소에도 보관해 주세요.</p>
+<h4 class="mt-14">백업</h4>
+<p class="small muted">JSON 파일로 완전하게 백업하고 복원합니다(권장). 파일은 별도 장소에도 보관해 주세요. 가져오기 전에는 현재 데이터를 자동으로 보관하며, 문제가 있으면 <button type="button" class="alt pad-2-8-sm" data-action="downloadRecovery">이전 데이터 내려받기</button> 로 되돌릴 수 있습니다.</p>
 <div class="row mt-10-wrap-gap-8">
 <button class="alt" data-action="exportData">JSON 내보내기</button>
 <label class="alt file-chip">JSON 가져오기<input type="file" id="importFile" accept="application/json,.json" data-change="importData" class="hidden-display"></label>
 </div>
-<h4 class="mt-14">기기 간 동기화</h4>
-<p class="small muted">동기화 코드를 복사해 다른 기기에 붙여 넣거나, 계정을 연결해 자동으로 맞춥니다. 계정 동기화는 JSON 파일 백업을 대체하지 않습니다.</p>
+<h4 class="mt-14">동기화</h4>
+<p class="small muted">동기화 코드를 복사해 다른 기기에 붙여 넣거나, 계정을 연결해 자동으로 맞춥니다. 코드는 메신저 등으로 옮길 수 있지만 데이터가 많으면 길어질 수 있고, 계정 동기화는 파일 백업을 대체하지 않습니다.</p>
 <div class="row mt-10-wrap-gap-8">
 <button class="alt" data-action="copySyncCode">동기화 코드 복사</button>
 </div>
@@ -638,11 +633,9 @@
 <input type="text" id="syncCodeIn" aria-label="동기화 코드" placeholder="다른 기기에서 복사한 동기화 코드 붙여넣기" class="min-w-200">
 <button data-action="applySyncCode">코드로 복원</button>
 </div>
-<!-- #syncStatus는 상태 표시가 아니라 내보내기·가져오기·복원 같은 동작 직후의
-     일회성 결과 메시지이다. 백업·동기화 상태는 위 #settingsBackupStatus가
-     전체를, 순례 지도 상단 #backupReminder가 짧은 안내를 보여준다. -->
+<!-- #syncStatus는 상태 표시가 아니라 동작 직후의 일회성 결과 메시지이다. 상태는 위
+     #settingsBackupStatus가, 순례 지도 상단 #backupReminder가 짧은 안내를 보여준다. -->
 <p id="syncStatus" class="small mt-8" ></p>
-<p class="small muted">· <b>JSON 파일</b>: 완전한 백업/복원 (권장)<br>· <b>동기화 코드</b>: 압축된 텍스트로 메신저 등에 붙여 넣어 옮길 수 있습니다. 데이터가 많으면 길어질 수 있습니다.<br>· 가져오기/복원 전에 현재 데이터를 자동으로 보관합니다. 문제가 있으면 <button type="button" class="alt pad-2-8-sm" data-action="downloadRecovery">이전 데이터 내려받기</button> 로 되돌릴 수 있습니다.</p>
 </div>
 </section>
 
