@@ -63,12 +63,12 @@ assert.ok(!fs.existsSync(path.join(root, 'js/onboarding.js')), 'js/onboarding.js
 
 // --- 5) CSS ---
 assert.ok(css.includes('.brand-mark{width:32px;height:32px'), '브랜드 마크 크기 규칙이 있어야 한다');
-assert.ok(css.includes('.home-hero-signature{width:100%;max-width:640px;height:auto'), '히어로 시그니처는 이미지 비율 그대로 보여야 한다');
+assert.ok(css.includes('.home-hero-signature{width:100%;max-width:480px;height:auto'), '히어로 시그니처는 조금 줄인 크기로 비율 그대로 보여야 한다 (v155)');
 assert.ok(!css.includes('.home-hero-banner'), '히어로 배너 규칙은 삭제됐다 (v152)');
 assert.ok(css.includes('.guide-signature{display:block;width:100%;max-width:880px'), '가이드 시그니처 규칙이 있어야 한다 (v150)');
 
 // --- 6) 캐시 버전과 SHELL ---
-assert.match(sw, /CACHE_VERSION = 'v154-main-harmony'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v156-random-verse'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of ['/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png', '/icons/logos-mark.png', '/icons/malssumgil-main-signature.webp', '/icons/malssumgil-signature.webp', '/icons/og-image.png']) {
   assert.ok(shell.includes(`'${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);
