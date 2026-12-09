@@ -6,7 +6,7 @@
  * - 매일미사(/api/missa)는 원문에서 실시간 조회하며 저장하지 않습니다.
  * - 앱 파일을 바꿀 때는 CACHE_VERSION 숫자를 올리면 이전 캐시가 정리됩니다.
  */
-const CACHE_VERSION = 'v151-read-plan-tidy';
+const CACHE_VERSION = 'v154-main-harmony';
 const CACHE_NAME = 'logos-shell-' + CACHE_VERSION;
 const CHART_URL = '/js/vendor/chart.umd.min.js';
 const SHELL = [
@@ -72,7 +72,7 @@ const SHELL = [
   '/icons/apple-touch-icon.png',
   '/icons/icon-maskable-512.png',
   '/icons/logos-mark.png',
-  '/icons/home-banner.png',
+  '/icons/malssumgil-main-signature.webp',
   '/icons/malssumgil-signature.webp',
   '/icons/og-image.png',
   // 인증서 이미지는 86장(약 27MB)이라 미리 받지 않고 최종 인증서 2장만 포함합니다. 나머지는 열람 시 자동 캐시됩니다.

@@ -10,59 +10,32 @@
  * - #syncStatus는 상태 표시가 아니라 동작 결과 메시지(일회성)라 이름을
  *   바꾸지 않고, 주석으로 뜻을 밝혀 둔다. */
 function backupStatusHtml(){
-  const last = store.lastBackupAt
-    ? new Date(store.lastBackupAt)
-    : null;
-
-  let html = '';
+  const last = store.lastBackupAt ? new Date(store.lastBackupAt) : null;
   if (!last || isNaN(last.getTime())) {
-    html =
-      'JSON 백업을 아직 내보내지 않았습니다. ' +
-      '<b>첫 백업을 권장합니다.</b><br>' +
-      '기기 변경이나 브라우저 데이터 삭제에 대비해 ' +
-      '환경 설정에서 JSON 내보내기를 실행하고, ' +
-      '다운로드한 파일을 별도 장소에도 보관해 주세요.' +
-      '<br><span class="muted">계정 동기화는 별도 JSON 파일 백업을 대체하지 않습니다.</span>';
-  } else {
-    const age = Math.max(
-      0,
-      Math.floor((Date.now() - last.getTime()) / 86400000)
-    );
-    let message = '';
-    if (age >= 30) {
-      message =
-        ' · <b>한 달 이상 지났습니다. 최신 백업이 필요합니다.</b>';
-    } else if (age >= 7) {
-      message =
-        ' · <b>일주일 이상 지났습니다. 최신 백업을 권장합니다.</b>';
-    } else {
-      message = ' · 최근 백업이 완료되었습니다.';
-    }
-    html =
-      '마지막 JSON 백업: ' +
-      safe(last.toLocaleDateString('ko-KR')) +
-      ' (' + age + '일 전 · 이 기기 기준)' +
-      message +
-      '<br><span class="muted">중요한 기록은 JSON 파일로 내려받아 별도 장소에도 보관하세요. 계정 동기화와 파일 백업은 별개입니다.</span>';
+    return '아직 백업하지 않았습니다. <b>첫 백업을 권장합니다.</b>';
   }
-
-  // 마지막 클라우드 동기화 성공 (계정 기준). 계정 모달과 같은 형식을 쓴다.
-  let syncHtml = '';
+  const age = Math.max(0, Math.floor((Date.now() - last.getTime()) / 86400000));
+  let message = '';
+  if (age >= 30) message = ' · <b>한 달 이상 지났습니다. 최신 백업이 필요합니다.</b>';
+  else if (age >= 7) message = ' · <b>일주일 이상 지났습니다. 최신 백업을 권장합니다.</b>';
+  else message = ' · 최근 백업이 완료되었습니다.';
+  return '마지막 백업: ' + safe(last.toLocaleDateString('ko-KR')) +
+    ' (' + age + '일 전)' + message;
+}
+/* v152: 동기화 상태는 6. 동기화 카드(#settingsSyncStatus)에 따로 보여준다. */
+function syncStatusHtml(){
   try{
     const signedIn = typeof cloudState !== 'undefined' && cloudState && cloudState.currentUser;
     if(signedIn){
       const lastSync = (typeof safeStorageGet === 'function' && typeof LAST_SYNC_KEY !== 'undefined')
-        ? safeStorageGet(LAST_SYNC_KEY)
-        : null;
+        ? safeStorageGet(LAST_SYNC_KEY) : null;
       const when = lastSync
         ? (typeof formatDate === 'function' ? formatDate(lastSync) : new Date(lastSync).toLocaleDateString('ko-KR'))
         : '기록 없음';
-      syncHtml = '<br>마지막 클라우드 동기화 성공: ' + safe(String(when)) + ' (계정 기준)';
-    } else {
-      syncHtml = '<br><span class="muted">계정을 연결하면 동기화 상태가 여기에 보입니다.</span>';
+      return '마지막 클라우드 동기화 성공: ' + safe(String(when)) + ' (계정 기준)';
     }
-  }catch(e){ syncHtml = ''; }
-  return html + syncHtml;
+    return '<span class="muted">계정을 연결하면 동기화 상태가 여기에 보입니다.</span>';
+  }catch(e){ return ''; }
 }
 /* 화면 정리 A: 순례 지도 상단용 짧은 안내. 백업이 최근(7일 이내)이면
  * 빈 문자열이라 지도 흐름을 끊지 않는다. */
@@ -82,6 +55,8 @@ function renderBackupStatus(){
   if (mapEl) mapEl.innerHTML = backupReminderHtml();
   const settingsEl = $('settingsBackupStatus');
   if (settingsEl) settingsEl.innerHTML = backupStatusHtml();
+  const syncEl = $('settingsSyncStatus');
+  if (syncEl) syncEl.innerHTML = syncStatusHtml();
 }
 function renderBackupReminder(){
   renderBackupStatus();

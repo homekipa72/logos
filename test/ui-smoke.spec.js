@@ -431,8 +431,13 @@ test.describe('UI smoke after modularization', () => {
     expect(mapText).toContain('백업');
     await page.locator('#backupReminder [data-action="gotoSettingsBackup"]').click();
     await expect(page.locator('#settings')).toBeVisible();
+    // v152: 백업·동기화를 분리하고 설명을 줄였다. 두 카드 상태가 각각 보인다.
     const settingsText = await page.locator('#settingsBackupStatus').textContent();
-    expect(settingsText.length).toBeGreaterThan(mapText.length);
+    expect(settingsText).toContain('백업');
+    const syncText = await page.locator('#settingsSyncStatus').textContent();
+    expect(syncText).toContain('동기화');
+    await expect(page.locator('#settingsBackup h3')).toHaveText('5. 백업');
+    await expect(page.locator('#settingsSync h3')).toHaveText('6. 동기화');
   });
 
   // ---- 9단계: 시작 팝업(환영 모달)을 없앤다 ----

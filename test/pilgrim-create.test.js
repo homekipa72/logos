@@ -36,7 +36,7 @@ assert.ok(!read('sw.js').includes('/js/onboarding.js'), '서비스 워커 캐시
 assert.match(html, /<button type="button" class="home-word-main" id="homeHeroPlanBtn" data-action="homeHeroPlan">순례 만들기<\/button>/, '홈 히어로 하단 버튼 하나(기본 문구 순례 만들기)');
 assert.equal((html.match(/>순례 만들기<\/button>/g) || []).length, 2, 'index.html의 순례 만들기 문구는 대표 기본값 + 숨긴 보조 버튼 2개다');
 assert.ok(!html.includes('homePlanShortcut'), '② 카드(homePlanShortcut)는 1단계에서 제거된다');
-assert.match(html, /<h1 class="h1 home-hero-title" tabindex="-1">말씀의 길<\/h1>/, '홈 H1 프로그램명은 말씀의 길 그대로');
+assert.match(html, /<h1 class="h1 home-hero-title sr-only" tabindex="-1">말씀의 길<\/h1>/, '홈 H1 프로그램명은 말씀의 길 그대로');
 assert.match(html, /<span class="nav-label">말씀의 길<\/span>/, '하단 네비 프로그램명은 말씀의 길 그대로');
 assert.match(html, /<h1 class="h1" tabindex="-1">순례 만들기<\/h1>/, '계획 화면 H1은 순례 만들기 (9단계)');
 assert.match(plansUi, /아래 「순례 만들기」로 범위와 기간을 정해 주세요/, '빈 상태 안내 문구(오늘의 순례 — 6단계에서 홈 계획 목록이 없어져도 안내는 남는다)');

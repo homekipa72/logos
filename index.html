@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#172b43"><title>Logos</title>
+<meta name="theme-color" content="#172b43"><title>Logos - 말씀의 길</title>
 <meta name="description" content="가톨릭 성경 통독·매일미사·말씀의 길 노트. 한국천주교주교회의 성경과 함께하는 Logos.">
-<meta property="og:title" content="Logos — 가톨릭 성경 통독">
+<meta property="og:title" content="Logos - 말씀의 길">
 <meta property="og:description" content="말씀의 길, 순례의 증표, 매일미사, 말씀의 길 노트">
 <meta property="og:type" content="website">
 <meta property="og:image" content="/icons/og-image.png">
@@ -94,12 +94,9 @@
      (계획 없음·오늘 완료) 또는 보조 버튼(이어 읽기·밀림)으로 들어가고,
      사이드·하단 네비의 오늘의 말씀 항목은 숨긴다. -->
 <div class="home-hero">
-  <img class="home-hero-icon" src="/icons/logos-mark.png" alt="" aria-hidden="true">
-  <h1 class="h1 home-hero-title" tabindex="-1">말씀의 길</h1>
-  <p class="home-hero-verse">“당신 말씀은 제 발의 등불,<br>저의 길에 빛이옵니다.”</p>
-  <p class="home-hero-verse-source">시편 119,105</p>
+  <h1 class="h1 home-hero-title sr-only" tabindex="-1">말씀의 길</h1>
+  <img class="home-hero-signature" src="/icons/malssumgil-main-signature.webp" width="1728" height="1107" alt="" aria-hidden="true">
   <p class="home-hero-date" id="today"></p>
-  <img class="home-hero-banner" src="/icons/home-banner.png" alt="" aria-hidden="true">
   <div class="home-hero-divider" aria-hidden="true"></div>
   <!-- 오늘의 순례: renderHomeTodayCta()가 실제 통독 기록으로 채운다 -->
   <div class="home-today" id="homeTodayCta"></div>
@@ -271,7 +268,7 @@
 <div id="autoPlanResult" class="small mt-8" ></div>
 <details id="schedulePreviewDetails" class="mt-10"><summary class="cursor-strong">저장 전 7일 일정 미리보기</summary><div id="planSchedulePreview" class="small mt-8" ></div></details>
 <div class="row flex-wrap-gap-8-mt-12" >
-<button type="button" id="planSaveBtn" data-action="savePlan">계획 저장</button><button type="button" class="alt" data-action="view" data-arg="read">말씀의 길 걷기</button><button type="button" id="cancelPlanEditBtn" class="alt hidden" data-action="cancelPlanEdit">편집 취소</button>
+<button type="button" id="planSaveBtn" data-action="savePlan">계획 저장</button><button type="button" class="alt" data-action="view" data-arg="read">말씀의 길 걷기</button>
 </div>
 </div>
 </div>
@@ -386,7 +383,6 @@
          시대만 필터한다. 인증서함의 시대 탭은 건드리지 않는다. -->
     <div class="row mt-12 gap-6 flex-wrap" id="badgeFilterTabs" role="group" aria-label="증표 보기와 성경 분류">
       <button type="button" class="alt chip on" data-badge-view="all" data-action="resetBadgeFilters">전체</button>
-      <button type="button" class="alt chip" data-badge-view="range" data-action="setBadgeView" data-arg="range">범위</button>
       <button type="button" class="alt chip" data-badge-era="pentateuch" data-action="setBadgeEra" data-arg="pentateuch"><i class="era-dot era-pentateuch" aria-hidden="true"></i>모세오경</button>
       <button type="button" class="alt chip" data-badge-era="history" data-action="setBadgeEra" data-arg="history"><i class="era-dot era-history" aria-hidden="true"></i>역사서</button>
       <button type="button" class="alt chip" data-badge-era="wisdom" data-action="setBadgeEra" data-arg="wisdom"><i class="era-dot era-wisdom" aria-hidden="true"></i>지혜서</button>
@@ -530,7 +526,7 @@
   <p class="muted">성경 본문 표시, 나의 정보, 데이터 백업·기기 동기화를 한곳에서 관리합니다.</p>
 
   <div class="card" id="settingsMember">
-    <h3 class="mt-0">나의 정보</h3>
+    <h3 class="mt-0">1. 나의 정보</h3>
     <p class="small muted">발급되는 인증서에 표시되는 이름입니다. 언제든 바꿀 수 있으며, 바꿔도 이미 발급된 인증서는 바뀌지 않습니다.</p>
     <div class="badge-certificate-identity mt-10">
       <label class="small" for="settingsMemberName">성명</label>
@@ -542,8 +538,8 @@
   </div>
 
   <div class="card" id="settingsAppInstall">
-    <h3 class="mt-0">앱(App) 설치</h3>
-    <p class="small muted">Logos를 홈 화면에 추가하면 전체 화면으로 더 편하게 사용할 수 있습니다. 설치를 지원하는 브라우저에서만 버튼이 활성화됩니다.</p>
+    <h3 class="mt-0">2. 앱(App) 설치</h3>
+    <p class="small muted">홈 화면에 추가하면 전체 화면으로 더 편하게 사용할 수 있습니다. 자동 설치 창은 브라우저 정책상 한 번만 뜨므로, 버튼을 누르면 기기에 맞는 설치 방법을 안내합니다.</p>
     <div id="pwaInAppBanner" class="notice hidden" role="status">
       <p class="small m-0-0-8" id="pwaInAppText"></p>
       <div class="row flex-wrap-gap-8">
@@ -552,7 +548,7 @@
       </div>
     </div>
     <div class="row mt-10-wrap-gap-8">
-      <button type="button" id="pwaInstallBtn" class="alt" data-action="installApp" disabled>앱 설치하기</button>
+      <button type="button" id="pwaInstallBtn" class="alt" data-action="installApp">앱 설치하기</button>
       <button type="button" class="alt" data-action="showInstallHelp">설치 방법 안내</button>
     </div>
     <p id="pwaInstallStatus" class="small muted mt-8" role="status">이 브라우저의 설치 가능 여부를 확인하는 중…</p>
@@ -569,7 +565,7 @@
   </div>
 
   <div class="card">
-    <h3 class="mt-0">화면 테마</h3>
+    <h3 class="mt-0">3. 화면 테마</h3>
     <p class="small muted">기본은 라이트입니다. 다크 모드와 기기 시스템 설정을 선택할 수 있습니다.</p>
     <label class="small block-mt-10">테마
       <select id="themePrefSelect" data-change="setThemePref">
@@ -581,7 +577,7 @@
   </div>
 
   <div class="card" id="settingsReading">
-    <h3 class="mt-0">성경 읽기 · 텍스트</h3>
+    <h3 class="mt-0">4. 성경 읽기 · 텍스트</h3>
     <p class="small muted">읽기 화면의 글자 크기·글꼴·줄 간격 기본값입니다. 읽기 중에도 하단 바로 조절할 수 있습니다.</p>
     <div class="row flex-wrap-gap-12-mt-10">
       <label>글자 크기
@@ -615,17 +611,21 @@
     </div>
   </div>
 
-<div class="card" id="settingsBackup"><h3>백업 · 동기화 (선택)</h3>
-<p class="small muted">진도·노트·계획은 기본적으로 이 기기에만 저장됩니다.</p>
+<div class="card" id="settingsBackup">
+<h3 class="mt-0">5. 백업</h3>
+<p class="small muted">기록을 JSON 파일로 보관하고, 필요할 때 그 파일로 복원합니다.</p>
 <div id="settingsBackupStatus" class="small muted"></div>
-<h4 class="mt-14">백업</h4>
-<p class="small muted">JSON 파일로 완전하게 백업하고 복원합니다(권장). 파일은 별도 장소에도 보관해 주세요. 가져오기 전에는 현재 데이터를 자동으로 보관하며, 문제가 있으면 <button type="button" class="alt pad-2-8-sm" data-action="downloadRecovery">이전 데이터 내려받기</button> 로 되돌릴 수 있습니다.</p>
 <div class="row mt-10-wrap-gap-8">
 <button class="alt" data-action="exportData">JSON 내보내기</button>
 <label class="alt file-chip">JSON 가져오기<input type="file" id="importFile" accept="application/json,.json" data-change="importData" class="hidden-display"></label>
+<button type="button" class="alt" data-action="downloadRecovery">이전 데이터 내려받기</button>
 </div>
-<h4 class="mt-14">동기화</h4>
-<p class="small muted">동기화 코드를 복사해 다른 기기에 붙여 넣거나, 계정을 연결해 자동으로 맞춥니다. 코드는 메신저 등으로 옮길 수 있지만 데이터가 많으면 길어질 수 있고, 계정 동기화는 파일 백업을 대체하지 않습니다.</p>
+</div>
+
+<div class="card" id="settingsSync">
+<h3 class="mt-0">6. 동기화</h3>
+<p class="small muted">동기화 코드로 다른 기기와 기록을 맞춥니다.</p>
+<div id="settingsSyncStatus" class="small muted"></div>
 <div class="row mt-10-wrap-gap-8">
 <button class="alt" data-action="copySyncCode">동기화 코드 복사</button>
 </div>
@@ -634,7 +634,7 @@
 <button data-action="applySyncCode">코드로 복원</button>
 </div>
 <!-- #syncStatus는 상태 표시가 아니라 동작 직후의 일회성 결과 메시지이다. 상태는 위
-     #settingsBackupStatus가, 순례 지도 상단 #backupReminder가 짧은 안내를 보여준다. -->
+     #settingsSyncStatus가 보여준다. -->
 <p id="syncStatus" class="small mt-8" ></p>
 </div>
 </section>

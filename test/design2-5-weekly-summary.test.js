@@ -82,8 +82,9 @@ function extractFn(src, name) {
   assert.ok(el.innerHTML.includes('3 / 5'), '이번 주 완료는 3 / 5다 (월 1 + 화 0 + 수 2)');
   assert.ok(el.innerHTML.includes('data-pct="60"'), '진행 막대는 60%다');
   assert.ok(el.innerHTML.includes('연속 달성 읽기일'), '연속 달성 읽기일이 보인다');
-  assert.ok(el.innerHTML.includes('data-change="weeklyPlan"'), '계획 선택 상자가 보인다');
-  assert.ok(el.innerHTML.includes('남은 기간에 다시 배분'), '밀린 분량이 있으면 다시 배분 버튼이 보인다');
+  assert.ok(!el.innerHTML.includes('data-change="weeklyPlan"'), '계획 선택 상자는 삭제됐다 (v152, 계획 1개)');
+  assert.ok(!el.innerHTML.includes('남은 기간에 다시 배분'), '다시 배분 버튼은 삭제됐다 (v152)');
+  assert.ok(!el.innerHTML.includes('이번 주 일정 기준으로 계산합니다'), '계산 기준 문구는 삭제됐다 (v152)');
 }
 
 // --- 3) renderWeeklySummary 동작: 계획이 없으면 없다고 보인다 ---
@@ -108,7 +109,7 @@ function extractFn(src, name) {
 }
 
 // --- 4) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v151-read-plan-tidy'/, 'CACHE_VERSION은 v151-read-plan-tidy');
+assert.match(sw, /CACHE_VERSION = 'v154-main-harmony'/, 'CACHE_VERSION은 v154-main-harmony');
 assert.ok(read('scripts/run-tests.js').includes('test/design2-5-weekly-summary.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('design2-5-weekly-summary tests: OK (stats calls summary, renders 3/5, no-plan message)');

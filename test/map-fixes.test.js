@@ -33,7 +33,7 @@ const homeCss = read('css/home.css');
 const css = require('./css-all').readCss();
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v151-read-plan-tidy'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v154-main-harmony'/, 'CACHE_VERSION은 v137-map-cert-labels');
 
 function extractBlock(src, startMarker, endMarker) {
   const start = src.indexOf(startMarker);
@@ -52,7 +52,7 @@ function extractFn(src, name) {
 {
   const rowStart = html.indexOf('id="badgeFilterTabs"');
   const row = html.slice(rowStart, html.indexOf('</div>', rowStart));
-  const order = ['전체', '범위', '모세오경', '역사서', '지혜서', '예언서', '복음서', '사도행전', '서간', '묵시록', '권별'];
+  const order = ['전체', '모세오경', '역사서', '지혜서', '예언서', '복음서', '사도행전', '서간', '묵시록', '권별'];
   let last = -1;
   for (const label of order) {
     const at = row.indexOf('>' + label + '<');
@@ -84,7 +84,7 @@ function extractFn(src, name) {
   const walkBtn = html.match(/<button[^>]*data-action="view" data-arg="read">말씀의 길 걷기<\/button>/);
   assert.ok(walkBtn, '계획 저장 옆에 말씀의 길 걷기 버튼이 있어야 한다');
   assert.ok(walkBtn[0].includes('class="alt"'), '말씀의 길 걷기 버튼은 보조(alt) 형태다');
-  assert.ok(html.indexOf('말씀의 길 걷기</button>', saveAt) < html.indexOf('id="cancelPlanEditBtn"', saveAt), '걷기 버튼은 계획 저장과 편집 취소 사이에 있다');
+  assert.ok(!html.includes('id="cancelPlanEditBtn"'), '편집 취소 버튼은 삭제됐다 (v152)');
 }
 
 // --- 5) 범례는 없다 (점이 없어져서) ---

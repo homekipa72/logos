@@ -81,8 +81,8 @@
     renderInAppBanner();
     const b = btn();
     if(isStandalone()){
-      if(b){ b.disabled = true; b.textContent = '앱으로 실행 중입니다'; }
-      setStatus('Logos가 홈 화면/앱으로 실행 중입니다. 앱을 지우고 다시 설치하려면 아래 설치 방법 안내를 확인해 주세요.');
+      if(b){ b.disabled = false; b.textContent = '설치 방법 보기'; }
+      setStatus('앱으로 실행 중입니다. 앱을 지운 뒤 다시 설치하려면 버튼을 눌러 설치 방법을 확인해 주세요.');
       renderInstallHelp();
       return;
     }
@@ -90,15 +90,15 @@
       if(b){ b.disabled = false; b.textContent = '앱 설치하기'; }
       setStatus('이 기기에서 앱 설치를 지원합니다. 버튼을 눌러 설치할 수 있습니다.');
     } else {
-      if(b){ b.disabled = true; b.textContent = '앱 설치하기'; }
-      setStatus('자동 설치 프롬프트를 쓸 수 없습니다. 아래 설치 방법 안내에서 브라우저 메뉴로 직접 설치해 주세요.');
+      if(b){ b.disabled = false; b.textContent = '설치 방법 보기'; }
+      setStatus('자동 설치 창은 브라우저 정책상 한 번만 뜹니다. 버튼을 누르면 이 기기에 맞는 설치 방법을 안내합니다.');
       // 수동 안내가 유일한 길인 환경에서는 처음부터 펼쳐 둔다.
       const h = help(); if(h) h.hidden = false;
     }
     renderInstallHelp();
   }
   window.promptPwaInstall = async function(){
-    if(isStandalone()){ setStatus('이미 앱으로 실행 중입니다.'); return; }
+    if(isStandalone()){ const h = help(); if(h) h.hidden = false; renderInstallHelp(); setStatus('앱으로 실행 중입니다. 삭제 후 재설치 방법은 아래 안내를 확인해 주세요.'); return; }
     if(!deferredPrompt){
       const h = help(); if(h) h.hidden = false;
       renderInstallHelp();
@@ -117,9 +117,9 @@
       }
     }catch(e){ setStatus('설치 요청 중 문제가 발생했습니다.'); }
     deferredPrompt = null;
-    // refreshUi()를 부르면 위 상태 문구가 기본 문구로 덮이므로, 버튼만 끈다.
-    // 설치 수락 뒤에는 appinstalled 이벤트가 와서 refreshUi()가 상태를 바꾼다.
-    const b = btn(); if(b) b.disabled = true;
+    // 자동 설치 창은 1회성이라 다시 띄울 수 없다. 버튼을 죽이지 않고
+    // '설치 방법 보기'로 바꿔 수동 설치 안내로 이어지게 한다 (v152).
+    const b = btn(); if(b){ b.disabled = false; b.textContent = '설치 방법 보기'; }
   };
   window.togglePwaInstallHelp = function(){
     const h = help(); if(!h) return;

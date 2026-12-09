@@ -98,7 +98,6 @@ function applyDataStyles(root){
     syncAndPreview: function(){ syncPeriodFromAuto(); preview(); },
     onAutoModeChange: function(){ onAutoModeChange(); },
     savePlan: function(){ savePlan(); },
-    cancelPlanEdit: function(){ cancelPlanEdit(); },
     exportPlanIcs: function(){ exportPlanIcs(); },
     chooseVerseForNote: function(){ chooseVerseForNote(); },
     saveNote: function(){ saveNote(); },

@@ -17,7 +17,8 @@ function ensureBadgeState(){
   if(badgesStateReady) return;
   try{ badgeTab=store.badgeTab||'range'; }catch(e){ badgeTab='range'; }
   // 9단계: 증표함 보기(범위/전체/권별). 기본은 전체(지금까지 동작 그대로).
-  try{ badgeView=(store.badgeView==='range'||store.badgeView==='book')?store.badgeView:'all'; }catch(e){ badgeView='all'; }
+  // v152: '범위' 칩 삭제 — 저장된 범위 보기는 전체로 되돌린다.
+  try{ badgeView=(store.badgeView==='book')?'book':'all'; }catch(e){ badgeView='all'; }
   try{ recognitionTab=normalizeRecognitionTab(store.recognitionTab||'badges'); }catch(e){ recognitionTab='badges'; }
   try{ badgeEra=(store.badgeEra&&CERT_ERAS.some(e=>e.id===store.badgeEra))?store.badgeEra:'all'; }catch(e){ badgeEra='all'; }
   try{ certEra=(store.certEra&&CERT_ERAS.some(e=>e.id===store.certEra))?store.certEra:'all'; }catch(e){ certEra='all'; }

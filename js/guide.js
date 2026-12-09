@@ -10,7 +10,7 @@
     {number:'05',title:'말씀의 길 인증',summary:'완료한 범위와 획득한 증표·인증서를 확인합니다.',detail:'나의 증표함과 나의 인증서함에서 범위별 증표와 인증서를 살펴봅니다.',destination:'badges',destinationLabel:'말씀의 길 인증 보기'}
   ];
   const faqs = [
-    {title:'기록 백업과 동기화는 어떻게 하나요?',body:'환경 설정의 ‘데이터 백업 · 기기 간 동기화’에서 상태 확인, JSON 내보내기·가져오기, 동기화 코드와 계정 동기화를 할 수 있습니다. 백업 파일과 동기화 코드는 공개된 곳에 보관하지 마세요.',destination:'settingsBackup',destinationLabel:'백업·동기화 설정 열기'},
+    {title:'기록 백업과 동기화는 어떻게 하나요?',body:'환경 설정의 ‘5. 백업’에서 JSON 내보내기·가져오기를, ‘6. 동기화’에서 동기화 코드와 계정 동기화를 할 수 있습니다. 백업 파일과 동기화 코드는 공개된 곳에 보관하지 마세요.',destination:'settingsBackup',destinationLabel:'백업·동기화 설정 열기'},
     {title:'글자 크기와 글꼴을 바꾸고 싶습니다',body:'환경 설정의 ‘성경 읽기 · 텍스트’에서 글자 크기, 글꼴, 줄 간격을 조정합니다. 읽기 화면의 글자 바에서도 글자 크기를 조절할 수 있습니다.',destination:'settingsReading',destinationLabel:'읽기 환경 설정 열기'},
     {title:'앱을 홈 화면에 설치하려면 어떻게 하나요?',body:'환경 설정의 ‘앱(App) 설치’ 카드에서 설치합니다. 버튼이 보이지 않으면 브라우저 메뉴에서 홈 화면에 추가해 주세요. 카카오톡 등 앱 안에서 열었다면 Safari나 Chrome으로 열어 주세요.',destination:'settingsReading',destinationLabel:'환경 설정 열기'},
     {title:'인증서는 어떻게 발급받나요?',body:'범위를 모두 읽으면 증표가 남고, 환경 설정의 나의 정보에 입력한 성명으로 인증서를 발급해 인증서함에 보관할 수 있습니다. 발급된 인증서는 다시 발급되지 않습니다.',destination:'badges',destinationLabel:'말씀의 길 인증 보기'}

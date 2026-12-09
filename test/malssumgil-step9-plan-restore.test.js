@@ -115,13 +115,13 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
   assert.ok(html.includes('id="badgeFilterTabs"'), '증표함 필터가 한 줄로 합쳐져 있다');
   assert.ok(!html.includes('id="badgeViewTabs"'), '옛 보기 탭 줄은 없어야 한다');
   assert.ok(!html.includes('id="badgeEraTabs"'), '옛 시대 탭 줄은 없어야 한다');
-  assert.ok(html.includes('data-badge-view="range" data-action="setBadgeView" data-arg="range">범위</button>'), '보기 탭: 범위');
+  assert.ok(!html.includes('data-badge-view="range"'), '보기 탭: 범위 칩은 삭제됐다 (v152)');
   assert.ok(html.includes('data-badge-view="all" data-action="resetBadgeFilters">전체</button>'), '전체 칩은 보기와 시대를 함께 전체로 되돌린다');
   assert.ok(html.includes('data-badge-view="book" data-action="setBadgeView" data-arg="book">권별</button>'), '보기 탭: 권별');
   {
     const rowStart = html.indexOf('id="badgeFilterTabs"');
     const row = html.slice(rowStart, html.indexOf('</div>', rowStart));
-    assert.ok(row.indexOf('>범위<') < row.indexOf('모세오경'), '범위는 모세오경 왼쪽에 있다');
+    assert.ok(!row.includes('>범위<'), '범위 칩이 없다 (v152)');
     assert.ok(row.indexOf('묵시록') < row.indexOf('>권별<'), '권별은 묵시록 다음에 있다');
   }
   assert.ok(vaultJs.includes('function setBadgeView(view){'), '보기 전환 함수(setBadgeView)가 있다');
@@ -140,7 +140,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v151-read-plan-tidy'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v154-main-harmony'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step9-plan-restore.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---

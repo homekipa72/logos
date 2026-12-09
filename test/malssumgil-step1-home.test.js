@@ -20,16 +20,15 @@ const pkg = read('package.json');
 
 // --- 1) 홈 히어로 고정 순서 ---
 const homeSection = html.slice(html.indexOf('<section id="home">'), html.indexOf('</section>', html.indexOf('<section id="home">')));
-const order = ['home-hero-icon', 'home-hero-title', 'home-hero-verse', 'homeTodayCta', 'homeHeroPlanBtn', 'homeHeroSubBtn', 'home-guide-btn'];
+const order = ['home-hero-title', 'home-hero-signature', 'home-hero-date', 'homeTodayCta', 'homeHeroPlanBtn', 'homeHeroSubBtn', 'home-guide-btn'];
 let prev = -1;
 for (const cls of order) {
   const idx = homeSection.indexOf(cls);
   assert.ok(idx > prev, `홈 고정 순서: ${cls}가 앞 요소보다 뒤에 있어야 한다`);
   prev = idx;
 }
-assert.match(homeSection, /<h1 class="h1 home-hero-title" tabindex="-1">말씀의 길<\/h1>/, '히어로 제목은 말씀의 길');
-assert.match(homeSection, /당신 말씀은 제 발의 등불,<br>저의 길에 빛이옵니다\./, '시편 119,105 말씀 두 줄');
-assert.match(homeSection, /시편 119,105/, '말씀 출처 시편 119,105');
+assert.match(homeSection, /<h1 class="h1 home-hero-title sr-only" tabindex="-1">말씀의 길<\/h1>/, '히어로 제목은 말씀의 길');
+assert.ok(!homeSection.includes('home-hero-verse'), '시편 문구는 시그니처 이미지 안에 있어 본문에서는 날짜만 남는다 (v154)');
 assert.match(homeSection, /id="today"/, '날짜(#today)는 히어로 안에 둔다');
 
 // --- 2) 오늘의 말씀 보기 버튼은 홈에 있다 (9단계: 홈 섹션을 다시 보이고 메뉴에서는 숨긴다) ---

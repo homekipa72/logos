@@ -225,7 +225,7 @@ async function main() {
   assert.ok(html.includes('data-install-env="ios"'), 'iOS 안내가 있다');
   assert.ok(html.includes('data-install-env="mac-safari"'), 'macOS Safari 안내가 있다');
   assert.ok(html.includes('data-install-env="desktop-firefox"'), '데스크톱 Firefox 안내가 있다');
-  assert.ok(html.includes('Logos를 홈 화면에 추가하면 전체 화면으로 더 편하게 사용할 수 있습니다.'), '설치 카드 주어 빠진 문구를 고친다');
+  assert.ok(html.includes('홈 화면에 추가하면 전체 화면으로 더 편하게 사용할 수 있습니다.'), '설치 카드 문구 (v152)');
 }
 
 // 3번 동작 (vm): 환경 감지 + 거절 뒤 안내 펼치기.
@@ -277,7 +277,8 @@ async function main() {
     await vm.runInContext('window.promptPwaInstall()', ctx);
     assert.equal(els.pwaInstallHelp.hidden, false, '거절 뒤 수동 설치 안내가 펼쳐진다');
     assert.ok(els.pwaInstallStatus.textContent.includes('이번에는 설치 안내를 닫았습니다'), '거절 뒤 상태 문구가 그대로 남는다');
-    assert.equal(els.pwaInstallBtn.disabled, true, '거절 뒤 버튼은 다시 비활성화된다');
+    assert.equal(els.pwaInstallBtn.disabled, false, '거절 뒤에도 버튼은 설치 방법 보기로 살아 있다 (v152)');
+    assert.equal(els.pwaInstallBtn.textContent, '설치 방법 보기', '거절 뒤 버튼 문구는 설치 방법 보기다');
   }
 }
 
@@ -301,9 +302,10 @@ async function main() {
   function runStatus(store, cloudState, lastSync) {
     const mapEl = { innerHTML: '' };
     const settingsEl = { innerHTML: '' };
+    const syncEl = { innerHTML: '' };
     const ctx = {
       store,
-      $: (id) => (id === 'backupReminder' ? mapEl : id === 'settingsBackupStatus' ? settingsEl : null),
+      $: (id) => (id === 'backupReminder' ? mapEl : id === 'settingsBackupStatus' ? settingsEl : id === 'settingsSyncStatus' ? syncEl : null),
       safe: (s) => String(s),
       cloudState,
       safeStorageGet: () => lastSync,
@@ -312,19 +314,19 @@ async function main() {
       Date,
     };
     vm.createContext(ctx);
-    vm.runInContext(extractFn(backupJs, 'backupStatusHtml') + '\n' + extractFn(backupJs, 'backupReminderHtml') + '\n' + extractFn(backupJs, 'renderBackupStatus'), ctx);
+    vm.runInContext(extractFn(backupJs, 'backupStatusHtml') + '\n' + extractFn(backupJs, 'syncStatusHtml') + '\n' + extractFn(backupJs, 'backupReminderHtml') + '\n' + extractFn(backupJs, 'renderBackupStatus'), ctx);
     vm.runInContext('renderBackupStatus()', ctx);
-    return { mapEl, settingsEl };
+    return { mapEl, settingsEl, syncEl };
   }
   const daysAgo = (n) => new Date(Date.now() - n * 86400000).toISOString();
   let r = runStatus({ lastBackupAt: '' }, { currentUser: null }, null);
   assert.ok(r.mapEl.innerHTML.includes('첫 백업을 권장합니다'), '지도 짧은 안내: 백업이 없으면 첫 백업을 권한다');
   assert.ok(r.mapEl.innerHTML.includes('gotoSettingsBackup'), '지도 짧은 안내에 환경 설정 링크가 있다');
-  assert.ok(r.settingsEl.innerHTML.includes('계정을 연결하면 동기화 상태가 여기에 보입니다'), '설정 전체 상태: 계정이 없으면 연결 안내가 보인다');
+  assert.ok(r.syncEl.innerHTML.includes('계정을 연결하면 동기화 상태가 여기에 보입니다'), '동기화 카드: 계정이 없으면 연결 안내가 보인다 (v152 분리)');
   r = runStatus({ lastBackupAt: daysAgo(40) }, { currentUser: { email: 'a@b.c' } }, daysAgo(1));
   assert.ok(r.mapEl.innerHTML.includes('최신 백업이 필요합니다'), '지도 짧은 안내: 30일 이상이면 최신 백업이 필요하다');
-  assert.ok(r.settingsEl.innerHTML.includes('마지막 클라우드 동기화 성공'), '설정 전체 상태: 계정이 있으면 동기화 성공 시각이 보인다');
-  assert.ok(r.settingsEl.innerHTML.includes('이 기기 기준'), 'JSON 백업은 이 기기 기준임을 밝힌다');
+  assert.ok(r.syncEl.innerHTML.includes('마지막 클라우드 동기화 성공'), '동기화 카드: 계정이 있으면 동기화 성공 시각이 보인다 (v152 분리)');
+  assert.ok(r.settingsEl.innerHTML.includes('마지막 백업:'), '백업 카드에는 백업 상태만 보인다 (v152 분리)');
   r = runStatus({ lastBackupAt: daysAgo(10) }, { currentUser: null }, null);
   assert.ok(r.mapEl.innerHTML.includes('최신 백업을 권장합니다'), '지도 짧은 안내: 7일 이상이면 최신 백업을 권장한다');
   r = runStatus({ lastBackupAt: daysAgo(2) }, { currentUser: null }, null);
@@ -385,7 +387,7 @@ async function main() {
 }
 
 // ---------- 캐시 버전·테스트 연결 ----------
-assert.match(sw, /CACHE_VERSION = 'v151-read-plan-tidy'/, 'CACHE_VERSION은 v151-read-plan-tidy');
+assert.match(sw, /CACHE_VERSION = 'v154-main-harmony'/, 'CACHE_VERSION은 v154-main-harmony');
 assert.ok(read('scripts/run-tests.js').includes('test/design2-all-remaining.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('design2-all-remaining tests: OK (1 plan-create, 2 local date + KST fallback, 3 install, 4 shared backup status, 6 eyebrows, 7 guide order)');

@@ -407,7 +407,6 @@ async function editSavedPlan(planId){
   planCalendarDays=p.skipSundays?(p.calendarDays||p.days):p.days;
   $('autoDays').value=String(planCalendarDays||p.days||365);
   if($('planSaveBtn'))$('planSaveBtn').textContent='수정 저장';
-  if($('cancelPlanEditBtn'))$('cancelPlanEditBtn').classList.remove('hidden');
   setActivePlan(p.id);view('plan');syncPeriodFromAuto();renderPlanCardPreview();
 }
 function cancelPlanEdit(){
@@ -425,7 +424,6 @@ function cancelPlanEdit(){
     planSkipSundays=snap.planSkipSundays;planCalendarDays=snap.planCalendarDays;days=snap.days;start=snap.start;
   }else if($('planName'))$('planName').value='';
   if($('planSaveBtn'))$('planSaveBtn').textContent=editingPlanId?'수정 저장':'계획 저장';
-  if($('cancelPlanEditBtn'))$('cancelPlanEditBtn').classList.toggle('hidden',!editingPlanId);
   syncPeriodFromAuto();renderPlanCardPreview();
 }
 async function deleteSavedPlan(idx){
@@ -584,7 +582,6 @@ function savePlan(){
   if(existing){Object.assign(existing,plan);delete existing.snap;}else savedPlans.push(plan);
   editingPlanId='';editingPlanSnapshot=null;
   if($('planSaveBtn'))$('planSaveBtn').textContent='계획 저장';
-  if($('cancelPlanEditBtn'))$('cancelPlanEditBtn').classList.add('hidden');
   setActivePlan(plan.id);
   persistPlans();
   /* 5단계: 낡은 단일 계획 키(days·start·planType)를 저장하지 않는다.
@@ -702,8 +699,7 @@ function renderWeeklySummary(){
   const today=new Date();today.setHours(0,0,0,0);const monday=new Date(today);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);const sunday=new Date(monday);sunday.setDate(sunday.getDate()+6);
   let weekTotal=0,weekDone=0;for(let d=new Date(monday);d<=sunday;d.setDate(d.getDate()+1)){const items=map.get(ymdLocal(d))||[];weekTotal+=items.length;weekDone+=items.filter(it=>planChapterDone(p.id,verseKey(it.book,it.chapter))).length;}
   let streak=0;const byDate=new Map(map);for(let i=0;i<366;i++){const d=new Date(today);d.setDate(today.getDate()-i);const items=byDate.get(ymdLocal(d))||[];if(!items.length)continue;if(items.every(it=>planChapterDone(p.id,verseKey(it.book,it.chapter))))streak++;else break;}
-  const needs=weekTotal>weekDone;
-  el.innerHTML='<label>계획 <select data-change="weeklyPlan">'+savedPlans.map(x=>'<option value="'+safe(x.id)+'" '+(x.id===p.id?'selected':'')+'>'+safe(x.name)+'</option>').join('')+'</select></label><div class="grid mt-10"><div class="card soft-card">이번 주 완료<div class="metric">'+weekDone+' / '+weekTotal+'</div></div><div class="card soft-card">연속 달성 읽기일<div class="metric">'+streak+'일</div></div></div><div class="progress"><span data-pct="'+(weekTotal?Math.round(weekDone/weekTotal*100):0)+'" class="progress-fill"></span></div><p class="small muted">이번 주 일정 기준으로 계산합니다. '+(planPaceMode(p)==='flexible'?'여유 모드 종료일 조정과는 별도 표기입니다.':'')+'</p>'+(needs&&p.catchUp!=='follow'?'<button type="button" class="alt" data-plan-id="'+safe(p.id)+'" data-action="setCatchUp" data-mode="follow">남은 기간에 다시 배분</button>':p.catchUp==='follow'?'<div class="small color-navy">남은 분량을 자동 재배분 중입니다.</div>':'');
+  el.innerHTML='<div class="grid"><div class="card soft-card">이번 주 완료<div class="metric">'+weekDone+' / '+weekTotal+'</div></div><div class="card soft-card">연속 달성 읽기일<div class="metric">'+streak+'일</div></div></div><div class="progress"><span data-pct="'+(weekTotal?Math.round(weekDone/weekTotal*100):0)+'" class="progress-fill"></span></div>'+(p.catchUp==='follow'?'<div class="small color-navy mt-8">남은 분량을 자동 재배분 중입니다.</div>':'');
 }
 /* 6단계: catchUpHtml은 홈 계획 카드 안에서만 쓰던 밀린 분량 안내 HTML이라
  * 홈 계획 카드와 함께 지운다. 밀린 분량 동작(readBacklog·setCatchUp·

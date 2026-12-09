@@ -111,13 +111,13 @@ function extractFn(src, name) {
 assert.ok(!plansUi.includes('function rebalanceRemainingPlan'), 'rebalanceRemainingPlan 함수는 삭제한다');
 assert.ok(!plansUi.includes('data-action="rebalanceRemainingPlan"'), '이번 주 요약에 rebalanceRemainingPlan 버튼이 없다');
 assert.ok(!appJs.includes('rebalanceRemainingPlan'), '액션에서도 rebalanceRemainingPlan을 지운다');
-assert.ok(plansUi.includes('남은 기간에 다시 배분'), '이번 주 요약의 재분배 버튼은 그대로 둔다');
-assert.ok(plansUi.includes('data-action="setCatchUp" data-mode="follow"'), '이번 주 요약의 재분배 버튼도 setCatchUp이다');
+assert.ok(!plansUi.includes('남은 기간에 다시 배분'), '이번 주 요약의 재분배 버튼도 삭제됐다 (v152)');
+assert.ok(plansUi.includes('자동 재배분 켜기'), '재배분 토글은 걷기 계획 카드에 남는다 (v151·v152)');
 assert.ok(!preview.includes('function syncBooksTypebar'), 'syncBooksTypebar 함수는 삭제한다');
 assert.ok(!preview.includes('syncBooksTypebar()'), 'syncBooksTypebar 호출도 없다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v151-read-plan-tidy'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v154-main-harmony'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/map-integration-step4.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('map-integration-step4 tests: OK (backlog always, catch-up mode, today reason, deletions)');

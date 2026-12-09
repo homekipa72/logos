@@ -46,7 +46,11 @@ const { CSS_FILES, readCss } = require('./css-all');
 // 순례 지도 스티키 목차 규칙을 넣어 아래 v150 기준값으로 다시 고정한다.
 // 읽기 계획 카드 정리(v151, 2026-12-08)에서 닫기·수정 버튼 행 규칙을 넣어
 // 아래 v151 기준값으로 다시 고정한다.
-const ORIGINAL_APP_CSS_SHA256 = '6eaacdc1410178e94ec01f3308363cc932bdb6eef6881c7ba863f14490520fd1';
+// 환경 설정 정리·메인 시그니처(v152, 2026-12-08)에서 홈 히어로 아이콘·배너
+// 규칙을 시그니처·sr-only 규칙으로 바꿔 아래 v152 기준값으로 다시 고정한다.
+// 메인 색 조화(v154, 2026-12-08)에서 히어로 배경을 시그니처 이미지 남색
+// 그라데이션으로 맞추고 시편 문구 규칙을 지워 아래 v154 기준값으로 고정한다.
+const ORIGINAL_APP_CSS_SHA256 = '0ff4028438e1aeeee61c3f5b5559e829722d3ba2b30235c2177c80417d0124a9';
 
 const css = readCss();
 const html = read('index.html');
@@ -72,7 +76,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v151-read-plan-tidy'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v154-main-harmony'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);
