@@ -9,7 +9,11 @@ const SYNC_KEYS = [
   'verseTotal_v1', 'verseShelf_v1', 'notes', 'themePref', 'fontFamily',
   'fontSize', 'lineHeight', 'hideNotes', 'days', 'start', 'planType',
   'customPeriods', 'customBooks', 'weeklyPlanId', 'readScrollMap_v1',
-  'icsAlarm', 'icsRange', 'icsTime'
+  'icsAlarm', 'icsRange', 'icsTime',
+  // v167: 증표·인증서·카드 테마도 동기화해 JSON 백업 범위와 맞춘다.
+  'badgeAwards_v1', 'badgeCompleteSnap_v1', 'pathCertificates_v1',
+  'badgeCertificateName', 'badgeCertificateBaptismName', 'certificateSeq_v1',
+  'cardTheme'
 ];
 
 const EVENT_COOLDOWN_MS = 8000;

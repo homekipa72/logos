@@ -34,28 +34,13 @@ function collectLocalData() {
 }
 
 function clearLocalSyncData() {
-  const keepPrefix = ['sb-', 'supabase.auth'];
-  const keepExact = new Set([LAST_USER_KEY]);
-
-  function shouldKeep(key) {
-    if (!key) return true;
-    if (keepExact.has(key)) return true;
-    if (key.indexOf('auth-token') >= 0) return true;
-    if (key.indexOf('logos-auth') >= 0) return true;
-
-    for (let i = 0; i < keepPrefix.length; i++) {
-      if (key.indexOf(keepPrefix[i]) === 0 || key.indexOf(keepPrefix[i]) >= 0) {
-        return true;
-      }
-    }
-
-    return false;
-  }
-
+  // v167: 계정 전환 시 동기화 대상 키와 레거시 동기화 키만 지운다.
+  // 복구 백업(recoveryBackup*)·인증 토큰·마지막 사용자 등 무관한
+  // localStorage는 건드리지 않는다.
   const keys = SYNC_KEYS.concat([
     SYNC_BASE_KEY, LAST_SYNC_KEY,
     'planReadingMigrated_v1', 'badgeAwards', 'badgeCompleteSnap',
-    'completedPlans', 'completedPlans_v1'
+    'completedPlans'
   ]);
 
   keys.forEach((key) => {
@@ -69,28 +54,6 @@ function clearLocalSyncData() {
       safeStorageRemove(key);
     } catch (_) {}
   });
-
-  try {
-    if (window.store && typeof store.removeItem === 'function') {
-      const extra = [];
-
-      try {
-        const ls = window.localStorage;
-        if (ls && typeof ls.length === 'number') {
-          for (let i = 0; i < ls.length; i++) {
-            let k = null;
-            try { k = ls.key(i); } catch (_) { k = null; }
-            if (k && !shouldKeep(k)) extra.push(k);
-          }
-        }
-      } catch (_) {}
-
-      extra.forEach((k) => {
-        try { store.removeItem(k); } catch (_) {}
-        try { safeStorageRemove(k); } catch (_) {}
-      });
-    }
-  } catch (_) {}
 }
 
 async function loadCloudOnlyForCurrentUser() {
@@ -321,16 +284,41 @@ async function syncNow() {
   updateAccountUI();
 
   try {
-    const { data: row, error: readError } = await cloudState.client
-      .from('user_app_data')
-      .select('payload')
-      .eq('user_id', cloudState.currentUser.id)
-      .maybeSingle();
+    // v167: updated_at 낙관적 잠금. 읽기→병합 뒤 쓰기 전에 다시 읽어
+    // 다른 기기가 그사이 썼으면(updated_at 변경) 최신 클라우드와
+    // 재병합해 재시도한다(최대 3회). 로컬 스냅샷은 처음 것만 쓴다.
+    const localPayload = collectLocalData();
+    let merged = null;
+    let stable = false;
 
-    if (readError) throw readError;
+    for (let attempt = 0; attempt < 3 && !stable; attempt++) {
+      const { data: row, error: readError } = await cloudState.client
+        .from('user_app_data')
+        .select('payload, updated_at')
+        .eq('user_id', cloudState.currentUser.id)
+        .maybeSingle();
 
-    const cloudPayload = row && row.payload ? row.payload : readSyncBase();
-    const merged = mergePayload(collectLocalData(), cloudPayload);
+      if (readError) throw readError;
+
+      const seenUpdatedAt = row ? (row.updated_at || null) : null;
+      const cloudPayload = row && row.payload ? row.payload : readSyncBase();
+      merged = mergePayload(localPayload, cloudPayload);
+
+      const { data: checkRow, error: checkError } = await cloudState.client
+        .from('user_app_data')
+        .select('updated_at')
+        .eq('user_id', cloudState.currentUser.id)
+        .maybeSingle();
+
+      if (checkError) throw checkError;
+
+      const checkUpdatedAt = checkRow ? (checkRow.updated_at || null) : null;
+      stable = checkUpdatedAt === seenUpdatedAt;
+    }
+
+    if (!stable) {
+      throw new Error('동시 동기화 경합으로 재시도 한도를 넘었습니다.');
+    }
 
     applyPayload(merged);
 

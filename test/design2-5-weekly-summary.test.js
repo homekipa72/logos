@@ -109,7 +109,7 @@ function extractFn(src, name) {
 }
 
 // --- 4) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v166-guide-start'/, 'CACHE_VERSION은 v166-guide-start');
+assert.match(sw, /CACHE_VERSION = 'v167-sync-improve'/, 'CACHE_VERSION은 v167-sync-improve');
 assert.ok(read('scripts/run-tests.js').includes('test/design2-5-weekly-summary.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('design2-5-weekly-summary tests: OK (stats calls summary, renders 3/5, no-plan message)');

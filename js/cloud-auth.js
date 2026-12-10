@@ -40,7 +40,9 @@ async function onSessionChanged(user) {
 
   const nextUser = user || null;
   const nextUserId = nextUser ? nextUser.id : '';
-  const switched = !!(nextUserId && prevUserId !== nextUserId);
+  // v167: 이전 사용자가 없을 때의 첫 로그인은 전환이 아니다.
+  // 이 기기의 게스트 기록을 지우지 않고 syncNow 병합으로 클라우드와 합친다.
+  const switched = !!(nextUserId && prevUserId && prevUserId !== nextUserId);
 
   cloudState.currentUser = nextUser;
   cloudState.isAdmin = false;

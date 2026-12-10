@@ -102,7 +102,7 @@ const run = (ctx, code) => vm.runInContext(code, ctx);
 const get = (ctx, code) => vm.runInContext(code, ctx);
 
 async function main() {
-  // --- 1) SYNC_KEYS allowlist: 26개, 순서·내용 그대로, 중복 없음 ---
+  // --- 1) SYNC_KEYS allowlist: 33개(v167 증표·인증서·카드 테마 추가), 중복 없음 ---
   {
     const ctx = makeContext();
     const keys = get(ctx, 'SYNC_KEYS.slice()');
@@ -114,6 +114,9 @@ async function main() {
       'fontSize', 'lineHeight', 'hideNotes', 'days', 'start', 'planType',
       'customPeriods', 'customBooks', 'weeklyPlanId', 'readScrollMap_v1',
       'icsAlarm', 'icsRange', 'icsTime',
+      'badgeAwards_v1', 'badgeCompleteSnap_v1', 'pathCertificates_v1',
+      'badgeCertificateName', 'badgeCertificateBaptismName', 'certificateSeq_v1',
+      'cardTheme',
     ]);
     assert.equal(new Set(keys).size, keys.length, 'SYNC_KEYS must not have duplicates');
     assert.equal(get(ctx, 'cloudState.client'), null);
@@ -199,13 +202,16 @@ async function main() {
     ctx._map.set('supabase.auth.token', 'tok2');
     ctx._map.set('logos-auth-v1', 'tok3');
     ctx._map.set('otherJunk', 'junk');
+    ctx._map.set('recoveryBackup_v1', 'keep');
+    ctx._map.set('badgeAwards_v1', 'x');
     run(ctx, 'clearLocalSyncData()');
-    for (const k of ['savedPlans', 'notes', 'verseRead_v1', 'planReadingMigrated_v1', 'badgeAwards', 'completedPlans_v1', 'logos_cloud_sync_base_v1', 'logos_last_sync_at_v1']) {
+    for (const k of ['savedPlans', 'notes', 'verseRead_v1', 'planReadingMigrated_v1', 'badgeAwards', 'badgeAwards_v1', 'completedPlans_v1', 'logos_cloud_sync_base_v1', 'logos_last_sync_at_v1']) {
       assert.equal(ctx._map.has(k), false, k + ' must be cleared');
     }
     assert.equal(ctx._map.get('logos_last_user_id_v1'), 'u1', 'last user id must be kept');
     assert.equal(ctx._map.get('sb-abc-auth-token'), 'tok', 'supabase auth token must be kept');
-    assert.equal(ctx._map.has('otherJunk'), false, 'other local keys must be swept');
+    assert.equal(ctx._map.get('otherJunk'), 'junk', 'v167: unrelated local keys must be kept');
+    assert.equal(ctx._map.get('recoveryBackup_v1'), 'keep', 'v167: recovery backup must be kept');
   }
 
   // --- 6) queueSync 가드: 게스트·미준비·허용 외 키·적용 중에는 예약하지 않는다 ---
@@ -277,6 +283,59 @@ async function main() {
     assert.equal(get(ctx, 'cloudState.currentUser.id'), 'new-user');
     assert.equal(rehydrated, true, 'switch must rehydrate from storage');
     assert.equal(get(ctx, 'cloudState.isAdmin'), false, 'switch must reset admin');
+  }
+
+  // --- 9-1) v167 첫 로그인: 이전 사용자가 없으면 로컬 기록을 지우지 않고 병합한다 ---
+  {
+    const ctx = makeContext();
+    let upserted = null;
+    run(ctx, `cloudState.client = {
+      from: (table) => ({
+        select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }), maybeSingle: async () => ({ data: null, error: null }) }) }),
+        upsert: async (row) => { globalThis.__upserted = row; return { error: null }; },
+        insert: async (row) => ({ error: null }),
+      }),
+    }`);
+    ctx.__upserted = null;
+    ctx._map.set('notes', JSON.stringify([{ id: 'guest-note' }]));
+    ctx._map.set('badgeAwards_v1', JSON.stringify({ plans: { count: 1 } }));
+    await run(ctx, `onSessionChanged({ id: 'first-user', email: 'f@example.com', user_metadata: {} })`);
+    assert.equal(ctx._map.get('notes'), JSON.stringify([{ id: 'guest-note' }]), 'first login must keep guest notes');
+    assert.ok(ctx._map.has('badgeAwards_v1'), 'first login must keep badge awards');
+    assert.equal(ctx._map.get('logos_last_user_id_v1'), 'first-user');
+    upserted = ctx.__upserted;
+    assert.ok(upserted && upserted.payload.notes.includes('guest-note'), 'merged payload must upload guest notes');
+    assert.ok(upserted.payload.badgeAwards_v1, 'merged payload must include badge awards');
+  }
+
+  // --- 9-2) v167 낙관적 잠금: 쓰기 전 updated_at이 바뀌면 재병합 후 재시도한다 ---
+  {
+    const ctx = makeContext();
+    run(ctx, `cloudState.currentUser = { id: 'u1' }`);
+    ctx._map.set('notes', JSON.stringify([{ id: 'local' }]));
+    const reads = [
+      { payload: { notes: JSON.stringify([{ id: 'cloud-old' }]) }, updated_at: 't1' },
+      { updated_at: 't2' },
+      { payload: { notes: JSON.stringify([{ id: 'cloud-new' }]) }, updated_at: 't2' },
+      { updated_at: 't2' },
+    ];
+    let readCount = 0;
+    ctx.__reads = reads;
+    ctx.__upserts = [];
+    run(ctx, `cloudState.client = {
+      from: (table) => ({
+        select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: globalThis.__reads[globalThis.__readCount++], error: null }) }) }),
+        upsert: async (row) => { globalThis.__upserts.push(row); return { error: null }; },
+        insert: async (row) => ({ error: null }),
+      }),
+    }`);
+    ctx.__readCount = 0;
+    const ok = await run(ctx, 'syncNow()');
+    assert.equal(ok, true, 'sync must succeed after re-merge retry');
+    assert.equal(ctx.__readCount, 4, 'must re-read before write and retry once');
+    assert.equal(ctx.__upserts.length, 1, 'must write only once, after stable check');
+    const ids = JSON.parse(ctx.__upserts[0].payload.notes).map((x) => x.id).sort();
+    assert.deepEqual(ids, ['cloud-new', 'local'], 'retry must merge with the newest cloud payload');
   }
 
   // --- 10) 관리자 목록: 검색·권한 필터가 동작한다 ---
