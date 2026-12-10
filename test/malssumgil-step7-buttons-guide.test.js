@@ -30,7 +30,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const homeSection = html.slice(html.indexOf('<section id="home"'), html.indexOf('</section>', html.indexOf('<section id="home">')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v170-read-entry-toggle'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v171-verse-select'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step7-buttons-guide.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 버튼 역할별 통일: main button 규칙(명시도 0,2,2)에 지던 작은 버튼 규칙을 같은 명시도로 뒤에 둔다 ---

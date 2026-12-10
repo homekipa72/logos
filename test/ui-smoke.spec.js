@@ -253,7 +253,9 @@ test.describe('UI smoke after modularization', () => {
     await page.locator('#themePrefSelect').selectOption('dark');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.locator('#fontSize').selectOption('22');
-    await page.locator('#fontFamily').selectOption('sans-serif');
+    // v171: 폰(390px)에서는 글꼴 선택이 숨겨져 있어, 저장 경로 확인은 강제 선택으로 한다.
+    // 글꼴 선택 자체는 웹에서 그대로 보이고, 저장된 값은 동기화로 폰에도 따라간다.
+    await page.locator('#fontFamily').selectOption('sans-serif', { force: true });
     await page.locator('#lineHeight').selectOption('2.4');
     await page.locator('#hideNotes').check();
 
@@ -366,6 +368,9 @@ test.describe('UI smoke after modularization', () => {
       toggleSelectVerse(2);
     });
     await expect(page.locator('#selectBar')).toBeVisible();
+    // v171: 구절 선택 설명은 보이고, 화면 위쪽에 고정(sticky)된다.
+    await expect(page.locator('#selectHint')).toBeVisible();
+    await expect(page.locator('#selectHint')).toHaveCSS('position', 'sticky');
     await expect(page.locator('#selectBar [data-action="selectAllVerses"]')).toBeVisible();
     await expect(page.locator('#selectBar [data-action="doCopyVerses"]')).toBeVisible();
     await expect(page.locator('#selectBar [data-action="openSelectedVerseNote"]')).toBeVisible();
@@ -803,7 +808,13 @@ test.describe('UI smoke after modularization', () => {
     await expect(typebar.locator('[data-action="nudgeFont"]')).toHaveCount(2);
     await expect(typebar.locator('[data-action="resetFontSize"]')).toHaveCount(1);
     await expect(typebar.locator('[data-action="setReadingFont"]')).toHaveCount(2);
+    // v171: 폰(390px 뷰포트)에서는 글자체 선택 버튼이 안 보인다. 웹에서는 보인다.
+    await expect(page.locator('#readingFontSerifBtn')).toBeHidden();
+    await expect(page.locator('#readingFontSansBtn')).toBeHidden();
     await expect(typebar.locator('[data-action="hideReadTypebar"]')).toHaveCount(1);
+    // v171: 구절 선택 버튼은 하단 장 이동 막대에 있다.
+    await expect(page.locator('#readNavFloat #btnVerseSelect')).toHaveText('구절 선택');
+    await expect(page.locator('#chapterHeading + button')).toHaveCount(0); // 장 제목 옆 버튼 없음 (v171)
     await expect(page.locator('.read-select-tools')).toHaveCount(0);
     await expect(page.locator('#focusModeBtn')).toHaveCount(0);
     await expect(page.locator('#selectModeBtn')).toHaveCount(0);

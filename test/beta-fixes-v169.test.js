@@ -73,6 +73,6 @@ assert.ok(preview.includes('말씀의 길 계획'), '계획 카드 한국어 라
 const dup = html.split('\n').filter((line) => /class="[^"]*"[^>]*class=/.test(line));
 assert.deepEqual(dup, [], '중복 class 속성 없음');
 
-assert.ok(sw.includes("CACHE_VERSION = 'v170-read-entry-toggle'"), '캐시 버전 v170');
+assert.ok(sw.includes("CACHE_VERSION = 'v171-verse-select'"), '캐시 버전 v171');
 
 console.log('beta-fixes-v169 tests: OK (브랜드·뒤로가기·이름·터치·대화상자)');

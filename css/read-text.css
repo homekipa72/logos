@@ -96,6 +96,19 @@
   border:1px solid var(--read-done-line);
 }
 
+/* v171: 구절 선택 설명은 스크롤해도 화면 위쪽에 고정된다.
+ * 본문 카드 안에서 sticky로 두면, 구절 선택 모드에서만 보이는 동안
+ * 장을 읽는 내내 위쪽에 남아 있다. */
+#selectHint{position:sticky;top:0;z-index:6}
+
+/* v171: 폰(760px 이하)에서는 글자체 선택을 없앤다. 웹(데스크톱)에서는
+ * 명조·고딕 버튼과 환경 설정 글꼴 선택을 그대로 둔다. 글자 크기·줄 간격은
+ * 폰에서도 그대로 조절할 수 있다. */
+@media(max-width:760px){
+  #readingFontSerifBtn, #readingFontSansBtn, .read-typebar .typebar-sep{display:none}
+  #settingsReading .reading-font-label{display:none}
+}
+
 .read-typebar{
   display:flex;
   gap:6px;

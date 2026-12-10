@@ -52,8 +52,9 @@ const { CSS_FILES, readCss } = require('./css-all');
 // 그라데이션으로 맞추고 시편 문구 규칙을 지워 아래 v154 기준값으로 고정한다.
 // 메인 구절 글자 축소(v160, 2026-12-09)에서 구절 칸 규칙을 바꿔 아래 v160 기준값으로 고정한다.
 // 시작하기 창(v168, 2026-12-10)에서 guide.css에 창 카드 규칙을 넣어 아래 v168 기준값으로 고정한다.
-// 읽기 진입·토글(v170, 2026-12-10)에서 상단 헤더 스크롤 숨김 CSS를 추가해 아래 v170 기준값으로 고정한다.
-const ORIGINAL_APP_CSS_SHA256 = '61687fa1b75030807cd77e595877b2580c01b4f7076ea48a3d750fcea12f6191';
+// 구절 선택 이동·설명 고정·폰 글자체 선택 삭제(v171, 2026-12-10)에서
+// 상단 헤더·구절 선택 CSS를 바꿔 아래 v171 기준값으로 고정한다.
+const ORIGINAL_APP_CSS_SHA256 = '5c9e9b5fbb7800ea0f22f963bb93d09add6327e31ee21c3e22009693369a57c3';
 
 const css = readCss();
 const html = read('index.html');
@@ -79,7 +80,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v170-read-entry-toggle'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v171-verse-select'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);

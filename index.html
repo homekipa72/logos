@@ -188,7 +188,7 @@
   <button type="button" class="alt typebar-btn typebar-font" id="readingFontSansBtn" data-action="setReadingFont" data-arg="sans" aria-label="글꼴 고딕">고딕</button>
   <button type="button" class="alt typebar-btn typebar-action" data-action="hideReadTypebar" aria-label="글꼴 바 숨기기">숨기기</button>
 </div>
-<div class="card"><div class="row row-between-center" ><h3 id="chapterHeading" class="m-0">성경 본문</h3><button type="button" class="alt btn-compact-sm" data-action="toggleVerseSelect">구절 선택</button></div><div id="selectHint" class="notice hidden m-10-0" >본문의 구절을 눌러 선택한 뒤 전체 선택, 공유 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><label class="copy-nums small sel-extra"><input type="checkbox" id="copyNums" checked> 절 번호</label><button type="button" class="alt sel-extra" data-action="selectAllVerses">전체</button><button type="button" class="sel-extra" data-action="doCopyVerses">공유</button><button type="button" class="alt sel-extra" data-action="openSelectedVerseNote">구절 묵상</button><button type="button" id="noteVerseDoneBtn" class="hidden" data-action="completeNoteVerseSelection">선택 완료</button><button type="button" class="alt" data-action="clearSelectMode">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
+<div class="card"><div class="row row-between-center" ><h3 id="chapterHeading" class="m-0">성경 본문</h3></div><div id="selectHint" class="notice hidden m-10-0" >본문의 구절을 눌러 선택한 뒤 전체 선택, 공유 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><label class="copy-nums small sel-extra"><input type="checkbox" id="copyNums" checked> 절 번호</label><button type="button" class="alt sel-extra" data-action="selectAllVerses">전체</button><button type="button" class="sel-extra" data-action="doCopyVerses">공유</button><button type="button" class="alt sel-extra" data-action="openSelectedVerseNote">구절 묵상</button><button type="button" id="noteVerseDoneBtn" class="hidden" data-action="completeNoteVerseSelection">선택 완료</button><button type="button" class="alt" data-action="clearSelectMode">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
 <div id="bibleText" class="bible-text bible-verses"><p class="muted">성경의 책과 장을 선택하면 본문이 표시됩니다.</p></div></div>
 <!-- 8단계: 장 이동 버튼은 화면 하단 중앙에 떠 있는 막대 — 스크롤해도 계속 보인다.
      7단계의 본문 아래 배치를 되돌린다. DOM 순서는 본문 뒤 그대로 두고 CSS(.read-nav-bottom)만 고정한다.
@@ -197,6 +197,8 @@
   <button type="button" class="alt" id="btnPrevCh" data-action="moveChapter" data-arg="-1">← 이전 장</button>
   <button type="button" id="btnMarkCh" data-action="markChapter">이 장 완료</button>
   <button type="button" class="alt" id="btnNextCh" data-action="moveChapter" data-arg="1">다음 장 →</button>
+  <!-- v171: 구절 선택을 장 제목 옆에서 하단 장 이동 막대로 옮긴다. -->
+  <button type="button" class="alt" id="btnVerseSelect" data-action="toggleVerseSelect">구절 선택</button>
 </div>
 <p class="small read-note">절을 누르면 읽음 표시가 저장됩니다. 다시 누르면 표시가 해제됩니다. 본문은 장별로 이 기기의 브라우저에 보관됩니다.</p>
 <p class="small">성경 본문 출처: <a href="https://bible.cbck.or.kr/Knb" target="_blank" rel="noopener">한국천주교주교회의 성경</a>. 앱 내 본문 저장 및 이용은 승인된 사용 범위에 따라 운영합니다.</p></section>
@@ -588,7 +590,7 @@
           <option value="32">32</option>
         </select> px
       </label>
-      <label>글꼴
+      <label class="reading-font-label">글꼴
         <select id="fontFamily" data-change="applyTextStyle">
           <option value="'Noto Serif KR',serif">명조체</option>
           <option value="'Noto Sans KR',sans-serif">고딕체</option>

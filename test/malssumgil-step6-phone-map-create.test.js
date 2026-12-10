@@ -38,7 +38,7 @@ const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf(
 const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexOf('</section>', html.indexOf('<section id="stats"')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v170-read-entry-toggle'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v171-verse-select'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map-create.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 읽기 화면 폰 표시: 글자 바는 한 줄, 읽기 도구 버튼은 두 줄로 풀린다 ---
@@ -51,8 +51,9 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map
 // 독 뒤에 가려지므로 한 줄을 유지한다.
 {
   // 글자 바: 한 줄로 들어간다. 구분선은 한 줄에서는 다시 보인다.
+  // v171: 폰에서는 명조·고딕 버튼이 없어져 구분선도 함께 숨긴다.
   assert.ok(/\.read-typebar\{\s*flex-wrap:nowrap;/.test(css), '글자 바는 모바일에서 한 줄로 들어간다');
-  assert.ok(!css.includes('.read-typebar .typebar-sep{display:none}'), '글자 바 구분선은 한 줄에서는 숨기지 않는다');
+  assert.ok(css.includes('#readingFontSerifBtn, #readingFontSansBtn, .read-typebar .typebar-sep{display:none}'), '폰에서는 글자체 버튼과 구분선을 함께 숨긴다 (v171)');
   assert.ok(css.includes('main .read-typebar button.typebar-btn{'), '글자 바 버튼 규칙은 main button 규칙과 같은 명시도(0,2,2)로 뒤에 둔다');
   const typebarRule = css.slice(css.indexOf('main .read-typebar button.typebar-btn{'), css.indexOf('}', css.indexOf('main .read-typebar button.typebar-btn{')) + 1);
   assert.ok(typebarRule.includes('flex:1 0 auto'), '글자 바 버튼은 내용 크기대로 한 줄에 들어간다');
