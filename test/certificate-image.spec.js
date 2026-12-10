@@ -15,6 +15,10 @@ test.describe('말씀의 길 인증서 이미지 연결', () => {
     await page.addInitScript(() => {
       if (sessionStorage.getItem('__certSeeded')) return;
       sessionStorage.setItem('__certSeeded', '1');
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      localStorage.setItem('startWindowHiddenDate_v1',
+        d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()));
       localStorage.setItem('badgeCertificateName', '김요한');
       localStorage.setItem('badgeCertificateBaptismName', '요한');
       const award = { count: 1, firstAt: '2026-11-30T09:00:00.000Z', lastAt: '2026-11-30T09:00:00.000Z' };

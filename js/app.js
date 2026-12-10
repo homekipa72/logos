@@ -44,6 +44,9 @@ function applyDataStyles(root){
   const ACTIONS = {
     view: function(el){ view(el.dataset.arg || el.dataset.v || 'home'); },
     openGuideDestination: function(el){ if(window.openGuideDestination) window.openGuideDestination(el.dataset.arg); },
+    closeStartWindow: function(){ closeStartWindow(); },
+    hideStartWindowToday: function(){ hideStartWindowToday(); },
+    startWindowGoPlan: function(){ startWindowGoPlan(); },
     installApp: function(){ if(window.promptPwaInstall) window.promptPwaInstall(); },
     showInstallHelp: function(){ if(window.togglePwaInstallHelp) window.togglePwaInstallHelp(); },
     markChapter: function(){ markChapter(); },

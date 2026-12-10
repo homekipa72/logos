@@ -61,6 +61,7 @@ const TEST_FILES = [
   'test/client-ip.test.js',
   'test/regression-guards.test.js',
   'test/guide.test.js',
+  'test/start-window.test.js',
   'test/malssumgil-step9-plan-restore.test.js',
   'test/malssumgil-step10-plan-fixes.test.js',
   'test/pilgrim-create.test.js',

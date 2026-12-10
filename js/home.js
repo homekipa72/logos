@@ -82,6 +82,69 @@ function fitHomeVerse(){
     box.style.fontSize=size+'px';
   }
 }
+/* 시작하기 창(v168, A안): 걷기 계획이 없을 때만 메인 진입 시 띄운다.
+ * 계획 유무는 homeHeroState()의 noPlan 판정을 그대로 재사용한다.
+ * X 닫기는 이번 접속(페이지 로드) 안에서만 유효하고, 「오늘 하루 보지
+ * 않기」는 기기 날짜(YYYY-MM-DD)를 저장해 오늘은 다시 뜨지 않는다. */
+const START_WINDOW_HIDDEN_KEY='startWindowHiddenDate_v1';
+let startWindowClosedThisSession=false;
+let startWindowReturnFocus=null;
+function startWindowTodayKey(now){
+  const d=now||new Date();
+  const pad=(n)=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+function shouldShowStartWindow(state,hiddenDate,todayKey,closedThisSession){
+  return state==='noPlan'&&!closedThisSession&&hiddenDate!==todayKey;
+}
+function startWindowKeydown(e){
+  const modal=$('startWindow');
+  if(!modal||modal.classList.contains('hidden'))return;
+  if(e.key==='Escape'){ e.preventDefault(); closeStartWindow(); return; }
+  if(e.key!=='Tab')return;
+  const focusables=Array.from(modal.querySelectorAll('button:not([disabled])'));
+  if(!focusables.length)return;
+  const first=focusables[0],last=focusables[focusables.length-1];
+  if(e.shiftKey&&document.activeElement===first){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
+}
+function maybeShowStartWindow(){
+  const modal=$('startWindow');
+  if(!modal||!modal.classList.contains('hidden'))return;
+  const home=$('home');
+  if(!home||home.classList.contains('hidden'))return;
+  let state='';
+  try{ state=homeHeroState().state; }catch(e){ return; }
+  let hiddenDate=null;
+  try{ hiddenDate=store.getItem(START_WINDOW_HIDDEN_KEY); }catch(e){}
+  if(!shouldShowStartWindow(state,hiddenDate,startWindowTodayKey(),startWindowClosedThisSession))return;
+  startWindowReturnFocus=document.activeElement||null;
+  modal.classList.remove('hidden');
+  modal.setAttribute('aria-hidden','false');
+  document.addEventListener('keydown',startWindowKeydown);
+  const closeBtn=$('startWindowCloseBtn');
+  if(closeBtn&&typeof closeBtn.focus==='function')closeBtn.focus();
+}
+function closeStartWindow(){
+  startWindowClosedThisSession=true;
+  const modal=$('startWindow');
+  if(modal){ modal.classList.add('hidden'); modal.setAttribute('aria-hidden','true'); }
+  document.removeEventListener('keydown',startWindowKeydown);
+  if(startWindowReturnFocus&&typeof startWindowReturnFocus.focus==='function'){
+    try{ startWindowReturnFocus.focus(); }catch(e){}
+  }
+  startWindowReturnFocus=null;
+}
+function hideStartWindowToday(){
+  try{ store.setItem(START_WINDOW_HIDDEN_KEY,startWindowTodayKey()); }catch(e){}
+  closeStartWindow();
+}
+function startWindowGoPlan(){
+  startWindowReturnFocus=null;
+  closeStartWindow();
+  if(typeof window!=='undefined'&&typeof window.openGuideDestination==='function')window.openGuideDestination('plan');
+  else if(typeof view==='function')view('plan');
+}
 function dashboard(){
   try{ renderHomeVerse(); }catch(e){}
   const t=$('today');
@@ -92,6 +155,7 @@ function dashboard(){
    * "말씀의 길 걷기 / 순례 만들기" 버튼 하나뿐이다. */
   
   try{renderCompletedPlans()}catch(e){}
+  try{ maybeShowStartWindow(); }catch(e){}
 }
 
 function resumeLastRead(){

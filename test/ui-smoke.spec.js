@@ -49,7 +49,40 @@ async function seedOneChapterPlan(page) {
 test.describe('UI smoke after modularization', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    // v168 시작하기 창: 계획 없는 기본 상태에서는 창이 다른 검사를 막으므로
+    // 오늘 하루 숨김을 심어 둔다. 전용 검사가 이 키를 지워 창을 확인한다.
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('pw-start-window-seeded') === '1') return;
+      sessionStorage.setItem('pw-start-window-seeded', '1');
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      localStorage.setItem('startWindowHiddenDate_v1',
+        d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()));
+    });
     await page.goto('/', { waitUntil: 'domcontentloaded' });
+  });
+
+  test('v168 시작하기 창: 계획 없을 때만 뜨고 X는 이번 접속만, 오늘 하루 보지 않기는 오늘 숨긴다', async ({ page }) => {
+    await page.evaluate(() => localStorage.removeItem('startWindowHiddenDate_v1'));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#startWindow')).toBeVisible();
+    await expect(page.locator('#startWindowTitle')).toHaveText('시작하기');
+    // 배경을 눌러도 닫히지 않는다.
+    await page.locator('#startWindow').click({ position: { x: 5, y: 5 } });
+    await expect(page.locator('#startWindow')).toBeVisible();
+    // X로 닫으면 이번 접속에서는 다시 안 뜨고, 다시 열면 뜬다.
+    await page.locator('#startWindowCloseBtn').click();
+    await expect(page.locator('#startWindow')).toBeHidden();
+    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await page.locator('.bottom-nav button[data-v="home"]').click();
+    await expect(page.locator('#startWindow')).toBeHidden();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#startWindow')).toBeVisible();
+    // 오늘 하루 보지 않기: 오늘은 다시 열어도 안 뜬다.
+    await page.locator('#startWindow [data-action="hideStartWindowToday"]').click();
+    await expect(page.locator('#startWindow')).toBeHidden();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#startWindow')).toBeHidden();
   });
 
   test('홈이 로드되고 하단 네비로 화면이 바뀐다', async ({ page }) => {
@@ -494,9 +527,13 @@ test.describe('UI smoke after modularization', () => {
       Storage.prototype.removeItem = fail;
     });
     await page.reload({ waitUntil: 'domcontentloaded' });
-    // 9단계: 시작 팝업이 없으므로 저장소가 막혀도 홈이 바로 보인다.
+    // 저장소가 막히면 숨김 날짜를 읽을 수 없어 계획 없는 상태에서는
+    // 시작하기 창이 뜬다. X로 닫은 뒤 안내로 이동할 수 있어야 한다.
     await expect(page.locator('#onboardModal')).toHaveCount(0);
     await expect(page.locator('#home')).toBeVisible();
+    await expect(page.locator('#startWindow')).toBeVisible();
+    await page.locator('#startWindowCloseBtn').click();
+    await expect(page.locator('#startWindow')).toBeHidden();
     await page.locator('.bottom-nav button[data-v="guide"]').click();
     await expect(page.locator('#guideContent .guide-step')).toHaveCount(6);
     expect(errors).toEqual([]);

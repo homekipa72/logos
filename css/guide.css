@@ -25,3 +25,17 @@
  .guide-step{grid-template-columns:34px minmax(0,1fr);padding-left:10px}
 }
 @media(max-width:360px){.bottom-nav .nav-label{font-size:8px}.bottom-nav .nav-ico{width:19px;height:19px}}
+
+/* 시작하기 창(v168): 계획 없을 때 메인 위에 뜨는 카드형 창. 배경을 눌러도 닫히지 않는다. */
+.start-window-box{max-width:460px}
+.start-window-title{font:22px Georgia,"Noto Serif KR",serif;color:var(--navy);margin:0 40px 12px 0}
+.start-window-close{position:absolute;top:10px;right:10px;width:36px;height:36px;padding:0;border-radius:999px;font-size:20px;line-height:1}
+.start-window-list{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:10px}
+.start-window-list li{border-left:2px solid var(--gold);padding:7px 10px;background:var(--soft)}
+.start-window-list b{color:var(--navy)}
+.start-window-list p{margin:4px 0 0;line-height:1.6}
+.start-window-foot{display:flex;justify-content:flex-end;margin-top:10px}
+@media(max-width:760px){
+ #startWindow{align-items:flex-end;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+ .start-window-box{max-width:none;max-height:88vh}
+}
