@@ -405,3 +405,7 @@ npx supabase@2 stop --no-backup
 
 - `server.js`와 `vercel.json`에서 강제 `Content-Security-Policy` 및 `X-Frame-Options: DENY`를 적용합니다. `script-src`와 `style-src`에 `'unsafe-inline'`은 허용하지 않습니다. 커스텀 Supabase 도메인을 사용하는 경우 `connect-src` 허용 목록도 함께 갱신해야 합니다.
 - 요청 제한과 캐시 수명은 위의 [API](#api) 절을 참고하세요.
+
+## 라이선스
+
+앱 코드는 [MIT 라이선스](LICENSE)로 공개합니다. 성경 본문과 매일미사 콘텐츠는 각 권리자에게 있으며 MIT 라이선스 적용 대상이 아닙니다. 해당 콘텐츠의 이용은 제공처 약관을 따릅니다.
