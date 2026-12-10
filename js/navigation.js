@@ -98,8 +98,8 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
   if(b && typeof b.addEventListener === 'function'){
     b.addEventListener('click', function(){
       applyReadEntry('direct');
-      const sel = document.getElementById('verseBook');
-      if(sel && typeof sel.focus === 'function') sel.focus();
+      /* v160: 책 선택 칸에 초점을 주면 폰에서 책 목록 창이 바로 열린다.
+       * 계획 카드만 열고, 책·장 선택은 사용자가 직접 누르게 한다. */
     });
   }
   const closeBtn = document.getElementById('btnClosePlanCard');

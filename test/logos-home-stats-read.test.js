@@ -111,6 +111,7 @@ function elStub() {
         add(c) { classes.add(c); },
         remove(c) { classes.delete(c); },
         contains(c) { return classes.has(c); },
+        toggle(c, force) { if (force === undefined) { classes.has(c) ? classes.delete(c) : classes.add(c); } else if (force) classes.add(c); else classes.delete(c); },
       },
       setAttribute(k, v) { this.attrs[k] = v; },
       getAttribute(k) { return this.attrs[k]; },
@@ -177,7 +178,7 @@ function elStub() {
     assert.equal(st.state, 'continue', '안 읽은 오늘 분량이 있으면 continue 상태다');
     assert.equal(st.items[0].key, '0:1', '첫 분량은 창세기 1장이다');
     c.renderHomeHeroPlanBtn();
-    assert.equal(c.heroBtn.textContent, '말씀의 길 이어 읽기', '읽을 분량이 남으면 대표 버튼은 말씀의 길 이어 읽기');
+    assert.ok(c.heroBtn.classList.contains('hidden'), '읽을 분량이 남아도 이어 읽기 대표 버튼은 숨긴다 (v160)');
     // v150: 알약 삭제 후 보조 버튼은 오늘의 말씀 보기다.
     assert.ok(!c.subBtn.classList.contains('hidden'), '읽을 분량이 남으면 보조 버튼이 보인다 (v150)');
     assert.equal(c.subBtn.textContent, '오늘의 말씀 보기', '보조 버튼은 오늘의 말씀 보기다 (v150)');
@@ -207,7 +208,7 @@ function elStub() {
     const st = c.homeHeroState();
     assert.equal(st.state, 'backlog', '오늘 완료 + 밀림이 있으면 backlog 상태다');
     c.renderHomeHeroPlanBtn();
-    assert.equal(c.heroBtn.textContent, '남은 분량 이어 읽기', '오늘 완료 + 밀림이 있으면 대표 버튼은 남은 분량 이어 읽기');
+    assert.ok(c.heroBtn.classList.contains('hidden'), '밀림이 있어도 이어 읽기 대표 버튼은 숨긴다 (v160)');
     c.renderHomeTodayCta();
     assert.ok(c.ctaEl.innerHTML.includes('오늘 분량 완료'), '오늘 분량 완료 상태가 보인다');
     assert.ok(c.ctaEl.innerHTML.includes('창세기 1–2장'), '밀린 분량 첫 장이 보인다');

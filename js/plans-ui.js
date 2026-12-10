@@ -113,7 +113,7 @@ function renderHomeTodayCta(){
       '<div class="home-today-row"><span class="home-today-portion">'+safe(pick.name)+'</span>'+
       '<span class="home-today-meta">'+(allDone?'오늘 분량 완료':'오늘 배정 없음')+(backlog.length?' · 밀린 분량 '+backlog.length+'개':'')+' · 전체 '+pr.pct+'%</span></div>'+
       '<div class="home-today-progress" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+safe(pick.name)+' 진행률 '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>'+
-      (backlog.length?'<p class="home-today-hint">밀린 분량은 '+safe(todayPortionLabel(backlog))+'입니다. 아래 「남은 분량 이어 읽기」로 이어 읽을 수 있습니다.</p>':'');
+      (backlog.length?'<p class="home-today-hint">밀린 분량은 '+safe(todayPortionLabel(backlog))+'입니다. 말씀의 길 걷기에서 이어 읽을 수 있습니다.</p>':'');
     return;
   }
   const pr=planProgress(pick);
@@ -202,6 +202,9 @@ function renderHomeHeroPlanBtn(){
   }[st.state];
   btn.textContent=label[0];
   btn.setAttribute('aria-label', label[1]);
+  /* v160: 이어 읽기 대표 버튼은 삭제한다(걷기 메뉴로 진입). 계획 없음·오늘
+   * 완료 상태의 오늘의 말씀 보기만 대표 버튼으로 남긴다. */
+  btn.classList.toggle('hidden', st.state==='continue'||st.state==='backlog');
   const sub=$('homeHeroSubBtn');
   if(!sub) return;
   if(st.state==='noPlan'){

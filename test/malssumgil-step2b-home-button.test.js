@@ -79,7 +79,7 @@ assert.ok(!newCode.includes('store.'), '새 코드는 저장소를 만지지 않
 assert.ok(!newCode.includes('localStorage'), '새 코드는 localStorage를 직접 만지지 않는다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v159-pilgrim-diary'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v160-phone-fixes'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step2b-home-button.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 6) 동작 테스트: todayPortionPick (vm으로 함수만 실행) ---
@@ -177,10 +177,11 @@ function runWith(src, name, ctx) {
 // 여기서는 대표 두 상태(계획 없음 / 읽을 분량 남음)만 확인한다.
 {
   const classes = new Set(['hidden']);
-  const btn = { textContent: '', attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } };
+  const btnClasses = new Set();
+  const btn = { textContent: '', attrs: {}, classList: { add(c) { btnClasses.add(c); }, remove(c) { btnClasses.delete(c); }, contains(c) { return btnClasses.has(c); }, toggle(c, f) { if (f === undefined) { btnClasses.has(c) ? btnClasses.delete(c) : btnClasses.add(c); } else if (f) btnClasses.add(c); else btnClasses.delete(c); } }, setAttribute(k, v) { this.attrs[k] = v; } };
   const sub = {
     textContent: '', attrs: {},
-    classList: { add(c) { classes.add(c); }, remove(c) { classes.delete(c); }, contains(c) { return classes.has(c); } },
+    classList: { add(c) { classes.add(c); }, remove(c) { classes.delete(c); }, contains(c) { return classes.has(c); }, toggle(c, f) { if (f === undefined) { classes.has(c) ? classes.delete(c) : classes.add(c); } else if (f) classes.add(c); else classes.delete(c); } },
     setAttribute(k, v) { this.attrs[k] = v; },
   };
   const calls = [];
@@ -211,8 +212,7 @@ function runWith(src, name, ctx) {
   ctx.getActivePlan = () => plan;
   ctx.todayItemsForPlan = () => [{ key: '0:1', done: false, book: 0, chapter: 1 }];
   ctx.renderHomeHeroPlanBtn();
-  assert.equal(btn.textContent, '말씀의 길 이어 읽기', '읽을 분량이 남으면 대표 버튼은 말씀의 길 이어 읽기');
-  assert.equal(btn.attrs['aria-label'], '말씀의 길 이어 읽기 — 오늘의 순례 분량으로 이동', '이어 읽기 버튼의 접근성 이름');
+  assert.ok(btnClasses.has('hidden'), '읽을 분량이 남아도 이어 읽기 대표 버튼은 숨긴다 (v160)');
   // v150: 알약 삭제 후 보조 버튼은 오늘의 말씀 보기다.
   assert.ok(!classes.has('hidden'), '읽을 분량이 남으면 보조 버튼이 보인다 (v150)');
   ctx.goHomeHeroPlan();

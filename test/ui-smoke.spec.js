@@ -55,8 +55,8 @@ test.describe('UI smoke after modularization', () => {
   test('홈이 로드되고 하단 네비로 화면이 바뀐다', async ({ page }) => {
     await expect(page.locator('#home')).toBeVisible();
 
-    await page.locator('.bottom-nav button[data-v="notes"]').click({ timeout: 10000 });
-    await expect(page.locator('#notes')).toBeVisible();
+    await page.locator('.bottom-nav button[data-v="read"]').click({ timeout: 10000 });
+    await expect(page.locator('#read')).toBeVisible();
     await expect(page.locator('#home')).toBeHidden();
 
     await page.locator('.bottom-nav button[data-v="settings"]').click();
@@ -125,13 +125,13 @@ test.describe('UI smoke after modularization', () => {
       localStorage.setItem('planReadingState_v1', JSON.stringify({}));
     }, plan);
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('말씀의 길 이어 읽기');
+    await expect(page.locator('#home #homeHeroPlanBtn')).toBeHidden(); // v160: 이어 읽기 버튼 삭제
     await expect(page.locator('#home #homeHeroSubBtn')).toHaveText('오늘의 말씀 보기'); // v150: 알약 삭제 후 보조 버튼이 매일미사 진입
     // 오늘의 순례 블록에 계획 이름과 실제로 열릴 첫 장이 보인다.
     await expect(page.locator('#homeTodayCta')).toContainText('창세기 1–25장');
     await expect(page.locator('#homeTodayCta')).toContainText('전체통독');
-    // 클릭하면 표시된 첫 장(창세기 1장)이 열린다.
-    await page.locator('#home #homeHeroPlanBtn').click();
+    // v160: 걷기 메뉴로 들어가면 본문이 열린다.
+    await page.locator('.bottom-nav button[data-v="read"]').click();
     await expect(page.locator('#read')).toBeVisible();
     await expect(page.locator('#chapterHeading')).toHaveText('창세기 1장');
   });
@@ -155,13 +155,13 @@ test.describe('UI smoke after modularization', () => {
       localStorage.setItem('planReadingState_v1', JSON.stringify({ [fixture.id]: { chapters, verses: {} } }));
     }, plan);
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('남은 분량 이어 읽기');
+    await expect(page.locator('#home #homeHeroPlanBtn')).toBeHidden(); // v160: 이어 읽기 버튼 삭제
     await expect(page.locator('#home #homeHeroSubBtn')).toHaveText('오늘의 말씀 보기'); // v150: 알약 삭제 후 보조 버튼이 매일미사 진입
     await expect(page.locator('#homeTodayCta')).toContainText('오늘 분량 완료');
     await expect(page.locator('#homeTodayCta')).toContainText('밀린 분량 25개');
     await expect(page.locator('#homeTodayCta')).toContainText('창세기 1–25장');
-    // 클릭하면 밀린 분량 첫 장(창세기 1장)이 열린다.
-    await page.locator('#home #homeHeroPlanBtn').click();
+    // v160: 걷기 메뉴로 들어가면 본문이 열린다.
+    await page.locator('.bottom-nav button[data-v="read"]').click();
     await expect(page.locator('#read')).toBeVisible();
     await expect(page.locator('#chapterHeading')).toHaveText('창세기 1장');
   });
@@ -935,13 +935,14 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#chartLoadError')).toContainText('오프라인입니다');
   });
 
-  test('Step 3: 홈 이어 읽기는 본문을 먼저 보여주고 계획 보기로 선택을 연다', async ({ page }) => {
+  test('Step 3: 걷기 메뉴 진입은 계획 카드와 선택을 보여주고 계획 보기로 다시 연다', async ({ page }) => {
     await seedOneChapterPlan(page);
-    await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('말씀의 길 이어 읽기');
-    await page.locator('#home #homeHeroPlanBtn').click();
+    // v160: 홈 이어 읽기 대표 버튼은 삭제됐다.
+    await expect(page.locator('#home #homeHeroPlanBtn')).toBeHidden();
+    await page.locator('.bottom-nav button[data-v="read"]').click();
     await expect(page.locator('#read')).toBeVisible();
-    await expect(page.locator('#readPlanBar')).toBeHidden();
-    await expect(page.locator('#readSelectCard')).toBeHidden();
+    await expect(page.locator('#readPlanBar')).toBeVisible();
+    await expect(page.locator('#readSelectCard')).toBeVisible();
     await expect(page.locator('#btnChangeBook')).toBeVisible();
     await expect(page.locator('#bibleText')).toBeVisible();
 

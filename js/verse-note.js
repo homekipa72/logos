@@ -24,7 +24,7 @@ function openSelectedVerseNote(){const nums=[...selectSel].sort((a,b)=>a-b);if(!
 
 function openSelectedVerseCard(){const nums=[...selectSel].sort((a,b)=>a-b);if(!nums.length){toast('구절을 먼저 선택해 주세요.');return}copySel.clear();nums.forEach(n=>copySel.add(n));openCard({type:'verse'});}
 
-function chooseVerseForNote(){noteVerseTarget='today';view('read');const done=$('noteVerseDoneBtn');if(done)done.classList.remove('hidden');toast('구절을 선택한 뒤 선택 완료를 눌러 주세요.');}
+function chooseVerseForNote(){noteVerseTarget='today';view('read');if(typeof toggleSelectMode==='function')toggleSelectMode(true);const done=$('noteVerseDoneBtn');if(done)done.classList.remove('hidden');const t=$('bibleText');if(t&&typeof t.scrollIntoView==='function')t.scrollIntoView({block:'start'});toast('구절을 선택한 뒤 선택 완료를 눌러 주세요.');}
 
 let noteVerseTarget='', noteVerseText='';
 

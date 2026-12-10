@@ -75,9 +75,9 @@ function renderHomeVerse(){
 function fitHomeVerse(){
   const box=$('homeHeroVerse'),text=$('homeHeroVerseText');
   if(!box||!text)return;
-  let size=30;
+  let size=20;
   box.style.fontSize=size+'px';
-  while(size>17&&text.offsetHeight>box.clientHeight){
+  while(size>15&&text.offsetHeight>box.clientHeight){
     size-=1;
     box.style.fontSize=size+'px';
   }
