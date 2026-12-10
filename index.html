@@ -340,19 +340,12 @@
 </div>
 
 
-<div class="card notes-line-card" id="verseMeditationSection">
-  <div class="row row-between-base">
-    <b class="color-navy">구절 묵상</b>
-  </div>
-  <p class="small muted m-6-0-0" >읽다가 떠오른 생각거리를 구절과 함께 저장한 기록입니다.</p>
-  <div id="verseMeditationList" class="mt-12"></div>
-</div>
 
 <!-- 말씀의 길 6단계: 책갈피·밑줄·메모 보관 화면을 정리한다.
      저장된 보관 기록(localStorage verseShelf_v1)과 js/verse-shelf.js 저장
      함수는 그대로 둔다. 화면만 없앤다. -->
 <div class="card">
-  <h3 class="m-0">저장한 기록 <span class="small muted" id="noteCount"></span></h3>
+  <h3 class="m-0">기록 확인 <span class="small muted" id="noteCount"></span></h3>
   <div class="row mt-10" >
     <input id="noteSearch" aria-label="순례 일기 검색" type="search" placeholder="구절·내용 검색" data-input="renderNotes" class="min-w-200">
     <select id="noteSort" aria-label="순례 일기 정렬" data-change="renderNotes">
@@ -362,9 +355,8 @@
     </select>
   </div>
   <div class="row" id="noteChips" class="mt-8 gap-6">
-    <button type="button" class="alt chip on" data-f="all" data-action="setNoteFilter" data-arg="all">전체</button>
+    <button type="button" class="alt chip on" data-f="note" data-action="setNoteFilter" data-arg="note">오늘의 순례 일기</button>
     <button type="button" class="alt chip" data-f="verse" data-action="setNoteFilter" data-arg="verse">구절 묵상</button>
-    <button type="button" class="alt chip" data-f="note" data-action="setNoteFilter" data-arg="note">오늘의 묵상</button>
   </div>
   <div id="noteList" class="mt-10"></div>
 </div>

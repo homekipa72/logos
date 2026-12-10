@@ -55,7 +55,7 @@ function saveVerseNote(){
   if(noteVerseTarget==='today'){ $('verse').value=ref; noteVerseText=body; if($('noteVersePreview'))$('noteVersePreview').textContent=ref+'\n'+body; noteVerseTarget=''; }
   else if(noteVerseTarget==='verse'){ noteVerseTarget=''; }
   clearSelectMode();
-  try{ renderVerseMeditations(); renderNotes(); }catch(e){}
+  try{ renderNotes(); }catch(e){}
   toast('구절 묵상을 저장했습니다.');
 }
 

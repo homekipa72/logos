@@ -541,7 +541,7 @@ test.describe('UI smoke after modularization', () => {
     await page.locator('#readPlanCompact [data-action="expandPlanCard"]').click(); // v161: 접힌 요약 펼치기
     const today = page.locator('#readPlanPreview details.read-today-details');
     await expect(today).toHaveCount(1);
-    await expect(today.locator('summary')).toContainText('오늘 분량');
+    await expect(today.locator('summary')).toContainText('분량 목록 보기');
     await expect(today).not.toHaveAttribute('open', '');
     const sizes = await page.evaluate(() => ({
       progress: getComputedStyle(document.querySelector('#readPlanMeta')).fontSize,
@@ -660,14 +660,12 @@ test.describe('UI smoke after modularization', () => {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.evaluate(() => view('read'));
     await page.locator('#readPlanCompact [data-action="expandPlanCard"]').click(); // v161: 접힌 요약 펼치기
-    // 밀린 분량이 없어도 섹션이 있다. 모드는 날짜 고정이다.
-    await expect(page.locator('#readPlanPreview .read-backlog-details')).toHaveCount(1);
-    await expect(page.locator('#readPlanPreview .read-backlog-details summary')).toContainText('밀린 분량 없음');
-    await expect(page.locator('#readPlanMeta')).toContainText('날짜 고정');
-    // 자동 재배분 켜기를 누르면 모드가 바뀌고, 밀린 분량 문구도 바뀐다.
-    await page.locator('#readPlanMeta [data-action="setCatchUp"]').click();
-    await expect(page.locator('#readPlanMeta')).toContainText('자동 재배분 중');
-    await expect(page.locator('#readPlanPreview .read-backlog-details summary')).toContainText('밀린 분량 없음 · 자동 재배분 중입니다');
+    // v162 통합 카드: 상태 한 줄 + 재배분 토글 하나.
+    await expect(page.locator('#readPlanPreview')).toContainText('분량 목록 보기');
+    await expect(page.locator('#readPlanPreview [data-action="setCatchUp"]')).toContainText('자동 재배분 켜기');
+    await page.locator('#readPlanPreview [data-action="setCatchUp"]').click();
+    await expect(page.locator('#readPlanPreview')).toContainText('자동으로 나누는 중입니다');
+    await expect(page.locator('#readPlanPreview [data-action="setCatchUp"]')).toContainText('자동 재배분 끄기');
   });
 
   test('통계 화면 진행 중인 말씀의 길에서 자동 재배분 켜기가 동작한다 (지도 다듬기 6번)', async ({ page }) => {
@@ -696,10 +694,10 @@ test.describe('UI smoke after modularization', () => {
     // 토글은 읽기 화면 계획 카드에서 그대로 동작한다.
     await page.evaluate(() => view('read'));
     await page.locator('#readPlanCompact [data-action="expandPlanCard"]').click(); // v161: 접힌 요약 펼치기
-    await expect(page.locator('#readPlanMeta')).toContainText('날짜 고정');
-    await page.locator('#readPlanMeta [data-action="setCatchUp"]').click();
-    await expect(page.locator('#readPlanMeta')).toContainText('자동 재배분 중');
-    await expect(page.locator('#readPlanMeta [data-action="setCatchUp"]')).toContainText('날짜 고정으로');
+    await expect(page.locator('#readPlanPreview [data-action="setCatchUp"]')).toContainText('자동 재배분 켜기');
+    await page.locator('#readPlanPreview [data-action="setCatchUp"]').click();
+    await expect(page.locator('#readPlanPreview')).toContainText('자동으로 나누는 중입니다');
+    await expect(page.locator('#readPlanPreview [data-action="setCatchUp"]')).toContainText('자동 재배분 끄기');
   });
 
   test('오늘 배정이 없으면 이유를 표시한다 (통합 4단계)', async ({ page }) => {
@@ -725,7 +723,7 @@ test.describe('UI smoke after modularization', () => {
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.evaluate(() => view('read'));
     await page.locator('#readPlanCompact [data-action="expandPlanCard"]').click(); // v161: 접힌 요약 펼치기
-    await expect(page.locator('#readPlanPreview .read-today-details summary')).toContainText('배정 없음');
+    await expect(page.locator('#readPlanPreview .read-today-details summary')).toContainText('분량 목록 보기');
     await page.locator('#readPlanPreview .read-today-details summary').click();
     await expect(page.locator('#readPlanPreview .read-today-details')).toContainText('오늘 배정된 분량이 없습니다.');
   });

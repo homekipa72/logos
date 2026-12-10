@@ -13,7 +13,7 @@ const appSource = app;
 // The notes screen has the requested three-part order.
 // 6단계: 구절 보관함(책갈피·밑줄·메모) 화면을 정리한다. 구절 묵상은 남는다.
 const notesSection = html.slice(html.indexOf('<section id="notes"'), html.indexOf('</section>', html.indexOf('<section id="notes"')));
-const order = ['오늘의 순례 일기', '구절 묵상', '저장한 기록'];
+const order = ['오늘의 순례 일기', '기록 확인', '구절 묵상'];
 let previous = -1;
 for (const label of order) {
   const index = notesSection.indexOf(label);
@@ -32,7 +32,7 @@ assert.ok(!html.includes('id="copyBar"'), 'separate copy toolbar removed');
 assert.ok(!html.includes('id="copyHint"'), 'separate copy mode hint removed');
 assert.ok(app.includes('오늘의 묵상 작성'), 'home task provides a route to today meditation');
 assert.ok(html.includes('id="noteVersePreview"'), 'today meditation has selected scripture preview');
-assert.ok(html.includes('id="verseMeditationList"'), 'verse meditation has its own list');
+assert.ok(!html.includes('id="verseMeditationList"'), '구절 묵상 별도 카드는 기록 확인 탭으로 합쳤다 (v163)');
 // 6단계: 보관함 화면은 없애지만, 이미 저장된 보관 기록 데이터는 건드리지 않는다.
 // verse-shelf.js 저장 함수와 verseShelf_v1 키 읽기는 그대로 둔다.
 assert.ok(!html.includes('id="verseShelfList"'), '구절 보관함 목록은 화면에 남지 않는다');
@@ -49,7 +49,7 @@ assert.equal(notesDomain.isVerseMeditation({ kind: 'verse' }), true);
 assert.equal(notesDomain.isVerseMeditation({ kind: 'line' }), true);
 assert.equal(notesDomain.isVerseMeditation({ kind: 'note', reflection: '묵상' }), false);
 assert.ok(appSource.includes('notesDomain.filterAndSortNotes'), 'notes UI delegates list filtering and sorting');
-assert.ok(appSource.includes('notesDomain.recentVerseMeditations'), 'notes UI delegates recent entry selection');
+assert.ok(!appSource.includes('recentVerseMeditations'), '구절 묵상은 기록 확인 탭에서 본다 (v163)');
 
 // Saved-note renderer includes scripture reference, scripture text, meditation and resolution.
 const viewFn = appSource.match(/function noteViewHtml\(n\)\s*\{[\s\S]*?\n\}/);

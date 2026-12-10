@@ -100,7 +100,7 @@ function addNote(o){
     created:nowIso, updated:nowIso
   };
   notes.unshift(n); persistNotes();
-  try{ renderVerseMeditations(); }catch(e){}
+  
   try{renderCompletedPlans()}catch(e){}
   return n;
 }
@@ -122,20 +122,9 @@ function noteStreak(){
   while(days.has(ymdLocal(d))){ count++; d.setDate(d.getDate()-1); }
   return count;
 }
-function renderVerseMeditations(){
-  const box=$('verseMeditationList'); if(!box) return;
-  const entries=notesDomain.recentVerseMeditations(notes);
-  if(!entries.length){
-    box.innerHTML='<p class="small muted m-0">아직 구절 묵상이 없습니다. 성경 읽기에서 구절을 선택하고 「구절 묵상」을 남겨 보세요.</p>';
-    return;
-  }
-  box.innerHTML=entries.map(n=>'<article class="one-line-item note-divider">'+
-    (n.verse?'<b class="one-line-ref">'+safe(n.verse)+'</b>':'')+
-    (n.verseText&&n.verseText!==n.verse?'<div class="small pre-wrap mt-5">'+safe(n.verseText)+'</div>':'')+
-    '<div class="small muted mt-7">메모</div><div class="one-line-body pre-wrap">'+safe(n.reflection||'')+'</div>'+
-    '<div class="small muted mt-5">'+safe(n.date||'')+'</div></article>').join('');
-}
-let noteFilter='all', noteEditId=null;
+/* v163: 구절 묵상 별도 카드는 기록 확인 탭으로 합쳤다. */
+/* v163: 기록 확인은 종류별 탭으로 각각 본다. 기본은 오늘의 순례 일기. */
+let noteFilter='note', noteEditId=null;
 function setNoteFilter(f){
   noteFilter=f;
   document.querySelectorAll('#noteChips .chip').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
@@ -184,7 +173,7 @@ function saveEditNote(id){
   if(!refl&&!res){ toast('내용을 입력해 주세요.'); return; }
   n.date=$('ne_date').value||n.date; n.verse=$('ne_verse').value.trim();
   n.reflection=refl; n.resolution=res; n.updated=new Date().toISOString();
-  noteEditId=null; persistNotes(); renderNotes(); renderVerseMeditations();
+  noteEditId=null; persistNotes(); renderNotes();
   toast('수정했습니다.');
 }
 async function deleteNote(id){
@@ -193,6 +182,6 @@ async function deleteNote(id){
   const n=notes[i];
   if(!(await appConfirm((n.date||'')+' 묵상을 삭제할까요?','묵상 삭제'))) return;
   notes.splice(i,1);
-  persistNotes(); renderNotes(); renderVerseMeditations();
+  persistNotes(); renderNotes();
   if(typeof stats==='function') try{stats()}catch(e){}
 }

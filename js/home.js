@@ -90,7 +90,7 @@ function dashboard(){
   try{ renderHomeHeroPlanBtn(); }catch(e){}
   /* 6단계: 홈 하단 순례 계획 목록을 없앤다. 홈 진입점은 히어로 하단
    * "말씀의 길 걷기 / 순례 만들기" 버튼 하나뿐이다. */
-  try{ renderVerseMeditations(); }catch(e){}
+  
   try{renderCompletedPlans()}catch(e){}
 }
 

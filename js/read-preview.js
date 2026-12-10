@@ -52,56 +52,48 @@ function renderReadPlanPreview(){
   const editBtn=$('btnEditPlan');
   if(editBtn){ editBtn.dataset.planId=p.id; editBtn.classList.remove('hidden'); }
 
-  let html='';
-
-  // 여유 모드 안내 (일정 미리보기 없음)
-  if(p.catchUp==='follow'){
-    const left=pr.total-pr.done-pr.skipped;
-    html+='<div class="notice mb-10">남은 <b>'+Math.max(0,left)+'</b>개를 남은 기간에 자동으로 나눕니다. 오늘 분량은 하루 동안 고정됩니다.</div>';
-  }
-
-  // 오늘 분량 — 밀린 분량과 같은 접기/펼치기 상세
+  /* v162 통합 카드: 상태 한 줄 + 대표 버튼 하나 + 작은 버튼 줄 +
+   * 분량 목록(접힘) 하나로 오늘·밀린·재배분을 함께 보여준다. */
   const today=todayItemsForPlan(p);
-  html+='<details class="read-today-details"'+(todayOpen?' open':'')+'>';
-  html+='<summary class="read-progress-label">오늘 분량'+(today.length?' · '+today.filter(x=>x.done).length+'/'+today.length:' · 배정 없음')+' · 자세히</summary>';
-  html+='<div class="read-today-block mt-8">';
-  if(today.length){
-    html+='<div class="read-today-list">'+today.map(it=>
-      '<button type="button" class="alt'+(it.done?' is-done':'')+' chip-margin" data-action="selectBookChapter" data-book="'+it.book+'" data-chapter="'+it.chapter+'">'+
-      safe(it.label)+(it.done?' ✓':'')+'</button>'
-    ).join('')+'</div>';
-  } else {
-    html+='<p class="small muted m-0">'+safe(todayEmptyReason(p))+'</p>';
-  }
-  html+='</div></details>';
-
-  // 밀린 분량 — 클릭(접기/펼치기)으로 상세. 통합 4단계: 밀린 분량이 없어도
-  // 섹션을 항상 표시한다. 없으면 모드와 함께 없고, 있으면 목록 + 밀린 분량부터 읽기·건너뛰기 버튼을 보인다. 재배분 토글은 위 재배분 행 한 곳에서만 한다(v151).
   const backlog=(pr.backlog&&pr.backlog.length)?pr.backlog:[];
-  html+='<details class="read-backlog-details mt-12"'+(backlogOpen?' open':'')+'>';
-  html+='<summary class="read-progress-label">'+(backlog.length?'밀린 분량 '+backlog.length+'개 · 자세히':(p.catchUp==='follow'?'밀린 분량 없음 · 자동 재배분 중입니다':'밀린 분량 없음'))+'</summary>';
-  if(backlog.length){
-    html+='<div class="read-backlog-list mt-8">';
-    html+=backlog.map(it=>
-      '<button type="button" class="alt chip-margin-gold" data-action="selectBookChapter" data-book="'+it.book+'" data-chapter="'+it.chapter+'">'+
-      safe(it.label)+'</button>'
-    ).join('');
-    html+='</div>';
-    html+='<div class="row flex-wrap-gap-6-mt-8">';
-    html+='<button type="button" class="btn-compact" data-action="readBacklog" data-plan-id="'+p.id+'">밀린 분량부터 읽기</button>';
-    html+='<button type="button" class="alt btn-compact" data-action="skipBacklog" data-plan-id="'+p.id+'">건너뛰기</button>';
-    html+='</div>';
-    /* v161: 재배분 켜기/복귀를 밀린 분량 안에서도 항상 보이게 한다. */
-    html+='<div class="row small mt-10 gap-8 flex-wrap">'+(p.catchUp==='follow'
-      ? '<span>자동 재배분 중</span><button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="date">날짜 고정으로</button>'
-      : '<span>날짜 고정</span><button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="follow">자동 재배분 켜기</button>')+'</div>';
+  const todayDone=today.filter(x=>x.done).length;
+  const follow=p.catchUp==='follow';
+  let status;
+  if(follow){
+    const left=Math.max(0,pr.total-pr.done-pr.skipped);
+    status='남은 분량 '+left+'개를 자동으로 나누는 중입니다'+(today.length?' · 오늘 '+todayDone+'/'+today.length+' 완료':'');
+  } else if(backlog.length){
+    status='밀린 분량 '+backlog.length+'개'+(today.length?' · 오늘 '+todayDone+'/'+today.length+' 완료':'');
+  } else if(today.length&&todayDone<today.length){
+    status='오늘 '+today.length+'개 중 '+todayDone+'개 완료';
+  } else if(today.length){
+    status='오늘 분량을 모두 마쳤습니다';
   } else {
-    html+='<p class="small muted mt-8 m-0">밀린 분량이 없습니다.'+(p.catchUp==='follow'?' 남은 분량은 자동으로 다시 배분 중입니다.':'')+'</p>';
+    status=todayEmptyReason(p);
   }
+  let html='<div class="small color-navy"><b>'+safe(status)+'</b></div>';
+  // 대표 버튼 하나
+  if(backlog.length&&!follow){
+    html+='<div class="row mt-10"><button type="button" class="btn-compact" data-action="readBacklog" data-plan-id="'+p.id+'">밀린 분량부터 읽기</button></div>';
+  } else if(today.length&&todayDone<today.length){
+    html+='<div class="row mt-10"><button type="button" class="btn-compact" data-action="openTodayPortion">이어 읽기</button></div>';
+  }
+  // 작은 버튼 줄: 건너뛰기(밀림 있을 때) + 재배분 토글
+  html+='<div class="row small mt-10 gap-8 flex-wrap">';
+  if(backlog.length&&!follow) html+='<button type="button" class="alt btn-compact-sm" data-action="skipBacklog" data-plan-id="'+p.id+'">밀린 분량 건너뛰기</button>';
+  html+=follow
+    ? '<button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="date">자동 재배분 끄기</button>'
+    : '<button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="follow">자동 재배분 켜기</button>';
+  html+='</div>';
+  // 분량 목록 하나로 합침
+  const chips=(items,gold)=>items.map(it=>'<button type="button" class="alt'+(it.done?' is-done':'')+(gold?' chip-margin-gold':' chip-margin')+'" data-action="selectBookChapter" data-book="'+it.book+'" data-chapter="'+it.chapter+'">'+safe(it.label)+(it.done?' ✓':'')+'</button>').join('');
+  html+='<details class="read-today-details mt-12"'+(todayOpen||backlogOpen?' open':'')+'>';
+  html+='<summary class="read-progress-label">분량 목록 보기</summary>';
+  if(today.length) html+='<div class="small muted mt-8">오늘 분량</div><div class="read-today-list mt-6">'+chips(today,false)+'</div>';
+  else html+='<p class="small muted mt-8 m-0">'+safe(todayEmptyReason(p))+'</p>';
+  if(backlog.length) html+='<div class="small muted mt-10">밀린 분량</div><div class="read-backlog-list mt-6">'+chips(backlog,true)+'</div>';
   html+='</details>';
 
-  // 10단계: '나의 성경 통독 현황'은 읽기 화면에서 빼서 순례 지도 화면으로
-  // 옮겼다 (js/stats.js renderStatsBooksStatus). 내용은 그대로 둔다.
   box.innerHTML=html;
 }
 

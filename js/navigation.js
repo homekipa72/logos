@@ -75,7 +75,7 @@ function view(id,planId,entry){
     }catch(e){}
   }
   if(id==='plan'){onAutoModeChange();if($('autoEnd')&&!$('autoEnd').value){const d=new Date();d.setDate(d.getDate()+364);$('autoEnd').value=d.toISOString().slice(0,10)}renderSavedPlans();renderCompletedPlans();syncPeriodFromAuto();preview();}
-  if(id==='notes'){renderNotes();try{renderVerseMeditations();}catch(e){}try{renderVerseShelf();}catch(e){}}
+  if(id==='notes'){renderNotes();try{renderVerseShelf();}catch(e){}}
   if(id==='stats')stats();
   if(id==='admin'&&window.cloudAccount)window.cloudAccount.renderAdmin(false);
   if(id==='certAdmin'&&window.renderCertAdmin)window.renderCertAdmin();

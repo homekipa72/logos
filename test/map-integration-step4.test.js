@@ -41,15 +41,15 @@ function extractFn(src, name) {
   vm.runInContext(extractFn(plansUi, 'planSummaryHtml'), ctx);
   // v150: 전체형에서는 재배분 행을 감추고, 축소형(읽기 화면)에서만 보인다.
   const follow = vm.runInContext(`planSummaryHtml(${JSON.stringify(plan)}, 'compact')`, ctx);
-  assert.ok(follow.includes('자동 재배분 중'), 'follow 모드면 자동 재배분 중이라고 보인다');
-  assert.ok(follow.includes('data-action="setCatchUp"'), '모드 토글은 setCatchUp 동작이다');
-  assert.ok(follow.includes('data-mode="date"'), '끄기 버튼은 date로 바꾼다');
-  assert.ok(follow.includes('>날짜 고정으로</button>'), 'follow 모드면 같은 자리에서 날짜 고정으로 되돌린다 (v151)');
+  assert.ok(!follow.includes('setCatchUp'), '축소형 요약에는 재배분 토글이 없다 (v162 통합 카드로 이동)');
+  
+  
+  
   const date = vm.runInContext(`planSummaryHtml(${JSON.stringify(Object.assign({}, plan, { catchUp: 'date' }))}, 'compact')`, ctx);
-  assert.ok(date.includes('날짜 고정'), 'date 모드면 날짜 고정이라고 보인다');
-  assert.ok(date.includes('data-mode="follow"'), '켜기 버튼은 follow로 바꾼다');
-  assert.ok(date.includes('>자동 재배분 켜기</button>'), 'date 모드면 자동 재배분 켜기 버튼이 있다');
-  assert.ok(!date.includes('자동 재배분 중'), 'date 모드면 자동 재배분 중이라고 보이지 않는다');
+  
+  
+  
+  
 }
 
 // --- 2) 밀린 분량 섹션은 항상 표시한다 ---
@@ -72,18 +72,20 @@ function extractFn(src, name) {
   vm.runInContext(extractFn(preview, 'renderReadPlanPreview'), ctx);
   // 밀린 분량이 없어도 섹션이 있다 (date 모드).
   vm.runInContext('renderReadPlanPreview()', ctx);
-  assert.ok(boxEl.innerHTML.includes('read-backlog-details'), '밀린 분량이 없어도 섹션이 있다');
-  assert.ok(boxEl.innerHTML.includes('밀린 분량 없음'), '밀린 분량이 없으면 그렇게 보인다');
-  assert.ok(boxEl.innerHTML.includes('밀린 분량이 없습니다.'), '밀린 분량 없음 본문이 있다');
+  assert.ok(boxEl.innerHTML.includes('분량 목록 보기'), '통합 카드에 분량 목록이 있다 (v162)');
+  assert.ok(boxEl.innerHTML.includes('오늘 1개 중 0개 완료'), '상태 한 줄이 보인다 (v162)');
+  assert.ok(boxEl.innerHTML.includes('>이어 읽기</button>'), '대표 버튼은 이어 읽기 하나다 (v162)');
   assert.ok(!boxEl.innerHTML.includes('남은 기간에 다시 배분'), '밀린 분량이 없으면 다시 배분 버튼이 없다');
   // follow 모드면 자동 재배분 중이라고 보인다.
   plan.catchUp = 'follow';
   vm.runInContext('renderReadPlanPreview()', ctx);
-  assert.ok(boxEl.innerHTML.includes('밀린 분량 없음 · 자동 재배분 중입니다'), 'follow 모드면 자동 재배분 중이라고 보인다');
+  assert.ok(boxEl.innerHTML.includes('자동으로 나누는 중입니다'), 'follow 모드면 상태 한 줄로 보인다 (v162)');
+  assert.ok(boxEl.innerHTML.includes('>자동 재배분 끄기</button>'), 'follow 모드면 끄기 버튼이 있다 (v162)');
   // 밀린 분량이 있으면 목록 + 3개 버튼이 보인다.
+  plan.catchUp = 'date';
   ctx.planProgress = () => ({ done: 10, total: 100, pct: 10, status: '진행 중', seq: [], backlog: [{ book: 0, chapter: 1, label: '창세기 1장' }], skipped: 0, endStr: '2027년 12월 5일' });
   vm.runInContext('renderReadPlanPreview()', ctx);
-  assert.ok(boxEl.innerHTML.includes('밀린 분량 1개 · 자세히'), '밀린 분량이 있으면 개수가 보인다');
+  assert.ok(boxEl.innerHTML.includes('밀린 분량 1개'), '밀린 분량이 있으면 상태 한 줄에 개수가 보인다 (v162)');
   assert.ok(boxEl.innerHTML.includes('창세기 1장'), '밀린 분량 목록이 보인다');
   assert.ok(boxEl.innerHTML.includes('밀린 분량부터 읽기'), '밀린 분량부터 읽기 버튼이 있다');
   assert.ok(!boxEl.innerHTML.includes('남은 기간에 다시 배분'), '밀린 분량의 중복 재배분 버튼은 제거했다 (v151)');
@@ -117,7 +119,7 @@ assert.ok(!preview.includes('function syncBooksTypebar'), 'syncBooksTypebar 함�
 assert.ok(!preview.includes('syncBooksTypebar()'), 'syncBooksTypebar 호출도 없다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v161-home-plan-card'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v163-diary-tabs'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/map-integration-step4.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('map-integration-step4 tests: OK (backlog always, catch-up mode, today reason, deletions)');

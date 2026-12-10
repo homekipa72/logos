@@ -627,8 +627,7 @@ function planSummaryHtml(p, mode){
     return '<div class="read-plan-title">제 '+(pr.day||1)+'일차 / '+(p.days||0)+'일 · 총 '+pr.total+'개 분량</div>'+
       '<div class="small muted mt-3">'+titleName+safe(rangeLabel)+(p.start?' · '+safe(p.start)+' 시작':'')+' · '+safe(pr.status)+'</div>'+
       '<div class="row mt-10 justify-between"><span><b>'+pr.done+'</b><span class="muted"> / '+pr.total+'</span></span><span class="muted">'+pr.pct+'%</span></div>'+
-      '<div class="progress mt-6" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="진도 '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>'+
-      '<div class="row small mt-10 gap-8 flex-wrap">'+modeHtml+'</div>';
+      '<div class="progress mt-6" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="진도 '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>'+'';
   }
   const otnt=planOtNtProgress(p);
   const stClass=pr.status.indexOf('완료')>=0?'done':(pr.backlog&&pr.backlog.length?'warn':'');

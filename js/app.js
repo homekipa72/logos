@@ -192,6 +192,7 @@ function applyDataStyles(root){
     },
     openChapterDetail: function(el){ openChapterDetail(Number(el.dataset.chapter || el.dataset.arg)); },
     readBacklog: function(el){ readBacklog(el.dataset.planId || el.dataset.arg); },
+    openTodayPortion: function(){ openTodayPortion(); },
     setCatchUp: function(el){ setCatchUp(el.dataset.planId || el.dataset.arg, el.dataset.mode || 'follow'); },
     skipBacklog: function(el){ skipBacklog(el.dataset.planId || el.dataset.arg); },
     unskipPlan: function(el){ unskipPlan(el.dataset.planId || el.dataset.arg); },
