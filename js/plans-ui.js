@@ -197,14 +197,14 @@ function renderHomeHeroPlanBtn(){
   const label={
     noPlan:['오늘의 말씀 보기','오늘의 말씀 보기 — 오늘의 말씀으로 이동'],
     continue:['말씀의 길 이어 읽기','말씀의 길 이어 읽기 — 오늘의 순례 분량으로 이동'],
-    backlog:['남은 분량 이어 읽기','남은 분량 이어 읽기 — 밀린 분량부터 이동'],
+    backlog:['말씀의 길 이어 읽기','말씀의 길 이어 읽기 — 밀린 분량부터 이동'],
     done:['오늘의 말씀 보기','오늘의 말씀 보기 — 오늘의 말씀으로 이동']
   }[st.state];
   btn.textContent=label[0];
   btn.setAttribute('aria-label', label[1]);
-  /* v160: 이어 읽기 대표 버튼은 삭제한다(걷기 메뉴로 진입). 계획 없음·오늘
-   * 완료 상태의 오늘의 말씀 보기만 대표 버튼으로 남긴다. */
-  btn.classList.toggle('hidden', st.state==='continue'||st.state==='backlog');
+  /* v161: 계획 진행 중(continue·backlog)에는 말씀의 길 이어 읽기, 계획
+   * 없음·오늘 완료에는 오늘의 말씀 보기가 대표 버튼이다. */
+  btn.classList.remove('hidden');
   const sub=$('homeHeroSubBtn');
   if(!sub) return;
   if(st.state==='noPlan'){
@@ -216,9 +216,8 @@ function renderHomeHeroPlanBtn(){
     sub.textContent='순례 지도 보기';
     sub.setAttribute('aria-label','순례 지도 보기 — 순례 지도로 이동');
   } else {
-    sub.classList.remove('hidden');
-    sub.textContent='오늘의 말씀 보기';
-    sub.setAttribute('aria-label','오늘의 말씀 보기 — 오늘의 말씀으로 이동');
+    /* v161: 진행 중에는 보조 오늘의 말씀 보기를 숨긴다. */
+    sub.classList.add('hidden');
   }
 }
 function goHomeHeroPlan(){

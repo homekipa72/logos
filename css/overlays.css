@@ -46,3 +46,6 @@
 }
 
 
+
+/* v161: 순례 일기 구절 선택에서는 선택 완료·닫기만 보인다. */
+.copybar.diary-mode .sel-extra{display:none}

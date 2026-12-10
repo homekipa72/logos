@@ -93,6 +93,7 @@ function applyDataStyles(root){
     completeNoteVerseSelection: function(){ openSelectedVerseNote(); },
     clearSelectMode: function(){ clearSelectMode(); },
     toggleVerseSelect: function(){ toggleSelectMode(); },
+    expandPlanCard: function(){ expandPlanCard(); },
     renderPlanCardPreview: function(){ renderPlanCardPreview(); },
     onPlanTypeChange: function(){ onPlanTypeChange(); },
     syncPeriodFromAuto: function(){ syncPeriodFromAuto(); },

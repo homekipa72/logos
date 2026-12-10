@@ -65,7 +65,7 @@ assert.match(plansUi, /function homeHeroState\(\)\{/, '대표 버튼 상태는 h
 assert.match(plansUi, /function renderHomeHeroPlanBtn\(\)\{/, '히어로 버튼 문구 렌더가 있다');
 assert.match(plansUi, /noPlan:\['오늘의 말씀 보기'/, '계획이 없으면 대표 버튼은 오늘의 말씀 보기');
 assert.match(plansUi, /continue:\['말씀의 길 이어 읽기'/, '읽을 분량이 남으면 대표 버튼은 말씀의 길 이어 읽기');
-assert.match(plansUi, /backlog:\['남은 분량 이어 읽기'/, '오늘 완료 + 밀림이 있으면 대표 버튼은 남은 분량 이어 읽기');
+assert.match(plansUi, /backlog:\['말씀의 길 이어 읽기'/, '오늘 완료 + 밀림이 있어도 대표 버튼은 말씀의 길 이어 읽기 (v161)');
 assert.match(plansUi, /done:\['오늘의 말씀 보기'/, '오늘 모두 끝남이면 대표 버튼은 오늘의 말씀 보기');
 assert.match(plansUi, /function goHomeHeroPlan\(\)\{/, '히어로 버튼 동작(goHomeHeroPlan)이 있다');
 assert.match(plansUi, /function goHomeHeroSub\(\)\{/, '보조 버튼 동작(goHomeHeroSub)이 있다');
@@ -79,7 +79,7 @@ assert.ok(!newCode.includes('store.'), '새 코드는 저장소를 만지지 않
 assert.ok(!newCode.includes('localStorage'), '새 코드는 localStorage를 직접 만지지 않는다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v160-phone-fixes'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v161-home-plan-card'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step2b-home-button.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 6) 동작 테스트: todayPortionPick (vm으로 함수만 실행) ---
@@ -212,9 +212,9 @@ function runWith(src, name, ctx) {
   ctx.getActivePlan = () => plan;
   ctx.todayItemsForPlan = () => [{ key: '0:1', done: false, book: 0, chapter: 1 }];
   ctx.renderHomeHeroPlanBtn();
-  assert.ok(btnClasses.has('hidden'), '읽을 분량이 남아도 이어 읽기 대표 버튼은 숨긴다 (v160)');
+  assert.ok(!btnClasses.has('hidden'), '진행 중에는 말씀의 길 이어 읽기 대표 버튼을 보인다 (v161)');
   // v150: 알약 삭제 후 보조 버튼은 오늘의 말씀 보기다.
-  assert.ok(!classes.has('hidden'), '읽을 분량이 남으면 보조 버튼이 보인다 (v150)');
+  assert.ok(classes.has('hidden'), '진행 중에는 보조 오늘의 말씀 보기를 숨긴다 (v161)');
   ctx.goHomeHeroPlan();
   assert.deepEqual(calls, [['view', 'missa'], ['view', 'plan'], ['openTodayPortion']], '읽을 분량이 남으면 오늘의 순례 분량으로 간다');
 }

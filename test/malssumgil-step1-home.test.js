@@ -40,7 +40,7 @@ assert.match(homeSection, /id="today"/, '날짜(#today)는 히어로 안에 둔�
 // v150: 알약 버튼은 중복이라 삭제. 오늘의 말씀 진입은 대표·보조 버튼이 맡는다.
 assert.equal((homeSection.match(/오늘의 말씀 보기<\/button>/g) || []).length, 0, '홈 정적 HTML에 오늘의 말씀 보기 버튼은 없다 (런타임 문구로 표시)');
 assert.ok(!homeSection.includes('home-word-pill'), '홈 오늘의 말씀 알약 버튼은 삭제됐다 (v150)');
-assert.ok(plansUi.includes("sub.textContent='오늘의 말씀 보기'"), '이어 읽기 상태에서는 보조 버튼이 오늘의 말씀 보기가 된다');
+assert.ok(!plansUi.includes("sub.textContent='오늘의 말씀 보기'"), '진행 중에는 보조 오늘의 말씀 보기를 숨긴다 (v161)');
 assert.match(homeSection, /<button type="button" class="alt home-guide-btn" data-action="view" data-arg="guide">말씀의 길 안내<\/button>/, '홈 히어로 하단에 사용방법 안내 버튼이 있다');
 assert.ok(!homeSection.includes('class="home-word-main" data-action="view" data-arg="missa"'), '큰 금색 오늘의 말씀 보기 버튼은 없어져야 한다');
 assert.ok(!homeSection.includes('오늘의 기도'), '옛 문구 오늘의 기도는 홈에 남지 않아야 한다');

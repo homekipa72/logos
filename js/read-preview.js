@@ -24,7 +24,9 @@ function renderReadPlanPreview(){
   const todayOpen=wasOpen('.read-today-details',false);
   const backlogOpen=wasOpen('.read-backlog-details',false);
   const p=getActivePlan();
+  const compact=$('readPlanCompact');
   if(!p){
+    if(compact) compact.innerHTML='<p class="muted m-0">말씀의 길이 없습니다. 홈에서 「순례 만들기」로 저장해 주세요.</p>';
     if(meta) meta.textContent='말씀의 길이 없습니다. 홈에서 「순례 만들기」로 저장해 주세요.';
     const editBtn=$('btnEditPlan');
     if(editBtn) editBtn.classList.add('hidden');
@@ -37,6 +39,15 @@ function renderReadPlanPreview(){
   // 수정 버튼은 카드 오른쪽 위에 둔다(삭제는 순례 만들기 화면에서만).
   // 10단계: 위쪽 계획 카드를 '성경 본문 선택' 카드처럼 제목이 있는 섹션 카드로 보인다.
   if(meta) meta.innerHTML=planSummaryHtml(p,'compact');
+  /* v161: 접힌 요약 — 이름, 그 아래 정보 한 줄, 진행 상태 n%, 계획 보기. */
+  if(compact){
+    const rangeLabel=(typeof planTypeLabel==='function')?planTypeLabel(p.planType):'';
+    compact.innerHTML='<div class="row row-between-start"><div><b class="color-navy">'+safe(p.name||rangeLabel)+'</b>'+
+      '<div class="small muted mt-3">'+safe(rangeLabel)+' · 제 '+(pr.day||1)+'일차 / '+(p.days||0)+'일'+(p.start?' · '+safe(p.start)+' 시작':'')+' · '+safe(pr.status)+'</div></div>'+
+      '<span class="muted"><b>'+pr.pct+'%</b></span></div>'+
+      '<div class="progress mt-6" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="진도 '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>'+
+      '<div class="row mt-10"><button type="button" class="alt btn-compact-sm" data-action="expandPlanCard">계획 보기</button></div>';
+  }
   // v151: 수정 버튼은 계획 카드 오른쪽 위(#btnEditPlan)로 옮겼다.
   const editBtn=$('btnEditPlan');
   if(editBtn){ editBtn.dataset.planId=p.id; editBtn.classList.remove('hidden'); }
@@ -80,6 +91,10 @@ function renderReadPlanPreview(){
     html+='<button type="button" class="btn-compact" data-action="readBacklog" data-plan-id="'+p.id+'">밀린 분량부터 읽기</button>';
     html+='<button type="button" class="alt btn-compact" data-action="skipBacklog" data-plan-id="'+p.id+'">건너뛰기</button>';
     html+='</div>';
+    /* v161: 재배분 켜기/복귀를 밀린 분량 안에서도 항상 보이게 한다. */
+    html+='<div class="row small mt-10 gap-8 flex-wrap">'+(p.catchUp==='follow'
+      ? '<span>자동 재배분 중</span><button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="date">날짜 고정으로</button>'
+      : '<span>날짜 고정</span><button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="follow">자동 재배분 켜기</button>')+'</div>';
   } else {
     html+='<p class="small muted mt-8 m-0">밀린 분량이 없습니다.'+(p.catchUp==='follow'?' 남은 분량은 자동으로 다시 배분 중입니다.':'')+'</p>';
   }

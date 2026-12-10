@@ -58,13 +58,19 @@ async function copyText(text){
     const ok=document.execCommand('copy'); ta.remove(); return ok;
   }catch(e){ return false; }
 }
+/* v161: 복사 버튼을 공유로 바꿨다. 기기 공유 창을 먼저 열고, 공유가
+ * 안 되는 환경에서는 클립보드에 복사해 저장할 수 있게 한다. */
 async function doCopyVerses(){
   copySel.clear();selectSel.forEach(n=>copySel.add(n));
-  if(!selectSel.size){ toast('복사할 절을 먼저 선택해 주세요.'); return; }
+  if(!selectSel.size){ toast('공유할 절을 먼저 선택해 주세요.'); return; }
   const withNums=!$('copyNums')||$('copyNums').checked;
   const text=buildVerseCopyText(withNums);
+  if(navigator.share){
+    try{ await navigator.share({text:text}); return; }
+    catch(e){ if(e&&e.name==='AbortError') return; }
+  }
   const ok=await copyText(text);
-  toast(ok?(selectSel.size+'절을 복사했습니다.'):'복사에 실패했습니다. 브라우저 설정을 확인해 주세요.');
+  toast(ok?(selectSel.size+'절을 복사했습니다. 붙여 넣어 저장·공유해 주세요.'):'공유에 실패했습니다. 브라우저 설정을 확인해 주세요.');
 }
 
 

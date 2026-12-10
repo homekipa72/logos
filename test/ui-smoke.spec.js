@@ -125,8 +125,8 @@ test.describe('UI smoke after modularization', () => {
       localStorage.setItem('planReadingState_v1', JSON.stringify({}));
     }, plan);
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#home #homeHeroPlanBtn')).toBeHidden(); // v160: 이어 읽기 버튼 삭제
-    await expect(page.locator('#home #homeHeroSubBtn')).toHaveText('오늘의 말씀 보기'); // v150: 알약 삭제 후 보조 버튼이 매일미사 진입
+    await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('말씀의 길 이어 읽기'); // v161
+    await expect(page.locator('#home #homeHeroSubBtn')).toBeHidden(); // v161: 진행 중 보조 오늘의 말씀 숨김
     // 오늘의 순례 블록에 계획 이름과 실제로 열릴 첫 장이 보인다.
     await expect(page.locator('#homeTodayCta')).toContainText('창세기 1–25장');
     await expect(page.locator('#homeTodayCta')).toContainText('전체통독');
@@ -136,7 +136,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#chapterHeading')).toHaveText('창세기 1장');
   });
 
-  test('설계 3 단계 1: 오늘 완료 + 밀림이 있으면 대표 버튼은 남은 분량 이어 읽기', async ({ page }) => {
+  test('설계 3 단계 1: 오늘 완료 + 밀림이 있으면 대표 버튼은 말씀의 길 이어 읽기', async ({ page }) => {
     const plan = {
       id: 'pw-d3s1-backlog', name: '전체통독', planType: 'customBooks',
       customBookSet: [0], customPeriodSet: [],
@@ -155,8 +155,8 @@ test.describe('UI smoke after modularization', () => {
       localStorage.setItem('planReadingState_v1', JSON.stringify({ [fixture.id]: { chapters, verses: {} } }));
     }, plan);
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#home #homeHeroPlanBtn')).toBeHidden(); // v160: 이어 읽기 버튼 삭제
-    await expect(page.locator('#home #homeHeroSubBtn')).toHaveText('오늘의 말씀 보기'); // v150: 알약 삭제 후 보조 버튼이 매일미사 진입
+    await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('말씀의 길 이어 읽기'); // v161
+    await expect(page.locator('#home #homeHeroSubBtn')).toBeHidden(); // v161: 진행 중 보조 오늘의 말씀 숨김
     await expect(page.locator('#homeTodayCta')).toContainText('오늘 분량 완료');
     await expect(page.locator('#homeTodayCta')).toContainText('밀린 분량 25개');
     await expect(page.locator('#homeTodayCta')).toContainText('창세기 1–25장');
@@ -319,7 +319,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#plan')).toBeVisible({ timeout: 5000 });
   });
 
-  test('구절 보관함 UI가 없다 — 선택 바는 전체·복사·구절 묵상·닫기만 둔다 (6단계)', async ({ page }) => {
+  test('구절 보관함 UI가 없다 — 선택 바는 전체·공유·구절 묵상·닫기만 둔다 (6단계)', async ({ page }) => {
     await page.evaluate(() => {
       document.getElementById('read').classList.remove('hidden');
       currentVerses = [
@@ -538,6 +538,7 @@ test.describe('UI smoke after modularization', () => {
     }, plan);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.evaluate(() => view('read'));
+    await page.locator('#readPlanCompact [data-action="expandPlanCard"]').click(); // v161: 접힌 요약 펼치기
     const today = page.locator('#readPlanPreview details.read-today-details');
     await expect(today).toHaveCount(1);
     await expect(today.locator('summary')).toContainText('오늘 분량');
@@ -658,6 +659,7 @@ test.describe('UI smoke after modularization', () => {
     }, plan);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.evaluate(() => view('read'));
+    await page.locator('#readPlanCompact [data-action="expandPlanCard"]').click(); // v161: 접힌 요약 펼치기
     // 밀린 분량이 없어도 섹션이 있다. 모드는 날짜 고정이다.
     await expect(page.locator('#readPlanPreview .read-backlog-details')).toHaveCount(1);
     await expect(page.locator('#readPlanPreview .read-backlog-details summary')).toContainText('밀린 분량 없음');
@@ -693,6 +695,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#planItemProgress [data-action="setCatchUp"]')).toHaveCount(0);
     // 토글은 읽기 화면 계획 카드에서 그대로 동작한다.
     await page.evaluate(() => view('read'));
+    await page.locator('#readPlanCompact [data-action="expandPlanCard"]').click(); // v161: 접힌 요약 펼치기
     await expect(page.locator('#readPlanMeta')).toContainText('날짜 고정');
     await page.locator('#readPlanMeta [data-action="setCatchUp"]').click();
     await expect(page.locator('#readPlanMeta')).toContainText('자동 재배분 중');
@@ -721,6 +724,7 @@ test.describe('UI smoke after modularization', () => {
     }, plan);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.evaluate(() => view('read'));
+    await page.locator('#readPlanCompact [data-action="expandPlanCard"]').click(); // v161: 접힌 요약 펼치기
     await expect(page.locator('#readPlanPreview .read-today-details summary')).toContainText('배정 없음');
     await page.locator('#readPlanPreview .read-today-details summary').click();
     await expect(page.locator('#readPlanPreview .read-today-details')).toContainText('오늘 배정된 분량이 없습니다.');
@@ -876,7 +880,7 @@ test.describe('UI smoke after modularization', () => {
     }
   });
 
-  test('A11Y-05 절 번호 체크를 끄면 번호 없이, 켜면 번호를 붙여 복사한다', async ({ page }) => {
+  test('A11Y-05 절 번호 체크를 끄면 번호 없이, 켜면 번호를 붙여 공유(복사)한다', async ({ page }) => {
     await page.evaluate(() => {
       document.getElementById('read').classList.remove('hidden');
       currentVerses = [
@@ -886,6 +890,8 @@ test.describe('UI smoke after modularization', () => {
       selectedBook = 0; selectedChapter = 1;
       window.__copied = null;
       window.copyText = async (t) => { window.__copied = t; return true; };
+      // v161: 공유 창이 없는 환경에서는 클립보드 복사로 떨어진다.
+      Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
       toggleSelectMode(true); toggleSelectVerse(1); toggleSelectVerse(2);
     });
     const checkbox = page.locator('#copyNums');
@@ -937,8 +943,8 @@ test.describe('UI smoke after modularization', () => {
 
   test('Step 3: 걷기 메뉴 진입은 계획 카드와 선택을 보여주고 계획 보기로 다시 연다', async ({ page }) => {
     await seedOneChapterPlan(page);
-    // v160: 홈 이어 읽기 대표 버튼은 삭제됐다.
-    await expect(page.locator('#home #homeHeroPlanBtn')).toBeHidden();
+    // v161: 진행 중 홈 대표 버튼은 말씀의 길 이어 읽기다.
+    await expect(page.locator('#home #homeHeroPlanBtn')).toHaveText('말씀의 길 이어 읽기');
     await page.locator('.bottom-nav button[data-v="read"]').click();
     await expect(page.locator('#read')).toBeVisible();
     await expect(page.locator('#readPlanBar')).toBeVisible();
@@ -953,9 +959,11 @@ test.describe('UI smoke after modularization', () => {
     // v151: 계획 보기 버튼은 항상 보이고, 닫기로 카드를 숨긴 뒤 다시 연다.
     await expect(page.locator('#btnChangeBook')).toBeVisible();
     await page.locator('#btnClosePlanCard').click();
-    await expect(page.locator('#readPlanBar')).toBeHidden();
+    // v161: 닫기는 접힌 요약으로 돌아간다.
+    await expect(page.locator('#readPlanCompact')).toBeVisible();
+    await expect(page.locator('#readPlanExpanded')).toBeHidden();
     await page.locator('#btnChangeBook').click();
-    await expect(page.locator('#readPlanBar')).toBeVisible();
+    await expect(page.locator('#readPlanExpanded')).toBeVisible();
   });
 
   test('Step 3: 직접 장 탐색은 책·장 선택을 처음부터 보여준다', async ({ page }) => {

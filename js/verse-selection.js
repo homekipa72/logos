@@ -3,7 +3,7 @@
  * E2E(test/ui-smoke.spec.js)가 복사 기능을 직접 구동할 때 쓰므로 둔다. */
 'use strict';
 
-function clearSelectMode(){selectSel.clear();selectMode=false;noteVerseTarget='';if($('noteVerseDoneBtn'))$('noteVerseDoneBtn').classList.add('hidden');if($('selectBar'))$('selectBar').classList.add('hidden');if($('selectHint'))$('selectHint').classList.add('hidden');document.body.classList.remove('verse-select-mode');renderChapter()}
+function clearSelectMode(){selectSel.clear();selectMode=false;noteVerseTarget='';if($('noteVerseDoneBtn'))$('noteVerseDoneBtn').classList.add('hidden');if($('selectBar')){$('selectBar').classList.add('hidden');$('selectBar').classList.remove('diary-mode');}if($('selectHint'))$('selectHint').classList.add('hidden');document.body.classList.remove('verse-select-mode');renderChapter()}
 
 function toggleSelectMode(force){
   selectMode=typeof force==='boolean'?force:!selectMode;selectSel.clear();

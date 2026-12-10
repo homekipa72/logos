@@ -13,7 +13,7 @@ const appSource = app;
 // The notes screen has the requested three-part order.
 // 6단계: 구절 보관함(책갈피·밑줄·메모) 화면을 정리한다. 구절 묵상은 남는다.
 const notesSection = html.slice(html.indexOf('<section id="notes"'), html.indexOf('</section>', html.indexOf('<section id="notes"')));
-const order = ['오늘의 묵상', '구절 묵상', '저장한 기록'];
+const order = ['오늘의 순례 일기', '구절 묵상', '저장한 기록'];
 let previous = -1;
 for (const label of order) {
   const index = notesSection.indexOf(label);
@@ -27,7 +27,7 @@ assert.ok(!notesSection.includes('구절 보관함'), '구절 보관함 섹션�
 const barMatch = html.match(/<div id="selectBar"[^>]*>([\s\S]*?)<\/div>/);
 assert.ok(barMatch, 'verse selection toolbar exists');
 const actions = [...barMatch[1].matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map(m => m[1].trim());
-assert.deepEqual(actions, ['전체', '복사', '구절 묵상', '선택 완료', '닫기']);
+assert.deepEqual(actions, ['전체', '공유', '구절 묵상', '선택 완료', '닫기']);
 assert.ok(!html.includes('id="copyBar"'), 'separate copy toolbar removed');
 assert.ok(!html.includes('id="copyHint"'), 'separate copy mode hint removed');
 assert.ok(app.includes('오늘의 묵상 작성'), 'home task provides a route to today meditation');

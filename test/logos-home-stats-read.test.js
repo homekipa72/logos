@@ -178,10 +178,9 @@ function elStub() {
     assert.equal(st.state, 'continue', '안 읽은 오늘 분량이 있으면 continue 상태다');
     assert.equal(st.items[0].key, '0:1', '첫 분량은 창세기 1장이다');
     c.renderHomeHeroPlanBtn();
-    assert.ok(c.heroBtn.classList.contains('hidden'), '읽을 분량이 남아도 이어 읽기 대표 버튼은 숨긴다 (v160)');
+    assert.ok(!c.heroBtn.classList.contains('hidden'), '진행 중에는 말씀의 길 이어 읽기 대표 버튼을 보인다 (v161)');
     // v150: 알약 삭제 후 보조 버튼은 오늘의 말씀 보기다.
-    assert.ok(!c.subBtn.classList.contains('hidden'), '읽을 분량이 남으면 보조 버튼이 보인다 (v150)');
-    assert.equal(c.subBtn.textContent, '오늘의 말씀 보기', '보조 버튼은 오늘의 말씀 보기다 (v150)');
+    assert.ok(c.subBtn.classList.contains('hidden'), '진행 중에는 보조 오늘의 말씀 보기를 숨긴다 (v161)');
     c.renderHomeTodayCta();
     assert.ok(c.ctaEl.innerHTML.includes('창세기 1–2장'), '오늘의 순례 블록에 표시되는 첫 분량이 보인다');
     assert.ok(c.ctaEl.innerHTML.includes('전체통독'), '오늘의 순례 블록에 계획 이름이 보인다');
@@ -208,7 +207,7 @@ function elStub() {
     const st = c.homeHeroState();
     assert.equal(st.state, 'backlog', '오늘 완료 + 밀림이 있으면 backlog 상태다');
     c.renderHomeHeroPlanBtn();
-    assert.ok(c.heroBtn.classList.contains('hidden'), '밀림이 있어도 이어 읽기 대표 버튼은 숨긴다 (v160)');
+    assert.ok(!c.heroBtn.classList.contains('hidden'), '밀림이 있어도 말씀의 길 이어 읽기 대표 버튼을 보인다 (v161)');
     c.renderHomeTodayCta();
     assert.ok(c.ctaEl.innerHTML.includes('오늘 분량 완료'), '오늘 분량 완료 상태가 보인다');
     assert.ok(c.ctaEl.innerHTML.includes('창세기 1–2장'), '밀린 분량 첫 장이 보인다');

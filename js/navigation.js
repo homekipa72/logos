@@ -28,6 +28,17 @@ function readEntryMode(planId, entry){
   return planId ? 'continue' : 'direct';
 }
 
+/* v161: 계획 카드 접힘(요약)/펼침(상세) 전환. 닫기는 접힌 상태로 돌아간다. */
+function expandPlanCard(){
+  const c=$('readPlanCompact'), e=$('readPlanExpanded');
+  if(c) c.classList.add('hidden');
+  if(e) e.classList.remove('hidden');
+}
+function collapsePlanCard(){
+  const c=$('readPlanCompact'), e=$('readPlanExpanded');
+  if(c) c.classList.remove('hidden');
+  if(e) e.classList.add('hidden');
+}
 function applyReadEntry(entry){
   const showPicker = entry !== 'continue';
   const planBar = $('readPlanBar');
@@ -98,17 +109,16 @@ document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').for
   if(b && typeof b.addEventListener === 'function'){
     b.addEventListener('click', function(){
       applyReadEntry('direct');
-      /* v160: 책 선택 칸에 초점을 주면 폰에서 책 목록 창이 바로 열린다.
-       * 계획 카드만 열고, 책·장 선택은 사용자가 직접 누르게 한다. */
+      /* v161: 계획 보기는 접힌 요약을 상세로 펼친다. 책 선택 칸 초점은
+       * 폰에서 책 목록 창을 여므로 주지 않는다(v160). */
+      expandPlanCard();
     });
   }
   const closeBtn = document.getElementById('btnClosePlanCard');
   if(closeBtn && typeof closeBtn.addEventListener === 'function'){
     closeBtn.addEventListener('click', function(){
-      const planBar = document.getElementById('readPlanBar');
-      if(planBar) planBar.classList.add('hidden');
-      const openBtn = document.getElementById('btnChangeBook');
-      if(openBtn && typeof openBtn.focus === 'function') openBtn.focus();
+      /* v161: 닫기는 카드를 숨기지 않고 접힌 요약 상태로 돌아간다. */
+      collapsePlanCard();
     });
   }
 })();

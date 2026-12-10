@@ -57,7 +57,7 @@ assert.ok(plansUi.includes("if(st.state==='done'){ view('stats'); return; }"), '
 }
 
 // --- 4) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v160-phone-fixes'/, 'CACHE_VERSION은 v160-phone-fixes');
+assert.match(sw, /CACHE_VERSION = 'v161-home-plan-card'/, 'CACHE_VERSION은 v161-home-plan-card');
 assert.ok(read('scripts/run-tests.js').includes('test/design3-step1-home-button.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 5) 동작 테스트: 네 상태 (vm으로 함수만 실행) ---
@@ -148,10 +148,9 @@ function runState(name, setup) {
       assert.equal(st.state, 'continue', '안 읽은 오늘 분량이 있으면 continue 상태다');
       assert.equal(st.items[0].key, '0:1', '첫 분량은 창세기 1장이다');
       c.renderHomeHeroPlanBtn();
-      assert.ok(c.heroBtn.classList.contains('hidden'), '읽을 분량이 남아도 이어 읽기 대표 버튼은 숨긴다 (v160)');
+      assert.ok(!c.heroBtn.classList.contains('hidden'), '진행 중에는 말씀의 길 이어 읽기 대표 버튼을 보인다 (v161)');
       // v150: 알약 삭제 후 이어 읽기 상태의 보조 버튼은 오늘의 말씀 보기다.
-      assert.ok(!c.subBtn.classList.contains('hidden'), '읽을 분량이 남으면 보조 버튼이 보인다 (v150)');
-      assert.equal(c.subBtn.textContent, '오늘의 말씀 보기', '보조 버튼은 오늘의 말씀 보기다 (v150)');
+      assert.ok(c.subBtn.classList.contains('hidden'), '진행 중에는 보조 오늘의 말씀 보기를 숨긴다 (v161)');
       c.goHomeHeroPlan();
       assert.deepEqual(c.calls[c.calls.length - 1], ['openTodayPortion'], '대표 버튼은 오늘 분량으로 이어 읽는다');
       c.renderHomeTodayCta();
@@ -183,10 +182,9 @@ function runState(name, setup) {
       assert.equal(st.todayDone, true, '오늘 분량 완료가 구분된다');
       assert.equal(st.backlog.length, 2, '밀린 분량 2개다');
       c.renderHomeHeroPlanBtn();
-      assert.ok(c.heroBtn.classList.contains('hidden'), '밀림이 있어도 이어 읽기 대표 버튼은 숨긴다 (v160)');
+      assert.ok(!c.heroBtn.classList.contains('hidden'), '밀림이 있어도 말씀의 길 이어 읽기 대표 버튼을 보인다 (v161)');
       // v150: 밀림 상태의 보조 버튼도 오늘의 말씀 보기다.
-      assert.ok(!c.subBtn.classList.contains('hidden'), '밀린 분량이 있어도 보조 버튼이 보인다 (v150)');
-      assert.equal(c.subBtn.textContent, '오늘의 말씀 보기', '보조 버튼은 오늘의 말씀 보기다 (v150)');
+      assert.ok(c.subBtn.classList.contains('hidden'), '밀린 분량이 있어도 보조 오늘의 말씀 보기를 숨긴다 (v161)');
       c.goHomeHeroPlan();
       assert.deepEqual(c.calls[c.calls.length - 1], ['readBacklog', 'a'], '대표 버튼은 밀린 분량 첫 장으로 간다');
       c.renderHomeTodayCta();
