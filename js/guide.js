@@ -39,7 +39,12 @@
     host.innerHTML =
       '<div class="guide-page">'+
       '<h2 class="guide-heading" tabindex="-1">말씀의 길 안내</h2>'+
-      '<p class="guide-subtitle">처음이라면 순례 만들기에서 범위와 기간을 정해 오늘의 분량을 만들고, 말씀의 길 걷기에서 읽은 뒤 순례 일기에 기록을 남겨 보세요. 기록은 이 기기에 저장되므로, 환경 설정 5. 백업에서 가끔 백업해 두시면 안전합니다.</p>'+
+      '<p class="guide-subtitle">말씀을 읽고, 묵상하고, 삶에 새기는 여정입니다.</p>'+
+      '<h3 class="guide-section-title">시작하기</h3>'+
+      '<ol class="guide-start">'+
+      '<li><b>1. 순례 만들기</b><p>읽을 범위와 기간을 정해 오늘의 분량을 만듭니다.</p></li>'+
+      '<li><b>2. 말씀의 길 걷기</b><p>오늘의 분량을 읽고 읽은 장을 표시합니다.</p></li>'+
+      '<li><b>3. 순례 일기</b><p>하루의 묵상과 읽다가 떠오른 생각을 기록합니다. 기록은 이 기기에 저장되므로 환경 설정 5. 백업에서 가끔 백업해 두시면 안전합니다.</p></li></ol>'+
       '<div class="guide-action-row"><button type="button" data-action="openGuideDestination" data-arg="plan">순례 만들기부터 시작하기 →</button></div>'+
       '<h3 class="guide-section-title">여정 여섯 단계</h3>'+
       '<ol class="guide-steps">'+steps.map(stepHtml).join('')+'</ol>'+

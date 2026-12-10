@@ -400,7 +400,7 @@ test.describe('UI smoke after modularization', () => {
     }, plan);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.evaluate(() => view('read'));
-    await page.locator('#readPlanCompact [data-action="expandPlanCard"]').click();
+    await page.locator('#btnChangeBook').click();
     await page.locator('#btnEditPlan').click();
     await expect(page.locator('#appDialog')).toBeVisible();
     await expect(page.locator('#appDialogMessage')).toContainText('옛 종류');
@@ -539,7 +539,7 @@ test.describe('UI smoke after modularization', () => {
     }, plan);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.evaluate(() => view('read'));
-    await page.locator('#readPlanCompact [data-action="expandPlanCard"]').click(); // v161: 접힌 요약 펼치기
+    await page.locator('#btnChangeBook').click(); // v161: 접힌 요약 펼치기
     const today = page.locator('#readPlanPreview details.read-today-details');
     await expect(today).toHaveCount(1);
     await expect(today.locator('summary')).toContainText('분량 목록 보기');
@@ -660,7 +660,7 @@ test.describe('UI smoke after modularization', () => {
     }, plan);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.evaluate(() => view('read'));
-    await page.locator('#readPlanCompact [data-action="expandPlanCard"]').click(); // v161: 접힌 요약 펼치기
+    await page.locator('#btnChangeBook').click(); // v161: 접힌 요약 펼치기
     // v162 통합 카드: 상태 한 줄 + 재배분 토글 하나.
     await expect(page.locator('#readPlanPreview')).toContainText('분량 목록 보기');
     await expect(page.locator('#readPlanPreview [data-action="setCatchUp"]')).toContainText('밀리면 자동 재배분 켜기');
@@ -694,7 +694,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#planItemProgress [data-action="setCatchUp"]')).toHaveCount(0);
     // 토글은 읽기 화면 계획 카드에서 그대로 동작한다.
     await page.evaluate(() => view('read'));
-    await page.locator('#readPlanCompact [data-action="expandPlanCard"]').click(); // v161: 접힌 요약 펼치기
+    await page.locator('#btnChangeBook').click(); // v161: 접힌 요약 펼치기
     await expect(page.locator('#readPlanPreview [data-action="setCatchUp"]')).toContainText('밀리면 자동 재배분 켜기');
     await page.locator('#readPlanPreview [data-action="setCatchUp"]').click();
     await expect(page.locator('#readPlanPreview')).toContainText('자동으로 나누는 중입니다');
@@ -723,7 +723,7 @@ test.describe('UI smoke after modularization', () => {
     }, plan);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.evaluate(() => view('read'));
-    await page.locator('#readPlanCompact [data-action="expandPlanCard"]').click(); // v161: 접힌 요약 펼치기
+    await page.locator('#btnChangeBook').click(); // v161: 접힌 요약 펼치기
     await expect(page.locator('#readPlanPreview .read-today-details summary')).toContainText('분량 목록 보기');
     await page.locator('#readPlanPreview .read-today-details summary').click();
     await expect(page.locator('#readPlanPreview .read-today-details')).toContainText('오늘 배정된 분량이 없습니다.');

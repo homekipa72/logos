@@ -119,7 +119,7 @@ assert.ok(!preview.includes('function syncBooksTypebar'), 'syncBooksTypebar 함�
 assert.ok(!preview.includes('syncBooksTypebar()'), 'syncBooksTypebar 호출도 없다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v165-guide-first'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v166-guide-start'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/map-integration-step4.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('map-integration-step4 tests: OK (backlog always, catch-up mode, today reason, deletions)');

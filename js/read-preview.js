@@ -63,8 +63,7 @@ function renderReadPlanPreview(){
       '<div class="reading-plan-pct-wrap"><div class="reading-plan-pct"><b>'+pr.pct+'%</b></div><div class="small muted">'+pr.done+'/'+pr.total+'</div></div></div>'+
       '<div class="progress mt-8" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="진도 '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>'+
       (otnt?'<div class="small muted mt-6">구약 '+otnt.otD+'/'+otnt.otT+' ('+otnt.otP+'%) · 신약 '+otnt.ntD+'/'+otnt.ntT+' ('+otnt.ntP+'%)</div>':'')+
-      '<div class="mt-8"><b>제 '+(pr.day||1)+'일차 / '+(p.days||0)+'일 · 총 '+pr.total+'개 분량</b></div>'+band+
-      '<div class="row mt-10"><button type="button" class="alt btn-compact-sm" data-action="expandPlanCard">계획 보기</button></div>';
+      '<div class="mt-8"><b>제 '+(pr.day||1)+'일차 / '+(p.days||0)+'일 · 총 '+pr.total+'개 분량</b></div>'+band;
   }
   // v151: 수정 버튼은 계획 카드 오른쪽 위(#btnEditPlan)로 옮겼다.
   const editBtn=$('btnEditPlan');
