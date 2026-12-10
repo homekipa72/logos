@@ -36,7 +36,7 @@
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
 <div class="app"><aside>
 <div class="aside-top">
-  <div class="brand"><img class="brand-mark" src="/icons/logos-mark.png" alt="" aria-hidden="true"><span class="brand-text">Logos<small>말씀의 길</small></span></div>
+  <div class="brand-card"><img class="brand-card-img" src="/icons/malssumgil-sidebar.webp" width="564" height="259" alt="말씀의 길 — 금빛 길이 십자가로 이어집니다"></div>
   <div class="account-entry">
     <button type="button" id="accountButton" class="alt account-button" data-action="openAccount" aria-label="기록 동기화 및 로그인">
       <span id="accountButtonLabel">기록 동기화 · 로그인</span>
@@ -351,7 +351,7 @@
       <option value="old">오래된순</option>
     </select>
   </div>
-  <div class="row" id="noteChips" class="mt-8 gap-6">
+  <div class="row mt-8 gap-6" id="noteChips">
     <button type="button" class="alt chip on" data-f="note" data-action="setNoteFilter" data-arg="note">오늘의 순례 일기</button>
     <button type="button" class="alt chip" data-f="verse" data-action="setNoteFilter" data-arg="verse">구절 묵상</button>
   </div>
@@ -361,7 +361,7 @@
 
 
 <section id="badges" class="hidden">
-  <h1 class="h1" tabindex="-1">말씀의 길 인증</h1>
+  <h1 class="h1" tabindex="-1">증표·인증서</h1>
   <p class="muted">각 범위를 모두 읽으면 <b>말씀의 흔적</b>이 남습니다. 증표와 인증서로 여정을 간직하고 나눕니다.</p>
   <div class="row recognition-tabs" id="recognitionTabs" role="group" aria-label="인증 보기 선택">
     <button type="button" class="alt chip on" data-recognition-tab="badges" data-action="setRecognitionTab" data-arg="badges">나의 증표함</button>
@@ -449,7 +449,7 @@
 
   <div class="stats-overview mt-14" >
     <div class="stats-ring-wrap">
-      <div class="stats-ring" id="overallRing" class="progress-fill" aria-hidden="true">
+      <div class="stats-ring progress-fill" id="overallRing" aria-hidden="true">
         <div class="stats-ring-inner">
           <div class="metric" id="sPct">0%</div>
           <div class="small muted">전체 장 기준</div>
@@ -764,7 +764,7 @@
 
 </main>
 <div class="modal hidden" id="accountModal" data-backdrop-close="closeAccount" aria-hidden="true">
-  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle" class="max-w-440">
+  <div class="modal-box max-w-440" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
     <div class="row row-between-center" >
       <div><h2 id="accountModalTitle" class="m-4-0-navy">기록 동기화</h2></div>
       <button type="button" class="alt" data-action="closeAccount">닫기</button>
@@ -805,11 +805,11 @@
 
     <div id="accountSignedIn" class="hidden">
       <div class="notice m-12-0" >
-  <p class="small" id="accountUserName" class="m-0-0-4">
+  <p class="small m-0-0-4" id="accountUserName">
     닉네임을 확인하고 있습니다.
   </p>
   <b id="accountUserEmail"></b>
-  <p class="small" id="accountSyncStatus" class="m-5-0-0">
+  <p class="small m-5-0-0" id="accountSyncStatus">
     로그인되어 있습니다.
   </p>
 </div>
@@ -872,7 +872,7 @@
       <p class="eyebrow m-10-0-center">순례의 증표</p>
       <h2 id="badgeModalTitle" class="m-6-0-8-center-navy"></h2>
       <p id="badgeModalSentence" class="badge-sentence"></p>
-      <p class="small muted" id="badgeModalMeta" class="text-center-mt-10"></p>
+      <p class="small muted text-center-mt-10" id="badgeModalMeta"></p>
 <div class="badge-progress-bar mt-14" id="badgeModalBarWrap"><span id="badgeModalBar"></span></div>
       <div class="row badge-share-actions mt-14">
         <button type="button" class="alt" id="badgeIssueCertBtn" data-action="issueCertificateFromBadge">인증서 발급</button>
@@ -914,11 +914,11 @@
 
 <nav class="bottom-nav" aria-label="주요 메뉴">
   <button type="button" class="hidden" data-v="missa"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11 2h2v4h4v2h-4v12h-2V8H7V6h4V2z"/></svg><span class="nav-label">말씀</span></button>
-  <button type="button" class="active" aria-current="page" data-v="home"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.5 4 10.2V20h5.5v-5.5h5V20H20v-9.8L12 3.5z"/></svg><span class="nav-label">말씀의 길</span></button>
+  <button type="button" class="active" aria-current="page" data-v="home"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.5 4 10.2V20h5.5v-5.5h5V20H20v-9.8L12 3.5z"/></svg><span class="nav-label">홈</span></button>
   <button type="button" data-v="read"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 5.2C10.3 3.9 7.6 3.2 4 3.2v15.4c3.6 0 6.3.7 8 2 1.7-1.3 4.4-2 8-2V3.2c-3.6 0-6.3.7-8 2zm-1 13.2c-1.4-.8-3.3-1.2-5.5-1.3V5.2c2.2.1 4.1.5 5.5 1.3v11.9zm7.5-1.3c-2.2.1-4.1.5-5.5 1.3V6.5c1.4-.8 3.3-1.2 5.5-1.3v11.9z"/></svg><span class="nav-label">걷기</span></button>
   <button type="button" data-v="badges"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2 9.5 8.5 3 9.2l5 4.4L6.5 20 12 16.8 17.5 20 16 13.6l5-4.4-6.5-.7L12 2z"/></svg><span class="nav-label">인증</span></button>
   <button type="button" data-v="stats"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="nav-label">순례 지도</span></button>
-  <button type="button" data-v="guide"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3.5h10.5A3.5 3.5 0 0 1 19 7v13.5H7A3 3 0 0 1 4 17.5v-12a2 2 0 0 1 1-2zm2 2a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h10V7a1.5 1.5 0 0 0-1.5-1.5H7zm2 3h6v1.5H9V8.5zm0 3h6V13H9v-1.5z"/></svg><span class="nav-label">말씀의 길 안내</span></button>
+  <button type="button" data-v="guide"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3.5h10.5A3.5 3.5 0 0 1 19 7v13.5H7A3 3 0 0 1 4 17.5v-12a2 2 0 0 1 1-2zm2 2a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h10V7a1.5 1.5 0 0 0-1.5-1.5H7zm2 3h6v1.5H9V8.5zm0 3h6V13H9v-1.5z"/></svg><span class="nav-label">안내</span></button>
   <button type="button" data-v="settings"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 8.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zm8.1 2.1-1.2-.7.2-1.4-1.5-1.5-1.4.2-.7-1.2L14.3 5h-2.1l-.4 1.5-.7 1.2-1.4-.2-1.5 1.5.2 1.4-1.2.7L7 12.2v2.1l1.5.4 1.2.7-.2 1.4 1.5 1.5 1.4-.2.7 1.2.4 1.5h2.1l.4-1.5.7-1.2 1.4.2 1.5-1.5-.2-1.4 1.2-.7 1.5-.4v-2.1l-1.5-.4z"/></svg><span class="nav-label">설정</span></button>
 
 </div>
@@ -926,7 +926,7 @@
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
     <div class="row justify-between"><b id="cardModalTitle" class="color-navy">공유 카드</b><button type="button" class="alt pad-6-12"  data-action="closeCard" aria-label="공유 카드 닫기">닫기</button></div>
     <canvas id="cardCanvas" width="1080" height="1350"></canvas>
-    <div class="row" id="cardThemes" class="gap-6"></div>
+    <div class="row gap-6" id="cardThemes"></div>
     <div class="row mt-10" ><button type="button" data-action="saveCard">이미지 저장·공유</button></div>
     <p class="small muted mt-8" id="cardHint"></p>
   </div>

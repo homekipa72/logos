@@ -353,7 +353,7 @@ async function main() {
 {
   assert.ok(html.includes('<h1 class="h1" tabindex="-1" id="guidePageTitle">말씀의 길 안내</h1>'), '화면 H1은 말씀의 길 안내이다');
   assert.ok(html.includes('<button type="button" data-v="guide">말씀의 길 안내</button>'), '사이드 네비는 말씀의 길 안내이다');
-  assert.ok(html.includes('<span class="nav-label">말씀의 길 안내</span>'), '하단 네비는 말씀의 길 안내이다');
+  assert.ok(html.includes('<span class="nav-label">안내</span>'), '하단 네비는 안내로 축약한다 (v169)');
   assert.ok(html.includes('>말씀의 길 안내</button>'), '홈 버튼도 말씀의 길 안내이다');
   assert.ok(!html.includes('사용방법'), 'index.html에 "사용방법"은 없다');
   assert.ok(!guideJs.includes('사용방법'), 'guide.js에 "사용방법"은 없다');
@@ -377,9 +377,9 @@ async function main() {
   vm.createContext(ctx);
   vm.runInContext(guideJs, ctx);
   const steps = ctx.window.logosGuideSteps;
-  assert.deepEqual([...steps.map((t) => t.title)], ['순례 만들기', '말씀의 길 걷기', '오늘의 말씀', '나의 순례 지도', '순례 일기', '말씀의 길 인증'], '여정 순서는 만들기 → 걷기 → 오늘의 말씀 → 지도 → 일기 → 인증이다 (v165)');
+  assert.deepEqual([...steps.map((t) => t.title)], ['순례 만들기', '말씀의 길 걷기', '오늘의 말씀', '나의 순례 지도', '순례 일기', '증표·인증서'], '여정 순서는 만들기 → 걷기 → 오늘의 말씀 → 지도 → 일기 → 증표·인증서이다 (v169 이름 통일)');
   assert.equal(ctx.window.logosGuideFaqs.length, 4, '자주 묻는 것은 네 개이다');
-  assert.ok(host.innerHTML.includes('말씀의 길 안내'), '안내 H2는 말씀의 길 안내이다');
+  assert.ok(!host.innerHTML.includes('guide-heading'), '안내 제목 중복은 제거됐다 (v169)');
   assert.ok(host.innerHTML.includes('여정 여섯 단계'), '단계 섹션 제목이 있다');
   assert.ok(host.innerHTML.includes('자주 묻는 것'), 'FAQ 섹션 제목이 있다');
   assert.ok(!host.innerHTML.includes('캡처 준비 중'), '캡처 자리 표시는 없다');
@@ -387,7 +387,7 @@ async function main() {
 }
 
 // ---------- 캐시 버전·테스트 연결 ----------
-assert.match(sw, /CACHE_VERSION = 'v168-start-window'/, 'CACHE_VERSION은 v168-start-window');
+assert.match(sw, /CACHE_VERSION = 'v169-beta-fixes'/, 'CACHE_VERSION은 v169-beta-fixes');
 assert.ok(read('scripts/run-tests.js').includes('test/design2-all-remaining.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('design2-all-remaining tests: OK (1 plan-create, 2 local date + KST fallback, 3 install, 4 shared backup status, 6 eyebrows, 7 guide order)');

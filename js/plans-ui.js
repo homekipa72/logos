@@ -582,7 +582,10 @@ function savePlan(){
   renderSavedPlans();
   dashboard();
   preview();
-  appAlert('「'+name+'」 계획을 저장했습니다. ('+savedPlans.length+'/1)');
+  /* v169: 저장 후 다음 행동을 연결한다 — 확인하면 걷기 화면으로 이동. */
+  appDialog({title:'계획 저장',message:'「'+name+'」 계획을 저장했습니다. ('+savedPlans.length+'/1)',confirmLabel:'오늘 분량 읽기',cancelLabel:'여기 머물기'}).then(function(go){
+    if(go&&typeof view==='function') view('read',plan.id,'continue');
+  });
 }
 function completeToday(){
   const p=getActivePlan()||savedPlans[0];

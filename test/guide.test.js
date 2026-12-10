@@ -72,7 +72,8 @@ assert.ok(!src.includes('백업 상태 카드'), '옛 백업 카드 언급 없�
 assert.ok(!/Logos의 화면/.test(src), '앱 명칭은 말씀의 길');
 
 // ---------- 한 화면 마크업 ----------
-assert.match(host.innerHTML, /말씀의 길 안내/);
+assert.ok(!host.innerHTML.includes('guide-heading'), '안내 제목 중복 제거 (v169)');
+assert.match(host.innerHTML, /시작하기/);
 assert.equal((host.innerHTML.match(/class="guide-step"/g) || []).length, 6, '단계 여섯 개 렌더');
 assert.equal((host.innerHTML.match(/class="guide-faq"/g) || []).length, 4, 'FAQ 네 개 렌더');
 assert.match(host.innerHTML, /data-action="openGuideDestination" data-arg="plan"/, '시작 버튼은 순례 만들기로');

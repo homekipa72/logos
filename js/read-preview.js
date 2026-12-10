@@ -39,7 +39,7 @@ function renderReadPlanPreview(){
   // 수정 버튼은 카드 오른쪽 위에 둔다(삭제는 순례 만들기 화면에서만).
   // 10단계: 위쪽 계획 카드를 '성경 본문 선택' 카드처럼 제목이 있는 섹션 카드로 보인다.
   if(meta) meta.innerHTML=planSummaryHtml(p,'compact');
-  /* v164: 기본 계획 카드 — READING PLAN(이름·%·기한·상태·일차·진행 막대·
+  /* v164: 기본 계획 카드 — 말씀의 길 계획(이름·%·기한·상태·일차·진행 막대·
    * 구약/신약) + 미리보기(제 N일차/M일·총 분량) + 시대/범위 색 띠. */
   if(compact){
     const rangeLabel=(typeof planTypeLabel==='function')?planTypeLabel(p.planType):'';
@@ -56,7 +56,7 @@ function renderReadPlanPreview(){
         if(row) band='<div class="period-card" data-bg="'+row.color+'22" data-border-left="4px solid '+row.line+'"><b data-color="'+row.line+'">'+safe(row.label)+'</b> <span class="small muted">'+safe(books[todayFirst.book][0])+'</span></div>';
       }
     }
-    compact.innerHTML='<div class="row row-between-start"><div><div class="small muted reading-plan-label">READING PLAN</div>'+
+    compact.innerHTML='<div class="row row-between-start"><div><div class="small muted reading-plan-label">말씀의 길 계획</div>'+
       '<b class="color-navy reading-plan-name">'+safe(p.name||rangeLabel)+'</b>'+
       '<div class="small muted mt-3">기한 '+safe(p.start||'')+(pr.endStr?' ~ '+safe(pr.endStr):'')+' · '+(p.days||0)+'일</div>'+
       '<div class="small muted mt-3">상태 · '+safe(pr.status)+' · '+(pr.day||1)+'일차</div></div>'+

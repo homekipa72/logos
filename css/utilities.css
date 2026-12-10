@@ -22,9 +22,9 @@
 .label-strong{font-weight:600;color:var(--navy);margin-bottom:6px}
 /* 7단계: 작은 버튼(btn-compact*)도 main button 규칙(명시도 0,2,2)에 져서
  * 40px 주 버튼 크기로 커지던 문제를 같은 명시도로 뒤에 두어 고친다. */
-main button.btn-compact{min-height:32px;padding:7px 10px;font-size:13px}
-main button.btn-compact-sm{min-height:30px;padding:6px 10px;font-size:12px}
-main button.btn-compact-xs{min-height:28px;padding:5px 9px;font-size:12px}
+main button.btn-compact{min-height:36px;padding:7px 10px;font-size:13px}
+main button.btn-compact-sm{min-height:36px;padding:7px 11px;font-size:13px}
+main button.btn-compact-xs{min-height:32px;padding:5px 9px;font-size:12px}
 .metric-row{display:flex;justify-content:space-between;font-size:13px}
 .pre-wrap{white-space:pre-wrap}
 .plan-card-block{padding:12px;margin:8px 0;border-radius:10px;border:1px solid var(--line);background:var(--soft)}
@@ -141,7 +141,7 @@ html[data-theme="dark"] .period-12{color:#94a3b8}
 .hidden-display{display:none}
 /* 7단계: 작은 인라인 버튼도 main button.alt 규칙(명시도 0,2,2)에 져서
  * 40px·14px로 커지던 문제를 같은 명시도로 뒤에 두어 고친다. */
-main button.alt.pad-2-8-sm{min-height:28px;padding:2px 8px;font-size:12px}
+main button.alt.pad-2-8-sm{min-height:32px;padding:2px 8px;font-size:12px}
 .max-w-440{max-width:440px}
 .max-w-420{max-width:420px}
 .max-w-400{max-width:400px}

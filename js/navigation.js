@@ -39,6 +39,13 @@ function collapsePlanCard(){
   if(c) c.classList.remove('hidden');
   if(e) e.classList.add('hidden');
 }
+/* v169: 기기 뒤로가기를 모든 주요 화면으로 일반화한다.
+ * 화면 전환마다 history에 쌓고, popstate에서는 쌓인 화면으로 복원한다.
+ * 메인(home)이 첫 기록이라 메인에서 뒤로가기를 누르면 앱을 나간다. */
+let currentViewId='home';
+let restoringView=false;
+try{ if(!history.state||!history.state.logosView) history.replaceState({logosView:'home'},''); }catch(e){}
+
 function applyReadEntry(entry){
   const showPicker = entry !== 'continue';
   const planBar = $('readPlanBar');
@@ -54,6 +61,10 @@ function view(id,planId,entry){
   if(id==='admin'&&!(window.cloudAccount&&window.cloudAccount.isAdmin)){ try{toast('관리자 화면 권한이 필요합니다.')}catch(e){} id='home'; }
   if(id==='certAdmin'&&!(window.cloudAccount&&window.cloudAccount.isAdmin)){ try{toast('관리자 화면 권한이 필요합니다.')}catch(e){} id='home'; }
   if(id==='verseShelf') id='notes';
+  if(!restoringView&&id!==currentViewId){
+    try{ history.pushState({logosView:id},''); }catch(e){}
+  }
+  currentViewId=id;
   if(id!=='read'&&noteVerseTarget==='today') noteVerseTarget='';
   if(id==='read') activeReadPlanId=planId||'';
   document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
@@ -69,10 +80,6 @@ function view(id,planId,entry){
     if(!missaLoaded)loadMissa();
     // 날짜가 바뀌면 기기 로컬 날짜의 전례로 다시 불러온다 (설계 2-2번 안 A).
     else if(typeof missaDateIsStale==='function'&&missaDateIsStale())loadMissa();
-    // 기기 뒤로 가기: 오늘의 말씀 보기에서 뒤로 가면 홈으로 돌아간다.
-    try{
-      if(!history.state||history.state.logosView!=='missa') history.pushState({logosView:'missa'}, '');
-    }catch(e){}
   }
   if(id==='plan'){onAutoModeChange();if($('autoEnd')&&!$('autoEnd').value){const d=new Date();d.setDate(d.getDate()+364);$('autoEnd').value=d.toISOString().slice(0,10)}renderSavedPlans();renderCompletedPlans();syncPeriodFromAuto();preview();}
   if(id==='notes'){renderNotes();try{renderVerseShelf();}catch(e){}}
@@ -87,13 +94,15 @@ function view(id,planId,entry){
   window.scrollTo(0,0);
 }
 
-/* 기기 뒤로 가기: 오늘의 말씀 보기 상태가 걷히면 홈으로 돌아간다.
+/* 기기 뒤로 가기(v169 일반화): 쌓인 화면 기록으로 복원한다.
+ * 기록이 없으면(앱 밖에서 들어온 경우) 홈으로 돌린다.
  * "홈으로 돌아가기" 버튼은 history.back()으로 같은 경로를 탄다 (app.js backFromMissa). */
-window.addEventListener('popstate', function(){
+window.addEventListener('popstate', function(e){
   try{
-    const missa=$('missa');
-    if(missa&&!missa.classList.contains('hidden')) view('home');
-  }catch(e){}
+    const target=(e&&e.state&&e.state.logosView)||'home';
+    restoringView=true;
+    try{ view(target); }finally{ restoringView=false; }
+  }catch(err){ restoringView=false; }
 });
 
 /* 하단 네비: data-v 기반 (인라인 onclick 제거됨) */

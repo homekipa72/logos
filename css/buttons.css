@@ -58,7 +58,7 @@ main button.alt:not(.chip){
 /* 칩·작은 버튼 */
 button.chip,
 .chip{
-  min-height:32px;
+  min-height:36px;
   padding:6px 10px;
   font-size:12px;
 }
@@ -127,15 +127,12 @@ main .note-actions button.note-btn{
     justify-content:space-between;
     gap:8px;
   }
-  .brand{
-    font-size:18px;
+  .brand-card{
     flex:1;
     min-width:0;
-  }
-  .brand small{
-    font-size:10px;
-    letter-spacing:1px;
-    margin-top:2px;
+    max-width:168px;
+    padding:5px 7px;
+    border-radius:10px;
   }
   .account-entry{
     flex:0 0 auto;
@@ -147,9 +144,9 @@ main .note-actions button.note-btn{
   .account-button{
     width:auto;
     max-width:100%;
-    min-height:32px;
+    min-height:36px;
     padding:6px 10px;
-    font-size:11px;
+    font-size:12px;
     font-weight:600;
     white-space:nowrap;
     overflow:hidden;

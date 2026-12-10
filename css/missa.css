@@ -23,7 +23,7 @@
 .missa-status{min-height:24px}
 .missa-status.error{color:var(--danger)}
 .alt.on{background:var(--gold);color:var(--on-gold)}
-.small{font-size:12px;line-height:1.7;color:var(--muted)}.toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.small{font-size:13px;line-height:1.7;color:var(--muted)}.toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 .toolbar label{font-size:13px}.toolbar select{padding:8px}
 .bookgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:260px;overflow:auto}
 .bookgrid button{background:var(--soft-2);color:var(--ink);text-align:left;font-size:12px}

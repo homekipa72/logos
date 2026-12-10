@@ -30,7 +30,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const homeSection = html.slice(html.indexOf('<section id="home"'), html.indexOf('</section>', html.indexOf('<section id="home">')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v168-start-window'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v169-beta-fixes'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step7-buttons-guide.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 버튼 역할별 통일: main button 규칙(명시도 0,2,2)에 지던 작은 버튼 규칙을 같은 명시도로 뒤에 둔다 ---
@@ -53,13 +53,13 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step7-buttons-g
   assert.ok(chipColorRule.includes('color:var(--gold-text)'), '알약 동작 버튼은 노란색 글자이다');
   assert.ok(css.includes('main button.badge-cert-chip.read-cert-done'), '알약 보기 버튼도 노란색 테두리 규칙이 있다');
   // 작은 버튼: btn-compact*도 같은 원인으로 40px이 되던 것을 고친다.
-  assert.ok(css.includes('main button.btn-compact{min-height:32px'), '작은 버튼은 32px 높이가 먹힌다');
-  assert.ok(css.includes('main button.btn-compact-sm{min-height:30px'), '작은 버튼(sm)은 30px 높이가 먹힌다');
-  assert.ok(css.includes('main button.btn-compact-xs{min-height:28px'), '작은 버튼(xs)은 28px 높이가 먹힌다');
+  assert.ok(css.includes('main button.btn-compact{min-height:36px'), '작은 버튼은 36px 높이가 먹힌다 (v169)');
+  assert.ok(css.includes('main button.btn-compact-sm{min-height:36px'), '작은 버튼(sm)은 36px 높이가 먹힌다 (v169)');
+  assert.ok(css.includes('main button.btn-compact-xs{min-height:32px'), '작은 버튼(xs)은 32px 높이가 먹힌다 (v169)');
   // 묵상 노트 버튼: .note-actions 규칙(0,2,0)도 main alt 규칙에 지던 것을 고친다.
   assert.ok(css.includes('main .note-actions button.note-btn{'), '묵상 노트 버튼 규칙은 main alt 규칙과 같은 명시도로 뒤에 둔다');
   // 작은 인라인 버튼: pad-2-8-sm도 같은 원인으로 40px이 되던 것을 고친다.
-  assert.ok(css.includes('main button.alt.pad-2-8-sm{min-height:28px'), '작은 인라인 버튼은 28px 높이가 먹힌다');
+  assert.ok(css.includes('main button.alt.pad-2-8-sm{min-height:32px'), '작은 인라인 버튼은 32px 높이가 먹힌다 (v169)');
   // 위험 버튼: button.alt 규칙에 져서 빨간색이 안 먹히던 것을 고친다.
   assert.ok(css.includes('main button.alt.danger-border{color:#b42318'), '위험 버튼은 빨간색이 먹힌다');
   // 구절 선택 바 버튼: 주 버튼과 같은 14px로 맞춘다.

@@ -98,7 +98,7 @@ assert.ok(missaJs.includes('function missaDateIsStale()'), '날짜가 바뀌면 
 assert.ok(missaJs.includes('applyTextStyle()'), '오늘의 말씀 본문도 읽기 화면과 같은 글꼴 설정을 쓴다');
 assert.ok(missaApi.includes('function extractMissaSource(text)'), '출처는 API 파서에서 본문 앞줄로부터 분리한다');
 assert.ok(missaApi.includes('sections.push({ title, text: parsed.body, source: parsed.source })'), '파서 계약에 source를 더한다');
-assert.ok(navigationJs.includes("history.pushState({logosView:'missa'}"), '오늘의 말씀 보기 진입을 뒤로 가기 기록에 남긴다');
+assert.ok(navigationJs.includes('history.pushState({logosView:id}'), '화면 전환을 뒤로 가기 기록에 남긴다 (v169 일반화)');
 assert.ok(navigationJs.includes("addEventListener('popstate'"), '기기 뒤로 가기도 홈으로 돌아간다');
 assert.ok(navigationJs.includes('missaDateIsStale()'), '날짜가 바뀌면 오늘의 말씀을 다시 불러온다');
 

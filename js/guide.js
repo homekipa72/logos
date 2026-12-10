@@ -8,13 +8,13 @@
     {number:'03',title:'오늘의 말씀',summary:'매일미사 본문과 날짜별 말씀을 확인합니다.',detail:'홈 화면 아래쪽의 「오늘의 말씀 보기」 버튼으로 오늘의 말씀을 엽니다. 날짜는 기기 날짜 기준입니다. 본문은 온라인에서 불러옵니다.',destination:'missa',destinationLabel:'오늘의 말씀 열기'},
     {number:'04',title:'나의 순례 지도',summary:'지금 위치와 계획 진도, 전체 누적 통계를 확인합니다.',detail:'전체통독이면 범위별 카드에서 진행 막대와 n/m권·다음 책을 확인합니다. 연대순 통독이면 12시대 카드에서 시대별 진도를 확인합니다.',destination:'stats',destinationLabel:'순례 지도 보기'},
     {number:'05',title:'순례 일기',summary:'하루의 묵상과 읽다가 떠오른 생각을 기록합니다.',detail:'홈 화면과 말씀의 길 걷기 화면의 순례 일기 버튼으로 들어갑니다. 오늘의 순례 일기는 하루의 묵상을, 구절 묵상은 읽다가 떠오른 생각을 남기는 곳입니다. 성경 구절 선택을 누르면 본문에서 구절을 골라 선택 완료로 일기에 적용할 수 있습니다. 기록 확인에서 두 기록을 각각 살펴봅니다.',destination:'notes',destinationLabel:'순례 일기 열기'},
-    {number:'06',title:'말씀의 길 인증',summary:'완료한 범위와 획득한 증표·인증서를 확인합니다.',detail:'나의 증표함과 나의 인증서함에서 범위별 증표와 인증서를 살펴봅니다.',destination:'badges',destinationLabel:'말씀의 길 인증 보기'}
+    {number:'06',title:'증표·인증서',summary:'완료한 범위와 획득한 증표·인증서를 확인합니다.',detail:'나의 증표함과 나의 인증서함에서 범위별 증표와 인증서를 살펴봅니다.',destination:'badges',destinationLabel:'증표·인증서 보기'}
   ];
   const faqs = [
     {title:'기록 백업과 동기화는 어떻게 하나요?',body:'환경 설정의 ‘5. 백업’에서 JSON 내보내기·가져오기를, ‘6. 동기화’에서 동기화 코드와 계정 동기화를 할 수 있습니다. 백업 파일과 동기화 코드는 공개된 곳에 보관하지 마세요.',destination:'settingsBackup',destinationLabel:'백업·동기화 설정 열기'},
     {title:'글자 크기와 글꼴을 바꾸고 싶습니다',body:'환경 설정의 ‘4. 성경 읽기 · 텍스트’에서 글자 크기, 글꼴, 줄 간격을 조정합니다. 읽기 화면의 글자 바에서도 글자 크기를 조절할 수 있습니다.',destination:'settingsReading',destinationLabel:'읽기 환경 설정 열기'},
     {title:'앱을 홈 화면에 설치하려면 어떻게 하나요?',body:'환경 설정의 ‘2. 앱(App) 설치’ 카드에서 설치합니다. 설치는 여러 번 할 수 있습니다. 자동 설치 창이 뜨지 않아도 브라우저 메뉴에서 언제든 설치할 수 있습니다. 앱을 지운 뒤 다시 설치하려면 먼저 5. 백업에서 백업한 뒤 같은 방법으로 설치해 주세요. 카카오톡 등 앱 안에서 열었다면 Safari나 Chrome으로 열어 주세요.',destination:'settingsAppInstall',destinationLabel:'환경 설정 열기'},
-    {title:'인증서는 어떻게 발급받나요?',body:'범위를 모두 읽으면 증표가 남고, 환경 설정의 나의 정보에 입력한 성명으로 인증서를 발급해 인증서함에 보관할 수 있습니다. 발급된 인증서는 다시 발급되지 않습니다.',destination:'badges',destinationLabel:'말씀의 길 인증 보기'}
+    {title:'인증서는 어떻게 발급받나요?',body:'범위를 모두 읽으면 증표가 남고, 환경 설정의 나의 정보에 입력한 성명으로 인증서를 발급해 인증서함에 보관할 수 있습니다. 발급된 인증서는 다시 발급되지 않습니다.',destination:'badges',destinationLabel:'증표·인증서 보기'}
   ];
   const $ = (id) => document.getElementById(id);
   const escapeHtml = (value) => String(value).replace(/[&<>\"']/g, (ch) => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));
@@ -38,7 +38,6 @@
     if(!host) return;
     host.innerHTML =
       '<div class="guide-page">'+
-      '<h2 class="guide-heading" tabindex="-1">말씀의 길 안내</h2>'+
       '<p class="guide-subtitle">말씀을 읽고, 묵상하고, 삶에 새기는 여정입니다.</p>'+
       '<h3 class="guide-section-title">시작하기</h3>'+
       '<ol class="guide-start">'+

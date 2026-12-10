@@ -39,7 +39,7 @@ assert.ok(!planSection.includes('저장된 말씀의 길'), '저장된 목록은
   assert.match(plansUi, /if\(!existing&&savedPlans\.length>=1\)\{/, '새 계획은 이미 1개 있으면 막는다');
   assert.ok(plansUi.includes('말씀의 길은 1개만 저장할 수 있습니다. 기존 계획을 편집하거나 삭제한 뒤 다시 저장해 주세요.'), '1개 제한 안내 문구');
   assert.ok(!plansUi.includes('savedPlansList'), '저장된 목록 렌더는 삭제했다 (v164)');
-  assert.ok(plansUi.includes("appAlert('「'+name+'」 계획을 저장했습니다. ('+savedPlans.length+'/1)')"), '저장 알림도 /1');
+  assert.ok(plansUi.includes("message:'「'+name+'」 계획을 저장했습니다. ('+savedPlans.length+'/1)'"), '저장 알림도 /1 (v169 대화상자)');
   assert.ok(!plansUi.includes('최대 4개'), 'plans-ui.js에 최대 4개 문구가 없어야 한다');
   assert.ok(guideJs.includes('저장된 계획은 1개만 관리할 수 있습니다.'), '사용방법 안내도 1개 제한에 맞는다');
   assert.ok(!guideJs.includes('최대 4개'), '사용방법 안내에 최대 4개 문구가 없어야 한다');
@@ -140,7 +140,7 @@ assert.ok(!planSection.includes('저장된 말씀의 길'), '저장된 목록은
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v168-start-window'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v169-beta-fixes'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step9-plan-restore.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---
@@ -171,6 +171,7 @@ function extractFn(src, name) {
       syncPeriodFromAuto: () => {}, effectiveDays: () => 365, rebuildPlanSeq: () => {},
       totalChapters: () => 100, planTypeLabel: () => '전체통독',
       appAlert: (m) => alerts.push(String(m)), renderSavedPlans: () => {},
+      appDialog: (o) => { alerts.push(String(o.message)); return Promise.resolve(false); }, view: () => {},
       dashboard: () => {}, preview: () => {}, persistPlans: () => {},
       setActivePlan: () => {},
     };

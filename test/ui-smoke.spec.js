@@ -457,7 +457,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#guide')).toBeVisible();
     await expect(page.locator('#guidePageTitle')).toHaveText('말씀의 길 안내');
     const titles = await page.locator('#guideContent .guide-step-body b').allTextContents();
-    expect(titles).toEqual(['순례 만들기', '말씀의 길 걷기', '오늘의 말씀', '나의 순례 지도', '순례 일기', '말씀의 길 인증']);
+    expect(titles).toEqual(['순례 만들기', '말씀의 길 걷기', '오늘의 말씀', '나의 순례 지도', '순례 일기', '증표·인증서']);
     // 백업 상태: 지도에는 짧은 안내만, 환경 설정에 전체 상태가 있다.
     await page.evaluate(() => view('stats'));
     await expect(page.locator('#backupStatusCard')).toHaveCount(0);
@@ -490,7 +490,7 @@ test.describe('UI smoke after modularization', () => {
 
   test('E2E-06 안내 한 화면: 여섯 단계와 FAQ가 한 화면에 보인다', async ({ page }) => {
     await page.locator('.bottom-nav button[data-v="guide"]').click();
-    await expect(page.locator('#guideContent .guide-heading')).toHaveText('말씀의 길 안내');
+    await expect(page.locator('#guidePageTitle')).toHaveText('말씀의 길 안내');
     await expect(page.locator('#guideContent .guide-step')).toHaveCount(6);
     await expect(page.locator('#guideContent .guide-faq')).toHaveCount(4);
     await page.locator('#guideContent .guide-faq summary').first().click();
@@ -546,7 +546,7 @@ test.describe('UI smoke after modularization', () => {
       await page.locator('.bottom-nav button[data-v="home"]').click();
       await page.locator('.bottom-nav button[data-v="guide"]').click();
       await expect(page.locator('#guideContent .guide-step')).toHaveCount(6);
-      await expect(page.locator('#guideContent .guide-heading')).toHaveText('말씀의 길 안내');
+      await expect(page.locator('#guidePageTitle')).toHaveText('말씀의 길 안내');
     } finally {
       await page.context().setOffline(false);
     }
@@ -890,7 +890,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('main#main')).toHaveAttribute('tabindex', '-1');
     const screens = [
       ['missa', '오늘의 말씀'], ['home', '말씀의 길'], ['plan', '순례 만들기'], ['read', '말씀의 길 걷기'],
-      ['notes', '순례 일기'], ['badges', '말씀의 길 인증'], ['stats', '나의 순례 지도'],
+      ['notes', '순례 일기'], ['badges', '증표·인증서'], ['stats', '나의 순례 지도'],
       ['guide', '말씀의 길 안내'], ['settings', '환경 설정']
     ];
     for (const [id, title] of screens) {

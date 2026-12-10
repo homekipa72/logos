@@ -52,7 +52,8 @@ const { CSS_FILES, readCss } = require('./css-all');
 // 그라데이션으로 맞추고 시편 문구 규칙을 지워 아래 v154 기준값으로 고정한다.
 // 메인 구절 글자 축소(v160, 2026-12-09)에서 구절 칸 규칙을 바꿔 아래 v160 기준값으로 고정한다.
 // 시작하기 창(v168, 2026-12-10)에서 guide.css에 창 카드 규칙을 넣어 아래 v168 기준값으로 고정한다.
-const ORIGINAL_APP_CSS_SHA256 = 'b6f682694bfe0407fb0ce170f3c7b179565e16778cc671cdfb7184aa08efc836';
+// 베타 전 수정(v169, 2026-12-10)에서 브랜드 카드·글자·터치 높이를 바꿔 아래 v169 기준값으로 고정한다.
+const ORIGINAL_APP_CSS_SHA256 = 'f40076a754ad2967e647edc9aa4727037490e99f6c4ca542586ae23c8e0694a4';
 
 const css = readCss();
 const html = read('index.html');
@@ -78,7 +79,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v168-start-window'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v169-beta-fixes'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);

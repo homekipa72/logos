@@ -74,6 +74,25 @@ function showBadgeModal(def,count,opts){ ensureBadgeState();
     }
   }
   m.classList.remove('hidden');
+  m.setAttribute('aria-hidden','false');
+  /* v169: 증표 창도 Esc·초점 이동/복원·Tab 순환을 갖춘다. */
+  badgeModalReturnFocus=document.activeElement||null;
+  if(typeof document.addEventListener==='function') document.addEventListener('keydown',badgeModalKeydown);
+  const firstBtn=(typeof m.querySelector==='function')?m.querySelector('button:not([disabled]):not(.hidden)'):null;
+  if(firstBtn&&typeof firstBtn.focus==='function') firstBtn.focus();
+}
+
+let badgeModalReturnFocus=null;
+function badgeModalKeydown(e){
+  const m=$('badgeModal');
+  if(!m||m.classList.contains('hidden')) return;
+  if(e.key==='Escape'){ e.preventDefault(); closeBadgeModal(); return; }
+  if(e.key!=='Tab') return;
+  const focusables=Array.from(m.querySelectorAll('button:not([disabled])')).filter(b=>!b.classList.contains('hidden')&&b.offsetParent!==null);
+  if(!focusables.length) return;
+  const first=focusables[0], last=focusables[focusables.length-1];
+  if(e.shiftKey&&document.activeElement===first){ e.preventDefault(); last.focus(); }
+  else if(!e.shiftKey&&document.activeElement===last){ e.preventDefault(); first.focus(); }
 }
 
 function viewBadgeFromCertificate(){
@@ -82,7 +101,10 @@ function viewBadgeFromCertificate(){
 }
 
 function closeBadgeModal(){
-  const m=$('badgeModal'); if(m) m.classList.add('hidden');
+  const m=$('badgeModal'); if(m){ m.classList.add('hidden'); m.setAttribute('aria-hidden','true'); }
+  if(typeof document.removeEventListener==='function') document.removeEventListener('keydown',badgeModalKeydown);
+  if(badgeModalReturnFocus&&typeof badgeModalReturnFocus.focus==='function'){ try{ badgeModalReturnFocus.focus(); }catch(e){} }
+  badgeModalReturnFocus=null;
   const confirmBox=$('badgeDeleteConfirm'); if(confirmBox) confirmBox.classList.add('hidden');
   const restartBox=$('badgeRestartConfirm'); if(restartBox) restartBox.classList.add('hidden');
   currentBadgeShare=null;
