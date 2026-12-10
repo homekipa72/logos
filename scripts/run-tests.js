@@ -63,6 +63,7 @@ const TEST_FILES = [
   'test/guide.test.js',
   'test/start-window.test.js',
   'test/beta-fixes-v169.test.js',
+  'test/read-entry-v170.test.js',
   'test/malssumgil-step9-plan-restore.test.js',
   'test/malssumgil-step10-plan-fixes.test.js',
   'test/pilgrim-create.test.js',

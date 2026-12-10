@@ -357,18 +357,23 @@ function openReading(bi, ch, planId, entry){
 
 /* 말씀의 길 2단계 읽기(C): 글꼴 바 가라앉기.
  * 읽는 동안(아래로 스크롤) 바는 투명하게 가라앉고, 화면을 손대거나 위로 올리면 다시 나타난다.
- * 통독 현황이 열리면 바가 나타나지 않는 동작(v113, body.read-books-open)은 CSS가 그대로 맡는다. */
+ * 통독 현황이 열리면 바가 나타나지 않는 동작(v113, body.read-books-open)은 CSS가 그대로 맡는다.
+ * v170: 같은 스크롤 방향으로 폰 상단 헤더(말씀의 길 이미지·동기화 버튼)도
+ * 함께 숨긴다. 아래로 내리면 숨기고, 위로 올리면 다시 보인다.
+ * CSS는 모바일(760px 이하)·읽기 화면(body.read-mode)에서만 적용한다. */
 let typebarLastScrollY=0;
 function showReadTypebar(){ document.body.classList.remove('typebar-sunk'); }
 function hideReadTypebar(){ document.body.classList.add('typebar-sunk'); }
+function showReadHeader(){ document.body.classList.remove('aside-sunk'); }
+function hideReadHeader(){ document.body.classList.add('aside-sunk'); }
 function initReadTypebarSink(){
   if(!$('readTypeBar')) return;
   window.addEventListener('scroll', function(){
     const read=$('read');
     if(!read||read.classList.contains('hidden')) return;
     const y=window.scrollY||document.documentElement.scrollTop||0;
-    if(y>typebarLastScrollY&&y>140) hideReadTypebar();
-    else if(y<typebarLastScrollY) showReadTypebar();
+    if(y>typebarLastScrollY&&y>140){ hideReadTypebar(); hideReadHeader(); }
+    else if(y<typebarLastScrollY){ showReadTypebar(); showReadHeader(); }
     typebarLastScrollY=y;
   }, {passive:true});
   document.addEventListener('pointerdown', function(){

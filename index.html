@@ -122,8 +122,10 @@
   </div>
   <div class="read-header-actions">
     <!-- v151: '책·장 변경'을 '계획 보기'로 바꾸고 홈으로 다음에 둔다.
+         v170: 계획 보기/계획 닫기 토글 버튼. 펼치면 '계획 닫기'가 되고,
+         누르면 계획표 안 닫기와 같은 효과(접힌 요약으로 복귀)다.
          이어 읽기 진입에서는 본문을 먼저 보여주고, 이 버튼으로 계획 카드와
-         책·장 선택을 연다. 계획 카드를 닫은 뒤에도 이 버튼으로 다시 연다. -->
+         책·장 선택을 연다. -->
     <button type="button" class="alt" id="btnChangeBook" aria-label="계획 보기 — 계획 카드와 성경 본문 선택 열기">계획 보기</button>
     <button type="button" class="alt" data-action="view" data-arg="notes">순례 일기</button>
   </div>
@@ -138,9 +140,9 @@
   <div id="readPlanExpanded" class="hidden">
   <div class="read-select-heading">
     <h3 class="m-0">말씀의 길 걷기 계획</h3>
-    <!-- v151: 닫기·수정을 카드 오른쪽 위에 둔다. 수정은 기존 editSavedPlan 진입. -->
+    <!-- v151: 닫기·수정을 카드 오른쪽 위에 둔다. 수정은 기존 editSavedPlan 진입.
+         v170: 카드 안 닫기는 삭제하고, 상단 계획 보기/계획 닫기 토글이 그 역할을 한다. -->
     <div class="read-plan-actions">
-      <button type="button" class="alt btn-compact-sm" id="btnClosePlanCard">닫기</button>
       <button type="button" class="alt btn-compact-sm" id="btnEditPlan" data-action="editSavedPlan">수정</button>
       <button type="button" class="alt btn-compact-sm" id="btnDeletePlan" data-action="deleteSavedPlan">삭제</button>
     </div>

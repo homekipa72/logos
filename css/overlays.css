@@ -19,7 +19,11 @@
 .quick-reflect{margin-top:12px}
 @media(max-width:760px){
   .app{display:block;padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
-  aside{padding:12px 14px;position:sticky;top:0;z-index:5}
+  aside{padding:12px 14px;position:sticky;top:0;z-index:5;transition:transform .25s ease}
+  /* v170: 읽기 화면에서 아래로 스크롤하면 상단 헤더(말씀의 길 이미지·
+   * 동기화 버튼)를 위로 밀어 숨기고, 위로 올리면 다시 보인다.
+   * sticky 헤더라 본문은 헤더 뒤에서 이어지므로 빈 공간이 남지 않는다. */
+  body.read-mode.aside-sunk aside{transform:translateY(-110%)}
   aside .nav{display:none}
   .brand{font-size:20px}
   .bottom-nav{
@@ -49,3 +53,8 @@
 
 /* v161: 순례 일기 구절 선택에서는 선택 완료·닫기만 보인다. */
 .copybar.diary-mode .sel-extra{display:none}
+
+/* v170: 움직임 줄이기 설정에서는 상단 헤더 숨김 전환을 끈다. */
+@media (prefers-reduced-motion:reduce){
+  aside{transition:none}
+}

@@ -247,6 +247,10 @@ function elStub() {
   assert.equal(ctx.readEntryMode('', undefined), 'direct', '빈 planId는 직접 장 탐색이다');
   assert.equal(ctx.readEntryMode(undefined, 'continue'), 'continue', '명시한 continue를 쓴다');
   assert.equal(ctx.readEntryMode('p1', 'direct'), 'direct', '명시한 direct가 planId보다 우선한다');
+  // v170: planId가 없어도 저장된 계획이 있으면 본문 우선(continue)이다.
+  assert.equal(ctx.readEntryMode(undefined, undefined, true), 'continue', '계획이 있으면 본문 우선이다 (v170)');
+  assert.equal(ctx.readEntryMode(undefined, undefined, false), 'direct', '계획이 없으면 직접 장 탐색이다 (v170)');
+  assert.equal(ctx.readEntryMode(undefined, 'direct', true), 'direct', '명시한 direct는 계획이 있어도 우선한다 (v170)');
 
   // 초기 화면: continue면 본문만, direct면 책·장 선택까지.
   function entryCtx() {
@@ -271,7 +275,7 @@ function elStub() {
   }
   {
     const ctx2 = entryCtx();
-    loadFns(ctx2, navigationJs, ['applyReadEntry']);
+    loadFns(ctx2, navigationJs, ['applyReadEntry', 'isPlanCardExpanded', 'updatePlanToggleLabel']);
     ctx2.applyReadEntry('continue');
     assert.equal(ctx2.planBar.classes.has('hidden'), true, '이어 읽기에서는 계획 카드를 처음에 숨긴다');
     assert.equal(ctx2.selectCard.classes.has('hidden'), true, '이어 읽기에서는 책·장 선택을 처음에 숨긴다');
@@ -283,7 +287,7 @@ function elStub() {
   }
   {
     const ctx3 = entryCtx();
-    loadFns(ctx3, navigationJs, ['applyReadEntry']);
+    loadFns(ctx3, navigationJs, ['applyReadEntry', 'isPlanCardExpanded', 'updatePlanToggleLabel']);
     ctx3.applyReadEntry('direct');
     assert.equal(ctx3.planBar.classes.has('hidden'), false, '직접 장 탐색에서는 계획 카드가 처음부터 보인다');
     assert.equal(ctx3.selectCard.classes.has('hidden'), false, '직접 장 탐색에서는 책·장 선택이 처음부터 보인다');
@@ -292,7 +296,7 @@ function elStub() {
 
   // view('read')가 진입 구분을 적용한다. 새 URL 체계·전역 플래그를 만들지 않는다.
   const viewFn = extractFn(navigationJs, 'view');
-  assert.ok(viewFn.includes('applyReadEntry(readEntryMode(planId, entry))'), 'view(read)가 진입 구분을 적용한다');
+  assert.ok(viewFn.includes('applyReadEntry(readEntryMode(planId, entry, hasSavedPlan()))'), 'view(read)가 진입 구분을 적용한다 (v170: 계획 유무 포함)');
   assert.ok(!extractFn(navigationJs, 'applyReadEntry').match(/history|location/), '진입 구분에 URL·히스토리를 쓰지 않는다');
 
   // 특정 장으로 들어가는 호출은 본문 우선이다.
@@ -305,7 +309,7 @@ function elStub() {
     html.indexOf('</section>', html.indexOf('<section id="read"')));
   assert.ok(readSection.includes('id="btnChangeBook"'), '책·장 변경 버튼이 있다');
   assert.ok(readSection.includes('>계획 보기</button>'), '계획 보기 버튼 문구 (v151)');
-  assert.ok(readSection.includes('id="btnClosePlanCard"'), '계획 카드 닫기 버튼이 있다 (v151)');
+  assert.ok(!readSection.includes('id="btnClosePlanCard"'), '계획 카드 안 닫기 버튼은 삭제됐다 (v170: 상단 토글이 대신한다)');
   assert.ok(readSection.includes('id="btnEditPlan" data-action="editSavedPlan"'), '계획 카드 오른쪽 위 수정 버튼이 있다 (v151)');
   assert.ok(readSection.includes('id="readPlanBar"'), '계획 카드가 있다');
   assert.ok(readSection.includes('id="readSelectCard"'), '책·장 선택 카드가 있다');
