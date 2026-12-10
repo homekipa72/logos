@@ -39,18 +39,38 @@ function renderReadPlanPreview(){
   // 수정 버튼은 카드 오른쪽 위에 둔다(삭제는 순례 만들기 화면에서만).
   // 10단계: 위쪽 계획 카드를 '성경 본문 선택' 카드처럼 제목이 있는 섹션 카드로 보인다.
   if(meta) meta.innerHTML=planSummaryHtml(p,'compact');
-  /* v161: 접힌 요약 — 이름, 그 아래 정보 한 줄, 진행 상태 n%, 계획 보기. */
+  /* v164: 기본 계획 카드 — READING PLAN(이름·%·기한·상태·일차·진행 막대·
+   * 구약/신약) + 미리보기(제 N일차/M일·총 분량) + 시대/범위 색 띠. */
   if(compact){
     const rangeLabel=(typeof planTypeLabel==='function')?planTypeLabel(p.planType):'';
-    compact.innerHTML='<div class="row row-between-start"><div><b class="color-navy">'+safe(p.name||rangeLabel)+'</b>'+
-      '<div class="small muted mt-3">'+safe(rangeLabel)+' · 제 '+(pr.day||1)+'일차 / '+(p.days||0)+'일'+(p.start?' · '+safe(p.start)+' 시작':'')+' · '+safe(pr.status)+'</div></div>'+
-      '<span class="muted"><b>'+pr.pct+'%</b></span></div>'+
-      '<div class="progress mt-6" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="진도 '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>'+
+    const otnt=(typeof planOtNtProgress==='function')?planOtNtProgress(p):null;
+    const todayFirst=todayItemsForPlan(p)[0];
+    let band='';
+    if(todayFirst){
+      if(p.planType==='chrono'&&typeof chronoRanges!=='undefined'&&typeof periods!=='undefined'){
+        const r=chronoRanges.find(x=>x[0]===todayFirst.book&&todayFirst.chapter>=x[1]&&todayFirst.chapter<=x[2]);
+        const per=r?periods[r[3]-1]:null;
+        if(per) band='<div class="period-card" data-bg="'+per.color+'22" data-border-left="4px solid '+per.color+'"><b data-color="'+(per.id===12?'#334155':per.color)+'">'+safe(per.name)+'</b> <span class="small muted">'+safe(per.desc)+'</span></div>';
+      } else if(typeof PILGRIM_MAP_ROWS!=='undefined'){
+        const row=PILGRIM_MAP_ROWS.find(x=>todayFirst.book>=x.range[0]&&todayFirst.book<=x.range[1]);
+        if(row) band='<div class="period-card" data-bg="'+row.color+'22" data-border-left="4px solid '+row.line+'"><b data-color="'+row.line+'">'+safe(row.label)+'</b> <span class="small muted">'+safe(books[todayFirst.book][0])+'</span></div>';
+      }
+    }
+    compact.innerHTML='<div class="row row-between-start"><div><div class="small muted reading-plan-label">READING PLAN</div>'+
+      '<b class="color-navy reading-plan-name">'+safe(p.name||rangeLabel)+'</b>'+
+      '<div class="small muted mt-3">기한 '+safe(p.start||'')+(pr.endStr?' ~ '+safe(pr.endStr):'')+' · '+(p.days||0)+'일</div>'+
+      '<div class="small muted mt-3">상태 · '+safe(pr.status)+' · '+(pr.day||1)+'일차</div></div>'+
+      '<div class="reading-plan-pct-wrap"><div class="reading-plan-pct"><b>'+pr.pct+'%</b></div><div class="small muted">'+pr.done+'/'+pr.total+'</div></div></div>'+
+      '<div class="progress mt-8" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="진도 '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>'+
+      (otnt?'<div class="small muted mt-6">구약 '+otnt.otD+'/'+otnt.otT+' ('+otnt.otP+'%) · 신약 '+otnt.ntD+'/'+otnt.ntT+' ('+otnt.ntP+'%)</div>':'')+
+      '<div class="mt-8"><b>제 '+(pr.day||1)+'일차 / '+(p.days||0)+'일 · 총 '+pr.total+'개 분량</b></div>'+band+
       '<div class="row mt-10"><button type="button" class="alt btn-compact-sm" data-action="expandPlanCard">계획 보기</button></div>';
   }
   // v151: 수정 버튼은 계획 카드 오른쪽 위(#btnEditPlan)로 옮겼다.
   const editBtn=$('btnEditPlan');
   if(editBtn){ editBtn.dataset.planId=p.id; editBtn.classList.remove('hidden'); }
+  const delBtn=$('btnDeletePlan');
+  if(delBtn){ delBtn.dataset.arg=String(savedPlans.findIndex(x=>x.id===p.id)); }
 
   /* v162 통합 카드: 상태 한 줄 + 대표 버튼 하나 + 작은 버튼 줄 +
    * 분량 목록(접힘) 하나로 오늘·밀린·재배분을 함께 보여준다. */
@@ -71,19 +91,20 @@ function renderReadPlanPreview(){
   } else {
     status=todayEmptyReason(p);
   }
-  let html='<div class="small color-navy"><b>'+safe(status)+'</b></div>';
-  // 대표 버튼 하나
+  let html='<div class="small color-navy"><b>'+safe(status)+'</b>'+(follow?' <span class="status done">자동 재배분 켜짐</span>':'')+'</div>';
+  const skippedCount=p.skipped?Object.keys(p.skipped).length:0;
   if(backlog.length&&!follow){
-    html+='<div class="row mt-10"><button type="button" class="btn-compact" data-action="readBacklog" data-plan-id="'+p.id+'">밀린 분량부터 읽기</button></div>';
+    html+='<div class="row mt-10 gap-8 flex-wrap"><button type="button" class="btn-compact" data-action="readBacklog" data-plan-id="'+p.id+'">밀린 분량 읽기</button>'+
+      '<button type="button" class="alt btn-compact" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="follow">남은 기간에 다시 배분</button>'+
+      '<button type="button" class="alt btn-compact" data-action="skipBacklog" data-plan-id="'+p.id+'">건너뛰기</button></div>';
   } else if(today.length&&todayDone<today.length){
     html+='<div class="row mt-10"><button type="button" class="btn-compact" data-action="openTodayPortion">이어 읽기</button></div>';
   }
-  // 작은 버튼 줄: 건너뛰기(밀림 있을 때) + 재배분 토글
   html+='<div class="row small mt-10 gap-8 flex-wrap">';
-  if(backlog.length&&!follow) html+='<button type="button" class="alt btn-compact-sm" data-action="skipBacklog" data-plan-id="'+p.id+'">밀린 분량 건너뛰기</button>';
   html+=follow
-    ? '<button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="date">자동 재배분 끄기</button>'
-    : '<button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="follow">자동 재배분 켜기</button>';
+    ? '<button type="button" class="alt btn-compact-sm on" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="date">밀리면 자동 재배분 끄기</button><button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="date">날짜대로 읽기로 돌아가기</button>'
+    : '<button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="follow">밀리면 자동 재배분 켜기</button>';
+  if(skippedCount) html+='<button type="button" class="alt btn-compact-sm" data-action="unskipPlan" data-plan-id="'+safe(p.id)+'">건너뛴 '+skippedCount+'개 되돌리기</button>';
   html+='</div>';
   // 분량 목록 하나로 합침
   const chips=(items,gold)=>items.map(it=>'<button type="button" class="alt'+(it.done?' is-done':'')+(gold?' chip-margin-gold':' chip-margin')+'" data-action="selectBookChapter" data-book="'+it.book+'" data-chapter="'+it.chapter+'">'+safe(it.label)+(it.done?' ✓':'')+'</button>').join('');

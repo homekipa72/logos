@@ -35,10 +35,10 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
   assert.ok(!planSection.includes('통독 시작일'), '옛 문구 통독 시작일이 없어야 한다');
   assert.ok(!planSection.includes('통독 기간 설정'), '옛 문구 통독 기간 설정이 없어야 한다');
   assert.ok(!planSection.includes('최대 4개'), '옛 문구 최대 4개가 없어야 한다');
-  assert.ok(planSection.includes('id="planCountLabel">(0/1)</span>'), '저장된 계획 표시는 (0/1)');
+assert.ok(!planSection.includes('저장된 말씀의 길'), '저장된 목록은 삭제했다 (v164)');
   assert.match(plansUi, /if\(!existing&&savedPlans\.length>=1\)\{/, '새 계획은 이미 1개 있으면 막는다');
   assert.ok(plansUi.includes('말씀의 길은 1개만 저장할 수 있습니다. 기존 계획을 편집하거나 삭제한 뒤 다시 저장해 주세요.'), '1개 제한 안내 문구');
-  assert.ok(plansUi.includes("lab.textContent='('+savedPlans.length+'/1)'"), '저장된 계획 개수 표시는 /1');
+  assert.ok(!plansUi.includes('savedPlansList'), '저장된 목록 렌더는 삭제했다 (v164)');
   assert.ok(plansUi.includes("appAlert('「'+name+'」 계획을 저장했습니다. ('+savedPlans.length+'/1)')"), '저장 알림도 /1');
   assert.ok(!plansUi.includes('최대 4개'), 'plans-ui.js에 최대 4개 문구가 없어야 한다');
   assert.ok(guideJs.includes('저장된 계획은 1개만 관리할 수 있습니다.'), '사용방법 안내도 1개 제한에 맞는다');
@@ -140,7 +140,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v163-diary-tabs'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v164-plan-card'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step9-plan-restore.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---

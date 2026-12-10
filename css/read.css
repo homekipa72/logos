@@ -277,3 +277,9 @@ html{
 .completed-plans-more{margin-top:4px}
 .completed-plans-more>summary{cursor:pointer;padding:8px 2px}
 .completed-plans-more .completed-plan{margin-top:10px}
+
+/* v164 기본 계획 카드 */
+.reading-plan-label{letter-spacing:.12em}
+.reading-plan-name{font-size:22px}
+.reading-plan-pct-wrap{text-align:right}
+.reading-plan-pct{font-size:26px}

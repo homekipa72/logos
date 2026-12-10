@@ -30,7 +30,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const homeSection = html.slice(html.indexOf('<section id="home"'), html.indexOf('</section>', html.indexOf('<section id="home">')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v163-diary-tabs'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v164-plan-card'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step7-buttons-guide.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 버튼 역할별 통일: main button 규칙(명시도 0,2,2)에 지던 작은 버튼 규칙을 같은 명시도로 뒤에 둔다 ---
@@ -66,7 +66,7 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step7-buttons-g
   const copybarRule = css.slice(css.indexOf('#selectBar button,'), css.indexOf('}', css.indexOf('#selectBar button,')) + 1);
   assert.ok(copybarRule.includes('font-size:14px'), '선택 바 버튼 글자는 주 버튼과 같은 14px이다');
   // 버튼 이름 단순화: 라벨만 바꾼다 (ID·action 이름은 그대로 둔다).
-  assert.ok(html.includes('id="btnBackHome" data-action="exitReading" data-arg="home">홈으로</button>'), '읽기 화면 뒤로 가기(홈)는 "홈으로"다');
+assert.ok(!html.includes('id="btnBackHome"'), '홈으로 버튼은 삭제했다 (v164)');
   assert.ok(!html.includes('id="btnBackPlan"'), '계획으로 버튼은 삭제하고 수정은 계획 카드로 옮겼다 (v151)');
   assert.ok(!html.includes('data-action="exitReading" data-arg="home">말씀의 길</button>'), '똑같은 "말씀의 길" 라벨 두 개는 남지 않는다');
   assert.ok(vaultJs.includes('>인증서 발급 대기</button>'), '인증서 발급 대기 버튼 라벨은 "인증서 발급 대기"이다');

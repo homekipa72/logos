@@ -119,10 +119,8 @@
 <div class="read-header">
   <div>
     <h1 class="h1 mb-6" tabindex="-1">말씀의 길 걷기</h1>
-    <p class="muted m-0" id="readerTitle">한국천주교주교회의 성경 본문</p>
   </div>
   <div class="read-header-actions">
-    <button type="button" class="alt" id="btnBackHome" data-action="exitReading" data-arg="home">홈으로</button>
     <!-- v151: '책·장 변경'을 '계획 보기'로 바꾸고 홈으로 다음에 둔다.
          이어 읽기 진입에서는 본문을 먼저 보여주고, 이 버튼으로 계획 카드와
          책·장 선택을 연다. 계획 카드를 닫은 뒤에도 이 버튼으로 다시 연다. -->
@@ -144,6 +142,7 @@
     <div class="read-plan-actions">
       <button type="button" class="alt btn-compact-sm" id="btnClosePlanCard">닫기</button>
       <button type="button" class="alt btn-compact-sm" id="btnEditPlan" data-action="editSavedPlan">수정</button>
+      <button type="button" class="alt btn-compact-sm" id="btnDeletePlan" data-action="deleteSavedPlan">삭제</button>
     </div>
   </div>
   <div id="readPlanMeta" class="read-plan-meta muted mt-8">말씀의 길을 선택하면 진도 미리보기가 표시됩니다.</div>
@@ -282,8 +281,6 @@
 </div>
 
 <div class="card mt-16" >
-<h3>저장된 말씀의 길 <span class="small muted" id="planCountLabel">(0/1)</span></h3>
-<div id="savedPlansList"></div>
 <h3 class="mt-18">완료한 말씀의 길 기록</h3><div id="completedPlansList"></div>
 </div>
 

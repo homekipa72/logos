@@ -157,7 +157,6 @@ async function loadChapter(force){
   $('verseBook').value=String(selectedBook);
   $('verseChapter').value=String(selectedChapter);
   $('chapterHeading').textContent=chLabel(selectedBook,selectedChapter);
-  $('readerTitle').textContent=chLabel(selectedBook,selectedChapter);
   renderChapterGrid();
   try{
     const result=await window.BibleContent.getChapter({

@@ -344,22 +344,8 @@ function syncPeriodFromAuto(){
   preview();
 }
 function renderSavedPlans(){
+  /* v164: 저장된 말씀의 길 목록은 중복이라 삭제했다. 수정·삭제는 걷기 카드에서 한다. */
   try{ renderIcsOptions(); }catch(e){}
-  const el=$('savedPlansList');
-  const lab=$('planCountLabel');
-  if(lab) lab.textContent='('+savedPlans.length+'/1)';
-  if(!el) return;
-  if(!savedPlans.length){
-    el.innerHTML='<p class="muted small">아직 저장된 계획이 없습니다.</p>';
-    return;
-  }
-  el.innerHTML=savedPlans.map((p,idx)=>{
-    const seq=buildSeqForPlan(p);
-    let done=0;
-    for(const it of seq) if(planChapterDone(p.id,verseKey(it.book,it.chapter))) done++;
-    const pct=seq.length?Math.round(done/seq.length*100):0;
-    return '<div class="plan-card-block"><div class="row-between-start"><div><b>'+safe(p.name)+'</b><div class="small muted">'+p.start+' 시작 · '+p.days+'일 · '+done+'/'+seq.length+' ('+pct+'%)</div><div class="progress mt-6"><span data-pct="'+pct+'" class="progress-fill"></span></div></div><div class="row gap-6"><button type="button" class="alt btn-compact-sm" data-action="editSavedPlan" data-plan-id="'+safe(p.id)+'">편집</button><button type="button" class="alt btn-compact-sm" data-action="deleteSavedPlan" data-arg="'+idx+'">삭제</button></div></div></div>';
-  }).join('');
 }
 /* 설계 2-1번 (ii): 옛 종류 → 편집 시 전환 목표. custom은 같은 12시대
  * 계열인 chrono(12시대 전부)로, 나머지는 all(전체통독)로 바꾼다.
@@ -732,6 +718,7 @@ function setCatchUp(planId,mode){
   const p=savedPlans.find(x=>x.id===planId); if(!p) return;
   p.catchUp=(mode==='follow')?'follow':'date';
   p.snap=null; persistPlans(); dashboard(); stats(); renderReadPlanPreview();
+  toast(p.catchUp==='follow'?'자동 재배분을 켰습니다. 남은 분량을 남은 기간에 나눠 담습니다.':'자동 재배분을 껐습니다. 날짜대로 읽기로 돌아갑니다.');
 }
 
 rebuildPlanSeq();

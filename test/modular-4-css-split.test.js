@@ -51,7 +51,7 @@ const { CSS_FILES, readCss } = require('./css-all');
 // 메인 색 조화(v154, 2026-12-08)에서 히어로 배경을 시그니처 이미지 남색
 // 그라데이션으로 맞추고 시편 문구 규칙을 지워 아래 v154 기준값으로 고정한다.
 // 메인 구절 글자 축소(v160, 2026-12-09)에서 구절 칸 규칙을 바꿔 아래 v160 기준값으로 고정한다.
-const ORIGINAL_APP_CSS_SHA256 = '6adf809a2480ab9fe8d02611494de2582709c16db3593bf305e6cee1747ff969';
+const ORIGINAL_APP_CSS_SHA256 = '02b959c531082dd81af37f0df9315e813e70e118c64a489cce63101c2e4cc739';
 
 const css = readCss();
 const html = read('index.html');
@@ -77,7 +77,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v163-diary-tabs'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v164-plan-card'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);
