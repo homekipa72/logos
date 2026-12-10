@@ -377,17 +377,17 @@ async function main() {
   vm.createContext(ctx);
   vm.runInContext(guideJs, ctx);
   const steps = ctx.window.logosGuideSteps;
-  assert.deepEqual([...steps.map((t) => t.title)], ['순례 만들기', '말씀의 길 걷기', '오늘의 말씀', '나의 순례 지도', '말씀의 길 인증'], '여정 순서는 만들기 → 걷기 → 오늘의 말씀 → 지도 → 인증이다');
+  assert.deepEqual([...steps.map((t) => t.title)], ['순례 만들기', '말씀의 길 걷기', '오늘의 말씀', '나의 순례 지도', '순례 일기', '말씀의 길 인증'], '여정 순서는 만들기 → 걷기 → 오늘의 말씀 → 지도 → 일기 → 인증이다 (v165)');
   assert.equal(ctx.window.logosGuideFaqs.length, 4, '자주 묻는 것은 네 개이다');
   assert.ok(host.innerHTML.includes('말씀의 길 안내'), '안내 H2는 말씀의 길 안내이다');
-  assert.ok(host.innerHTML.includes('여정 다섯 단계'), '단계 섹션 제목이 있다');
+  assert.ok(host.innerHTML.includes('여정 여섯 단계'), '단계 섹션 제목이 있다');
   assert.ok(host.innerHTML.includes('자주 묻는 것'), 'FAQ 섹션 제목이 있다');
   assert.ok(!host.innerHTML.includes('캡처 준비 중'), '캡처 자리 표시는 없다');
   assert.ok(!host.innerHTML.includes('오늘의 성경 읽기'), '옛 화면 이름 오늘의 성경 읽기는 없다');
 }
 
 // ---------- 캐시 버전·테스트 연결 ----------
-assert.match(sw, /CACHE_VERSION = 'v164-plan-card'/, 'CACHE_VERSION은 v164-plan-card');
+assert.match(sw, /CACHE_VERSION = 'v165-guide-first'/, 'CACHE_VERSION은 v165-guide-first');
 assert.ok(read('scripts/run-tests.js').includes('test/design2-all-remaining.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('design2-all-remaining tests: OK (1 plan-create, 2 local date + KST fallback, 3 install, 4 shared backup status, 6 eyebrows, 7 guide order)');

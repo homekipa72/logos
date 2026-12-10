@@ -91,18 +91,18 @@ function renderReadPlanPreview(){
   } else {
     status=todayEmptyReason(p);
   }
-  let html='<div class="small color-navy"><b>'+safe(status)+'</b>'+(follow?' <span class="status done">자동 재배분 켜짐</span>':'')+'</div>';
   const skippedCount=p.skipped?Object.keys(p.skipped).length:0;
+  let html='<div class="small color-navy"><b>'+safe(status)+'</b>'+(follow?' <span class="status done">자동 재배분 켜짐</span>':'')+'</div>';
   if(backlog.length&&!follow){
     html+='<div class="row mt-10 gap-8 flex-wrap"><button type="button" class="btn-compact" data-action="readBacklog" data-plan-id="'+p.id+'">밀린 분량 읽기</button>'+
       '<button type="button" class="alt btn-compact" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="follow">남은 기간에 다시 배분</button>'+
       '<button type="button" class="alt btn-compact" data-action="skipBacklog" data-plan-id="'+p.id+'">건너뛰기</button></div>';
-  } else if(today.length&&todayDone<today.length){
+  } else if(!follow&&!skippedCount&&today.length&&todayDone<today.length){ /* v165: 자동 재배분 켜짐·건너뜀 상태에서는 이어 읽기 숨김 */
     html+='<div class="row mt-10"><button type="button" class="btn-compact" data-action="openTodayPortion">이어 읽기</button></div>';
   }
   html+='<div class="row small mt-10 gap-8 flex-wrap">';
   html+=follow
-    ? '<button type="button" class="alt btn-compact-sm on" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="date">밀리면 자동 재배분 끄기</button><button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="date">날짜대로 읽기로 돌아가기</button>'
+    ? '<button type="button" class="alt btn-compact-sm on" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="date">날짜대로 읽기로 돌아가기</button>'
     : '<button type="button" class="alt btn-compact-sm" data-action="setCatchUp" data-plan-id="'+safe(p.id)+'" data-mode="follow">밀리면 자동 재배분 켜기</button>';
   if(skippedCount) html+='<button type="button" class="alt btn-compact-sm" data-action="unskipPlan" data-plan-id="'+safe(p.id)+'">건너뛴 '+skippedCount+'개 되돌리기</button>';
   html+='</div>';

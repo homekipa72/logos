@@ -52,7 +52,7 @@ vm.runInNewContext(src, { window, document, console, String, Array });
 const steps = window.logosGuideSteps;
 const faqs = window.logosGuideFaqs;
 assert.ok(Array.isArray(steps), 'steps exported');
-assert.equal(steps.length, 5, '여정 다섯 단계');
+assert.equal(steps.length, 6, '여정 여섯 단계 (v165 순례 일기 추가)');
 assert.ok(Array.isArray(faqs), 'faqs exported');
 assert.equal(faqs.length, 4, '자주 묻는 것 네 개');
 for (const step of steps) {
@@ -73,7 +73,7 @@ assert.ok(!/Logos의 화면/.test(src), '앱 명칭은 말씀의 길');
 
 // ---------- 한 화면 마크업 ----------
 assert.match(host.innerHTML, /말씀의 길 안내/);
-assert.equal((host.innerHTML.match(/class="guide-step"/g) || []).length, 5, '단계 다섯 개 렌더');
+assert.equal((host.innerHTML.match(/class="guide-step"/g) || []).length, 6, '단계 여섯 개 렌더');
 assert.equal((host.innerHTML.match(/class="guide-faq"/g) || []).length, 4, 'FAQ 네 개 렌더');
 assert.match(host.innerHTML, /data-action="openGuideDestination" data-arg="plan"/, '시작 버튼은 순례 만들기로');
 for (const step of steps) assert.ok(host.innerHTML.includes(step.title), '단계 제목 표시: ' + step.title);
@@ -94,4 +94,4 @@ window.renderGuide();
 assert.ok(!host.innerHTML.includes('<script>alert(1)</script>'), '제목 이스케이프');
 assert.ok(host.innerHTML.includes('&lt;script&gt;'), '이스케이프된 제목 표시');
 
-console.log('guide tests: OK (한 화면 안내·다섯 단계·FAQ·이동·이스케이프)');
+console.log('guide tests: OK (한 화면 안내·여섯 단계·FAQ·이동·이스케이프)');

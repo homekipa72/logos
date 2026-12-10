@@ -91,7 +91,7 @@
       setStatus('이 기기에서 앱 설치를 지원합니다. 버튼을 눌러 설치할 수 있습니다.');
     } else {
       if(b){ b.disabled = false; b.textContent = '설치 방법 보기'; }
-      setStatus('자동 설치 창은 브라우저 정책상 한 번만 뜹니다. 버튼을 누르면 이 기기에 맞는 설치 방법을 안내합니다.');
+      setStatus('자동 설치 창이 뜨지 않아도 브라우저 메뉴에서 언제든 설치할 수 있습니다.');
       // 수동 안내가 유일한 길인 환경에서는 처음부터 펼쳐 둔다.
       const h = help(); if(h) h.hidden = false;
     }

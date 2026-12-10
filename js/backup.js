@@ -164,7 +164,7 @@ async function importData(ev){
       const planCount=Array.isArray(data.savedPlans)?data.savedPlans.length:0;
       const noteCount=Array.isArray(data.notes)?data.notes.length:0;
       const exported=data.exportedAt?('\n내보낸 시각: '+String(data.exportedAt).slice(0,19).replace('T',' ')):'';
-      if(!(await appConfirm('현재 기기의 진도·노트·계획을 이 백업으로 덮어쓸까요?\n\n· 계획 '+planCount+'개 · 노트 '+noteCount+'개'+exported+'\n\n가져오기 전에 현재 데이터를 자동으로 백업해 둡니다.','백업 가져오기'))){
+      if(!(await appConfirm('현재 기기의 진도·순례 일기·계획을 이 백업으로 덮어쓸까요?\n\n· 계획 '+planCount+'개 · 순례 일기 '+noteCount+'개'+exported+'\n\n가져오기 전에 현재 데이터를 자동으로 백업해 둡니다.','백업 가져오기'))){
         if($('syncStatus')) $('syncStatus').textContent='가져오기를 취소했습니다.';
         return;
       }
@@ -188,7 +188,7 @@ async function applyBackup(data,opts){
   if(!opts.skipConfirm){
     const planCount=Array.isArray(data.savedPlans)?data.savedPlans.length:0;
     const noteCount=Array.isArray(data.notes)?data.notes.length:0;
-    if(!(await appConfirm('현재 기기의 진도·노트·계획을 이 데이터로 덮어쓸까요?\n\n· 계획 '+planCount+'개 · 노트 '+noteCount+'개\n\n적용 전에 현재 데이터를 자동으로 백업해 둡니다.','데이터 적용'))){
+    if(!(await appConfirm('현재 기기의 진도·순례 일기·계획을 이 데이터로 덮어쓸까요?\n\n· 계획 '+planCount+'개 · 순례 일기 '+noteCount+'개\n\n적용 전에 현재 데이터를 자동으로 백업해 둡니다.','데이터 적용'))){
       throw new Error('cancelled');
     }
     snapshotCurrentForRecovery();
@@ -271,7 +271,7 @@ async function applySyncCode(){
     if(!isValidBackup(data)) throw new Error('invalid backup shape');
     const planCount=Array.isArray(data.savedPlans)?data.savedPlans.length:0;
     const noteCount=Array.isArray(data.notes)?data.notes.length:0;
-    if(!(await appConfirm('현재 기기의 진도·노트·계획을 이 동기화 코드로 덮어쓸까요?\n\n· 계획 '+planCount+'개 · 노트 '+noteCount+'개\n\n복원 전에 현재 데이터를 자동으로 백업해 둡니다.','동기화 복원'))){
+    if(!(await appConfirm('현재 기기의 진도·순례 일기·계획을 이 동기화 코드로 덮어쓸까요?\n\n· 계획 '+planCount+'개 · 순례 일기 '+noteCount+'개\n\n복원 전에 현재 데이터를 자동으로 백업해 둡니다.','동기화 복원'))){
       if($('syncStatus')) $('syncStatus').textContent='복원을 취소했습니다.';
       return;
     }

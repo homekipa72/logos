@@ -80,7 +80,7 @@ function extractFn(src, name) {
   plan.catchUp = 'follow';
   vm.runInContext('renderReadPlanPreview()', ctx);
   assert.ok(boxEl.innerHTML.includes('자동으로 나누는 중입니다'), 'follow 모드면 상태 한 줄로 보인다 (v162)');
-  assert.ok(boxEl.innerHTML.includes('>밀리면 자동 재배분 끄기</button>'), 'follow 모드면 끄기 버튼이 있다 (v162)');
+  assert.ok(boxEl.innerHTML.includes('>날짜대로 읽기로 돌아가기</button>'), 'follow 모드면 날짜대로 읽기로 돌아가기만 있다 (v165)');
   // 밀린 분량이 있으면 목록 + 3개 버튼이 보인다.
   plan.catchUp = 'date';
   ctx.planProgress = () => ({ done: 10, total: 100, pct: 10, status: '진행 중', seq: [], backlog: [{ book: 0, chapter: 1, label: '창세기 1장' }], skipped: 0, endStr: '2027년 12월 5일' });
@@ -119,7 +119,7 @@ assert.ok(!preview.includes('function syncBooksTypebar'), 'syncBooksTypebar 함�
 assert.ok(!preview.includes('syncBooksTypebar()'), 'syncBooksTypebar 호출도 없다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v164-plan-card'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v165-guide-first'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/map-integration-step4.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('map-integration-step4 tests: OK (backlog always, catch-up mode, today reason, deletions)');

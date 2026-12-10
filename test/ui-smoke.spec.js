@@ -251,7 +251,7 @@ test.describe('UI smoke after modularization', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.locator('.nav button[data-v="guide"]').click();
     await expect(page.locator('#guide')).toBeVisible();
-    await expect(page.locator('#guideContent .guide-step')).toHaveCount(5);
+    await expect(page.locator('#guideContent .guide-step')).toHaveCount(6);
   });
 
   test('매일미사 화면 진입과 data-action 버튼이 존재한다', async ({ page }) => {
@@ -357,8 +357,8 @@ test.describe('UI smoke after modularization', () => {
   test('사용방법 메뉴에서 여정 단계와 FAQ로 기존 기능으로 이동한다', async ({ page }) => {
     await page.locator('.bottom-nav button[data-v="guide"]').click();
     await expect(page.locator('#guide')).toBeVisible();
-    await expect(page.getByRole('heading', { name: '여정 다섯 단계' })).toBeVisible();
-    await expect(page.locator('#guideContent .guide-step')).toHaveCount(5);
+    await expect(page.getByRole('heading', { name: '여정 여섯 단계' })).toBeVisible();
+    await expect(page.locator('#guideContent .guide-step')).toHaveCount(6);
     await expect(page.locator('#guideContent .guide-faq')).toHaveCount(4);
     const destinations = [
       ['plan', '#plan'], ['read', '#read'], ['missa', '#missa'],
@@ -424,7 +424,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#guide')).toBeVisible();
     await expect(page.locator('#guidePageTitle')).toHaveText('말씀의 길 안내');
     const titles = await page.locator('#guideContent .guide-step-body b').allTextContents();
-    expect(titles).toEqual(['순례 만들기', '말씀의 길 걷기', '오늘의 말씀', '나의 순례 지도', '말씀의 길 인증']);
+    expect(titles).toEqual(['순례 만들기', '말씀의 길 걷기', '오늘의 말씀', '나의 순례 지도', '순례 일기', '말씀의 길 인증']);
     // 백업 상태: 지도에는 짧은 안내만, 환경 설정에 전체 상태가 있다.
     await page.evaluate(() => view('stats'));
     await expect(page.locator('#backupStatusCard')).toHaveCount(0);
@@ -455,10 +455,10 @@ test.describe('UI smoke after modularization', () => {
 
   // ---- 사용방법 접근성·상태 시나리오 (명세 E2E-06~11) ----
 
-  test('E2E-06 안내 한 화면: 다섯 단계와 FAQ가 한 화면에 보인다', async ({ page }) => {
+  test('E2E-06 안내 한 화면: 여섯 단계와 FAQ가 한 화면에 보인다', async ({ page }) => {
     await page.locator('.bottom-nav button[data-v="guide"]').click();
     await expect(page.locator('#guideContent .guide-heading')).toHaveText('말씀의 길 안내');
-    await expect(page.locator('#guideContent .guide-step')).toHaveCount(5);
+    await expect(page.locator('#guideContent .guide-step')).toHaveCount(6);
     await expect(page.locator('#guideContent .guide-faq')).toHaveCount(4);
     await page.locator('#guideContent .guide-faq summary').first().click();
     await expect(page.locator('#guideContent .guide-faq').first()).toContainText('JSON');
@@ -498,7 +498,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#onboardModal')).toHaveCount(0);
     await expect(page.locator('#home')).toBeVisible();
     await page.locator('.bottom-nav button[data-v="guide"]').click();
-    await expect(page.locator('#guideContent .guide-step')).toHaveCount(5);
+    await expect(page.locator('#guideContent .guide-step')).toHaveCount(6);
     expect(errors).toEqual([]);
   });
 
@@ -508,7 +508,7 @@ test.describe('UI smoke after modularization', () => {
     try {
       await page.locator('.bottom-nav button[data-v="home"]').click();
       await page.locator('.bottom-nav button[data-v="guide"]').click();
-      await expect(page.locator('#guideContent .guide-step')).toHaveCount(5);
+      await expect(page.locator('#guideContent .guide-step')).toHaveCount(6);
       await expect(page.locator('#guideContent .guide-heading')).toHaveText('말씀의 길 안내');
     } finally {
       await page.context().setOffline(false);
@@ -518,7 +518,7 @@ test.describe('UI smoke after modularization', () => {
   test('동작 줄이기 설정에서도 안내 화면이 표시된다', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.locator('.bottom-nav button[data-v="guide"]').click();
-    await expect(page.locator('#guideContent .guide-step')).toHaveCount(5);
+    await expect(page.locator('#guideContent .guide-step')).toHaveCount(6);
   });
 
   test('오늘 분량은 접기/펼치기이며 진도 라벨이 본문 선택 제목 크기다', async ({ page }) => {
@@ -666,7 +666,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#readPlanPreview [data-action="setCatchUp"]')).toContainText('밀리면 자동 재배분 켜기');
     await page.locator('#readPlanPreview [data-action="setCatchUp"]').click();
     await expect(page.locator('#readPlanPreview')).toContainText('자동으로 나누는 중입니다');
-    await expect(page.locator('#readPlanPreview [data-action="setCatchUp"]').first()).toContainText('밀리면 자동 재배분 끄기');
+    await expect(page.locator('#readPlanPreview [data-action="setCatchUp"]').first()).toContainText('날짜대로 읽기로 돌아가기');
   });
 
   test('통계 화면 진행 중인 말씀의 길에서 자동 재배분 켜기가 동작한다 (지도 다듬기 6번)', async ({ page }) => {
@@ -698,7 +698,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#readPlanPreview [data-action="setCatchUp"]')).toContainText('밀리면 자동 재배분 켜기');
     await page.locator('#readPlanPreview [data-action="setCatchUp"]').click();
     await expect(page.locator('#readPlanPreview')).toContainText('자동으로 나누는 중입니다');
-    await expect(page.locator('#readPlanPreview [data-action="setCatchUp"]').first()).toContainText('밀리면 자동 재배분 끄기');
+    await expect(page.locator('#readPlanPreview [data-action="setCatchUp"]').first()).toContainText('날짜대로 읽기로 돌아가기');
   });
 
   test('오늘 배정이 없으면 이유를 표시한다 (통합 4단계)', async ({ page }) => {
