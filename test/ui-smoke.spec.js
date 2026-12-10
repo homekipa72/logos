@@ -80,7 +80,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#home #homeHeroSubBtn')).toBeVisible();
     await expect(page.locator('#home #homeHeroSubBtn')).toHaveText('순례 만들기');
     await expect(page.locator('#home .home-today-label')).toHaveText('오늘의 순례');
-    await expect(page.locator('#home .home-guide-btn')).toHaveCount(1);
+    await expect(page.locator('#home .home-guide-btn')).toHaveCount(2); // 순례 일기 + 안내 (v159)
 
     // 오늘의 말씀은 홈 대표 버튼으로 연다. 사이드·하단 네비의 오늘의 말씀 항목은 숨긴다.
     await expect(page.locator('.bottom-nav button[data-v="missa"]')).toBeHidden();
@@ -91,7 +91,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#home')).toBeVisible();
 
     // 사용방법 안내 버튼은 사용방법 화면으로 간다.
-    await page.locator('#home .home-guide-btn').click();
+    await page.locator('#home .home-guide-btn', { hasText: '말씀의 길 안내' }).click();
     await expect(page.locator('#guide')).toBeVisible();
 
     await page.locator('.bottom-nav button[data-v="home"]').click();
@@ -850,7 +850,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('main#main')).toHaveAttribute('tabindex', '-1');
     const screens = [
       ['missa', '오늘의 말씀'], ['home', '말씀의 길'], ['plan', '순례 만들기'], ['read', '말씀의 길 걷기'],
-      ['notes', '말씀의 길 노트'], ['badges', '말씀의 길 인증'], ['stats', '나의 순례 지도'],
+      ['notes', '순례 일기'], ['badges', '말씀의 길 인증'], ['stats', '나의 순례 지도'],
       ['guide', '말씀의 길 안내'], ['settings', '환경 설정']
     ];
     for (const [id, title] of screens) {

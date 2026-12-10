@@ -47,7 +47,7 @@
 <nav class="nav" aria-label="사이드 메뉴">
 <button type="button" class="hidden" data-v="missa">오늘의 말씀</button>
 <button type="button" class="active" data-v="home" aria-current="page">말씀의 길</button>
-<button type="button" data-v="notes">노트</button>
+<button type="button" data-v="read">말씀의 길 걷기</button>
 <button type="button" data-v="badges">증표·인증서</button>
 <button type="button" data-v="stats">순례 지도</button>
 <button type="button" data-v="guide">말씀의 길 안내</button>
@@ -106,6 +106,7 @@
   <!-- 설계 3 단계 1: 상태별 보조 버튼. 계획 없음 → 순례 만들기, 오늘 모두 끝남 → 순례 지도 보기.
        그 외 상태에서는 renderHomeHeroPlanBtn()이 숨긴다. -->
   <button type="button" class="alt home-hero-sub-btn hidden" id="homeHeroSubBtn" data-action="homeHeroSub">순례 만들기</button>
+  <button type="button" class="alt home-guide-btn" data-action="view" data-arg="notes">순례 일기</button>
   <button type="button" class="alt home-guide-btn" data-action="view" data-arg="guide">말씀의 길 안내</button>
 </div>
 
@@ -126,6 +127,7 @@
          이어 읽기 진입에서는 본문을 먼저 보여주고, 이 버튼으로 계획 카드와
          책·장 선택을 연다. 계획 카드를 닫은 뒤에도 이 버튼으로 다시 연다. -->
     <button type="button" class="alt" id="btnChangeBook" aria-label="계획 보기 — 계획 카드와 성경 본문 선택 열기">계획 보기</button>
+    <button type="button" class="alt" data-action="view" data-arg="notes">순례 일기</button>
   </div>
 </div>
 
@@ -181,7 +183,7 @@
   <button type="button" class="alt typebar-btn typebar-font" id="readingFontSansBtn" data-action="setReadingFont" data-arg="sans" aria-label="글꼴 고딕">고딕</button>
   <button type="button" class="alt typebar-btn typebar-action" data-action="hideReadTypebar" aria-label="글꼴 바 숨기기">숨기기</button>
 </div>
-<div class="card"><div class="row row-between-center" ><h3 id="chapterHeading" class="m-0">성경 본문</h3></div><div id="selectHint" class="notice hidden m-10-0" >본문의 구절을 눌러 선택한 뒤 전체 선택, 복사 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><label class="copy-nums small"><input type="checkbox" id="copyNums" checked> 절 번호</label><button type="button" class="alt" data-action="selectAllVerses">전체</button><button type="button" data-action="doCopyVerses">복사</button><button type="button" class="alt" data-action="openSelectedVerseNote">구절 묵상</button><button type="button" class="alt" data-action="clearSelectMode">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
+<div class="card"><div class="row row-between-center" ><h3 id="chapterHeading" class="m-0">성경 본문</h3></div><div id="selectHint" class="notice hidden m-10-0" >본문의 구절을 눌러 선택한 뒤 전체 선택, 복사 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><label class="copy-nums small"><input type="checkbox" id="copyNums" checked> 절 번호</label><button type="button" class="alt" data-action="selectAllVerses">전체</button><button type="button" data-action="doCopyVerses">복사</button><button type="button" class="alt" data-action="openSelectedVerseNote">구절 묵상</button><button type="button" id="noteVerseDoneBtn" class="hidden" data-action="completeNoteVerseSelection">선택 완료</button><button type="button" class="alt" data-action="clearSelectMode">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
 <div id="bibleText" class="bible-text bible-verses"><p class="muted">성경의 책과 장을 선택하면 본문이 표시됩니다.</p></div></div>
 <!-- 8단계: 장 이동 버튼은 화면 하단 중앙에 떠 있는 막대 — 스크롤해도 계속 보인다.
      7단계의 본문 아래 배치를 되돌린다. DOM 순서는 본문 뒤 그대로 두고 CSS(.read-nav-bottom)만 고정한다.
@@ -316,12 +318,12 @@
 </div>
 </section>
 <section id="notes" class="hidden">
-<h1 class="h1" tabindex="-1">말씀의 길 노트</h1>
-<p class="muted">오늘의 묵상과 성경 구절 묵상을 기록하고, 저장된 기록을 한곳에서 관리합니다.</p>
+<h1 class="h1" tabindex="-1">순례 일기</h1>
+<p class="muted">하루의 묵상과, 읽다가 떠오른 생각을 기록합니다.</p>
 
 <div class="card notes-meditation-card">
   <b class="color-navy block mb-8">오늘의 묵상</b>
-  <p class="small muted mb-10">날짜·구절·묵상·실천 다짐을 남깁니다.</p>
+  <p class="small muted mb-10">하루의 묵상입니다. 날짜·구절·묵상·실천 다짐을 남깁니다.</p>
   <label>날짜 <input type="date" id="ndate"></label>
   <p class="mt-8"><input id="verse" aria-label="성경 구절" placeholder="성경 구절 예: 창세기 1,1" class="w-full" readonly></p>
   <button type="button" class="alt" data-action="chooseVerseForNote">성경 구절 선택</button>
@@ -338,7 +340,7 @@
   <div class="row row-between-base">
     <b class="color-navy">구절 묵상</b>
   </div>
-  <p class="small muted m-6-0-0" >성경 읽기에서 구절을 선택하고, 말씀과 함께 메모를 남긴 기록입니다.</p>
+  <p class="small muted m-6-0-0" >읽다가 떠오른 생각거리를 구절과 함께 저장한 기록입니다.</p>
   <div id="verseMeditationList" class="mt-12"></div>
 </div>
 
@@ -348,8 +350,8 @@
 <div class="card">
   <h3 class="m-0">저장한 기록 <span class="small muted" id="noteCount"></span></h3>
   <div class="row mt-10" >
-    <input id="noteSearch" aria-label="묵상 노트 검색" type="search" placeholder="구절·내용 검색" data-input="renderNotes" class="min-w-200">
-    <select id="noteSort" aria-label="묵상 노트 정렬" data-change="renderNotes">
+    <input id="noteSearch" aria-label="순례 일기 검색" type="search" placeholder="구절·내용 검색" data-input="renderNotes" class="min-w-200">
+    <select id="noteSort" aria-label="순례 일기 정렬" data-change="renderNotes">
       <option value="new">최신순</option>
       <option value="upd">수정일순</option>
       <option value="old">오래된순</option>
@@ -927,7 +929,7 @@
     <label for="verseNoteInput" class="small block-label-navy">메모 · 구절 묵상</label>
     <textarea id="verseNoteInput" maxlength="200" rows="3" placeholder="선택한 성경 구절을 읽고 떠오른 묵상이나 메모를 적어 보세요." data-input="updateVerseNoteCount"></textarea>
     <div class="row row row-between-mt-6">
-      <span class="small muted">말씀의 길 노트 · 구절 묵상에서 다시 볼 수 있습니다.</span><span class="small muted" id="verseNoteCount">0/200</span>
+      <span class="small muted">순례 일기 · 구절 묵상에서 다시 볼 수 있습니다.</span><span class="small muted" id="verseNoteCount">0/200</span>
     </div>
     <div class="row row row-end-mt-12">
       <button type="button" class="alt" data-action="closeVerseNote">취소</button>

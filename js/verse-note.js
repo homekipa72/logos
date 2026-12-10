@@ -20,11 +20,11 @@ function openVerseNote(verseNo,trigger){
   document.addEventListener('keydown',modal._keyHandler);input.focus();
 }
 
-function openSelectedVerseNote(){const nums=[...selectSel].sort((a,b)=>a-b);if(!nums.length){toast('구절을 먼저 선택해 주세요.');return}if(noteVerseTarget==='today'){const chosen=currentVerses.filter(v=>nums.includes(v.n));const ref=verseRefLabel(selectedBook,selectedChapter,nums);const body=chosen.map(v=>v.n+'. '+stripFootnotes(v.text)).join('\n');$('verse').value=ref;noteVerseText=body;if($('noteVersePreview'))$('noteVersePreview').textContent=ref+'\n'+body;noteVerseTarget='';clearSelectMode();view('notes');toast('오늘의 묵상에 성경 구절과 본문을 연결했습니다.');return}noteVerseTarget='verse';openVerseNote(nums);}
+function openSelectedVerseNote(){const nums=[...selectSel].sort((a,b)=>a-b);if(!nums.length){toast('구절을 먼저 선택해 주세요.');return}if(noteVerseTarget==='today'){const chosen=currentVerses.filter(v=>nums.includes(v.n));const ref=verseRefLabel(selectedBook,selectedChapter,nums);const body=chosen.map(v=>v.n+'. '+stripFootnotes(v.text)).join('\n');$('verse').value=ref;noteVerseText=body;if($('noteVersePreview'))$('noteVersePreview').textContent=ref+'\n'+body;noteVerseTarget='';const done=$('noteVerseDoneBtn');if(done)done.classList.add('hidden');clearSelectMode();view('notes');toast('순례 일기에 성경 구절을 적용했습니다.');return}noteVerseTarget='verse';openVerseNote(nums);}
 
 function openSelectedVerseCard(){const nums=[...selectSel].sort((a,b)=>a-b);if(!nums.length){toast('구절을 먼저 선택해 주세요.');return}copySel.clear();nums.forEach(n=>copySel.add(n));openCard({type:'verse'});}
 
-function chooseVerseForNote(){noteVerseTarget='today';view('read');}
+function chooseVerseForNote(){noteVerseTarget='today';view('read');const done=$('noteVerseDoneBtn');if(done)done.classList.remove('hidden');toast('구절을 선택한 뒤 선택 완료를 눌러 주세요.');}
 
 let noteVerseTarget='', noteVerseText='';
 

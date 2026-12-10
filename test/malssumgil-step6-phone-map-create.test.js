@@ -38,7 +38,7 @@ const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf(
 const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexOf('</section>', html.indexOf('<section id="stats"')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v158-verse-balance'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v159-pilgrim-diary'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map-create.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 읽기 화면 폰 표시: 글자 바는 한 줄, 읽기 도구 버튼은 두 줄로 풀린다 ---
@@ -82,7 +82,7 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map
   const barMatch = readSection.match(/<div id="selectBar"[^>]*>([\s\S]*?)<\/div>/);
   assert.ok(barMatch, '선택 바가 있다');
   const actions = [...barMatch[1].matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map((m) => m[1].trim());
-  assert.deepEqual(actions, ['전체', '복사', '구절 묵상', '닫기'], '선택 바는 전체·복사·구절 묵상·닫기만 둔다');
+  assert.deepEqual(actions, ['전체', '복사', '구절 묵상', '선택 완료', '닫기'], '선택 바는 전체·복사·구절 묵상·선택 완료·닫기만 둔다 (v159)');
   assert.ok(!html.includes('data-action="openSelectedVerseCard"'), '카드 버튼은 선택 바에 남지 않는다');
   assert.ok(!html.includes('data-action="saveSelectedShelf"'), '책갈피·밑줄·메모 버튼은 선택 바에 남지 않는다');
   assert.ok(!html.includes('id="verseShelfSection"'), '보관함 섹션은 화면에 남지 않는다');

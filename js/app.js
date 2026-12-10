@@ -90,6 +90,7 @@ function applyDataStyles(root){
     doCopyVerses: function(){ doCopyVerses(); },
     openSelectedVerseCard: function(){ openSelectedVerseCard(); },
     openSelectedVerseNote: function(){ openSelectedVerseNote(); },
+    completeNoteVerseSelection: function(){ openSelectedVerseNote(); },
     clearSelectMode: function(){ clearSelectMode(); },
     renderPlanCardPreview: function(){ renderPlanCardPreview(); },
     onPlanTypeChange: function(){ onPlanTypeChange(); },
