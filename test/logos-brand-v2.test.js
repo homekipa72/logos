@@ -34,11 +34,15 @@ assert.deepEqual(pngSize('icons/malssumgil-emblem.png'), { width: 524, height: 1
 const mark = pngSize('icons/logos-mark.png');
 assert.ok(mark.width === 384 && mark.height === 335, 'logos-mark는 심볼 크롭(758x662)을 384px로 줄인 투명 PNG여야 한다');
 
-// --- 2) icon.svg는 v2 심볼을 굵은 선으로 다시 그린 것 (옛 물결선 아님) ---
+// --- 2) icon.svg는 v173 상징(금빛 아치·십자가·언덕·길) 평면 벡터본 ---
+// v2 PNG 아이콘과 같은 구성이다. 옛 남색 배경(#172b43) 십자가+책 아이콘이 아니다.
 const svg = read('icons/icon.svg');
-assert.ok(svg.includes('#172b43'), 'icon.svg 배경은 남색 #172b43');
+assert.ok(svg.includes('#FDFBF5'), 'icon.svg 배경은 크림색 #FDFBF5');
+assert.ok(!svg.includes('#172b43'), 'icon.svg에 옛 남색 배경이 남아 있으면 안 된다');
+assert.ok(svg.includes('#E9A90B'), 'icon.svg에 금색 #E9A90B이 있어야 한다');
+assert.ok(svg.includes('M104 270.2'), 'icon.svg에 금빛 아치가 있어야 한다');
+assert.ok(svg.includes('x="248"'), 'icon.svg에 십자가 세로 막대가 있어야 한다');
 assert.ok(!svg.includes('M96 392'), 'icon.svg에 옛 물결선 경로가 남아 있으면 안 된다');
-assert.ok(svg.includes('M256 64'), 'icon.svg에 십자가 세로선이 있어야 한다');
 
 // --- 3) manifest 아이콘 목록은 그대로 (파일 교체만) ---
 assert.deepEqual(
@@ -68,7 +72,7 @@ assert.ok(!css.includes('.home-hero-banner'), '히어로 배너 규칙은 삭제
 assert.ok(css.includes('.guide-signature{display:block;width:100%;max-width:880px'), '가이드 시그니처 규칙이 있어야 한다 (v150)');
 
 // --- 6) 캐시 버전과 SHELL ---
-assert.match(sw, /CACHE_VERSION = 'v172-post-beta-polish'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v173-app-icon'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of ['/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png', '/icons/logos-mark.png', '/icons/malssumgil-sidebar.webp', '/icons/malssumgil-main-signature.webp', '/icons/malssumgil-signature.webp', '/icons/og-image.png']) {
   assert.ok(shell.includes(`'${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);
