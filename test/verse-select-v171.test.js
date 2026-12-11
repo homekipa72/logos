@@ -51,6 +51,6 @@ assert.ok(mobileBlock.includes('#settingsReading .reading-font-label{display:non
 assert.ok(!css.includes('@media(min-width:761px){ #readingFontSerifBtn'),
   '웹에서는 글자체 선택을 숨기지 않는다');
 
-assert.ok(sw.includes("CACHE_VERSION = 'v174-icon-revert'"), '캐시 버전 v171');
+assert.ok(sw.includes("CACHE_VERSION = 'v175-phone-header-oneline'"), '캐시 버전 v171');
 
 console.log('verse-select-v171 tests: OK (구절 선택 이동·설명 고정·폰 글자체 선택 삭제)');

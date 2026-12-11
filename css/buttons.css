@@ -25,6 +25,8 @@
   line-height:1.4;
   opacity:.85;
 }
+/* v175: 폰 한 줄 헤더용 워드마크(웹에서는 숨김, 폰에서만 보인다) */
+.brand-oneline{display:none}
 
 .admin-table-wrap{width:100%;overflow-x:auto}
 .admin-table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
@@ -125,28 +127,28 @@ main .note-actions button.note-btn{
     flex-direction:row;
     align-items:center;
     justify-content:space-between;
-    gap:8px;
+    gap:6px;
   }
-  .brand-card{
-    flex:1;
-    min-width:0;
-    max-width:168px;
-    padding:5px 7px;
-    border-radius:12px;
-  }
+  /* v175: 폰 헤더 최소 높이(약 32px) — 이미지 카드를 없애고
+   * 캘리그라피 워드마크 + 영어 한 줄 + 동기화 버튼을 한 줄에 둔다.
+   * 글씨가 작아져도 높이를 우선한다. */
+  .brand-card{display:none}
+  .brand-oneline{display:flex;flex:1;min-width:0;align-items:center;gap:6px;overflow:hidden}
+  .brand-oneline-img{display:block;height:24px;width:auto;max-width:110px;flex:0 0 auto}
+  .brand-oneline-en{font-size:7px;letter-spacing:1px;color:var(--brand-sub);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
   .account-entry{
     flex:0 0 auto;
     padding:0;
     margin:0;
     border:0;
-    max-width:46%;
+    max-width:38%;
   }
   .account-button{
     width:auto;
     max-width:100%;
-    min-height:36px;
-    padding:6px 10px;
-    font-size:12px;
+    min-height:24px;
+    padding:3px 8px;
+    font-size:11px;
     font-weight:600;
     white-space:nowrap;
     overflow:hidden;
@@ -156,7 +158,7 @@ main .note-actions button.note-btn{
     display:none; /* 모바일에서 안내 문구 숨김 */
   }
   aside{
-    padding:10px 12px 8px;
+    padding:4px 12px;
   }
   /* 구절 선택 바: 하단 탭·독 위에 확실히 표시 */
   body.verse-select-mode .copybar,

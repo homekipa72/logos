@@ -57,7 +57,9 @@ const { CSS_FILES, readCss } = require('./css-all');
 // 베타 후 다듬기(v172, 2026-12-10)에서 색상 토큰·반경·글자 스케일·
 // 큰 글씨 덮어쓰기·다크 시그니처·히어로 보조 버튼 CSS를 바꿔 아래 v172 기준값으로 고정한다.
 // v172 e2e 수정(2026-12-10): H3 18px 명시에 맞춰 진도 요약 1.17em(18.72px)을 18px로 맞춘다.
-const ORIGINAL_APP_CSS_SHA256 = 'cd32d1f63c55703f10eece033e5a4d2d9d48f985ce916ef4ad909af2ba36a706';
+// 폰 한 줄 헤더(v175, 2026-12-10): 폰에서 브랜드 카드를 없애고 캘리그라피 워드마크 +
+// 영어 한 줄 + 동기화 버튼을 한 줄에 두며, 헤더 여백을 4px로 줄인다.
+const ORIGINAL_APP_CSS_SHA256 = '9abf028066eaa2d7f89793dc854303676474975f3427cd8cde309e72218b7880';
 
 const css = readCss();
 const html = read('index.html');
@@ -83,7 +85,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v174-icon-revert'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v175-phone-header-oneline'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);
