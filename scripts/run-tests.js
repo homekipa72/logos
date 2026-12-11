@@ -65,7 +65,7 @@ const TEST_FILES = [
   'test/beta-fixes-v169.test.js',
   'test/read-entry-v170.test.js',
   'test/verse-select-v171.test.js',
-  'test/phone-header-v175.test.js',
+  'test/phone-header-v176.test.js',
   'test/post-beta-v172.test.js',
   'test/malssumgil-step9-plan-restore.test.js',
   'test/malssumgil-step10-plan-fixes.test.js',
