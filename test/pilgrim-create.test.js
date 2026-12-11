@@ -33,8 +33,9 @@ assert.ok(!read('sw.js').includes('/js/onboarding.js'), '서비스 워커 캐시
 // 설계 3 단계 1: 대표 버튼이 상태별로 바뀌어 계획 없음 상태에서는 보조 버튼(#homeHeroSubBtn)이
 // 순례 만들기를 맡는다. 정적 HTML의 순례 만들기 문구는 대표 기본값 + 숨긴 보조 버튼 2개이고,
 // 실행 중에는 보이는 순례 만들기 버튼이 하나뿐이다.
+// v172: 사이드 메뉴 진입점(#planNavBtn)이 하나 더 생겨 정적 문구는 3개가 된다.
 assert.match(html, /<button type="button" class="home-word-main" id="homeHeroPlanBtn" data-action="homeHeroPlan">순례 만들기<\/button>/, '홈 히어로 하단 버튼 하나(기본 문구 순례 만들기)');
-assert.equal((html.match(/>순례 만들기<\/button>/g) || []).length, 2, 'index.html의 순례 만들기 문구는 대표 기본값 + 숨긴 보조 버튼 2개다');
+assert.equal((html.match(/>순례 만들기<\/button>/g) || []).length, 3, 'index.html의 순례 만들기 문구는 대표 기본값 + 숨긴 보조 버튼 + 사이드 메뉴 진입점이다');
 assert.ok(!html.includes('homePlanShortcut'), '② 카드(homePlanShortcut)는 1단계에서 제거된다');
 assert.match(html, /<h1 class="h1 home-hero-title sr-only" tabindex="-1">말씀의 길<\/h1>/, '홈 H1 프로그램명은 말씀의 길 그대로');
 assert.match(html, /<span class="nav-label">홈<\/span>/, '하단 네비 홈 라벨 축약 (v169)');

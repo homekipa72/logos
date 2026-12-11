@@ -172,10 +172,26 @@ function enterReadFromMenu(){
   view('read');
 }
 
+/* v172: 사이드 메뉴에서 순례 만들기로 들어가면 계획이 있으면 수정 화면으로,
+ * 없으면 만들기 화면으로 간다. 수정은 기존 editSavedPlan 진입을 재사용한다
+ * (옛 종류 계획은 전환 확인창을 거친다). */
+function enterPlanFromMenu(){
+  try{
+    const active=(typeof getActivePlan==='function')?getActivePlan():null;
+    if(active && active.id && typeof editSavedPlan==='function'){ editSavedPlan(active.id); return; }
+    if(hasSavedPlan() && typeof editSavedPlan==='function'){
+      const first=(typeof savedPlans!=='undefined' && savedPlans[0]) ? savedPlans[0] : null;
+      if(first && first.id){ editSavedPlan(first.id); return; }
+    }
+  }catch(e){}
+  view('plan');
+}
+
 /* 하단 네비: data-v 기반 (인라인 onclick 제거됨) */
 document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').forEach(function(b){
   b.addEventListener('click', function(){
     if(b.dataset.v==='read'){ enterReadFromMenu(); return; }
+    if(b.dataset.v==='plan' && b.id==='planNavBtn'){ enterPlanFromMenu(); return; }
     view(b.dataset.v);
   });
 });

@@ -64,6 +64,18 @@ function applyTextStyle() {
     });
   } catch (e) {}
   syncReadingFontButtons(values.fontFamily);
+  /* v172: 큰 글씨 설정 — 읽기 글자 크기를 메뉴·설명·버튼에도 단계별로 반영한다.
+   * body에 data-text-size와 --text-delta를 두면 theme.css의 덮어쓰기 규칙이
+   * .small·메뉴·버튼 글자를 같은 단계만큼 키운다. 기본 18px에서는
+   * --text-delta가 0px이라 화면이 그대로이다. 작게(14px) 고르면 -2px까지만
+   * 줄이고, 크게(32px) 고르면 +6px까지만 키워 메뉴가 깨지지 않게 한다. */
+  try {
+    const uiDelta = Math.max(-2, Math.min(6, Number(values.fontSize) - 18));
+    if (document.body) {
+      document.body.dataset.textSize = values.fontSize;
+      document.body.style.setProperty('--text-delta', uiDelta + 'px');
+    }
+  } catch (e) {}
   if (familySelect) store.fontFamily = values.fontFamily;
   if (sizeSelect) store.fontSize = values.fontSize;
   if (lineSelect) store.lineHeight = values.lineHeight;

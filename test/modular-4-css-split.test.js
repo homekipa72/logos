@@ -54,7 +54,10 @@ const { CSS_FILES, readCss } = require('./css-all');
 // 시작하기 창(v168, 2026-12-10)에서 guide.css에 창 카드 규칙을 넣어 아래 v168 기준값으로 고정한다.
 // 구절 선택 이동·설명 고정·폰 글자체 선택 삭제(v171, 2026-12-10)에서
 // 상단 헤더·구절 선택 CSS를 바꿔 아래 v171 기준값으로 고정한다.
-const ORIGINAL_APP_CSS_SHA256 = '5c9e9b5fbb7800ea0f22f963bb93d09add6327e31ee21c3e22009693369a57c3';
+// 베타 후 다듬기(v172, 2026-12-10)에서 색상 토큰·반경·글자 스케일·
+// 큰 글씨 덮어쓰기·다크 시그니처·히어로 보조 버튼 CSS를 바꿔 아래 v172 기준값으로 고정한다.
+// v172 e2e 수정(2026-12-10): H3 18px 명시에 맞춰 진도 요약 1.17em(18.72px)을 18px로 맞춘다.
+const ORIGINAL_APP_CSS_SHA256 = 'cd32d1f63c55703f10eece033e5a4d2d9d48f985ce916ef4ad909af2ba36a706';
 
 const css = readCss();
 const html = read('index.html');
@@ -80,7 +83,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v171-verse-select'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v172-post-beta-polish'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);

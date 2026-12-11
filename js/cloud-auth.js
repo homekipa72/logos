@@ -320,17 +320,23 @@ async function deleteAccount() {
     return;
   }
 
-  const confirmed = window.confirm(
+  /* v172: 회원 탈퇴 확인은 브라우저 기본 창이 아니라 앱 대화상자로 한다.
+   * 첫 확인은 appConfirm, '탈퇴' 입력 확인은 appPrompt(대화상자 안 입력란)이다.
+   * 실제 탈퇴 로직(서버 삭제 호출)은 그대로 둔다. */
+  const confirmed = await appConfirm(
     '회원 탈퇴를 진행하시겠습니까?\n\n' +
     '서버에 저장된 계정과 해당 계정의 클라우드 기록이 삭제됩니다.\n' +
     '이 기기에 저장된 통독 진도와 묵상 기록은 삭제하지 않습니다.\n\n' +
-    '중요한 기록은 먼저 JSON으로 백업해 주세요.'
+    '중요한 기록은 먼저 JSON으로 백업해 주세요.',
+    '회원 탈퇴'
   );
 
   if (!confirmed) return;
 
-  const finalConfirm = window.prompt(
-    '정말 탈퇴하려면 아래에 탈퇴라고 입력하세요.'
+  const finalConfirm = await appPrompt(
+    '정말 탈퇴하려면 아래에 탈퇴라고 입력하세요.',
+    '회원 탈퇴 확인',
+    { label: '확인 입력', placeholder: '탈퇴' }
   );
 
   if (finalConfirm !== '탈퇴') {

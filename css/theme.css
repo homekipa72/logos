@@ -1,9 +1,9 @@
 /* Skip link & focus */
-.skip-link{position:absolute;left:-999px;top:8px;z-index:1000;background:var(--navy);color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none}
+.skip-link{position:absolute;left:-999px;top:8px;z-index:1000;background:var(--navy);color:#fff;padding:10px 14px;border-radius:9px;text-decoration:none}
 .skip-link:focus{left:8px;outline:3px solid var(--focus);outline-offset:2px}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 button:focus:not(:focus-visible),a:focus:not(:focus-visible),select:focus:not(:focus-visible),input:focus:not(:focus-visible),textarea:focus:not(:focus-visible){outline:none}
-.theme-toggle-removed{margin-top:auto;width:100%;text-align:left;background:#ffffff14;color:var(--brand);border:1px solid #ffffff22;border-radius:8px;padding:10px 12px;cursor:pointer;font-size:13px}
+.theme-toggle-removed{margin-top:auto;width:100%;text-align:left;background:#ffffff14;color:var(--brand);border:1px solid #ffffff22;border-radius:9px;padding:10px 12px;cursor:pointer;font-size:13px}
 .theme-toggle-removed:hover{background:#ffffff22}
 
 /* Dark theme (manual or system) */
@@ -44,7 +44,7 @@ html[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
 html[data-theme="dark"] aside{background:#0f141b}
 html[data-theme="dark"] .nav .active,
 html[data-theme="dark"] .nav button[aria-current="page"],
-html[data-theme="dark"] .nav button:hover{background:#ffffff18;color:#e6d3a7}
+html[data-theme="dark"] .nav button:hover{background:#ffffff18;color:var(--gold-soft)}
 html[data-theme="dark"] .card,
 html[data-theme="dark"] .modal-box{
   background:var(--card);
@@ -131,7 +131,7 @@ html[data-theme="dark"] .bottom-nav{background:#0f141bee;border-top-color:var(--
  * 칠해서 라벨 대비가 2.56:1까지 떨어진다. 버튼 배경을 없애 내비 바탕(#0f141b)
  * 위 라벨(7.23:1)로 되돌린다. */
 html[data-theme="dark"] .bottom-nav button{color:#9aa3ad;background:transparent;border-color:transparent}
-html[data-theme="dark"] .bottom-nav button.active{color:#e6d3a7;background:#ffffff14}
+html[data-theme="dark"] .bottom-nav button.active{color:var(--gold-soft);background:#ffffff14}
 html[data-theme="dark"] .read-typebar{
   background:color-mix(in srgb, var(--surface) 92%, transparent);
   border-color:var(--line);
@@ -168,5 +168,19 @@ html[data-theme="dark"] .small.muted{color:var(--muted)}
 
 /* 시스템 다크: data-theme을 JS가 dark로 설정하므로 위 규칙과 동일하게 동작 */
 
-
-
+/* v172: 큰 글씨 설정 — 읽기 글자 크기 단계를 메뉴·설명·버튼에도 반영한다.
+ * applyTextStyle()이 body에 data-text-size와 --text-delta를 둔다.
+ * 기본 18px에서는 --text-delta가 0px이라 화면이 그대로이다. */
+body[data-text-size] .small{font-size:calc(13px + var(--text-delta,0px))}
+body[data-text-size] .nav button{font-size:calc(16px + var(--text-delta,0px))}
+body[data-text-size] .bottom-nav .nav-label{font-size:calc(11px + var(--text-delta,0px))}
+body[data-text-size] .bottom-nav button{font-size:calc(11px + var(--text-delta,0px))}
+body[data-text-size] main button:not(.alt):not(.chip){font-size:calc(14px + var(--text-delta,0px))}
+body[data-text-size] main button.alt:not(.chip){font-size:calc(14px + var(--text-delta,0px))}
+body[data-text-size] .chip{font-size:calc(12px + var(--text-delta,0px))}
+body[data-text-size] main .home-hero button.alt.home-guide-btn{font-size:calc(13px + var(--text-delta,0px))}
+body[data-text-size] main .home-hero button.alt.home-hero-sub-btn{font-size:calc(14px + var(--text-delta,0px))}
+body[data-text-size] .missa-reading-label{font-size:calc(12px + var(--text-delta,0px))}
+body[data-text-size] .toolbar label{font-size:calc(13px + var(--text-delta,0px))}
+/* v172: 다크 테마에서 안내 시그니처만 어둡게 표시한다. 메인 히어로 시그니처는 그대로 둔다. */
+html[data-theme="dark"] .guide-signature{filter:brightness(.8) saturate(.85)}

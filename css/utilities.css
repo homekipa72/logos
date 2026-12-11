@@ -27,7 +27,7 @@ main button.btn-compact-sm{min-height:36px;padding:7px 11px;font-size:13px}
 main button.btn-compact-xs{min-height:32px;padding:5px 9px;font-size:12px}
 .metric-row{display:flex;justify-content:space-between;font-size:13px}
 .pre-wrap{white-space:pre-wrap}
-.plan-card-block{padding:12px;margin:8px 0;border-radius:10px;border:1px solid var(--line);background:var(--soft)}
+.plan-card-block{padding:12px;margin:8px 0;border-radius:12px;border:1px solid var(--line);background:var(--soft)}
 .stack-gap-8{display:flex;flex-direction:column;gap:8px}
 
 /* more utilities for remaining inline styles */
@@ -85,7 +85,7 @@ main button.btn-compact-xs{min-height:32px;padding:5px 9px;font-size:12px}
 .line-1-5{margin-top:8px;line-height:1.5}
 .book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:10px;max-height:220px;overflow:auto}
 .chapter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}
-.soft-panel{margin-top:12px;padding:12px;border-radius:10px;background:#f7f4ed;border:1px solid var(--line)}
+.soft-panel{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .note-divider{padding:10px 0;border-top:1px solid var(--line)}
 .pre-wrap-mt-6{white-space:pre-wrap;margin-top:6px}
 .pre-wrap-m-4-6{white-space:pre-wrap;margin:4px 0 6px}
@@ -137,7 +137,7 @@ html[data-theme="dark"] .period-12{color:#94a3b8}
 .flex-wrap-gap-12-mt-10{flex-wrap:wrap;gap:12px;margin-top:10px}
 .flex-align-gap-6{display:flex;align-items:center;gap:6px}
 .mt-10-wrap-gap-8{margin-top:10px;flex-wrap:wrap;gap:8px}
-.file-chip{display:inline-block;padding:10px 14px;cursor:pointer;border-radius:8px;background:var(--soft-2)}
+.file-chip{display:inline-block;padding:10px 14px;cursor:pointer;border-radius:9px;background:var(--soft-2)}
 .hidden-display{display:none}
 /* 7단계: 작은 인라인 버튼도 main button.alt 규칙(명시도 0,2,2)에 져서
  * 40px·14px로 커지던 문제를 같은 명시도로 뒤에 두어 고친다. */
@@ -172,19 +172,20 @@ main button.alt.danger-border{color:#b42318;border-color:#b42318}
 .flex-wrap{flex-wrap:wrap}
 .swatch{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle}
 .swatch-sm{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
-.period-card{margin:10px 0;padding:10px 12px;border-radius:10px}
-.chapter-cell{padding:8px;border-radius:8px}
-.today-item-btn{text-align:left;width:100%;margin:4px 0;padding:10px 12px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);background:var(--card)}
+.period-card{margin:10px 0;padding:10px 12px;border-radius:12px}
+.chapter-cell{padding:8px;border-radius:9px}
+.today-item-btn{text-align:left;width:100%;margin:4px 0;padding:10px 12px;border-radius:9px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);background:var(--card)}
 .color-ok{color:var(--ok-text)}
 
-.period-check-label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--line)}
+.period-check-label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
 .chapter-cell{font-size:12px}
 .not-italic{font-style:normal}
 
-/* 읽기 진도 요약은 '성경 본문 선택' 제목(H3)과 같은 크기로 표시 */
+/* 읽기 진도 요약은 '성경 본문 선택' 제목(H3)과 같은 크기로 표시
+ * v172: H3를 18px로 명시했으므로, 이전 1.17em(18.72px)은 18px로 맞춘다. */
 .read-plan-meta,
 .read-progress-label{
-  font-size:1.17em;
+  font-size:18px;
   line-height:1.45;
   font-weight:700;
   color:var(--navy);

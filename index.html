@@ -48,6 +48,7 @@
 <button type="button" class="hidden" data-v="missa">오늘의 말씀</button>
 <button type="button" class="active" data-v="home" aria-current="page">말씀의 길</button>
 <button type="button" data-v="read">말씀의 길 걷기</button>
+<button type="button" data-v="plan" id="planNavBtn">순례 만들기</button>
 <button type="button" data-v="badges">증표·인증서</button>
 <button type="button" data-v="stats">순례 지도</button>
 <button type="button" data-v="guide">말씀의 길 안내</button>
@@ -234,6 +235,9 @@
 
 <div class="pt-14-border">
 <div class="small label-strong" >4. 말씀의 길 설정 (자동배분 및 직접 입력 가능)</div>
+<!-- v172: 진행 방식·읽기 순서·방식 선택은 '자세히 설정' 접힘으로 감춘다.
+     기본값과 저장 동작은 그대로이며, 펼치면 예전과 같은 선택지가 보인다. -->
+<details id="planAdvancedDetails" class="mt-10"><summary class="cursor-strong">자세히 설정</summary>
 <div class="row flex-wrap-gap-10" >
 <label>방식
 <select id="autoMode" data-change="onAutoModeChange">
@@ -268,6 +272,7 @@
 <label>읽기 순서
 <select id="planReadOrder"><option value="backlogFirst">밀린 분량 먼저</option><option value="todayFirst">오늘 분량 먼저</option><option value="mix">밀린 분량과 오늘 분량 섞기</option></select></label>
 </div>
+</details>
 <label class="hidden">기간<select id="days"><option>90</option><option>180</option><option selected>365</option><option>730</option><option value="customDays">직접 입력</option></select></label>
 <label id="customDaysWrap" class="hidden">일수 <input type="number" id="customDays" min="7" max="2000" value="365"></label>
 <p id="sundaySkipNotice" class="small muted hidden m-8-0-0"  aria-live="polite"></p>
@@ -617,7 +622,7 @@
 <p class="small muted">기록을 JSON 파일로 보관하고, 필요할 때 그 파일로 복원합니다.</p>
 <div id="settingsBackupStatus" class="small muted"></div>
 <div class="row mt-10-wrap-gap-8">
-<button class="alt" data-action="exportData">JSON 내보내기</button>
+<button type="button" class="alt" data-action="exportData">JSON 내보내기</button>
 <label class="alt file-chip">JSON 가져오기<input type="file" id="importFile" accept="application/json,.json" data-change="importData" class="hidden-display"></label>
 <button type="button" class="alt" data-action="downloadRecovery">이전 데이터 내려받기</button>
 </div>
@@ -628,16 +633,16 @@
 <p class="small muted"><b>계정 자동 동기화</b>는 로그인하면 기록이 바뀔 때마다 자동으로 맞춰집니다. <b>동기화 코드</b>는 계정 없이 코드를 복사해 다른 기기에 붙여넣는 방식입니다.</p>
 <div id="settingsSyncStatus" class="small muted"></div>
 <div class="row mt-10-wrap-gap-8">
-<button class="alt" data-action="openAccount">계정 로그인·동기화 열기</button>
-<button class="alt" data-action="syncNow">지금 동기화</button>
+<button type="button" class="alt" data-action="openAccount">계정 로그인·동기화 열기</button>
+<button type="button" class="alt" data-action="syncNow">지금 동기화</button>
 </div>
 <p class="small muted mt-10">동기화 코드로 옮기려면 아래에서 코드를 복사해 다른 기기에 붙여넣으십시오. 코드 복원은 그 기기 기록을 덮어씁니다.</p>
 <div class="row mt-10-wrap-gap-8">
-<button class="alt" data-action="copySyncCode">동기화 코드 복사</button>
+<button type="button" class="alt" data-action="copySyncCode">동기화 코드 복사</button>
 </div>
 <div class="row mt-10" >
 <input type="text" id="syncCodeIn" aria-label="동기화 코드" placeholder="다른 기기에서 복사한 동기화 코드 붙여넣기" class="min-w-200">
-<button data-action="applySyncCode">코드로 복원</button>
+<button type="button" data-action="applySyncCode">코드로 복원</button>
 </div>
 <!-- #syncStatus는 상태 표시가 아니라 동작 직후의 일회성 결과 메시지이다. 상태는 위
      #settingsSyncStatus가 보여준다. -->
@@ -843,6 +848,7 @@
   <div class="modal-box max-w-400">
     <h3 id="appDialogTitle" class="mt-0">알림</h3>
     <p id="appDialogMessage" class="line-1-55-only"></p>
+    <label id="appDialogInputWrap" class="hidden block-mt-10"><span id="appDialogInputLabel" class="small"></span><input type="text" id="appDialogInput" class="w-full-mt-8" autocomplete="off"></label>
     <div class="row row mt-14-end-gap">
       <button type="button" class="alt hidden" id="appDialogCancel">취소</button>
       <button type="button" id="appDialogOk">확인</button>

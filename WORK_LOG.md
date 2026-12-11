@@ -447,6 +447,7 @@
   '증표·인증서'(하단 메뉴만 공간상 '인증' 유지), 설정은 '환경 설정'
   (하단 '설정'), READING PLAN→'말씀의 길 계획' ⑨ 중복 class 7곳 수정.
 - CACHE_VERSION=v169-beta-fixes. 단위 테스트 beta-fixes-v169.test.js 추가.
+- 커밋·푸시 완료 a5dcede(2026-12-10), 운영 sw.js v169-beta-fixes 배포 확인(14:41 PST), 폰 확인 완료(2026-12-10, 확인 항목 전부 작동). 맥 단위 60/60·e2e 49/49.
 
 ## v170-read-entry-toggle (2026-12-10)
 - 1-1. 계획 보기/계획 닫기 토글: 상단 버튼 하나로 통합. 펼치면 '계획 닫기'가
@@ -464,6 +465,7 @@
   움직임 줄이기 설정에서는 전환을 끈다. 화면을 벗어나면 헤더를 되돌린다.
 - CACHE_VERSION=v170-read-entry-toggle. 단위 테스트 read-entry-v170.test.js
   추가(61개), e2e 걷기 메뉴 진입 검사를 본문 우선·토글 흐름으로 수정.
+- 커밋·푸시 완료 52c6933(2026-12-10 15:25 PST, 33파일, 부모 a5dcede), 운영 sw.js v170-read-entry-toggle 배포 확인, 폰 확인 완료(2026-12-10 15:31 PST, 세 가지 모두 정상). 맥 단위 61/61·e2e 49/49.
 
 ## v171-verse-select (2026-12-10)
 - 1. 폰 글자체 선택 삭제: 760px 이하에서는 글꼴 바 명조·고딕 버튼과
@@ -478,3 +480,21 @@
 - CACHE_VERSION=v171-verse-select. 단위 테스트 verse-select-v171.test.js
   추가(62개), e2e 글꼴 바 검사에 폰 글자체 버튼 숨김·구절 선택 위치·
   설명 고정을 추가.
+- 커밋·푸시 완료 2ae0da4(2026-12-10 16:01 PST, 30파일, 부모 52c6933), 운영 sw.js v171-verse-select 배포 확인, 폰 확인 완료(2026-12-10 16:03 PST, 세 가지 모두 정상). 맥 단위 62/62·e2e 49/49.
+
+## v172-post-beta-polish (2026-12-10)
+- 베타배포전-최종점검-v168.md 3절의 베타 후 항목 11개를 v172 범위로 진행(Johannes 승인, v172 번호 유지).
+- 1. 색상 토큰(CSS만): base.css :root에 --gold-bright #C9A227, --gold-soft #e6d3a7, --gold-light #E6CF8F, --gold-pale #C9B98A, --navy-deep #16233C, --navy-muted #9AA8C0, --navy-hero-top/bottom, --paper-cream #FDFBF5을 정의하고 home/missa/overlays/theme/cert-map/utilities의 금·남·종이빛 하드코딩을 토큰으로 교체. JS 증표·카드 색상은 건드리지 않음. 예외(의도적 유지): .brand-card의 #fdfbf5(테스트 핀), var(--gold, #C9A227) 폴백 3곳, 시대 색(.era-dot.era-gospels), 주석·그라데이션 시작색.
+- 2. 모서리 반경: 카드 14px, 작은 카드 12px, 버튼·입력 9px, 칩·알약 999px, 원 50%, 히어로 16px. 7·8·10px을 규칙에 맞게 정리(알림·구절 행은 작은 카드 12px, 스켈레톤·버튼류는 9px).
+- 3. 글자 크기: 11·12·13·14·16·18·20·22·26·30·36px 스케일. 8·9·10·15·17px 제거(하단 라벨 10→11px, 15→16px, 17→18px). main h3에 18px 명시.
+- 4. 큰 글씨: applyTextStyle()이 body에 data-text-size와 --text-delta(-2~+6px, 기본 18px에서 0px)를 두고, theme.css 덮어쓰기 규칙이 .small·메뉴·버튼·칩·히어로 보조 버튼·미사 라벨 글자를 같은 단계만큼 키운다. 기본값 화면은 그대로.
+- 5. 증표 아이콘: badge-definitions.js의 이모지 13종과 권별 아이콘 배열을 SVG 키로 교체(def.icon은 BADGE_SVG 키). 렌더링은 이미 SVG를 그리던 badgeIconHtml()을 그대로 쓴다.
+- 6. 다크 시그니처: html[data-theme="dark"] .guide-signature에만 filter:brightness(.8) saturate(.85). 메인 히어로 시그니처는 그대로.
+- 7. 순례 만들기 폼: 4번 설정의 방식·기간·주일 제외·진행 방식·읽기 순서를 <details id="planAdvancedDetails"><summary>자세히 설정</summary> 접힘으로 감춤. 기본값·저장 동작 그대로.
+- 8. 순례 만들기 메뉴: 사이드 메뉴에 #planNavBtn(data-v="plan") 추가. enterPlanFromMenu()가 계획이 있으면 editSavedPlan(활성 계획)으로, 없으면 view('plan')으로 간다. 하단 메뉴는 보이는 항목 6개 유지.
+- 9. 버튼 type: 환경 설정 백업·동기화 버튼 5곳(exportData/openAccount/syncNow/copySyncCode/applySyncCode)에 type="button" 추가.
+- 10. 회원 탈퇴: deleteAccount()의 window.confirm·window.prompt를 appConfirm·appPrompt로 교체. appDialog에 입력란 옵션(input)을 추가해 '탈퇴' 입력 확인을 대화상자 안에서 한다(Esc·초점 이동/복원·Tab 순환은 appDialog 패턴 그대로). 서버 삭제 호출(/api/account-delete)은 그대로.
+- 11. 홈 히어로: 순례 일기·안내 버튼을 main .home-hero button.alt.home-guide-btn 규칙으로 40px·13px로 한 단계 작게. 대표 버튼은 52px·18px 그대로.
+- CACHE_VERSION=v172-post-beta-polish. 단위 테스트 post-beta-v172.test.js 추가(63개), pilgrim-create.test.js의 순례 만들기 문구 개수 2→3개로 갱신(메뉴 진입점 추가), CSS SHA-256 핀을 b817e66d…8986320으로 갱신.
+- 검증(이곳): TZ=UTC npm test 63/63, TZ=America/Los_Angeles npm test 63/63, npm run lint 통과, npm run check:cache 통과(기록 갱신). e2e는 이 환경에서 실행 불가, 맥에서 확인 필요.
+- 맥 e2e 수정(2026-12-10, 48/49에서 1건 실패 후 수정): '오늘 분량은 접기/펼치기이며 진도 라벨이 본문 선택 제목 크기다' 검사가 진도 요약 18.72px vs H3 18px으로 실패. 원인: v172에서 H3를 18px로 명시했는데 진도 요약(.read-plan-meta)은 1.17em(18.72px)으로 남아 있었음. utilities.css의 진도 요약 글자를 18px로 맞추고, CSS SHA-256 핀을 cd32d1f6…a706으로 갱신, post-beta-v172.test.js에 1.17em 잔존 금지 단언 추가. 수정 후 이곳 단위 63/63(UTC·PST)·lint·캐시 재통과. 맥 e2e 재실행 필요.

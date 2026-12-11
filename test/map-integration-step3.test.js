@@ -94,7 +94,7 @@ assert.ok(!preview.includes('endText'), '읽기 화면 카드에 종료일을 �
 assert.ok(!css.includes('.read-plan-sub{'), '아랫줄 CSS는 삭제한다');
 
 // --- 4) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v171-verse-select'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v172-post-beta-polish'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/map-integration-step3.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('map-integration-step3 tests: OK (plan summary full/compact, both cards)');
