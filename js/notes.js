@@ -93,9 +93,9 @@ function addNote(o){
   const nowIso=new Date().toISOString();
   const kind=(o.kind==='line'?'verse':(o.kind || (o.resolution ? 'note' : 'verse')));
   const n={
-    id:newNoteId(), date:o.date||ymdLocal(new Date()), verse:o.verse||'',
+    id:newNoteId(), date:o.date||ymdLocal(new Date()), time:o.time||'', verse:o.verse||'',
     verseText:o.verseText||'',
-    reflection:o.reflection||'', resolution:o.resolution||'',
+    reflection:o.reflection||'', resolution:o.resolution||'', gratitude:o.gratitude||'',
     kind:kind,
     created:nowIso, updated:nowIso
   };
@@ -134,8 +134,9 @@ function noteViewHtml(n){
   return '<div class="card mb-8"><div class="row-between-start"><div class="min-w-0">'+
     (n.verse?'<b>'+safe(n.verse)+'</b>':'<span class="muted small">구절 없음</span>')+
     (n.verseText&&n.verseText!==n.verse?'<div class="notice small pre-wrap-mt-6"><b>성경 본문</b><div class="mt-4">'+safe(n.verseText)+'</div></div>':'')+
-    '<div class="small muted mt-7">'+(notesDomain.isVerseMeditation(n)?'메모 · 구절 묵상':'묵상')+'</div><p class="pre-wrap-m-4-6">'+safe(n.reflection)+'</p>'+
-    (n.resolution?'<div class="small pre-wrap-muted"><b>실천 다짐</b><div class="mt-3">'+safe(n.resolution)+'</div></div>':'')+
+    '<div class="small muted mt-7">'+(notesDomain.isVerseMeditation(n)?'메모 · 구절 묵상':'묵상')+(n.time?' · '+safe(n.time):'')+'</div><p class="pre-wrap-m-4-6">'+safe(n.reflection)+'</p>'+
+    (n.resolution?'<div class="small pre-wrap-muted"><b>말씀 살기</b><div class="mt-3">'+safe(n.resolution)+'</div></div>':'')+
+    (n.gratitude?'<div class="small pre-wrap-muted"><b>오늘의 감사</b><div class="mt-3">'+safe(n.gratitude)+'</div></div>':'')+
     '</div><div class="note-actions stack-gap-6">'+
     '<button type="button" class="alt note-btn" data-action="startEditNote" data-arg="'+n.id+'">수정</button>'+
     '<button type="button" class="alt note-btn" data-action="openCard" data-card-type="note" data-arg="'+n.id+'">카드</button>'+
@@ -145,9 +146,11 @@ function noteViewHtml(n){
 function noteEditHtml(n){
   return '<div class="card border-gold-mb-8">'+
     '<label class="small">날짜 <input type="date" id="ne_date" value="'+safe(n.date)+'"></label>'+
+    '<label class="small ml-8">시간 <input type="time" id="ne_time" value="'+safe(n.time||'')+'"></label>'+
     '<p class="mt-8"><input id="ne_verse" aria-label="성경 구절" value="'+safe(n.verse)+'" placeholder="성경 구절" class="w-full"></p>'+
-    '<textarea id="ne_ref" aria-label="말씀과 묵상" placeholder="말씀과 묵상">'+safe(n.reflection)+'</textarea>'+
-    '<textarea id="ne_res" aria-label="실천 다짐" placeholder="실천 다짐" class="mt-8">'+safe(n.resolution)+'</textarea>'+
+    '<textarea id="ne_ref" aria-label="이유와 느낌 · 기도와 묵상" placeholder="이유와 느낌 · 기도와 묵상">'+safe(n.reflection)+'</textarea>'+
+    '<textarea id="ne_res" aria-label="말씀 살기" placeholder="말씀 살기" class="mt-8">'+safe(n.resolution)+'</textarea>'+
+    '<textarea id="ne_grat" aria-label="오늘의 감사" placeholder="오늘의 감사" class="mt-8">'+safe(n.gratitude||'')+'</textarea>'+
     '<div class="row mt-8"><button type="button" data-action="saveEditNote" data-arg="'+n.id+'">저장</button><button type="button" class="alt" data-action="cancelEditNote">취소</button></div></div>';
 }
 function renderNotes(){
@@ -169,10 +172,10 @@ function startEditNote(id){ noteEditId=id; renderNotes(); }
 function cancelEditNote(){ noteEditId=null; renderNotes(); }
 function saveEditNote(id){
   const n=notes.find(x=>x.id===id); if(!n) return;
-  const refl=$('ne_ref').value.trim(), res=$('ne_res').value.trim();
-  if(!refl&&!res){ toast('내용을 입력해 주세요.'); return; }
-  n.date=$('ne_date').value||n.date; n.verse=$('ne_verse').value.trim();
-  n.reflection=refl; n.resolution=res; n.updated=new Date().toISOString();
+  const refl=$('ne_ref').value.trim(), res=$('ne_res').value.trim(), grat=$('ne_grat').value.trim();
+  if(!refl&&!res&&!grat){ toast('내용을 입력해 주세요.'); return; }
+  n.date=$('ne_date').value||n.date; n.time=$('ne_time').value||''; n.verse=$('ne_verse').value.trim();
+  n.reflection=refl; n.resolution=res; n.gratitude=grat; n.updated=new Date().toISOString();
   noteEditId=null; persistNotes(); renderNotes();
   toast('수정했습니다.');
 }

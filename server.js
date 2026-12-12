@@ -30,6 +30,7 @@ const files = new Map([
   ['/css/utilities.css', ['css/utilities.css', 'text/css; charset=utf-8']],
   ['/css/guide.css', ['css/guide.css', 'text/css; charset=utf-8']],
   ['/css/cert-map.css', ['css/cert-map.css', 'text/css; charset=utf-8']],
+  ['/css/program-40weeks.css', ['css/program-40weeks.css', 'text/css; charset=utf-8']],
   ['/js/storage.js', ['js/storage.js', 'application/javascript; charset=utf-8']],
   ['/js/settings-domain.js', ['js/settings-domain.js', 'application/javascript; charset=utf-8']],
   ['/js/settings-ui.js', ['js/settings-ui.js', 'application/javascript; charset=utf-8']],

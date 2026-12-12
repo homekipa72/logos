@@ -26,9 +26,9 @@ const ctx = vm.createContext({
 ['js/data.js', 'js/certificate-assets.js', 'js/badge-definitions.js', 'js/badge-progress.js', 'js/certificate-issue.js', 'js/certificate-vault.js', 'js/certificate-share.js'].forEach(f => vm.runInContext(read(f), ctx));
 const run = code => vm.runInContext(code, ctx);
 
-// 1) 시대 분류: 86개 증표 전부
+// 1) 시대 분류: 88개 증표 전부 (v177: 성경통독 40주간 2개 추가, 시대 미분류)
 const defs = run('allBadgeDefs()');
-assert.equal(defs.length, 86, '증표는 86개여야 합니다.');
+assert.equal(defs.length, 88, '증표는 88개여야 합니다.');
 const eraIds = run('CERT_ERAS.map(e=>e.id)');
 assert.equal(JSON.stringify(eraIds), JSON.stringify(['all', 'pentateuch', 'history', 'wisdom', 'prophets', 'gospels', 'acts', 'epistles', 'revelation']));
 const eraOf = {};
@@ -40,8 +40,8 @@ for (const d of defs) {
 // ot/nt/chrono/plans 4개는 어느 시대에도 속하지 않아 전체 탭에서만 보인다(null).
 const classified = Object.values(eraOf).filter(Boolean);
 assert.equal(classified.length, 82, '시대 분류되는 증표는 82개여야 합니다(권별 73 + 범위 8 + 전체 1).');
-assert.equal(Object.values(eraOf).filter(e => e === null).length, 4, '시대 미분류 증표는 4개여야 합니다.');
-for (const id of ['ot', 'nt', 'chrono', 'plans']) assert.equal(eraOf[id], null, `${id}는 전체 탭 전용이어야 합니다.`);
+assert.equal(Object.values(eraOf).filter(e => e === null).length, 6, '시대 미분류 증표는 6개여야 합니다.');
+for (const id of ['ot', 'nt', 'chrono', 'plans', 'weekly-master', 'program40-complete']) assert.equal(eraOf[id], null, `${id}는 전체 탭 전용이어야 합니다.`);
 assert.equal(eraOf['all'], 'all', '전체 성경 인증서는 전체 탭에 속해야 합니다.');
 // 시대별 개수: 범위 1 + 권별 수
 const expectedEraCount = { pentateuch: 6, history: 17, wisdom: 8, prophets: 19, gospels: 5, acts: 2, epistles: 22, revelation: 2 };
@@ -60,7 +60,7 @@ for (const era of Object.keys(expectedEraCount)) {
   const idxs = books.map(id => Number(id.slice(5)));
   assert.equal(JSON.stringify(idxs), JSON.stringify([...idxs].sort((a, b) => a - b)), `${era} 권별 증표는 bookIndex 순이어야 합니다.`);
 }
-assert.equal(run("badgesForEra('all').length"), 86, '전체 탭은 86개 전부여야 합니다.');
+assert.equal(run("badgesForEra('all').length"), 88, '전체 탭은 88개 전부여야 합니다.');
 assert.ok(!run("badgesForEra('all')[0].id").startsWith('book_'), '전체 탭의 첫 항목은 범위 증표여야 합니다.');
 
 // 3) 인증서 상태 관리 (관리자용): 무효화·재발급

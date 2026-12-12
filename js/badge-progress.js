@@ -54,7 +54,22 @@ function chronoFullyRead(){
   return true;
 }
 
+function program40IssuedWeeks(){
+  try{
+    if(typeof Program40!=='undefined'&&Program40&&typeof Program40.loadProgramState==='function'
+      && typeof Program40.masteredWeeksFromState==='function'){
+      return Program40.masteredWeeksFromState(Program40.loadProgramState());
+    }
+  }catch(e){}
+  return [];
+}
+
 function isBadgeComplete(def){
+  /* v177: 성경통독 40주간 증표는 프로그램 코드가 수여한다.
+   * 주간 마스터는 주마다 한 번씩 수여하므로 여기서 완독 판정을 하지 않는다.
+   * 완주는 발급된 주가 41주가 되면 완료이다. */
+  if(def.program40Weekly) return false;
+  if(def.program40Complete) return program40IssuedWeeks().length>=41;
   if(def.planComplete){
     if(typeof savedPlans==='undefined'||!savedPlans||!savedPlans.length) return !!(badgeAwards.plans&&badgeAwards.plans.count);
     try{
@@ -73,6 +88,11 @@ function isBadgeComplete(def){
 }
 
 function badgeProgress(def){
+  /* v177: 성경통독 40주간 증표의 진행률은 발급된 주 수 / 41주이다. */
+  if(def.program40){
+    const done=program40IssuedWeeks().length;
+    return {done:done,total:41,pct:Math.round(100*done/41)};
+  }
   if(def.planComplete){
     let done=0, total=0;
     try{
@@ -152,6 +172,7 @@ function checkBadgeAwards(){
   }catch(e){}
   for(const def of allBadgeDefs()){
     if(def.planComplete) continue; // 위에서 처리
+    if(def.program40) continue; // v177: 성경통독 40주간은 프로그램 코드가 수여한다
     const complete=isBadgeComplete(def);
     const was=!!badgeCompleteSnap[def.id];
     if(complete && !was){

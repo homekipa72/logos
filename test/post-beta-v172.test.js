@@ -23,7 +23,7 @@ const cloudAuth = read('js/cloud-auth.js');
 const nav = read('js/navigation.js');
 const theme = read('css/theme.css');
 
-assert.ok(sw.includes("CACHE_VERSION = 'v176-phone-header-48'"), '캐시 버전 v172');
+assert.ok(sw.includes("CACHE_VERSION = 'v177-40weeks-program'"), '캐시 버전 v172');
 
 /* ---------- 1. 색상 토큰 (CSS만, JS 증표·카드 색상은 그대로) ---------- */
 for (const [token, hex] of [
@@ -82,7 +82,7 @@ const ctx = vm.createContext({
 vm.runInContext(fs.readFileSync(path.join(root, 'js/data.js'), 'utf8'), ctx);
 vm.runInContext(badgeDefsSrc, ctx);
 const defIcons = JSON.parse(vm.runInContext('JSON.stringify(BADGE_DEFS.map(d=>d.icon))', ctx));
-assert.deepEqual(defIcons, ['all', 'ot', 'nt', 'chrono', 'pentateuch', 'history', 'wisdom', 'prophets', 'gospels', 'acts', 'epistles', 'revelation', 'plans'],
+assert.deepEqual(defIcons, ['all', 'ot', 'nt', 'chrono', 'pentateuch', 'history', 'wisdom', 'prophets', 'gospels', 'acts', 'epistles', 'revelation', 'plans', 'weekly-master', 'program40'],
   '범위 증표 icon은 SVG 키이다');
 assert.ok(vm.runInContext('BOOK_BADGE_DEFS.every(d=>d.icon==="book")', ctx), '권별 증표 icon은 SVG 키 book이다');
 assert.ok(vm.runInContext('BADGE_DEFS.every(d=>typeof BADGE_SVG[d.icon]==="string" && BADGE_SVG[d.icon].startsWith("<svg"))', ctx),

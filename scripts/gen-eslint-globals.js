@@ -35,13 +35,14 @@ AbortController Response Request Headers FormData getComputedStyle matchMedia qu
 parseInt parseFloat isNaN isFinite encodeURIComponent decodeURIComponent encodeURI decodeURI
 FileReader DOMParser Chart module
 undefined NaN Infinity globalThis eval Symbol BigInt ArrayBuffer Uint8Array Int32Array
-RegExp TypeError RangeError SyntaxError URIError ReferenceError Proxy Reflect Option Audio
+RegExp TypeError RangeError SyntaxError URIError ReferenceError Proxy Reflect Option Audio YT
 devicePixelRatio innerWidth innerHeight scrollY scrollX screen origin isSecureContext`.split(/\s+/);
 const globals = {};
 for (const n of browser) if (n) globals[n] = 'readonly';
 for (const n of names) globals[n] = 'writable';
 // These state variables are intentionally shared by the classic-script app modules.
-for (const n of `chapterRead currentVerses selectedBook selectedChapter missaLoaded otChart ntChart bookChart`.split(/\s+/)) globals[n] = 'writable';
+// Program40은 UMD 전역(program-40weeks.js)이라 생성기가 찾지 못하므로 여기에 둔다.
+for (const n of `chapterRead currentVerses selectedBook selectedChapter missaLoaded otChart ntChart bookChart Program40`.split(/\s+/)) globals[n] = 'writable';
 const out = {
   files: ['js/**/*.js'],
   ignores: ['js/vendor/**'],

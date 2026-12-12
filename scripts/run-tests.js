@@ -96,6 +96,7 @@ const TEST_FILES = [
   'test/design3-step1-home-button.test.js',
   'test/logos-home-stats-read.test.js',
   'test/dst-calendar-days.test.js',
+  'test/program-40weeks-v177.test.js',
 ];
 
 function isTestFile(name) {

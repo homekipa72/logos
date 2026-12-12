@@ -1,0 +1,395 @@
+'use strict';
+/* program-40weeks-ui.js — 성경통독 40주간 화면 (v177).
+ *
+ * 화면: 프로그램 홈 카드(홈) · 주 목록 · 주 상세(7일) · 하루 상세 · 주일 영상 · 퍼즐.
+ * 읽기(이어 읽기·오늘의 말씀 선택)는 성경 화면을 계획 없이(direct) 연다.
+ * 계획이 있으면 성경 화면은 계획 범위로만 책·장을 고르게 하므로,
+ * 프로그램 날짜의 장을 정확히 열려면 계획 없이 여는 것이 맞다.
+ * 그때 절 표시는 전역 verseRead에 남고, 프로그램 완료 판정은
+ * 계획 표시와 전역 표시를 합쳐서 본다 (program-40weeks.js의 union 규칙).
+ * 영상은 유튜브 IFrame API로 앱 안에서 재생하고, 진행률 90% 이상이면 완료이다.
+ */
+let program40View = { mode: 'weeks', week: 0, day: 0 };
+let program40Player = null;
+let program40PlayerWeek = 0;
+let program40PollTimer = null;
+let program40YtApiPromise = null;
+let program40LastRefreshAt = 0;
+
+function program40State() {
+  try { return Program40.loadProgramState(); } catch (e) { return { video: {}, issued: {}, completedAt: null }; }
+}
+function program40Marks() {
+  try { return Program40.programMarks(); } catch (e) { return {}; }
+}
+function program40Totals() {
+  try { return Program40.cachedTotals(); } catch (e) { return {}; }
+}
+function program40VideoDoneMap(state) {
+  try { return Program40.videoDoneByWeekFromState(state); } catch (e) { return {}; }
+}
+function program40Overall() {
+  const state = program40State();
+  return Program40.overallCompletion(program40Marks(), program40Totals(), program40VideoDoneMap(state));
+}
+function program40WeekStatus(week) {
+  const state = program40State();
+  const done = !!(state.video[week] && state.video[week].done);
+  return Program40.weekCompletion(week, program40Marks(), program40Totals(), done);
+}
+function program40RefreshAndRerender() {
+  const now = Date.now();
+  if (now - program40LastRefreshAt < 5000) return;
+  program40LastRefreshAt = now;
+  if (typeof Program40 === 'undefined' || !Program40.refreshProgramStatus) return;
+  Program40.refreshProgramStatus().then(function (res) {
+    if (res && res.newly && res.newly.length) {
+      const names = res.newly.map(function (n) {
+        return n.kind === 'complete' ? '성경통독 40주간을 완주했습니다!' : ('제' + n.week + '주 주간 마스터를 받았습니다!');
+      });
+      try { toast(names.join(' ')); } catch (e) {}
+    }
+    if (program40View.mode === 'video') { updateProgram40VideoDone(); return; }
+    try { if (typeof currentViewId !== 'undefined' && currentViewId === 'program40') renderProgram40(); } catch (e) {}
+    try { renderProgram40HomeCard(); } catch (e) {}
+  }).catch(function () {});
+}
+
+/* ---------- 홈 카드 ---------- */
+function renderProgram40HomeCard() {
+  const host = $('program40HomeCard');
+  if (!host || typeof Program40 === 'undefined') return;
+  const state = program40State();
+  const issued = Program40.masteredWeeksFromState(state);
+  const overall = program40Overall();
+  const week = overall.currentWeek;
+  const range = Program40.weekRangeLabel(week);
+  const ws = program40WeekStatus(week);
+  const doneDays = ws.days.filter(function (d) { return d.complete; }).length;
+  const pieces = Program40.puzzlePieces(issued);
+  const video = state.video[week] || {};
+  const videoPct = Math.round((video.progress || 0) * 100);
+  host.innerHTML =
+    '<div class="card program40-home-card">' +
+    '<div class="row-between-start"><div class="min-w-0">' +
+    '<b class="color-navy">성경통독 40주간</b>' +
+    '<div class="small muted mt-4">가톨릭 성경 전체를 매일 읽고, 한 주의 끝에서 영상 강의로 마무리하는 여정입니다.</div>' +
+    '</div><span class="program40-master-count">' + issued.length + '/41주</span></div>' +
+    '<div class="mt-8"><b>제' + week + '주</b> <span class="small muted">' + safe(range) + '</span></div>' +
+    '<div class="small mt-4">이번 주 ' + doneDays + '/7일' +
+    (video.done ? ' · 주일 영상 완료' : (videoPct > 0 ? ' · 주일 영상 ' + videoPct + '%' : '')) +
+    ' · 퍼즐 ' + pieces.open.length + '/40조각' + (pieces.final ? ' · 완주' : '') + '</div>' +
+    '<div class="row mt-8 gap-6">' +
+    '<button type="button" data-action="program40" data-arg="week:' + week + '">성경통독 40주간 이어 보기</button>' +
+    '<button type="button" class="alt" data-action="program40" data-arg="puzzle">퍼즐 보기</button>' +
+    '</div></div>';
+  program40RefreshAndRerender();
+}
+
+/* ---------- 프로그램 화면 ---------- */
+function openProgram40(week) {
+  if (week && week >= 1 && week <= 41) program40View = { mode: 'week', week: week, day: 0 };
+  else program40View = { mode: 'weeks', week: 0, day: 0 };
+  view('program40');
+}
+function openProgram40Weeks() {
+  program40View = { mode: 'weeks', week: 0, day: 0 };
+  view('program40');
+}
+function openProgram40Week(week) {
+  program40View = { mode: 'week', week: week, day: 0 };
+  if (typeof currentViewId !== 'undefined' && currentViewId === 'program40') renderProgram40();
+  else view('program40');
+}
+function openProgram40Day(week, day) {
+  program40View = { mode: 'day', week: week, day: day };
+  if (typeof currentViewId !== 'undefined' && currentViewId === 'program40') renderProgram40();
+  else view('program40');
+}
+function openProgram40Video(week) {
+  program40View = { mode: 'video', week: week, day: 7 };
+  if (typeof currentViewId !== 'undefined' && currentViewId === 'program40') renderProgram40();
+  else view('program40');
+}
+function openProgram40Puzzle() {
+  program40View = { mode: 'puzzle', week: 0, day: 0 };
+  if (typeof currentViewId !== 'undefined' && currentViewId === 'program40') renderProgram40();
+  else view('program40');
+}
+
+function renderProgram40() {
+  const root = $('program40Root');
+  if (!root || typeof Program40 === 'undefined') return;
+  if (program40View.mode !== 'video') stopProgram40Video();
+  if (program40View.mode === 'weeks') root.innerHTML = program40WeeksHtml();
+  else if (program40View.mode === 'week') root.innerHTML = program40WeekHtml(program40View.week);
+  else if (program40View.mode === 'day') root.innerHTML = program40DayHtml(program40View.week, program40View.day);
+  else if (program40View.mode === 'video') { root.innerHTML = program40VideoHtml(program40View.week); startProgram40Video(program40View.week); }
+  else if (program40View.mode === 'puzzle') root.innerHTML = program40PuzzleHtml();
+  program40RefreshAndRerender();
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+
+function program40WeeksHtml() {
+  const state = program40State();
+  const issued = Program40.masteredWeeksFromState(state);
+  const overall = program40Overall();
+  const rows = [];
+  for (let w = 1; w <= 41; w++) {
+    const ws = program40WeekStatus(w);
+    const doneDays = ws.days.filter(function (d) { return d.complete; }).length;
+    const master = issued.includes(w);
+    const range = Program40.weekRangeLabel(w);
+    rows.push(
+      '<button type="button" class="program40-week-row" data-action="program40" data-arg="week:' + w + '">' +
+      '<span class="program40-week-no">제' + w + '주</span>' +
+      '<span class="program40-week-range">' + safe(range) + '</span>' +
+      '<span class="small ' + (master ? 'program40-done' : 'muted') + '">' +
+      (master ? '주간 마스터 ✓' : doneDays + '/7일') + '</span></button>');
+  }
+  return '<div class="card"><b>41주 여정</b> <span class="small muted">· 주간 마스터 ' + issued.length + '/41주 · 현재 제' + overall.currentWeek + '주</span>' +
+    '<div class="small muted mt-4">월–토 읽기, 주일(7일) 동영상강의입니다. 하루를 누르면 그날 범위와 읽기를 볼 수 있습니다.</div></div>' +
+    '<div class="program40-week-list mt-10">' + rows.join('') + '</div>' +
+    '<div class="row mt-10 gap-6"><button type="button" class="alt" data-action="program40" data-arg="puzzle">퍼즐 보기</button></div>';
+}
+
+function program40WeekHtml(week) {
+  const ws = program40WeekStatus(week);
+  const state = program40State();
+  const issued = Program40.masteredWeeksFromState(state);
+  const master = issued.includes(week);
+  const range = Program40.weekRangeLabel(week);
+  const video = state.video[week] || {};
+  const videoPct = Math.round((video.progress || 0) * 100);
+  const dayNames = ['월', '화', '수', '목', '금', '토', '주일'];
+  const rows = ws.days.map(function (d) {
+    const label = d.kind === 1 ? '동영상강의' : (d.kind === 2 ? '복습일' : safe(d.range));
+    const sub = d.kind === 1
+      ? (video.done ? '시청 완료 (90% 이상)' : (videoPct > 0 ? '시청 ' + videoPct + '%' : '아직 시청하지 않았습니다'))
+      : (d.kind === 2 ? '그 주 1–5일 읽기를 마치면 자동으로 채워집니다' : '절 단위로 읽음 표시와 연동됩니다');
+    const action = d.kind === 1 ? 'video:' + week : 'day:' + week + ':' + d.day;
+    return '<button type="button" class="program40-day-row" data-action="program40" data-arg="' + action + '">' +
+      '<span class="program40-day-no">' + dayNames[d.day - 1] + '</span>' +
+      '<span class="min-w-0"><span class="program40-day-range">' + label + '</span>' +
+      '<span class="small muted block">' + sub + '</span></span>' +
+      '<span class="small ' + (d.complete ? 'program40-done' : 'muted') + '">' + (d.complete ? '완료 ✓' : '미완료') + '</span></button>';
+  }).join('');
+  const firstOpen = ws.days.find(function (d) { return d.kind === 0 && !d.complete; });
+  return '<div class="card"><div class="row-between-start"><div><b>제' + week + '주</b> <span class="small muted">' + safe(range) + '</span></div>' +
+    '<span class="small ' + (master ? 'program40-done' : 'muted') + '">' + (master ? '주간 마스터 ✓' : '진행 ' + ws.days.filter(function (d) { return d.complete; }).length + '/7일') + '</span></div>' +
+    '<div class="small muted mt-4">7일(읽기 6일 + 영상 1일)을 모두 마치면 주간 마스터 증서를 받고 퍼즐 조각 1개가 열립니다.</div>' +
+    (firstOpen
+      ? '<div class="row mt-8"><button type="button" data-action="program40" data-arg="read:' + week + ':' + firstOpen.day + '">이어 읽기</button></div>'
+      : (master ? '<p class="small program40-done mt-8">이 주는 모두 마쳤습니다. 주간 마스터 증서가 증표함에 있습니다.</p>' : '')) +
+    '</div>' +
+    '<div class="program40-day-list mt-10">' + rows + '</div>' +
+    '<div class="row mt-10 gap-6"><button type="button" class="alt" data-action="program40" data-arg="weeks">주 목록으로</button>' +
+    '<button type="button" class="alt" data-action="program40" data-arg="puzzle">퍼즐 보기</button></div>';
+}
+
+function program40DayHtml(week, day) {
+  const entry = Program40.programDay(week, day);
+  if (!entry) return '<p class="muted">해당 날짜가 없습니다.</p>';
+  const ws = program40WeekStatus(week);
+  const status = ws.days.find(function (d) { return d.day === day; });
+  const complete = !!(status && status.complete);
+  const range = Program40.dayRangeLabel(entry);
+  const dayName = Program40.weekdayOf(day);
+  let body = '';
+  if (entry[2] === 1) {
+    body = '<p class="muted small">주일 동영상강의입니다. 앱 안에서 재생하고, 90% 이상 시청하면 완료됩니다.</p>' +
+      '<div class="row mt-8"><button type="button" data-action="program40" data-arg="video:' + week + '">영상 보기</button></div>';
+  } else if (entry[2] === 2) {
+    body = '<p class="muted small">복습일입니다. 읽을 분량이 없습니다. 그 주 1–5일 읽기를 모두 마치면 자동으로 채워집니다.</p>';
+  } else {
+    body = '<p class="muted small">성경 화면에서 절을 누르면 읽음 표시가 남고, 그날 배정된 절이 모두 표시되면 출석칸이 채워집니다. 장을 나누는 날은 절 단위로 나뉩니다.</p>' +
+      '<div class="row mt-8 gap-6"><button type="button" data-action="program40" data-arg="read:' + week + ':' + day + '">읽기</button>' +
+      '<button type="button" class="alt" data-action="program40" data-arg="verse:' + week + ':' + day + '">오늘의 말씀 선택</button>' +
+      '<button type="button" class="alt" data-action="program40" data-arg="diary:' + week + ':' + day + '">일기 쓰기</button></div>' +
+      '<p class="small muted mt-8">오늘의 말씀은 그날 범위 안에서 마음에 와닿은 구절을 고릅니다. 일기는 순례 일기 양식(오늘의 말씀 · 이유와 느낌 · 말씀 살기 · 오늘의 감사)으로 씁니다.</p>';
+  }
+  return '<div class="card"><div class="row-between-start"><div><b>제' + week + '주 ' + dayName + '요일</b> <span class="small muted">' + safe(range) + '</span></div>' +
+    '<span class="small ' + (complete ? 'program40-done' : 'muted') + '">' + (complete ? '완료 ✓' : '미완료') + '</span></div>' + body + '</div>' +
+    '<div class="row mt-10 gap-6"><button type="button" class="alt" data-action="program40" data-arg="week:' + week + '">제' + week + '주로</button></div>';
+}
+
+/* ---------- 주일 영상 (YouTube IFrame API) ---------- */
+function program40VideoHtml(week) {
+  const video = Program40.programVideo(week);
+  const state = program40State();
+  const v = state.video[week] || {};
+  const pct = Math.round((v.progress || 0) * 100);
+  const watchUrl = video ? ('https://www.youtube.com/watch?v=' + video[0]) : '';
+  return '<div class="card"><b>제' + week + '주 동영상강의</b>' +
+    '<div class="small muted mt-4">천주교대구대교구 온라인 성경통독 40주간 강의입니다. 90% 이상 시청하면 완료됩니다.' +
+    (video && video[1] ? ' (약 ' + Math.round(video[1] / 60) + '분)' : '') + '</div>' +
+    '<div class="program40-video-wrap mt-10"><div id="program40Player"></div></div>' +
+    '<div class="program40-video-progress mt-8"><span class="program40-video-fill" id="program40VideoFill" style="width:' + pct + '%"></span></div>' +
+    '<div class="row-between-start mt-4"><span class="small" id="program40VideoLabel">' + (v.done ? '시청 완료 ✓' : '시청 ' + pct + '%') + '</span>' +
+    '<a class="small" href="' + watchUrl + '" target="_blank" rel="noopener">유튜브에서 열기</a></div>' +
+    '<p class="small muted mt-8">끝까지 넘기거나 빨리 감기로만 채우면 시청으로 보지 않습니다. 재생이 멈추면 그 자리까지의 진행률이 저장됩니다.</p></div>' +
+    '<div class="row mt-10 gap-6"><button type="button" class="alt" data-action="program40" data-arg="week:' + week + '">제' + week + '주로</button></div>';
+}
+function loadYouTubeApi() {
+  if (typeof window !== 'undefined' && window.YT && window.YT.Player) return Promise.resolve();
+  if (program40YtApiPromise) return program40YtApiPromise;
+  program40YtApiPromise = new Promise(function (resolve, reject) {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function () {
+      if (typeof prev === 'function') { try { prev(); } catch (e) {} }
+      resolve();
+    };
+    const tag = document.createElement('script');
+    tag.src = 'https://www.youtube.com/iframe_api';
+    tag.async = true;
+    tag.onerror = function () { program40YtApiPromise = null; reject(new Error('YouTube API를 불러오지 못했습니다.')); };
+    document.head.appendChild(tag);
+  });
+  return program40YtApiPromise;
+}
+function startProgram40Video(week) {
+  const video = Program40.programVideo(week);
+  if (!video) return;
+  loadYouTubeApi().then(function () {
+    if (program40View.mode !== 'video' || program40View.week !== week) return;
+    if (!$('program40Player')) return;
+    stopProgram40Video();
+    try {
+      program40Player = new YT.Player('program40Player', {
+        videoId: video[0],
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, origin: window.location.origin },
+        events: {
+          onReady: function () { startProgram40Poll(week); },
+          onStateChange: function (e) {
+            if (e && e.data === YT.PlayerState.PLAYING) startProgram40Poll(week);
+            if (e && (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED)) recordProgram40VideoNow(week);
+          },
+          onError: function () { try { toast('영상을 불러오지 못했습니다. 유튜브에서 열어 보세요.'); } catch (e2) {} }
+        }
+      });
+      program40PlayerWeek = week;
+    } catch (e) {
+      try { toast('영상을 불러오지 못했습니다. 유튜브에서 열어 보세요.'); } catch (e2) {}
+    }
+  }).catch(function () {
+    try { toast('영상을 불러오지 못했습니다. 네트워크를 확인한 뒤 다시 열어 주세요.'); } catch (e) {}
+  });
+}
+function startProgram40Poll(week) {
+  if (program40PollTimer) return;
+  program40PollTimer = setInterval(function () { recordProgram40VideoNow(week); }, 2000);
+}
+function stopProgram40Poll() {
+  if (program40PollTimer) { clearInterval(program40PollTimer); program40PollTimer = null; }
+}
+function recordProgram40VideoNow(week) {
+  try {
+    if (!program40Player || !program40Player.getCurrentTime || !program40Player.getDuration) return;
+    const dur = program40Player.getDuration();
+    const cur = program40Player.getCurrentTime();
+    if (!dur || dur <= 0 || cur == null) return;
+    const res = Program40.recordVideoProgress(week, cur / dur);
+    updateProgram40VideoUi(week, res);
+    if (res.newlyDone) {
+      try { toast('주일 영상 시청을 마쳤습니다 (90% 이상).'); } catch (e) {}
+      program40RefreshAndRerender();
+    }
+  } catch (e) {}
+}
+function updateProgram40VideoUi(week, res) {
+  if (program40View.mode !== 'video' || program40View.week !== week) return;
+  const pct = Math.round((res.progress || 0) * 100);
+  const fill = $('program40VideoFill');
+  if (fill) fill.style.width = pct + '%';
+  const label = $('program40VideoLabel');
+  if (label) label.textContent = res.done ? '시청 완료 ✓' : '시청 ' + pct + '%';
+}
+function updateProgram40VideoDone() {
+  // 영상 화면에서 새로 마친 주가 있을 때 진행 표시만 고친다 (플레이어를 다시 만들지 않는다).
+  if (program40View.mode !== 'video') return;
+  const state = program40State();
+  const v = state.video[program40View.week] || {};
+  updateProgram40VideoUi(program40View.week, { progress: v.progress || 0, done: !!v.done });
+}
+function stopProgram40Video() {
+  stopProgram40Poll();
+  if (program40Player) {
+    try { program40Player.stopVideo(); } catch (e) {}
+    try { program40Player.destroy(); } catch (e) {}
+  }
+  program40Player = null;
+  program40PlayerWeek = 0;
+}
+
+/* ---------- 퍼즐 ---------- */
+function program40PuzzleHtml() {
+  const state = program40State();
+  const issued = Program40.masteredWeeksFromState(state);
+  const pieces = Program40.puzzlePieces(issued);
+  const openSet = {};
+  pieces.open.forEach(function (i) { openSet[i] = true; });
+  let cells = '';
+  for (let i = 0; i < 40; i++) {
+    const week = i + 1;
+    cells += '<span class="program40-piece ' + (openSet[i] ? 'open' : 'closed') + '">' +
+      (openSet[i] ? '' : week) + '</span>';
+  }
+  const issuedRows = issued.map(function (w) {
+    const range = Program40.weekRangeLabel(w);
+    const rec = state.issued[w] || {};
+    const date = rec.issuedAt ? new Date(rec.issuedAt).toLocaleDateString('ko-KR') : '';
+    return '<div class="program40-cert-row"><b>제' + w + '주 주간 마스터</b> <span class="small muted">' + safe(range) + (date ? ' · ' + date : '') + '</span></div>';
+  }).join('');
+  return '<div class="card"><b>말씀이 사람이 되어 우리 가운데 사셨다</b> <span class="small muted">— 요한 1,14</span>' +
+    '<div class="small muted mt-4">한 주를 마치면 조각 1개가 열립니다. 1–40주는 조각 1개씩, 41주는 금빛 테두리와 완주 증서가 마지막 완성 조각입니다.</div>' +
+    '<div class="program40-puzzle mt-10' + (pieces.final ? ' final' : '') + '">' +
+    '<img src="/icons/program-40weeks-puzzle.webp" alt="말씀이 사람이 되어 우리 가운데 사셨다 — 스테인드글라스" loading="lazy">' +
+    '<div class="program40-puzzle-grid" aria-hidden="true">' + cells + '</div></div>' +
+    '<div class="small mt-8">열린 조각 ' + pieces.open.length + '/40' + (pieces.final ? ' · 금빛 테두리 완성 ✓' : '') + '</div></div>' +
+    (issuedRows
+      ? '<div class="card mt-10"><b>주간 마스터 증서</b><div class="mt-8">' + issuedRows + '</div></div>'
+      : '<p class="small muted mt-10">아직 받은 주간 마스터 증서가 없습니다.</p>') +
+    (pieces.final
+      ? '<div class="card mt-10"><b>성경통독 40주간 완주 증서</b><div class="small muted mt-4">가톨릭 성경 73권 전체를 완독하였습니다. 완주 증서는 증표함에서도 볼 수 있습니다.</div></div>'
+      : '') +
+    '<div class="row mt-10 gap-6"><button type="button" class="alt" data-action="program40" data-arg="weeks">주 목록으로</button></div>';
+}
+
+/* ---------- 읽기·일기 연결 ---------- */
+function openProgram40DayReading(week, day) {
+  const entry = Program40.programDay(week, day);
+  if (!entry || !entry[4].length) { try { toast('이 날은 읽을 분량이 없습니다.'); } catch (e) {} return; }
+  const s = entry[4][0];
+  view('read', '', 'direct');
+  selectBook(s[0]);
+  selectChapter(s[1]);
+}
+function chooseVerseForProgram40Day(week, day) {
+  const entry = Program40.programDay(week, day);
+  if (!entry || !entry[4].length) { try { toast('이 날은 읽을 분량이 없습니다.'); } catch (e) {} return; }
+  const s = entry[4][0];
+  noteVerseTarget = 'today';
+  view('read', '', 'direct');
+  selectBook(s[0]);
+  selectChapter(s[1]);
+  if (typeof toggleSelectMode === 'function') toggleSelectMode(true);
+  const done = $('noteVerseDoneBtn');
+  if (done) done.classList.remove('hidden');
+  const bar = $('selectBar');
+  if (bar) bar.classList.add('diary-mode');
+  const t = $('bibleText');
+  if (t && typeof t.scrollIntoView === 'function') t.scrollIntoView({ block: 'start' });
+  try { toast('구절을 선택한 뒤 선택 완료를 눌러 주세요.'); } catch (e) {}
+}
+function writeProgram40Diary(week, day) {
+  const entry = Program40.programDay(week, day);
+  const range = entry ? Program40.dayRangeLabel(entry) : '';
+  view('notes');
+  try {
+    const ndate = $('ndate');
+    if (ndate && !ndate.value) ndate.value = ymdLocal(new Date());
+    const verse = $('verse');
+    if (verse) verse.setAttribute('placeholder', '성경 구절 예: ' + range);
+    toast('오늘의 말씀은 그날 범위(' + range + ') 안에서 고르세요.');
+  } catch (e) {}
+}

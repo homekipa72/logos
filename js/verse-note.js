@@ -60,10 +60,10 @@ function saveVerseNote(){
 }
 
 function saveNote(){
-  const refl=$('reflection').value.trim(), res=$('resolution').value.trim();
-  if(!refl&&!res){ toast('묵상 내용을 입력해 주세요.'); return; }
-  addNote({kind:'note',date:$('ndate').value,verse:$('verse').value.trim(),verseText:noteVerseText||'',reflection:refl,resolution:res});
+  const refl=$('reflection').value.trim(), res=$('resolution').value.trim(), grat=$('gratitude').value.trim();
+  if(!refl&&!res&&!grat){ toast('묵상 내용을 입력해 주세요.'); return; }
+  addNote({kind:'note',date:$('ndate').value, time:$('ntime').value, verse:$('verse').value.trim(),verseText:noteVerseText||'',reflection:refl,resolution:res,gratitude:grat});
   noteVerseText=''; if($('noteVersePreview'))$('noteVersePreview').textContent='아직 선택한 성경 구절이 없습니다.';
-  $('verse').value=$('reflection').value=$('resolution').value='';
+  $('verse').value=$('reflection').value=$('resolution').value=$('gratitude').value=''; if($('ntime'))$('ntime').value='';
   renderNotes(); toast('묵상을 저장했습니다.');
 }

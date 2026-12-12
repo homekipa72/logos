@@ -90,6 +90,27 @@ function saveCertificateRecord(def, award){
   saveBadgeState();
 }
 
+/* v177 성경통독 40주간: 주간 마스터·완주 증서 기록.
+ * 주간 마스터는 7일이 모두 완료되면 설계대로 자동 발급한다
+ * (일반 인증서의 '사용자가 「인증서 발급」을 누를 때만 생성' 규칙과 달리,
+ *  주간 마스터는 완료 시점에 발급하고 증표함에 저장하는 것이 설계이다).
+ * 같은 주에 두 번 발급하지 않는다. 완주는 week=41로 한 번만 발급한다. */
+function saveProgramCertificateRecord(def, week, range){
+  ensureBadgeState();
+  const existing=Object.values(certificateRecords).find(r=>r&&r.defId===def.id&&r.program40&&r.week===week);
+  if(existing) return existing;
+  const now=new Date().toISOString();
+  const issued=makeBadgeCertificateNo(def.id,now,def);
+  const no=issued.certificateNo||issued;
+  const seqNum=typeof issued==='object'?issued.seq:null;
+  const rec={certificateNo:no,defId:def.id,count:1,seq:seqNum,issuedAt:now,completedAt:now,
+    kind:badgeCertificateKind(def),category:certificateVaultCategory(def),
+    program40:true,week:week,range:range||''};
+  certificateRecords[no]=rec;
+  saveBadgeState();
+  return rec;
+}
+
 function storedCertificateIdentity(){
   const settingsName=$('settingsMemberName'), settingsBaptism=$('settingsMemberBaptism');
   let memberName=String(store.badgeCertificateName||'').trim();
@@ -379,6 +400,9 @@ function renderBadgeShareCanvas(def, count, meta){
   const ctx=cv.getContext('2d');
   const isGrand=!!(def&&def.books==='all');
   const isBook=!!(def&&def.bookIndex!=null);
+  const isProgramWeekly=!!(def&&def.program40Weekly);
+  const isProgramComplete=!!(def&&def.program40Complete);
+  const programWeek=rec&&rec.week;
   const navy='#182d49', gold='#b88b35', paleGold='#e7d4a5', ink='#30271d';
   meta=meta||{};
   const rec=meta.certificateRecord||null, award=meta.award||{};
@@ -421,7 +445,7 @@ function renderBadgeShareCanvas(def, count, meta){
   ctx.fillStyle=isGrand?navy:(isBook?'#a77b2e':'#243b59');
   ctx.beginPath();ctx.moveTo(235,ribbonY);ctx.lineTo(845,ribbonY);ctx.lineTo(820,ribbonY+66);ctx.lineTo(260,ribbonY+66);ctx.closePath();ctx.fill();
   ctx.strokeStyle=paleGold;ctx.lineWidth=2;ctx.stroke();
-  center(isGrand?'성경 전체 완독 인증':(isBook?'성경 권별 완독 인증':'성경 범위 완독 인증'),ribbonY+43,'600 29px "Noto Serif KR", serif','#fff8e8');
+  center(isProgramComplete?'성경통독 40주간 완주 인증':(isProgramWeekly?'성경통독 40주간 주간 마스터':(isGrand?'성경 전체 완독 인증':(isBook?'성경 권별 완독 인증':'성경 범위 완독 인증'))),ribbonY+43,'600 29px "Noto Serif KR", serif','#fff8e8');
   // Seal medallion.
   const mx=W/2,my=370;ctx.save();ctx.shadowColor='rgba(80,55,18,.18)';ctx.shadowBlur=14;ctx.shadowOffsetY=5;
   ctx.beginPath();ctx.arc(mx,my,66,0,Math.PI*2);ctx.fillStyle='#fdf8e9';ctx.fill();ctx.restore();
@@ -432,7 +456,7 @@ function renderBadgeShareCanvas(def, count, meta){
   // Award title and completion statement.
   const titleY=480;
   fitLines(certTitle,W/2,titleY,850,54,'700 43px "Noto Serif KR", serif',ink,2);
-  center(isGrand?'성경 73권의 통독 여정을 완주하였습니다':(isBook?'성경 한 권을 처음부터 끝까지 읽었습니다':'성경의 해당 범위를 모두 읽었습니다'),titleY+58,'500 20px "Noto Sans KR", sans-serif','#79694f');
+  center(isProgramComplete?'가톨릭 성경 73권 전체를 완독하였습니다':(isProgramWeekly?(programWeek?('제'+programWeek+'주 과정을 마쳤습니다'):'한 주 과정을 마쳤습니다'):(isGrand?'성경 73권의 통독 여정을 완주하였습니다':(isBook?'성경 한 권을 처음부터 끝까지 읽었습니다':'성경의 해당 범위를 모두 읽었습니다'))),titleY+58,'500 20px "Noto Sans KR", sans-serif','#79694f');
   // Recipient name on a clear certificate line.
   center('이 인증서는',590,'400 18px "Noto Sans KR", sans-serif','#8a795d');
   const identity=memberName?(memberName+(baptismName?' · '+baptismName+' 세례명':'')):'말씀을 읽고 마음에 새긴 이';
@@ -441,7 +465,10 @@ function renderBadgeShareCanvas(def, count, meta){
   // Dates and reading scope.
   center('완독일  '+dateText(completedAt)+'     ·     발급일  '+dateText(issuedAt),710,'500 18px "Noto Sans KR", sans-serif','#6f624e');
   let detail='';
-  if(isBook&&def&&def.name) detail=def.name+' 전체';
+  if(isProgramWeekly&&rec&&rec.range) detail='제'+rec.week+'주 · '+rec.range;
+  else if(isProgramWeekly) detail='성경통독 40주간 · 주간 마스터';
+  else if(isProgramComplete) detail='성경통독 40주간 · 41주';
+  else if(isBook&&def&&def.name) detail=def.name+' 전체';
   else if(isGrand) detail='구약성경 · 신약성경 전체';
   else detail=(def&&def.name)||'성경 통독 범위';
   center(detail,748,'600 19px "Noto Sans KR", sans-serif',navy);

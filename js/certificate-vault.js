@@ -324,7 +324,8 @@ function renderBadges(){ ensureBadgeState();
   const fullList=badgesForEra(badgeEra);
   // 증표함 검색·상태 필터는 삭제됐다 (2026-12-04 직전 패키지의 되돌림). 범위·권별 모두 항상 보인다.
   // 9단계: 보기(범위/전체/권별)로 목록을 좁힌다. 기본 전체는 지금까지와 같다.
-  const viewList=badgeView==='range'?fullList.filter(d=>d.bookIndex==null)
+  // v177: 성경통독 40주간 증표는 범위 보기에 넣지 않는다 (범위 보기 = 범위 증표 13개).
+  const viewList=badgeView==='range'?fullList.filter(d=>d.bookIndex==null && !d.program40)
     :badgeView==='book'?fullList.filter(d=>d.bookIndex!=null)
     :fullList;
   const rangeList=viewList.filter(d=>d.bookIndex==null);
@@ -489,7 +490,8 @@ function openCertificateVaultForDef(def){
 function rangeCertificatePlaceholders(){
   ensureBadgeState();
   const issuedIds=new Set(Object.values(certificateRecords).map(r=>r&&r.defId));
-  return allBadgeDefs().filter(d=>d.bookIndex==null && !issuedIds.has(d.id));
+  // v177: 성경통독 40주간 증서는 자동 발급이라 사용자가 눌러 발급하는 자리에는 넣지 않는다.
+  return allBadgeDefs().filter(d=>d.bookIndex==null && !d.program40 && !issuedIds.has(d.id));
 }
 /* 10단계: 미발급 범위 인증서 자리는 증표 카드가 아니라 인증서 형태로 보인다.
  * 증표 아이콘·증표 카드 모양을 쓰지 않고, 발급된 인증서 카드와 같은 틀에
@@ -555,7 +557,9 @@ function renderCertificateVault(){
     const kind=r.kind||badgeCertificateKind(def);
     const round=r.count?(r.count+'회차'):'';
     const seqLine=r.seq!=null?('발급 순번 #'+r.seq):'';
-    const mid=[kind, seqLine, round].filter(Boolean).join(' · ');
+    // v177: 성경통독 40주간 증서는 주와 범위를 함께 보여준다.
+    const programLine=(r.program40&&r.week)?('제'+r.week+'주'+(r.range?' · '+r.range:'')):'';
+    const mid=[kind, seqLine, round, programLine].filter(Boolean).join(' · ');
     // 관리자 무효화·재발급 상태는 인증서함에서도 칩으로 표시한다(기록은 그대로 남는다).
     const status=certificateStatus(r);
     const statusChip=status!=='valid'?('<span class="badge-cert-chip cert-status-'+status+'">'+safe(certificateStatusLabel(status))+'</span>'):'';

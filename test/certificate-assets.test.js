@@ -24,11 +24,15 @@ const ctx = vm.createContext({
 ['js/data.js', 'js/certificate-assets.js', 'js/badge-definitions.js', 'js/badge-progress.js', 'js/certificate-issue.js', 'js/certificate-vault.js', 'js/certificate-share.js'].forEach(f => vm.runInContext(read(f), ctx));
 const run = code => vm.runInContext(code, ctx);
 
-// 1) 증표 86개 ↔ 이미지 86장
+// 1) 증표 88개 ↔ 이미지 86장 (v177: 성경통독 40주간 2개는 이미지 없이 코드로 그리는 증서이다)
 const defs = run('allBadgeDefs().map(d => ({ id: d.id, bookIndex: d.bookIndex, range: d.range }))');
-assert.equal(defs.length, 86, '증표 정의는 권별 73 + 범위·최종 13 = 86개여야 합니다.');
-const keys = defs.map(d => run(`certificateImageKey(${JSON.stringify(d.id)})`));
-keys.forEach((k, i) => assert.ok(k, `이미지가 연결되지 않은 증표: ${defs[i].id}`));
+assert.equal(defs.length, 88, '증표 정의는 권별 73 + 범위·최종 13 + 성경통독 40주간 2 = 88개여야 합니다.');
+const program40Ids = ['weekly-master', 'program40-complete'];
+program40Ids.forEach(id => assert.equal(run(`certificateImageKey('${id}')`), null, `${id}는 이미지 없이 코드로 그리는 증서여야 합니다.`));
+const imageDefs = defs.filter(d => !program40Ids.includes(d.id));
+assert.equal(imageDefs.length, 86, '이미지와 연결되는 증표는 86개여야 합니다.');
+const keys = imageDefs.map(d => run(`certificateImageKey(${JSON.stringify(d.id)})`));
+keys.forEach((k, i) => assert.ok(k, `이미지가 연결되지 않은 증표: ${imageDefs[i].id}`));
 assert.equal(new Set(keys).size, 86, '서로 다른 증표가 같은 이미지를 가리키면 안 됩니다.');
 const onDisk = [];
 for (const dir of fs.readdirSync(path.join(root, 'certificates'))) {
@@ -55,8 +59,8 @@ for (const [id, folder] of Object.entries(folderOf)) {
 ['all', 'plans'].forEach(id => assert.ok(run(`certificateImageKey('${id}')`).startsWith('logos-final-certificates/')));
 assert.equal(run("certificateImageKey('nope')"), null);
 
-// 3) URL 인코딩
-for (const d of defs) {
+// 3) URL 인코딩 (이미지 증서만; 성경통독 40주간 증서는 코드로 그린다)
+for (const d of imageDefs) {
   const url = run(`certificateImageUrl(${JSON.stringify(d.id)})`);
   assert.ok(url.startsWith('/certificates/') && url.endsWith('.webp'));
   assert.equal(decodeURIComponent(url), '/certificates/' + run(`certificateImageKey(${JSON.stringify(d.id)})`) + '.webp');
@@ -120,8 +124,9 @@ assert.equal(run("certificateFitSize((s,t)=>9999,'x',40,100,0.5)"), 20, '최소 
 assert.equal(JSON.stringify(run("certificateSplitNumber('LOG-P-PLAN-20261203-0008-B4C1-M')")), JSON.stringify(['LOG-P-PLAN-20261203', '0008-B4C1-M']));
 assert.equal(JSON.stringify(run("certificateSplitNumber('LOGOS')")), JSON.stringify(['LOGOS']), '하이픈이 없으면 나누지 않습니다.');
 
-// 7) 값 칸 규격: 86개 증표 전부 — 권별 73권은 권별 제자리 규격(공용 규격 폐기)
-defs.forEach(d => assert.ok(run(`certificateImageLayout(${JSON.stringify(d.id)})`), `규격이 없는 증표: ${d.id}`));
+// 7) 값 칸 규격: 86개 이미지 증표 전부 — 권별 73권은 권별 제자리 규격(공용 규격 폐기)
+// (v177: 성경통독 40주간 2개는 이미지 없이 코드로 그려 규격이 없다)
+imageDefs.forEach(d => assert.ok(run(`certificateImageLayout(${JSON.stringify(d.id)})`), `규격이 없는 증표: ${d.id}`));
 const bookLayoutsList = [];
 for (let bi = 0; bi < 73; bi++) {
   const l = run(`certificateImageLayout('book_${bi}')`);

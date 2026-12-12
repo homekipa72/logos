@@ -61,9 +61,10 @@ const context = {
 const noteViewHtml = vm.runInNewContext(`(${viewFn[0]})`, context);
 const rendered = noteViewHtml({
   id: 'test', kind: 'note', verse: '창세기 1,1', verseText: '한처음에 하느님께서 하늘과 땅을 창조하셨다.',
-  reflection: '하느님의 창조를 묵상합니다.', resolution: '오늘 감사하며 살겠습니다.'
+  reflection: '하느님의 창조를 묵상합니다.', resolution: '오늘 감사하며 살겠습니다.',
+  gratitude: '하루를 주신 하느님께 감사합니다.'
 });
-for (const text of ['창세기 1,1', '성경 본문', '한처음에 하느님께서', '하느님의 창조를 묵상합니다.', '실천 다짐', '오늘 감사하며 살겠습니다.']) {
+for (const text of ['창세기 1,1', '성경 본문', '한처음에 하느님께서', '하느님의 창조를 묵상합니다.', '말씀 살기', '오늘 감사하며 살겠습니다.', '오늘의 감사', '하루를 주신 하느님께 감사합니다.']) {
   assert.ok(rendered.includes(text), `saved note shows ${text}`);
 }
 

@@ -84,7 +84,7 @@ assert.ok(!planSection.includes('저장된 말씀의 길'), '저장된 목록은
   assert.ok(!sw.includes('/js/onboarding.js'), '서비스 워커 캐시 목록에 onboarding.js가 없어야 한다');
 }
 
-// --- 4) 읽기 화면 계획 카드 + 편집 버튼 + 제목 ---
+// --- 4) 읽기 화면 계획 카드 + 수정 버튼 + 제목 ---
 {
   assert.match(readSection, /<h1 class="h1 mb-6" tabindex="-1">말씀의 길 걷기<\/h1>/, '읽기 화면 제목은 말씀의 길 걷기');
   assert.ok(preview.includes("btnEditPlan"), '수정 버튼은 계획 카드 오른쪽 위로 옮겼다 (v151)');
@@ -128,11 +128,11 @@ assert.ok(!planSection.includes('저장된 말씀의 길'), '저장된 목록은
   assert.ok(appJs.includes("setBadgeView: function(el){ setBadgeView(el.dataset.arg || 'all'); },"), '보기 전환 액션이 연결된다');
   assert.ok(vaultJs.includes('function resetBadgeFilters(){'), '전체 되돌리기 함수(resetBadgeFilters)가 있다');
   assert.ok(appJs.includes('resetBadgeFilters: function(){ resetBadgeFilters(); },'), '전체 되돌리기 액션이 연결된다');
-  assert.ok(vaultJs.includes("badgeView==='range'?fullList.filter(d=>d.bookIndex==null)"), '범위 보기는 범위 증표만 보인다');
+  assert.ok(vaultJs.includes("badgeView==='range'?fullList.filter(d=>d.bookIndex==null && !d.program40)"), '범위 보기는 범위 증표만 보인다 (v177: 성경통독 40주간 증표 제외)');
   // 인증서함: 미발급 범위 인증서 자리가 있다.
   assert.ok(vaultJs.includes('function rangeCertificatePlaceholders(){'), '미발급 범위 인증서 자리 함수가 있다');
   assert.ok(vaultJs.includes('function rangeCertificatePlaceholderHtml(def){'), '미발급 범위 인증서 카드 함수가 있다');
-  assert.ok(vaultJs.includes('allBadgeDefs().filter(d=>d.bookIndex==null'), '미발급 자리는 범위 인증서만 둔다 (8개 범위 + 구약·신약·연대기 + 전체 통독·말씀의 길 완료 = 13종)');
+  assert.ok(vaultJs.includes('allBadgeDefs().filter(d=>d.bookIndex==null && !d.program40'), '미발급 자리는 범위 인증서만 둔다 (8개 범위 + 구약·신약·연대기 + 전체 통독·말씀의 길 완료 = 13종, v177: 성경통독 40주간 증서 제외)');
   assert.ok(vaultJs.includes('cert-placeholder-note'), '미발급 자리 안내 문구가 있다');
   assert.ok(css.includes('.cert-placeholder-note{grid-column:1/-1'), '미발급 자리 안내 문구 CSS가 있다');
   // 발급 조건·로직은 건드리지 않는다.
@@ -140,7 +140,7 @@ assert.ok(!planSection.includes('저장된 말씀의 길'), '저장된 목록은
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v176-phone-header-48'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v177-40weeks-program'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step9-plan-restore.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---
@@ -299,10 +299,10 @@ function extractFn(src, name) {
   ['js/data.js', 'js/certificate-assets.js', 'js/badge-definitions.js', 'js/badge-progress.js', 'js/certificate-issue.js', 'js/certificate-vault.js', 'js/certificate-share.js'].forEach((f) => vm.runInContext(read(f), ctx));
   const run = (code) => vm.runInContext(code, ctx);
   const countCards = (htmlText) => (htmlText.match(/data-badge="/g) || []).length;
-  // 전체 보기: 범위 13 + 권별 73 = 86개.
+  // 전체 보기: 범위 13 + 권별 73 + 성경통독 40주간 2 = 88개.
   run("setBadgeView('all')");
-  assert.equal(countCards(gridEl.innerHTML), 86, '전체 보기: 86개 증표');
-  assert.ok(summaryEl.textContent.includes('전체 86'), '전체 보기 요약은 전체 86');
+  assert.equal(countCards(gridEl.innerHTML), 88, '전체 보기: 88개 증표');
+  assert.ok(summaryEl.textContent.includes('전체 88'), '전체 보기 요약은 전체 88');
   // 범위 보기: 범위 증표 13개만.
   run("setBadgeView('range')");
   assert.equal(countCards(gridEl.innerHTML), 13, '범위 보기: 범위 증표 13개만');

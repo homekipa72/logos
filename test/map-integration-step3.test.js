@@ -4,7 +4,7 @@
 //   같은 요약을 쓴다. 전체형(순례 지도): 이름·범위·시작일·종료일·진도·상태·
 //   오늘·밀림·건너뜀 + 구약·신약 미니 막대. 축소형(읽기 화면): 이름·범위·
 //   시작일·진도·상태 한 줄. 기간·종료일은 전체형에서만 본다.
-// - 읽기 화면 카드는 축소형 + 편집 버튼만 남기고, 아랫줄(read-plan-sub)은 없앤다.
+// - 읽기 화면 카드는 축소형 + 수정 버튼만 남기고, 아랫줄(read-plan-sub)은 없앤다.
 // E2E 동작은 test/ui-smoke.spec.js에서 CI가 확인한다.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -94,7 +94,7 @@ assert.ok(!preview.includes('endText'), '읽기 화면 카드에 종료일을 �
 assert.ok(!css.includes('.read-plan-sub{'), '아랫줄 CSS는 삭제한다');
 
 // --- 4) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v176-phone-header-48'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v177-40weeks-program'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/map-integration-step3.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('map-integration-step3 tests: OK (plan summary full/compact, both cards)');

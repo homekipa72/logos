@@ -35,7 +35,7 @@ for (const [id, count] of Object.entries(expected)) {
   const actual = def.range ? def.range[1] - def.range[0] + 1 : 0;
   assert.equal(actual, count, `${id} 범위의 성경 권수가 맞지 않습니다.`);
 }
-assert.equal(rangeDefs.length, 13, '범위·계획 증표의 개수를 확인하세요.');
+assert.equal(rangeDefs.length, 15, '범위·계획 증표의 개수를 확인하세요. (v177: 성경통독 40주간 주간 마스터·완주 2개 추가)');
 assert.equal(vm.runInContext("badgeCertificateKind({bookIndex:0})", context), '권별 완독 인증서');
 assert.equal(vm.runInContext("badgeCertificateKind({range:[0,4]})", context), '범위 완독 인증서');
 assert.equal(vm.runInContext("badgeCertificateKind({planComplete:true})", context), '통독 계획 완주 인증서');

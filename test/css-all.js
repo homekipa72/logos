@@ -20,6 +20,7 @@ const CSS_FILES = [
   'css/utilities.css',
   'css/guide.css',
   'css/cert-map.css',
+  'css/program-40weeks.css',
 ];
 
 function readCss() {

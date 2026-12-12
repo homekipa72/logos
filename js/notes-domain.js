@@ -25,7 +25,7 @@
       if (filter === 'verse' && !isVerseMeditation(note)) return false;
       if (filter === 'note' && isVerseMeditation(note)) return false;
       if (!query) return true;
-      return [note.verse, note.verseText, note.reflection, note.resolution, note.date]
+      return [note.verse, note.verseText, note.reflection, note.resolution, note.gratitude, note.date]
         .join(' ').toLowerCase().includes(query);
     });
 

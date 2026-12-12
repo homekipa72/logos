@@ -1,7 +1,7 @@
 # VS Code에서 작업하기 (Logos)
 
-현재 상태: 말씀의 길 v146, `origin/main` `538724d` 기준입니다.
-`CACHE_VERSION=v146-e2e-home-cert`. 로컬 작업 폴더는 `~/Projects/bible`,
+현재 상태: 말씀의 길 v177, `origin/main` `4ed62ba` 기준입니다.
+`CACHE_VERSION=v177-40weeks-program`. 로컬 작업 폴더는 `~/Projects/bible`,
 원격은 GitHub `homekipa72/logos`입니다. (폴더명 bible은 로컬 이름일 뿐,
 프로젝트 이름은 말씀의 길입니다.)
 

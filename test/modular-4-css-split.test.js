@@ -69,14 +69,17 @@ const sw = read('sw.js');
 const server = read('server.js');
 const pkg = read('package.json');
 
-// --- 1) 13개 파일이 있고, 합치면 원래 app.css와 바이트 단위로 같다 ---
-assert.strictEqual(CSS_FILES.length, 13, 'CSS 파일은 13개');
+// --- 1) 14개 파일이 있고, 원래 13개를 합치면 원래 app.css와 바이트 단위로 같다 ---
+// (v177: program-40weeks.css는 새로 추가된 파일이라 원래 app.css 해시 비교에서는 뺀다)
+assert.strictEqual(CSS_FILES.length, 14, 'CSS 파일은 14개');
 for (const f of CSS_FILES) {
   assert.ok(fs.existsSync(path.join(root, f)), 'CSS 파일이 없다: ' + f);
 }
 assert.ok(!fs.existsSync(path.join(root, 'css', 'app.css')), 'css/app.css는 삭제되어야 한다');
+const originalCss = CSS_FILES.filter((f) => f !== 'css/program-40weeks.css')
+  .map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('');
 assert.strictEqual(
-  crypto.createHash('sha256').update(css).digest('hex'),
+  crypto.createHash('sha256').update(originalCss).digest('hex'),
   ORIGINAL_APP_CSS_SHA256,
   '합친 CSS가 v151 기준값과 바이트 단위로 같아야 한다'
 );
@@ -87,7 +90,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v176-phone-header-48'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v177-40weeks-program'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);

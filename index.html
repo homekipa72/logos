@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="/css/utilities.css">
 <link rel="stylesheet" href="/css/guide.css">
 <link rel="stylesheet" href="/css/cert-map.css">
+<link rel="stylesheet" href="/css/program-40weeks.css">
 </head>
 <body>
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -49,6 +50,7 @@
 <button type="button" class="hidden" data-v="missa">오늘의 말씀</button>
 <button type="button" class="active" data-v="home" aria-current="page">말씀의 길</button>
 <button type="button" data-v="read">말씀의 길 걷기</button>
+<button type="button" data-v="program40">성경통독 40주간</button>
 <button type="button" data-v="plan" id="planNavBtn">순례 만들기</button>
 <button type="button" data-v="badges">증표·인증서</button>
 <button type="button" data-v="stats">순례 지도</button>
@@ -111,6 +113,9 @@
   <button type="button" class="alt home-guide-btn" data-action="view" data-arg="notes">순례 일기</button>
   <button type="button" class="alt home-guide-btn" data-action="view" data-arg="guide">말씀의 길 안내</button>
 </div>
+
+<!-- v177: 성경통독 40주간 홈 카드 (이번 주 · 진행 · 퍼즐) -->
+<div id="program40HomeCard"></div>
 
 <!-- ④ 출처 고지 -->
 <div class="home-source">
@@ -204,6 +209,12 @@
 </div>
 <p class="small read-note">절을 누르면 읽음 표시가 저장됩니다. 다시 누르면 표시가 해제됩니다. 본문은 장별로 이 기기의 브라우저에 보관됩니다.</p>
 <p class="small">성경 본문 출처: <a href="https://bible.cbck.or.kr/Knb" target="_blank" rel="noopener">한국천주교주교회의 성경</a>. 앱 내 본문 저장 및 이용은 승인된 사용 범위에 따라 운영합니다.</p></section>
+<!-- v177: 성경통독 40주간 (41주 · 월–토 읽기 + 주일 영상 · 퍼즐 · 주간 마스터) -->
+<section id="program40" class="hidden">
+<h1 class="h1" tabindex="-1">성경통독 40주간</h1>
+<p class="muted">가톨릭 성경 전체를 매일 읽고, 한 주의 끝에서 영상 강의로 마무리하는 여정입니다. 강의보다 매일의 읽기가 이끌어 가는 시간을 지향합니다.</p>
+<div id="program40Root"></div>
+</section>
 <section id="plan" class="hidden"><h1 class="h1" tabindex="-1">순례 만들기</h1>
 
 <div class="card">
@@ -334,15 +345,18 @@
 
 <div class="card notes-meditation-card">
   <b class="color-navy block mb-8">오늘의 순례 일기</b>
-  <p class="small muted mb-10">하루의 묵상입니다. 날짜·구절·묵상·실천 다짐을 남깁니다.</p>
+  <p class="small muted mb-10">매일 묵상노트 양식입니다. 날짜·시간·오늘의 말씀·이유와 느낌·말씀 살기·오늘의 감사를 남깁니다.</p>
   <label>날짜 <input type="date" id="ndate"></label>
-  <p class="mt-8"><input id="verse" aria-label="성경 구절" placeholder="성경 구절 예: 창세기 1,1" class="w-full" readonly></p>
+  <label class="ml-8">시간 <input type="time" id="ntime"></label>
+  <p class="mt-8"><label for="verse">오늘의 말씀</label><input id="verse" aria-label="오늘의 말씀" placeholder="성경 구절 예: 창세기 1,1" class="w-full" readonly></p>
   <button type="button" class="alt" data-action="chooseVerseForNote">성경 구절 선택</button>
   <div id="noteVersePreview" class="notice small mt-8" >아직 선택한 성경 구절이 없습니다.</div>
-  <label for="reflection">말씀과 묵상</label>
+  <label for="reflection">이유와 느낌 · 기도와 묵상</label>
   <textarea id="reflection"></textarea>
-  <p><label for="resolution">실천 다짐</label></p>
+  <p><label for="resolution">말씀 살기</label></p>
   <textarea id="resolution"></textarea>
+  <p><label for="gratitude">오늘의 감사</label></p>
+  <textarea id="gratitude"></textarea>
   <p class="mt-10"><button type="button" data-action="saveNote">묵상 저장</button></p>
 </div>
 
@@ -999,6 +1013,9 @@
 <script src="/js/verse-note.js" defer></script>
 <script src="/js/home.js" defer></script>
 <script src="/js/read-preview.js" defer></script>
+<script src="/js/program-40weeks-data.js" defer></script>
+<script src="/js/program-40weeks.js" defer></script>
+<script src="/js/program-40weeks-ui.js" defer></script>
 <script src="/js/pwa-install.js" defer></script>
 <script src="/js/app.js" defer></script>
 </body>

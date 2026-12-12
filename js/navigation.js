@@ -141,6 +141,10 @@ function view(id,planId,entry){
   if(id==='guide'&&window.renderGuide) window.renderGuide();
   if(id==='read'){refreshReadBookSelect(true);refreshReadChapterSelect(selectedChapter);loadChapter(false);renderReadPlanPreview();updateMarkButtons();try{ showReadTypebar(); }catch(e){} applyReadEntry(readEntryMode(planId, entry, hasSavedPlan()));}
   announceView(id);
+  /* v177: 성경통독 40주간 화면을 그린다. 다른 화면으로 나가면 영상을 멈춘다
+   * (a11y 테스트가 view() 앞부분 3000자 안에서 announceView를 찾으므로, 이 갈고리는 그 뒤에 둔다). */
+  if(id==='program40'){ try{ renderProgram40(); }catch(e){} }
+  else { try{ if(typeof stopProgram40Video==='function') stopProgram40Video(); }catch(e){} }
   window.scrollTo(0,0);
 }
 

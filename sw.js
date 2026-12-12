@@ -6,7 +6,7 @@
  * - 매일미사(/api/missa)는 원문에서 실시간 조회하며 저장하지 않습니다.
  * - 앱 파일을 바꿀 때는 CACHE_VERSION 숫자를 올리면 이전 캐시가 정리됩니다.
  */
-const CACHE_VERSION = 'v176-phone-header-48';
+const CACHE_VERSION = 'v177-40weeks-program';
 const CACHE_NAME = 'logos-shell-' + CACHE_VERSION;
 const CHART_URL = '/js/vendor/chart.umd.min.js';
 const SHELL = [
@@ -25,6 +25,7 @@ const SHELL = [
   '/css/utilities.css',
   '/css/guide.css',
   '/css/cert-map.css',
+  '/css/program-40weeks.css',
   '/js/storage.js',
   '/js/settings-domain.js',
   '/js/settings-ui.js',
@@ -63,6 +64,9 @@ const SHELL = [
   '/js/verse-note.js',
   '/js/home.js',
   '/js/read-preview.js',
+  '/js/program-40weeks-data.js',
+  '/js/program-40weeks.js',
+  '/js/program-40weeks-ui.js',
   '/js/pwa-install.js',
   '/js/app.js',
   '/manifest.webmanifest',
@@ -77,6 +81,7 @@ const SHELL = [
   '/icons/malssumgil-wordmark-thin.webp',
   '/icons/malssumgil-signature.webp',
   '/icons/og-image.png',
+  '/icons/program-40weeks-puzzle.webp',
   // 인증서 이미지는 86장(약 27MB)이라 미리 받지 않고 최종 인증서 2장만 포함합니다. 나머지는 열람 시 자동 캐시됩니다.
   '/certificates/logos-final-certificates/01-%EC%84%B1%EA%B2%BD-%EC%99%84%EB%8F%85-%EC%9D%B8%EC%A6%9D.webp',
   '/certificates/logos-final-certificates/02-%EB%A7%90%EC%94%80%EC%9D%98-%EA%B8%B8-%EC%99%84%EB%A3%8C-%EC%9D%B8%EC%A6%9D.webp'

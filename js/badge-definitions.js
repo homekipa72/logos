@@ -22,6 +22,8 @@ const BADGE_SVG={
   epistles:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2"/><rect x="16" y="24" width="32" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 28l16 10 16-10" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   revelation:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2"/><path d="M32 18l2.5 7.5H42l-6 5 2.5 8L32 33l-6.5 5.5 2.5-8-6-5h7.5z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   plans:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 40l8-16 8 10 6-14 6 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="22" r="3" fill="currentColor"/></svg>',
+  'weekly-master':'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2"/><path d="M21 33l8 8 14-17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 14v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  program40:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2"/><path d="M18 46c9-2 11-12 14-18s7-10 13-10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M45 14v6M42 17h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   book:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20h10c4 0 6 2 6 6v18c-2-2-4-3-6-3H20V20zm24 0H34c-4 0-6 2-6 6v18c2-2 4-3 6-3h10V20z" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
 };
 
@@ -60,7 +62,14 @@ const BADGE_DEFS=[
   {id:'revelation', name:'묵시록', icon:'revelation', accent:'#5B2C6F',
     sentence:'보라, 내가 모든 것을 새롭게 만든다', ref:'묵시 21,5', range:[72,72]},
   {id:'plans', name:'말씀의 길 완료', icon:'plans', accent:'#8B6914',
-    sentence:'주님께서 나에게 하신 말씀은 기쁨이 되고 내 마음 즐거움이 되었습니다', ref:'예레 15,16', planComplete:true}
+    sentence:'주님께서 나에게 하신 말씀은 기쁨이 되고 내 마음 즐거움이 되었습니다', ref:'예레 15,16', planComplete:true},
+  /* v177 성경통독 40주간: 주간 마스터(주 1개씩, 41주)와 완주 증서.
+   * 수여는 프로그램 코드가 관리한다 (checkBadgeAwards 순회에서는 제외한다).
+   * 진행률은 프로그램 상태의 발급 주 수 / 41주이다. */
+  {id:'weekly-master', name:'주간 마스터', icon:'weekly-master', accent:'#8B6914',
+    sentence:'말씀이 사람이 되시어 우리 가운데 사셨다', ref:'요한 1,14', program40:true, program40Weekly:true},
+  {id:'program40-complete', name:'성경통독 40주간 완주', icon:'program40', accent:'#8B6914',
+    sentence:'말씀이 사람이 되시어 우리 가운데 사셨다', ref:'요한 1,14', program40:true, program40Complete:true}
 ];
 
 const BOOK_CENTRAL_VERSES={
@@ -229,7 +238,7 @@ function certificateScopeCode(def){
     const code=String(books[def.bookIndex][3]||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
     return code||('B'+String(def.bookIndex).padStart(2,'0'));
   }
-  const map={ot:'OT',nt:'NT',chrono:'CHR',pentateuch:'PENT',history:'HIST',wisdom:'WIS',prophets:'PROP',gospels:'GOS',acts:'ACTS',epistles:'EPI',revelation:'REV'};
+  const map={ot:'OT',nt:'NT',chrono:'CHR',pentateuch:'PENT',history:'HIST',wisdom:'WIS',prophets:'PROP',gospels:'GOS',acts:'ACTS',epistles:'EPI',revelation:'REV','weekly-master':'WM40','program40-complete':'P40C'};
   if(def.id&&map[def.id]) return map[def.id];
   return String(def.id||'RNG').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4)||'RNG';
 }
@@ -238,6 +247,8 @@ function badgeCertificateKind(def){
   if(def&&def.books==='all') return '전체 성경 특별 인증서';
   if(def&&def.bookIndex!=null) return '권별 완독 인증서';
   if(def&&def.planComplete) return '통독 계획 완주 인증서';
+  if(def&&def.program40Weekly) return '성경통독 40주간 주간 마스터';
+  if(def&&def.program40Complete) return '성경통독 40주간 완주 인증서';
   return '범위 완독 인증서';
 }
 
@@ -264,6 +275,8 @@ function certificateDisplayTitle(def){
   if(def.id==='acts') return '사도행전 완독 인증';
   if(def.id==='epistles') return '서간 완독 인증';
   if(def.id==='revelation') return '요한 묵시록 완독 인증';
+  if(def.id==='weekly-master') return '주간 마스터';
+  if(def.id==='program40-complete') return '성경통독 40주간 완주 인증';
   return (def.name||'')+' 완독 인증';
 }
 

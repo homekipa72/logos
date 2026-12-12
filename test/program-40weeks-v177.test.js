@@ -1,0 +1,190 @@
+'use strict';
+/**
+ * v177 성경통독 40주간.
+ * - 데이터: 바이블 31 여정표 287항목(읽기 244·영상 41·복습 2), 주차별 영상 41개.
+ * - 절 단위 정확 연동: 그날 배정 절이 모두 표시되어야 완료. 장을 나누는 날은 절 단위로 나뉜다.
+ * - 복습일: 그 주 1–5일 완료 시 자동 완료. 영상 완료 기준 90% 이상.
+ * - 주간 마스터 7/7, 퍼즐 40조각 + 41주 금빛 테두리·완주 증서.
+ * - 화면·증서·일기 연결이 index.html·sw.js·배지 정의에 들어 있다.
+ */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+const html = read('index.html');
+const sw = read('sw.js');
+const css = require('./css-all').readCss();
+
+// books 전역 (data.js에서 이름·장수·코드 추출)
+const dataSrc = read('js/data.js');
+const booksMatch = dataSrc.match(/const books=\[([\s\S]*?)\n\];/);
+assert.ok(booksMatch, 'books 배열이 있다');
+const entries = [...booksMatch[1].matchAll(/\["([^"]+)",(\d+),(\d+),"([^"]+)"\]/g)]
+  .map(x => [x[1], +x[2], +x[3], x[4]]);
+assert.equal(entries.length, 73, '가톨릭 성경 73권');
+globalThis.books = entries;
+require('../js/program-40weeks-data.js');
+const P = require('../js/program-40weeks.js');
+const D = globalThis.Program40Data;
+
+/* ---------- 데이터 무결성 ---------- */
+assert.equal(D.PROGRAM40_META.name, '성경통독 40주간', '프로그램 이름');
+assert.equal(D.PROGRAM40_META.weeks, 41, '41주');
+assert.equal(D.PROGRAM40_DAYS.length, 287, '287항목');
+const kinds = { 0: 0, 1: 0, 2: 0 };
+for (const r of D.PROGRAM40_DAYS) {
+  kinds[r[2]]++;
+  assert.ok(r[0] >= 1 && r[0] <= 41, '주는 1–41');
+  assert.ok(r[1] >= 1 && r[1] <= 7, '일은 1–7');
+  for (const s of r[4]) {
+    assert.ok(s[0] >= 0 && s[0] < 73 && s[3] >= 0 && s[3] < 73, '책 인덱스 범위');
+    assert.ok(s[1] >= 1 && s[4] >= 1, '장 번호');
+    assert.ok(s[1] <= entries[s[0]][2] && s[4] <= entries[s[3]][2], '장 번호가 책 장수 안');
+  }
+}
+assert.deepEqual(kinds, { 0: 244, 1: 41, 2: 2 }, '읽기 244·영상 41·복습 2');
+for (let w = 1; w <= 41; w++) {
+  assert.equal(P.programWeekDays(w).length, 7, '주 ' + w + '는 7일');
+}
+assert.equal(D.PROGRAM40_VIDEOS.length, 41, '주간 영상 41개');
+const videoIds = new Set(D.PROGRAM40_VIDEOS.map(v => v[0]));
+assert.equal(videoIds.size, 41, '영상 id가 41개 모두 다르다');
+assert.equal(D.PROGRAM40_VIDEOS[0][0], 'B_RDV91asIY', '1주 영상 id');
+assert.equal(D.PROGRAM40_VIDEOS[40][0], 'D0qGwu59TKg', '41주 영상 id');
+assert.equal(D.PROGRAM40_META.playlistId, 'PLRwKlaEeI6E3GlIahYIeewjbzngE2uxBc', '재생목록 id');
+
+/* ---------- 범위 라벨 ---------- */
+assert.equal(P.weekRangeLabel(1), '창세기 1,1–20,18', '1주 범위');
+assert.equal(P.dayRangeLabel(P.programDay(1, 1)), '창세기 1,1–3,24', '1주 1일 범위');
+assert.equal(P.dayRangeLabel(P.programDay(17, 1)), '시편 1–25편', '시편 범위');
+assert.equal(P.dayRangeLabel(P.programDay(27, 3)), '아모스서 8,1–9,15 / 오바드야서 1장', '두 책 범위');
+assert.equal(P.dayRangeLabel(P.programDay(28, 3)), '하까이서 1–2장 / 즈카르야서 1,1–3,10', '하까이서 범위');
+assert.equal(P.weekRangeLabel(17), '시편 1–150편', '17주 범위');
+// 정정: 3주 5일은 탈출기 15,27로 고친 값이다 (원문 15,2는 오기)
+assert.equal(P.dayRangeLabel(P.programDay(3, 5)), '탈출기 13,17–15,27', '탈출기 정정');
+
+/* ---------- 절 단위 완료 판정 ---------- */
+const gn = { 1: 31, 2: 25, 3: 24, 4: 26, 5: 32, 6: 22, 7: 24, 8: 22, 9: 29, 10: 32, 11: 32, 12: 20, 13: 18, 14: 24, 15: 21, 16: 16, 17: 27, 18: 33, 19: 38, 20: 18 };
+const totals = {};
+for (const c in gn) totals['0:' + c] = gn[c];
+const all = (from, to) => { const a = []; for (let v = from; v <= to; v++) a.push(v); return a; };
+const marks = {};
+for (let c = 1; c <= 20; c++) marks['0:' + c] = { done: false, verses: all(1, gn[c]) };
+assert.equal(P.dayCompletion(P.programDay(1, 1), marks, totals).complete, true, '1주 1일 완료');
+const missing = JSON.parse(JSON.stringify(marks));
+missing['0:2'].verses = missing['0:2'].verses.filter(v => v !== 25);
+assert.equal(P.dayCompletion(P.programDay(1, 1), missing, totals).complete, false, '한 절 빠지면 미완료');
+// 갈라지는 장 (창세기 18장): 5일은 1–15절, 6일은 16–33절로 나뉜다
+const split = {};
+for (let c = 15; c <= 20; c++) split['0:' + c] = { done: false, verses: all(1, gn[c]) };
+split['0:18'] = { done: false, verses: all(1, 15) };
+assert.equal(P.dayCompletion(P.programDay(1, 5), split, totals).complete, true, '5일 완료 (18장 1–15절)');
+assert.equal(P.dayCompletion(P.programDay(1, 6), split, totals).complete, false, '6일 미완료 (18장 16–33절 없음)');
+split['0:18'] = { done: false, verses: all(1, 33) };
+assert.equal(P.dayCompletion(P.programDay(1, 5), split, totals).complete, true, '18장 전부 표시 시 5일 완료');
+assert.equal(P.dayCompletion(P.programDay(1, 6), split, totals).complete, true, '18장 전부 표시 시 6일 완료');
+// '이 장 완료' 표시는 총 절 수 없이도 완료
+assert.equal(P.dayCompletion(P.programDay(1, 1),
+  { '0:1': { done: true, verses: [] }, '0:2': { done: true, verses: [] }, '0:3': { done: true, verses: [] } }, {}).complete,
+  true, '장 완료 표시만으로 완료');
+// 표시 없는 장은 총 절 수 없이 미완료로 판정한다 (받아올 것 없음)
+let r = P.dayCompletion(P.programDay(1, 1), {}, {});
+assert.equal(r.complete, false);
+assert.deepEqual(r.needs, [], '표시 없는 장은 needs가 비어 있다');
+// 표시 있는데 총 절 수 모르면 needs에 들어간다
+r = P.dayCompletion(P.programDay(1, 1),
+  { '0:1': { done: false, verses: all(1, 31) }, '0:2': { done: true, verses: [] }, '0:3': { done: false, verses: all(1, 24) } }, {});
+assert.equal(r.complete, false);
+assert.deepEqual(r.needs, ['0:1'], '1장 총 절 수가 needs에 들어간다');
+// 주간 마스터: 1주 7일 모두 완료 시
+const w1 = P.weekCompletion(1, marks, totals, true);
+assert.equal(w1.master, true, '1주 7일 모두 완료 시 마스터');
+assert.deepEqual(w1.days.map(d => d.complete), [true, true, true, true, true, true, true]);
+const w1no = P.weekCompletion(1, marks, totals, false);
+assert.equal(w1no.master, false, '영상 미완료 시 마스터 아님');
+// 복습일: 39주 1–5일 완료 시 자동 완료
+const m39 = {};
+for (let d = 1; d <= 5; d++) {
+  const e = P.programDay(39, d);
+  for (const s of e[4]) {
+    let bi = s[0], ch = s[1];
+    for (;;) {
+      m39[bi + ':' + ch] = { done: true, verses: [] };
+      if (bi === s[3] && ch === s[4]) break;
+      ch++; if (ch > entries[bi][2]) { bi++; ch = 1; }
+    }
+  }
+}
+assert.equal(P.reviewDayCompletion(39, m39, {}).complete, true, '39주 복습일 완료 (1–5일 완료 시)');
+const m39short = Object.assign({}, m39);
+delete m39short[Object.keys(m39short)[0]];
+assert.equal(P.reviewDayCompletion(39, m39short, {}).complete, false, '1–5일 중 한 장 빠지면 복습일 미완료');
+// 전체 현황: 아무것도 안 읽으면 현재 주는 1주
+const o = P.overallCompletion({}, {}, {});
+assert.equal(o.currentWeek, 1);
+assert.deepEqual(o.mastered, []);
+assert.equal(o.allDone, false);
+// 영상 완료 기준 90%
+assert.equal(P.videoComplete(0.9), true, '90% 시청은 완료');
+assert.equal(P.videoComplete(0.899), false, '89.9% 시청은 미완료');
+assert.equal(P.videoComplete(1), true);
+// 퍼즐: 1–40주는 조각 1개씩, 41주는 마지막 완성 조각
+assert.deepEqual(P.puzzlePieces([1, 2, 41]), { open: [0, 1], final: true });
+assert.deepEqual(P.puzzlePieces([40]), { open: [39], final: false });
+
+/* ---------- 화면·배선 ---------- */
+assert.ok(html.includes('<section id="program40"'), '프로그램 화면이 있다');
+assert.ok(html.includes('id="program40Root"'), '프로그램 화면 루트가 있다');
+assert.ok(html.includes('id="program40HomeCard"'), '홈 카드 자리가 있다');
+assert.ok(html.includes('data-v="program40"'), '메뉴에 성경통독 40주간이 있다');
+assert.ok(html.includes('<script src="/js/program-40weeks-data.js" defer></script>'), '데이터 스크립트가 있다');
+assert.ok(html.includes('<script src="/js/program-40weeks.js" defer></script>'), '도메인 스크립트가 있다');
+assert.ok(html.includes('<script src="/js/program-40weeks-ui.js" defer></script>'), '화면 스크립트가 있다');
+assert.ok(html.includes('id="gratitude"'), '일기에 오늘의 감사 칸이 있다');
+assert.ok(html.includes('id="ntime"'), '일기에 시간 칸이 있다');
+assert.ok(html.includes('오늘의 말씀'), '일기 양식이 오늘의 말씀이다');
+assert.ok(html.includes('이유와 느낌'), '일기 양식이 이유와 느낌이다');
+assert.ok(html.includes('말씀 살기'), '일기 양식이 말씀 살기이다');
+assert.ok(html.includes('오늘의 감사'), '일기 양식이 오늘의 감사이다');
+assert.ok(read('js/program-40weeks-ui.js').includes('/icons/program-40weeks-puzzle.webp'), '퍼즐 이미지를 쓴다');
+assert.ok(read('js/program-40weeks-ui.js').includes('youtube.com/iframe_api'), '유튜브 IFrame API를 쓴다');
+assert.ok(read('js/program-40weeks-ui.js').includes('recordVideoProgress'), '영상 진행률을 저장한다');
+
+/* ---------- 캐시·버전 ---------- */
+assert.ok(sw.includes("CACHE_VERSION = 'v177-40weeks-program'"), 'CACHE_VERSION v177');
+for (const f of ['/js/program-40weeks-data.js', '/js/program-40weeks.js', '/js/program-40weeks-ui.js',
+  '/css/program-40weeks.css', '/icons/program-40weeks-puzzle.webp']) {
+  assert.ok(sw.includes("'" + f + "'"), 'SHELL에 ' + f + '가 있다');
+}
+
+/* ---------- 증서 ---------- */
+const defsSrc = read('js/badge-definitions.js');
+assert.ok(defsSrc.includes("id:'weekly-master'"), '주간 마스터 증표 정의가 있다');
+assert.ok(defsSrc.includes("id:'program40-complete'"), '완주 증표 정의가 있다');
+assert.ok(defsSrc.includes("sentence:'말씀이 사람이 되시어 우리 가운데 사셨다'"), '증서 말씀이 요한 1,14이다');
+assert.ok(defsSrc.includes("ref:'요한 1,14'"), '증서 말씀 출처가 요한 1,14이다');
+assert.ok(defsSrc.includes("if(def.id==='weekly-master') return '주간 마스터'"), '주간 마스터 증서 제목이 있다');
+assert.ok(defsSrc.includes("if(def.id==='program40-complete') return '성경통독 40주간 완주 인증'"), '완주 증서 제목이 있다');
+const issueSrc = read('js/certificate-issue.js');
+assert.ok(issueSrc.includes('function saveProgramCertificateRecord'), '프로그램 증서 기록 함수가 있다');
+assert.ok(issueSrc.includes("'제'+programWeek+'주 과정을 마쳤습니다"), '주간 마스터 증서 문안이 있다');
+assert.ok(issueSrc.includes('가톨릭 성경 73권 전체를 완독하였습니다'), '완주 증서 문안이 있다');
+const progressSrc = read('js/badge-progress.js');
+assert.ok(progressSrc.includes('if(def.program40) continue;'), '기존 증표 수여 순회에서 프로그램 증표는 제외한다');
+assert.ok(progressSrc.includes('program40IssuedWeeks'), '프로그램 진행률은 발급된 주 수로 본다');
+// 일기: 오늘의 감사·시간이 저장된다
+const notesSrc = read('js/notes.js');
+assert.ok(notesSrc.includes('gratitude:o.gratitude'), '일기에 오늘의 감사가 저장된다');
+assert.ok(notesSrc.includes("time:o.time"), '일기에 시간이 저장된다');
+assert.ok(notesSrc.includes('<b>오늘의 감사</b>'), '일기 보기에 오늘의 감사가 보인다');
+assert.ok(read('js/verse-note.js').includes('gratitude:grat'), '일기 저장이 오늘의 감사를 넘긴다');
+// CSS: 퍼즐 격자 8×5, 영상 16:9
+assert.ok(css.includes('.program40-puzzle-grid'), '퍼즐 격자 CSS가 있다');
+assert.ok(css.includes('grid-template-columns:repeat(8,minmax(0,1fr))'), '퍼즐은 8열이다');
+assert.ok(css.includes('grid-template-rows:repeat(5,minmax(0,1fr))'), '퍼즐은 5행이다');
+assert.ok(css.includes('.program40-video-wrap'), '영상 틀 CSS가 있다');
+assert.ok(css.includes('aspect-ratio:16/9'), '영상은 16:9이다');
+
+console.log('program-40weeks v177 tests: OK (287 entries, verse-level linking, review days, 90% video, weekly master, puzzle, certificates, diary)');
