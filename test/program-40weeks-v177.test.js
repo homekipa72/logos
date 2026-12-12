@@ -153,7 +153,7 @@ assert.ok(read('js/program-40weeks-ui.js').includes('youtube.com/iframe_api'), '
 assert.ok(read('js/program-40weeks-ui.js').includes('recordVideoProgress'), '영상 진행률을 저장한다');
 
 /* ---------- 캐시·버전 ---------- */
-assert.ok(sw.includes("CACHE_VERSION = 'v178-program40-fix'"), 'CACHE_VERSION v177');
+assert.ok(sw.includes("CACHE_VERSION = 'v179-program40-row-puzzle'"), 'CACHE_VERSION v177');
 for (const f of ['/js/program-40weeks-data.js', '/js/program-40weeks.js', '/js/program-40weeks-ui.js',
   '/css/program-40weeks.css', '/icons/program-40weeks-puzzle.webp']) {
   assert.ok(sw.includes("'" + f + "'"), 'SHELL에 ' + f + '가 있다');
@@ -207,6 +207,22 @@ for (const f of ['vercel.json', 'server.js']) {
   assert.ok(src.includes('frame-src https://www.youtube.com'), f + ' frame-src에 유튜브 허용');
   const scriptSrc = (src.match(/script-src [^;"]+/) || [''])[0];
   assert.ok(scriptSrc && !scriptSrc.includes("'unsafe-inline'"), f + ' script-src에 unsafe-inline 없음');
+}
+
+/* ---------- v179: 행 글자색 + 닫힌 퍼즐 조각 가림 ---------- */
+// 전역 button{color:white}를 행이 되돌리지 않아 흰 배경에 흰 글자가 됐다.
+// 행은 테마 변수 배경·글자·테두리를 함께 지정해야 한다.
+{
+  const css = read('css/program-40weeks.css');
+  for (const row of ['.program40-week-row{', '.program40-day-row{']) {
+    const rule = css.slice(css.indexOf(row), css.indexOf('}', css.indexOf(row)));
+    assert.ok(rule.includes('background:var(--card)'), row + ' 배경은 테마 카드색');
+    assert.ok(rule.includes('color:var(--ink)'), row + ' 글자색은 테마 잉크색');
+    assert.ok(rule.includes('border:1px solid var(--line)'), row + ' 테두리는 테마 선색');
+  }
+  // 받지 않은 조각은 색이 거의 드러나지 않게 가리고, 받은 조각은 선명하게 둔다.
+  assert.ok(css.includes('.program40-piece.closed{background:rgba(24,45,73,.93)}'), '닫힌 조각은 93% 가림');
+  assert.ok(css.includes('.program40-piece.open{background:transparent}'), '열린 조각은 투명');
 }
 
 console.log('program-40weeks v177 tests: OK (287 entries, verse-level linking, review days, 90% video, weekly master, puzzle, certificates, diary)');
