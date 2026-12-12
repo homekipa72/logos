@@ -42,7 +42,11 @@
     return d;
   }
   function getBooks() {
-    const b = (typeof globalThis !== 'undefined' && globalThis.books) || null;
+    /* data.js의 books는 const 선언이라 globalThis에 붙지 않는다(v178 수정).
+     * 브라우저에서는 같은 전역 스코프의 books를 직접 읽고,
+     * Node 테스트에서는 globalThis.books를 읽는다. */
+    const b = (typeof books !== 'undefined' && books)
+      || (typeof globalThis !== 'undefined' && globalThis.books) || null;
     if (!b) throw new Error('books가 없습니다 (js/data.js를 먼저 불러오세요).');
     return b;
   }
@@ -69,13 +73,16 @@
 
   /* 절 범위 표기: "창세기 1,1–3,24" — segments와 책 이름을 이용해 만든다.
    * names를 주지 않으면 books 전역에서 가져온다. */
+  function unitOf(bi) {
+    try { return getBooks()[bi][3] === 'Ps' ? '편' : '장'; } catch (e) { return '장'; }
+  }
   function refLabel(bi, ch, vs, names) {
     const n = names ? names[bi] : bookName(bi);
-    const unit = (typeof globalThis !== 'undefined' && globalThis.books && globalThis.books[bi][3] === 'Ps') ? '편' : '장';
+    const unit = unitOf(bi);
     return vs == null ? (n + ' ' + ch + unit) : (n + ' ' + ch + ',' + vs);
   }
   function shortRef(bi, ch, vs) {
-    const unit = (typeof globalThis !== 'undefined' && globalThis.books && globalThis.books[bi][3] === 'Ps') ? '편' : '장';
+    const unit = unitOf(bi);
     return vs == null ? (ch + unit) : (ch + ',' + vs);
   }
   function bookOnlyRef(bi, ch, names) {

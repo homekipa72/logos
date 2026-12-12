@@ -153,7 +153,7 @@ assert.ok(read('js/program-40weeks-ui.js').includes('youtube.com/iframe_api'), '
 assert.ok(read('js/program-40weeks-ui.js').includes('recordVideoProgress'), '영상 진행률을 저장한다');
 
 /* ---------- 캐시·버전 ---------- */
-assert.ok(sw.includes("CACHE_VERSION = 'v177-40weeks-program'"), 'CACHE_VERSION v177');
+assert.ok(sw.includes("CACHE_VERSION = 'v178-program40-fix'"), 'CACHE_VERSION v177');
 for (const f of ['/js/program-40weeks-data.js', '/js/program-40weeks.js', '/js/program-40weeks-ui.js',
   '/css/program-40weeks.css', '/icons/program-40weeks-puzzle.webp']) {
   assert.ok(sw.includes("'" + f + "'"), 'SHELL에 ' + f + '가 있다');
@@ -186,5 +186,27 @@ assert.ok(css.includes('grid-template-columns:repeat(8,minmax(0,1fr))'), '퍼즐
 assert.ok(css.includes('grid-template-rows:repeat(5,minmax(0,1fr))'), '퍼즐은 5행이다');
 assert.ok(css.includes('.program40-video-wrap'), '영상 틀 CSS가 있다');
 assert.ok(css.includes('aspect-ratio:16/9'), '영상은 16:9이다');
+
+/* ---------- v178: 브라우저 전역 스코프 회귀 + 영상 CSP ---------- */
+// data.js의 books는 const 선언이라 globalThis에 붙지 않는다. 스크립트를
+// 브라우저처럼 같은 전역 스코프에 차례로 불러 주차 범위가 그려지는지 본다.
+{
+  const vm = require('node:vm');
+  const ctx = vm.createContext({ console });
+  ctx.globalThis = ctx;
+  for (const f of ['js/data.js', 'js/program-40weeks-data.js', 'js/program-40weeks.js']) {
+    vm.runInContext(read(f), ctx, { filename: f });
+  }
+  assert.equal(ctx.Program40.weekRangeLabel(1), '창세기 1,1–20,18', '브라우저 스코프에서 1주 범위가 그려진다');
+  assert.equal(ctx.Program40.weekRangeLabel(17), '시편 1–150편', '시편은 편 단위로 그려진다');
+}
+// 주일 영상: 유튜브 IFrame API 스크립트와 프레임만 CSP에서 허용한다.
+for (const f of ['vercel.json', 'server.js']) {
+  const src = read(f);
+  assert.ok(src.includes("script-src 'self' https://www.youtube.com"), f + ' script-src에 유튜브 허용');
+  assert.ok(src.includes('frame-src https://www.youtube.com'), f + ' frame-src에 유튜브 허용');
+  const scriptSrc = (src.match(/script-src [^;"]+/) || [''])[0];
+  assert.ok(scriptSrc && !scriptSrc.includes("'unsafe-inline'"), f + ' script-src에 unsafe-inline 없음');
+}
 
 console.log('program-40weeks v177 tests: OK (287 entries, verse-level linking, review days, 90% video, weekly master, puzzle, certificates, diary)');

@@ -1139,6 +1139,7 @@
   "programWeekDays": "writable",
   "programVideo": "writable",
   "weekdayOf": "writable",
+  "unitOf": "writable",
   "refLabel": "writable",
   "shortRef": "writable",
   "bookOnlyRef": "writable",
