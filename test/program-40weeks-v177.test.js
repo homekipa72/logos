@@ -153,7 +153,7 @@ assert.ok(read('js/program-40weeks-ui.js').includes('youtube.com/iframe_api'), '
 assert.ok(read('js/program-40weeks-ui.js').includes('recordVideoProgress'), '영상 진행률을 저장한다');
 
 /* ---------- 캐시·버전 ---------- */
-assert.ok(sw.includes("CACHE_VERSION = 'v180-program40-sync-ribbon'"), 'CACHE_VERSION v177');
+assert.ok(sw.includes("CACHE_VERSION = 'v181-program40-done-rows'"), 'CACHE_VERSION v177');
 for (const f of ['/js/program-40weeks-data.js', '/js/program-40weeks.js', '/js/program-40weeks-ui.js',
   '/css/program-40weeks.css', '/icons/program-40weeks-puzzle.webp']) {
   assert.ok(sw.includes("'" + f + "'"), 'SHELL에 ' + f + '가 있다');
@@ -245,6 +245,19 @@ for (const f of ['vercel.json', 'server.js']) {
   assert.ok(css.includes('.program40-week-row.current{border:2px solid var(--navy)}'), '진행 중인 주는 남색 테두리');
   assert.ok(css.includes('.program40-ribbon{'), '리본 CSS가 있다');
   assert.ok(css.includes('.program40-day-row.done::before'), '완료한 요일은 왼쪽 띠로 구분한다');
+}
+
+/* ---------- v181: 리본이 글을 가리지 않게 + 요일 띠 12px·가라앉히기 ---------- */
+{
+  const css = read('css/program-40weeks.css');
+  assert.ok(css.includes('.program40-week-list .program40-week-row.done{background:var(--soft-2);color:var(--muted);padding-left:52px}'),
+    '완료한 주는 목록 선택자로 여백 우선순위를 높여 리본 뒤에 글이 온다');
+  assert.ok(css.includes('.program40-day-list .program40-day-row.done{background:var(--soft-2);color:var(--muted);padding-left:26px}'),
+    '완료한 요일도 가라앉고 띠 뒤에 글이 온다');
+  assert.ok(css.includes('.program40-day-row.done::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px'),
+    '요일 왼쪽 띠는 12px로 두껍다');
+  assert.ok(css.includes('html[data-theme="dark"] .program40-day-row.done{background:#151b25}'),
+    '다크 모드에서도 완료한 요일이 가라앉는다');
 }
 
 console.log('program-40weeks v177 tests: OK (287 entries, verse-level linking, review days, 90% video, weekly master, puzzle, certificates, diary)');
