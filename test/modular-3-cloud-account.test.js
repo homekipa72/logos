@@ -203,6 +203,26 @@ async function main() {
     assert.equal(prog.startWeekday, 1, 'latest start weekday wins');
   }
 
+  // --- 4b) v189 A1: 모르는 클라우드 키는 보존하고, 아는 키 삭제는 그대로 반영 ---
+  {
+    const ctx = makeContext();
+    run(ctx, `safeStorageSet(SYNC_BASE_KEY, JSON.stringify({ notes: JSON.stringify([{id:'n1'}]) }))`);
+    const merged = get(ctx, `mergePayload(
+      {},
+      { notes: JSON.stringify([{id:'n1'}]), futureProgram_v1: JSON.stringify({step:3}), anotherNewKey: 'raw' }
+    )`);
+    assert.equal(merged.futureProgram_v1, JSON.stringify({ step: 3 }), 'unknown cloud key must be preserved as-is');
+    assert.equal(merged.anotherNewKey, 'raw', 'unknown raw cloud key must be preserved');
+    assert.equal('notes' in merged, false, 'known-key local delete must still win');
+    // 클라우드에 없는 모르는 키는 만들지 않고, 위험한 키 이름은 건너뛴다.
+    const merged2 = get(ctx, `mergePayload({}, JSON.parse('{"__proto__":{"polluted":true},"themePref":"dark"}'))`);
+    assert.equal(Object.prototype.polluted, undefined, 'proto key must not pollute');
+    assert.equal(merged2.themePref, 'dark');
+    // 빈 클라우드에서도 동작한다.
+    const merged3 = get(ctx, `mergePayload({ themePref: 'sepia' }, null)`);
+    assert.equal(merged3.themePref, 'sepia');
+  }
+
   // --- 5) clearLocalSyncData: 동기화 키는 지우고, 인증·마지막 사용자 키는 남긴다 ---
   {
     const ctx = makeContext();

@@ -222,6 +222,15 @@ function mergePayload(localPayload, cloudPayload) {
     }
   });
 
+  // v189 (A1): 이 기기가 모르는 클라우드 키는 해석하지 않고 그대로 보존한다.
+  // 구버전 기기가 동기화할 때 새 버전이 만든 키(예: 새 프로그램 상태)를
+  // 지우지 않기 위해서다. 아는 키의 삭제 의도는 위 병합이 그대로 반영한다.
+  Object.keys(cloudPayload || {}).forEach((key) => {
+    if (SYNC_KEYS.includes(key)) return;
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') return;
+    result[key] = cloudPayload[key];
+  });
+
   return result;
 }
 
