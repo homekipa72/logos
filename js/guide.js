@@ -1,4 +1,4 @@
-/* guide.js — 말씀의 길 안내: 한 화면(소개·여정 5단계·자주 묻는 것).
+/* guide.js — 말씀의 길 안내: 한 화면(소개·여정 여섯 단계·성경통독 40주간·자주 묻는 것).
  * 화면 정리 C에서 상세 페이지와 캡처 자리 표시를 없앴다. */
 'use strict';
 (function(){
@@ -10,6 +10,13 @@
     {number:'05',title:'순례 일기',summary:'하루의 묵상과 읽다가 떠오른 생각을 기록합니다.',detail:'홈 화면과 말씀의 길 걷기 화면의 순례 일기 버튼으로 들어갑니다. 오늘의 순례 일기는 하루의 묵상을, 구절 묵상은 읽다가 떠오른 생각을 남기는 곳입니다. 성경 구절 선택을 누르면 본문에서 구절을 골라 선택 완료로 일기에 적용할 수 있습니다. 기록 확인에서 두 기록을 각각 살펴봅니다.',destination:'notes',destinationLabel:'순례 일기 열기'},
     {number:'06',title:'증표·인증서',summary:'완료한 범위와 획득한 증표·인증서를 확인합니다.',detail:'나의 증표함과 나의 인증서함에서 범위별 증표와 인증서를 살펴봅니다.',destination:'badges',destinationLabel:'증표·인증서 보기'}
   ];
+  const program40 = {
+    title:'성경통독 40주간',
+    body:'가톨릭 성경 전체를 41주에 걸쳐 읽는 별도 프로그램입니다. 월요일부터 토요일까지 정해진 범위를 읽고, 주일에는 그 주 내용의 영상 강의를 앱 안에서 시청합니다. 영상은 90% 이상 시청하면 완료됩니다.',
+    detail:'한 주의 7일을 모두 마치면 주간 마스터 증서를 받고 퍼즐 조각 1개가 열립니다. 기존 말씀의 길 걷기 계획과는 별도로 진행되며, 순례 만들기에서 고르는 기간 “40주간”과는 다른 프로그램입니다.',
+    destination:'program40',
+    destinationLabel:'성경통독 40주간 열기'
+  };
   const faqs = [
     {title:'기록 백업과 동기화는 어떻게 하나요?',body:'환경 설정의 ‘5. 백업’에서 JSON 내보내기·가져오기를, ‘6. 동기화’에서 동기화 코드와 계정 동기화를 할 수 있습니다. 백업 파일과 동기화 코드는 공개된 곳에 보관하지 마세요.',destination:'settingsBackup',destinationLabel:'백업·동기화 설정 열기'},
     {title:'글자 크기와 글꼴을 바꾸고 싶습니다',body:'환경 설정의 ‘4. 성경 읽기 · 텍스트’에서 글자 크기, 글꼴, 줄 간격을 조정합니다. 읽기 화면의 글자 바에서도 글자 크기를 조절할 수 있습니다.',destination:'settingsReading',destinationLabel:'읽기 환경 설정 열기'},
@@ -33,6 +40,11 @@
       '<p class="muted">'+escapeHtml(faq.body)+'</p>'+
       '<button type="button" class="alt btn-compact-sm" data-action="openGuideDestination" data-arg="'+faq.destination+'">'+escapeHtml(faq.destinationLabel)+' →</button></details>';
   }
+  function program40Html(){
+    return '<h3 class="guide-section-title">'+escapeHtml(program40.title)+'</h3>'+
+      '<p>'+escapeHtml(program40.body)+'</p><p class="muted">'+escapeHtml(program40.detail)+'</p>'+
+      '<div class="guide-action-row"><button type="button" class="alt btn-compact-sm" data-action="openGuideDestination" data-arg="'+program40.destination+'">'+escapeHtml(program40.destinationLabel)+' →</button></div>';
+  }
   function render(){
     const host = $('guideContent');
     if(!host) return;
@@ -47,12 +59,13 @@
       '<div class="guide-action-row"><button type="button" data-action="openGuideDestination" data-arg="plan">순례 만들기부터 시작하기 →</button></div>'+
       '<h3 class="guide-section-title">여정 여섯 단계</h3>'+
       '<ol class="guide-steps">'+steps.map(stepHtml).join('')+'</ol>'+
+      program40Html()+
       '<h3 class="guide-section-title">자주 묻는 것</h3>'+
       faqs.map(faqHtml).join('')+
       '</div>';
   }
   function openDestination(key){
-    const targets={plan:'plan',read:'read',missa:'missa',notes:'notes',badges:'badges',stats:'stats',settingsBackup:'settings',settingsReading:'settings',settingsAppInstall:'settings'};
+    const targets={plan:'plan',read:'read',missa:'missa',notes:'notes',badges:'badges',stats:'stats',program40:'program40',settingsBackup:'settings',settingsReading:'settings',settingsAppInstall:'settings'};
     const target=targets[key];
     if(!target){ if(typeof window.toast==='function') window.toast('연결할 화면을 찾지 못했습니다. 메뉴에서 해당 기능을 선택해 주세요.'); return; }
     if(typeof window.view==='function') window.view(target);
@@ -61,6 +74,7 @@
   }
   window.renderGuide = render;
   window.logosGuideSteps = steps;
+  window.logosGuideProgram40 = program40;
   window.logosGuideFaqs = faqs;
   window.openGuideDestination = openDestination;
   render();

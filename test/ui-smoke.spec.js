@@ -398,9 +398,11 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.getByRole('heading', { name: '여정 여섯 단계' })).toBeVisible();
     await expect(page.locator('#guideContent .guide-step')).toHaveCount(6);
     await expect(page.locator('#guideContent .guide-faq')).toHaveCount(4);
+    await expect(page.locator('#guideContent')).toContainText('성경통독 40주간');
+    await expect(page.locator('#guideContent')).toContainText('90% 이상 시청하면 완료됩니다');
     const destinations = [
       ['plan', '#plan'], ['read', '#read'], ['missa', '#missa'],
-      ['stats', '#stats'], ['badges', '#badges'],
+      ['stats', '#stats'], ['badges', '#badges'], ['program40', '#program40'],
       ['settingsBackup', '#settings'], ['settingsReading', '#settings']
     ];
     for (const [destination, section] of destinations) {
