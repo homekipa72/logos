@@ -178,11 +178,23 @@ function mergeProgram40State(local, cloud) {
     const progress = Math.max(Number(va.progress || 0), Number(vb.progress || 0));
     video[w] = { progress, done: Boolean(va.done || vb.done || progress >= 0.9) };
   });
+  const weekdaySetting = (() => {
+    const at = typeof a.weekdaySettingUpdatedAt === 'string' ? a.weekdaySettingUpdatedAt : '';
+    const bt = typeof b.weekdaySettingUpdatedAt === 'string' ? b.weekdaySettingUpdatedAt : '';
+    const chosen = bt > at ? b : a;
+    const start = Number(chosen.startWeekday);
+    return {
+      showWeekday: chosen.showWeekday === true,
+      startWeekday: Number.isInteger(start) && start >= 1 && start <= 7 ? start : 1,
+      weekdaySettingUpdatedAt: bt > at ? bt : (at || null)
+    };
+  })();
   return {
     startedAt: earlier(a.startedAt, b.startedAt),
     video,
     issued: { ...(a.issued || {}), ...(b.issued || {}) },
-    completedAt: earlier(a.completedAt, b.completedAt)
+    completedAt: earlier(a.completedAt, b.completedAt),
+    ...weekdaySetting
   };
 }
 

@@ -9,7 +9,8 @@
 .program40-day-list{display:flex;flex-direction:column;gap:6px}
 .program40-day-row{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
 .program40-day-row:active{background:var(--soft)}
-.program40-day-no{font-weight:800;white-space:nowrap;min-width:28px}
+.program40-day-no{display:flex;flex-direction:column;font-weight:800;white-space:nowrap;min-width:58px}
+.program40-weekday-setting{border-top:1px solid var(--line);padding-top:10px}
 .program40-day-range{font-weight:700}
 /* v180: 완료한 주는 금색 리본 + 가라앉히기, 진행 중인 주는 남색 테두리,
  * 완료한 요일은 왼쪽 초록 띠만으로 구분한다(앞쪽 체크 없음). */
@@ -41,3 +42,15 @@
 
 html[data-theme="dark"] .program40-week-row.done,
 html[data-theme="dark"] .program40-day-row.done{background:#151b25}
+/* 다크 카드(#1c2330)에서 홈 카드의 0/41주 금색(#8b6914, 3.10:1)과
+ * 완료 문구 초록(#2e7d32, 3.07:1)은 대비가 모자란다(A11Y-04).
+ * 다크에서는 밝은 금색·완료색으로 바꾼다. */
+html[data-theme="dark"] .program40-master-count{color:var(--gold-text)}
+html[data-theme="dark"] .program40-done{color:var(--ok-text)}
+/* 주간·요일 행은 <button>이라 다크 전역 버튼 규칙(파란 배경)이 단일 클래스
+ * 규칙을 이긴다. 그러면 행 안 muted 보조 문구가 파란 배경 위에서 2.57:1로
+ * 떨어진다(A11Y-04 dark/program40 41건). 카드 바탕·글자색으로 되돌린다. */
+html[data-theme="dark"] .program40-week-row,
+html[data-theme="dark"] .program40-day-row{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .program40-week-row:active,
+html[data-theme="dark"] .program40-day-row:active{background:var(--soft)}

@@ -210,7 +210,10 @@ async function applyBackup(data,opts){
       startedAt:p.startedAt||null,
       video:(p.video&&typeof p.video==='object'&&!Array.isArray(p.video))?p.video:{},
       issued:(p.issued&&typeof p.issued==='object'&&!Array.isArray(p.issued))?p.issued:{},
-      completedAt:p.completedAt||null
+      completedAt:p.completedAt||null,
+      showWeekday:p.showWeekday===true,
+      startWeekday:(Number.isInteger(p.startWeekday)&&p.startWeekday>=1&&p.startWeekday<=7)?p.startWeekday:1,
+      weekdaySettingUpdatedAt:typeof p.weekdaySettingUpdatedAt==='string'?p.weekdaySettingUpdatedAt:null
     });
   }
   if(data.days) days=+data.days;

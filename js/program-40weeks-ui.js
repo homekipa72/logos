@@ -1,7 +1,7 @@
 'use strict';
 /* program-40weeks-ui.js — 성경통독 40주간 화면 (v177).
  *
- * 화면: 프로그램 홈 카드(홈) · 주 목록 · 주 상세(7일) · 하루 상세 · 주일 영상 · 퍼즐.
+ * 화면: 프로그램 홈 카드(홈) · 주 목록 · 주 상세(첫날–이렛날) · 하루 상세 · 이렛날 영상 · 퍼즐.
  * 읽기(이어 읽기·오늘의 말씀 선택)는 성경 화면을 계획 없이(direct) 연다.
  * 계획이 있으면 성경 화면은 계획 범위로만 책·장을 고르게 하므로,
  * 프로그램 날짜의 장을 정확히 열려면 계획 없이 여는 것이 맞다.
@@ -17,7 +17,37 @@ let program40YtApiPromise = null;
 let program40LastRefreshAt = 0;
 
 function program40State() {
-  try { return Program40.loadProgramState(); } catch (e) { return { video: {}, issued: {}, completedAt: null }; }
+  try { return Program40.loadProgramState(); }
+  catch (e) { return { video: {}, issued: {}, completedAt: null, showWeekday: false, startWeekday: 1 }; }
+}
+function program40WeekdaySettingHtml(state) {
+  const show = !!(state && state.showWeekday);
+  const start = Program40.normalizeStartWeekday(state && state.startWeekday);
+  const chips = Program40.WEEKDAY_SHORT.map(function (name, i) {
+    const value = i + 1;
+    return '<button type="button" class="chip' + (start === value ? ' on' : '') +
+      '" data-action="program40" data-arg="start-weekday:' + value + '" aria-pressed="' +
+      (start === value) + '" aria-label="첫날을 ' + Program40.WEEKDAYS[i] + '로">' + name + '</button>';
+  }).join('');
+  return '<div class="program40-weekday-setting mt-10">' +
+    '<div class="row-between-start"><div><b>요일 표시</b>' +
+    '<div class="small muted mt-4">기본은 첫날부터 이렛날까지만 표시합니다. 하루를 놓쳐도 다음에 이어서 읽으면 됩니다.</div></div>' +
+    '<button type="button" class="chip' + (show ? ' on' : '') + '" data-action="program40" data-arg="weekday-display:' +
+    (show ? 'off' : 'on') + '" aria-pressed="' + show + '">' + (show ? '켜짐' : '꺼짐') + '</button></div>' +
+    (show
+      ? '<div class="small muted mt-8">첫날로 삼을 요일을 고르세요.</div>' +
+        '<div class="row mt-4 gap-6" role="group" aria-label="첫날 요일 선택">' + chips + '</div>'
+      : '') +
+    '</div>';
+}
+function setProgram40WeekdayDisplay(show) {
+  const state = Program40.setWeekdayDisplay(show, program40State().startWeekday);
+  try { toast(state.showWeekday ? '요일 표시를 켰습니다.' : '요일 표시를 껐습니다.'); } catch (e) {}
+  renderProgram40();
+}
+function setProgram40StartWeekday(startWeekday) {
+  Program40.setWeekdayDisplay(true, startWeekday);
+  renderProgram40();
 }
 function program40Marks() {
   try { return Program40.programMarks(); } catch (e) { return {}; }
@@ -77,7 +107,7 @@ function renderProgram40HomeCard() {
     '</div><span class="program40-master-count">' + issued.length + '/41주</span></div>' +
     '<div class="mt-8"><b>제' + week + '주</b> <span class="small muted">' + safe(range) + '</span></div>' +
     '<div class="small mt-4">이번 주 ' + doneDays + '/7일' +
-    (video.done ? ' · 주일 영상 완료' : (videoPct > 0 ? ' · 주일 영상 ' + videoPct + '%' : '')) +
+    (video.done ? ' · 이렛날 영상 완료' : (videoPct > 0 ? ' · 이렛날 영상 ' + videoPct + '%' : '')) +
     ' · 퍼즐 ' + pieces.open.length + '/40조각' + (pieces.final ? ' · 완주' : '') + '</div>' +
     '<div class="row mt-8 gap-6">' +
     '<button type="button" data-action="program40" data-arg="week:' + week + '">성경통독 40주간 이어 보기</button>' +
@@ -151,7 +181,8 @@ function program40WeeksHtml() {
       (master ? '주간 마스터 ✓' : doneDays + '/7일') + '</span></button>');
   }
   return '<div class="card"><b>41주 여정</b> <span class="small muted">· 주간 마스터 ' + issued.length + '/41주 · 현재 제' + overall.currentWeek + '주</span>' +
-    '<div class="small muted mt-4">월–토 읽기, 주일(7일) 동영상강의입니다. 하루를 누르면 그날 범위와 읽기를 볼 수 있습니다.</div></div>' +
+    '<div class="small muted mt-4">첫날부터 엿샛날까지 읽고, 이렛날에는 동영상강의를 봅니다. 어느 요일에 시작해도 좋고, 하루를 놓치면 다음에 이어서 읽으면 됩니다.</div>' +
+    program40WeekdaySettingHtml(state) + '</div>' +
     '<div class="program40-week-list mt-10">' + rows.join('') + '</div>' +
     '<div class="row mt-10 gap-6"><button type="button" class="alt" data-action="program40" data-arg="puzzle">퍼즐 보기</button></div>';
 }
@@ -164,15 +195,15 @@ function program40WeekHtml(week) {
   const range = Program40.weekRangeLabel(week);
   const video = state.video[week] || {};
   const videoPct = Math.round((video.progress || 0) * 100);
-  const dayNames = ['월', '화', '수', '목', '금', '토', '주일'];
   const rows = ws.days.map(function (d) {
     const label = d.kind === 1 ? '동영상강의' : (d.kind === 2 ? '복습일' : safe(d.range));
     const sub = d.kind === 1
       ? (video.done ? '시청 완료 (90% 이상)' : (videoPct > 0 ? '시청 ' + videoPct + '%' : '아직 시청하지 않았습니다'))
-      : (d.kind === 2 ? '그 주 1–5일 읽기를 마치면 자동으로 채워집니다' : '절 단위로 읽음 표시와 연동됩니다');
+      : (d.kind === 2 ? '그 주 첫날부터 닷샛날까지 읽기를 마치면 자동으로 채워집니다' : '절 단위로 읽음 표시와 연동됩니다');
     const action = d.kind === 1 ? 'video:' + week : 'day:' + week + ':' + d.day;
     return '<button type="button" class="program40-day-row' + (d.complete ? ' done' : '') + '" data-action="program40" data-arg="' + action + '">' +
-      '<span class="program40-day-no">' + dayNames[d.day - 1] + '</span>' +
+      '<span class="program40-day-no"><span>' + Program40.dayNameOf(d.day) + '</span>' +
+      (state.showWeekday ? '<span class="small muted">' + Program40.weekdayOf(d.day, state.startWeekday) + '</span>' : '') + '</span>' +
       '<span class="min-w-0"><span class="program40-day-range">' + label + '</span>' +
       '<span class="small muted block">' + sub + '</span></span>' +
       '<span class="small ' + (d.complete ? 'program40-done' : 'muted') + '">' + (d.complete ? '완료 ✓' : '미완료') + '</span></button>';
@@ -180,7 +211,8 @@ function program40WeekHtml(week) {
   const firstOpen = ws.days.find(function (d) { return d.kind === 0 && !d.complete; });
   return '<div class="card"><div class="row-between-start"><div><b>제' + week + '주</b> <span class="small muted">' + safe(range) + '</span></div>' +
     '<span class="small ' + (master ? 'program40-done' : 'muted') + '">' + (master ? '주간 마스터 ✓' : '진행 ' + ws.days.filter(function (d) { return d.complete; }).length + '/7일') + '</span></div>' +
-    '<div class="small muted mt-4">7일(읽기 6일 + 영상 1일)을 모두 마치면 주간 마스터 증서를 받고 퍼즐 조각 1개가 열립니다.</div>' +
+    '<div class="small muted mt-4">첫날부터 이렛날까지 모두 마치면 주간 마스터 증서를 받고 퍼즐 조각 1개가 열립니다.</div>' +
+    program40WeekdaySettingHtml(state) +
     (firstOpen
       ? '<div class="row mt-8"><button type="button" data-action="program40" data-arg="read:' + week + ':' + firstOpen.day + '">이어 읽기</button></div>'
       : (master ? '<p class="small program40-done mt-8">이 주는 모두 마쳤습니다. 주간 마스터 증서가 증표함에 있습니다.</p>' : '')) +
@@ -197,13 +229,14 @@ function program40DayHtml(week, day) {
   const status = ws.days.find(function (d) { return d.day === day; });
   const complete = !!(status && status.complete);
   const range = Program40.dayRangeLabel(entry);
-  const dayName = Program40.weekdayOf(day);
+  const state = program40State();
+  const dayName = Program40.dayLabel(day, state);
   let body = '';
   if (entry[2] === 1) {
-    body = '<p class="muted small">주일 동영상강의입니다. 앱 안에서 재생하고, 90% 이상 시청하면 완료됩니다.</p>' +
+    body = '<p class="muted small">이렛날 동영상강의입니다. 앱 안에서 재생하고, 90% 이상 시청하면 완료됩니다.</p>' +
       '<div class="row mt-8"><button type="button" data-action="program40" data-arg="video:' + week + '">영상 보기</button></div>';
   } else if (entry[2] === 2) {
-    body = '<p class="muted small">복습일입니다. 읽을 분량이 없습니다. 그 주 1–5일 읽기를 모두 마치면 자동으로 채워집니다.</p>';
+    body = '<p class="muted small">복습일입니다. 읽을 분량이 없습니다. 그 주 첫날부터 닷샛날까지 읽기를 모두 마치면 자동으로 채워집니다.</p>';
   } else {
     body = '<p class="muted small">성경 화면에서 절을 누르면 읽음 표시가 남고, 그날 배정된 절이 모두 표시되면 출석칸이 채워집니다. 장을 나누는 날은 절 단위로 나뉩니다.</p>' +
       '<div class="row mt-8 gap-6"><button type="button" data-action="program40" data-arg="read:' + week + ':' + day + '">읽기</button>' +
@@ -211,12 +244,12 @@ function program40DayHtml(week, day) {
       '<button type="button" class="alt" data-action="program40" data-arg="diary:' + week + ':' + day + '">일기 쓰기</button></div>' +
       '<p class="small muted mt-8">오늘의 말씀은 그날 범위 안에서 마음에 와닿은 구절을 고릅니다. 일기는 순례 일기 양식(오늘의 말씀 · 이유와 느낌 · 말씀 살기 · 오늘의 감사)으로 씁니다.</p>';
   }
-  return '<div class="card"><div class="row-between-start"><div><b>제' + week + '주 ' + dayName + '요일</b> <span class="small muted">' + safe(range) + '</span></div>' +
+  return '<div class="card"><div class="row-between-start"><div><b>제' + week + '주 ' + dayName + '</b> <span class="small muted">' + safe(range) + '</span></div>' +
     '<span class="small ' + (complete ? 'program40-done' : 'muted') + '">' + (complete ? '완료 ✓' : '미완료') + '</span></div>' + body + '</div>' +
     '<div class="row mt-10 gap-6"><button type="button" class="alt" data-action="program40" data-arg="week:' + week + '">제' + week + '주로</button></div>';
 }
 
-/* ---------- 주일 영상 (YouTube IFrame API) ---------- */
+/* ---------- 이렛날 영상 (YouTube IFrame API) ---------- */
 function program40VideoHtml(week) {
   const video = Program40.programVideo(week);
   const state = program40State();
@@ -294,7 +327,7 @@ function recordProgram40VideoNow(week) {
     const res = Program40.recordVideoProgress(week, cur / dur);
     updateProgram40VideoUi(week, res);
     if (res.newlyDone) {
-      try { toast('주일 영상 시청을 마쳤습니다 (90% 이상).'); } catch (e) {}
+      try { toast('이렛날 영상 시청을 마쳤습니다 (90% 이상).'); } catch (e) {}
       program40RefreshAndRerender();
     }
   } catch (e) {}

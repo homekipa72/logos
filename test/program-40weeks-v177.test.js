@@ -153,11 +153,30 @@ assert.ok(read('js/program-40weeks-ui.js').includes('youtube.com/iframe_api'), '
 assert.ok(read('js/program-40weeks-ui.js').includes('recordVideoProgress'), '영상 진행률을 저장한다');
 
 /* ---------- 캐시·버전 ---------- */
-assert.ok(sw.includes("CACHE_VERSION = 'v182-guide-program40'"), 'CACHE_VERSION v177');
+assert.ok(sw.includes("CACHE_VERSION = 'v183-program40-day-names'"), 'CACHE_VERSION v177');
 for (const f of ['/js/program-40weeks-data.js', '/js/program-40weeks.js', '/js/program-40weeks-ui.js',
   '/css/program-40weeks.css', '/icons/program-40weeks-puzzle.webp']) {
   assert.ok(sw.includes("'" + f + "'"), 'SHELL에 ' + f + '가 있다');
 }
+// 로컬 e2e 서버도 프로그램 스크립트를 서빙해야 한다. 빠지면 화면 틀만 열리고
+// program40Root가 빈 채로 남는다(v183 e2e에서 확인).
+{
+  const server = read('server.js');
+  for (const f of ['/js/program-40weeks-data.js', '/js/program-40weeks.js', '/js/program-40weeks-ui.js']) {
+    assert.ok(server.includes("['" + f + "', ['" + f.slice(1) + "'"),
+      'server.js 허용 목록에 ' + f + '가 있다');
+  }
+}
+// 홈 카드가 로컬 e2e에 그려지면서 다크 색 대비 위반이 드러났다(A11Y-04).
+// 0/41주와 완료 문구는 다크에서 밝은 색으로 바꿔야 한다.
+assert.ok(css.includes('html[data-theme="dark"] .program40-master-count{color:var(--gold-text)}'),
+  '다크 홈 카드 주간 마스터 수는 밝은 금색이다');
+assert.ok(css.includes('html[data-theme="dark"] .program40-done{color:var(--ok-text)}'),
+  '다크 완료 문구는 밝은 완료색이다');
+// 행이 <button>이라 다크 전역 버튼 규칙이 파란 배경으로 칠하면 muted 문구
+// 대비가 깨진다(A11Y-04 dark/program40 41건). 카드 바탕을 되돌려야 한다.
+assert.ok(css.includes('html[data-theme="dark"] .program40-week-row,\nhtml[data-theme="dark"] .program40-day-row{background:var(--card);color:var(--ink);border-color:var(--line)}'),
+  '다크 주간·요일 행은 카드 바탕과 본문 글자색이다');
 
 /* ---------- 증서 ---------- */
 const defsSrc = read('js/badge-definitions.js');
@@ -200,7 +219,7 @@ assert.ok(css.includes('aspect-ratio:16/9'), '영상은 16:9이다');
   assert.equal(ctx.Program40.weekRangeLabel(1), '창세기 1,1–20,18', '브라우저 스코프에서 1주 범위가 그려진다');
   assert.equal(ctx.Program40.weekRangeLabel(17), '시편 1–150편', '시편은 편 단위로 그려진다');
 }
-// 주일 영상: 유튜브 IFrame API 스크립트와 프레임만 CSP에서 허용한다.
+// 이렛날 영상: 유튜브 IFrame API 스크립트와 프레임만 CSP에서 허용한다.
 for (const f of ['vercel.json', 'server.js']) {
   const src = read(f);
   assert.ok(src.includes("script-src 'self' https://www.youtube.com"), f + ' script-src에 유튜브 허용');
@@ -245,6 +264,39 @@ for (const f of ['vercel.json', 'server.js']) {
   assert.ok(css.includes('.program40-week-row.current{border:2px solid var(--navy)}'), '진행 중인 주는 남색 테두리');
   assert.ok(css.includes('.program40-ribbon{'), '리본 CSS가 있다');
   assert.ok(css.includes('.program40-day-row.done::before'), '완료한 요일은 왼쪽 띠로 구분한다');
+}
+
+/* ---------- v183: 첫날–이렛날 + 선택형 요일 표시 ---------- */
+{
+  assert.deepEqual(P.DAY_NAMES, ['첫날', '이튿날', '사흗날', '나흗날', '닷샛날', '엿샛날', '이렛날'],
+    '한 주의 날 이름은 첫날부터 이렛날까지');
+  assert.equal(P.dayLabel(1, P.defaultProgramState()), '첫날', '기본값은 요일을 표시하지 않는다');
+  assert.equal(P.dayLabel(7, { showWeekday: true, startWeekday: 1 }), '이렛날 · 주일',
+    '월요일 시작이면 이렛날은 주일');
+  assert.equal(P.dayLabel(1, { showWeekday: true, startWeekday: 3 }), '첫날 · 수요일',
+    '시작 요일을 고르면 실제 요일을 함께 표시한다');
+  assert.equal(P.dayLabel(7, { showWeekday: true, startWeekday: 3 }), '이렛날 · 화요일',
+    '수요일 시작이면 이렛날은 화요일');
+  assert.equal(P.normalizeProgramState({ showWeekday: 'yes', startWeekday: 9 }).showWeekday, false,
+    '잘못된 요일 표시 값은 꺼짐으로 정리한다');
+  assert.equal(P.normalizeProgramState({ startWeekday: 9 }).startWeekday, 1,
+    '잘못된 시작 요일은 월요일로 정리한다');
+  globalThis.store = {};
+  const saved = P.setWeekdayDisplay(true, 3);
+  assert.equal(saved.showWeekday, true, '요일 표시를 켤 수 있다');
+  assert.equal(P.loadProgramState().startWeekday, 3, '시작 요일이 저장된다');
+  delete globalThis.store;
+  const ui = read('js/program-40weeks-ui.js');
+  assert.ok(ui.includes('program40WeekdaySettingHtml'), '요일 표시 선택 화면이 있다');
+  assert.ok(ui.includes('data-arg="weekday-display:'), '요일 표시 켜기·끄기 동작이 있다');
+  assert.ok(ui.includes('data-arg="start-weekday:'), '첫날 요일 선택 동작이 있다');
+  assert.ok(!ui.includes('월–토 읽기'), '월–토 고정 표시는 없다');
+  assert.ok(!ui.includes('주일 영상'), '주일 영상 고정 표시는 없다');
+  const app = read('js/app.js');
+  assert.ok(app.includes("kind==='weekday-display'"), '요일 표시 동작이 연결돼 있다');
+  assert.ok(app.includes("kind==='start-weekday'"), '시작 요일 동작이 연결돼 있다');
+  const backup = read('js/backup.js');
+  assert.ok(backup.includes('showWeekday:p.showWeekday===true'), '백업 복원에 요일 표시 설정이 있다');
 }
 
 /* ---------- v181: 리본이 글을 가리지 않게 + 요일 띠 12px·가라앉히기 ---------- */

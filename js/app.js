@@ -109,7 +109,8 @@ function applyDataStyles(root){
     saveNote: function(){ saveNote(); },
     renderNotes: function(){ renderNotes(); },
     /* v177 성경통독 40주간: data-arg "동작:주:일" — weeks(주 목록), week:N, day:N:D,
-     * video:N, puzzle, read:N:D, verse:N:D, diary:N:D */
+     * video:N, puzzle, read:N:D, verse:N:D, diary:N:D,
+     * weekday-display:on|off, start-weekday:N */
     program40: function(el){
       const parts=(el.dataset.arg||'').split(':');
       const kind=parts[0]||'weeks';
@@ -121,6 +122,8 @@ function applyDataStyles(root){
       else if(kind==='read') openProgram40DayReading(w,d);
       else if(kind==='verse') chooseVerseForProgram40Day(w,d);
       else if(kind==='diary') writeProgram40Diary(w,d);
+      else if(kind==='weekday-display') setProgram40WeekdayDisplay(parts[1]==='on');
+      else if(kind==='start-weekday') setProgram40StartWeekday(w);
       else openProgram40Weeks();
     },
     setThemePref: function(el){ setThemePref(el.value || el.dataset.arg); },

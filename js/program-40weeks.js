@@ -2,11 +2,12 @@
 /* program-40weeks.js — 성경통독 40주간 도메인 (v177).
  *
  * 확정된 규칙 (41weeks-design.md, Johannes 확인 2026-12-11):
- * - 41주(1–41주), 월–토 읽기 + 주일(7일) 동영상강의. 가톨릭 성경 73권 전체.
+ * - 41주(1–41주), 첫날–엿샛날 읽기 + 이렛날 동영상강의. 가톨릭 성경 73권 전체.
+ * - 실제 요일은 고정하지 않는다. 요일 표시는 선택 기능이며 기본값은 꺼짐이다.
  * - 절 단위 정확 연동: 그날 배정된 절이 모두 읽음 표시되어야 그날 출석칸이 채워진다.
  *   장을 나누는 날(창세기 18,15 / 18,16)은 절 단위로 나뉘어 계산한다.
- * - 복습일(39·40주 6일): 그 주 1–5일 읽기를 모두 마치면 자동으로 채워진다.
- * - 주일 영상: 앱 안에서 재생, 진행률 90% 이상이면 시청 완료.
+ * - 복습일(39·40주 엿샛날): 그 주 첫날–닷샛날 읽기를 모두 마치면 자동으로 채워진다.
+ * - 이렛날 영상: 앱 안에서 재생, 진행률 90% 이상이면 시청 완료.
  * - 주간 마스터: 7일(읽기 6일 + 영상 1일)이 모두 완료되면 발급하고 증표함에 저장한다.
  *   동시에 퍼즐 조각 1개가 열린다. 1–40주는 조각 1개씩, 41주는 금빛 테두리 + 완주 증서.
  * - 기존 걷기 계획과 별도 프로그램이다. 프로그램은 읽기 기록을 읽기만 한다
@@ -30,7 +31,9 @@
   const VIDEO_COMPLETE_RATIO = 0.9;
   const TOTAL_WEEKS = 41;
   const DAYS_PER_WEEK = 7;
-  const WEEKDAYS = ['월', '화', '수', '목', '금', '토', '주일'];
+  const DAY_NAMES = ['첫날', '이튿날', '사흗날', '나흗날', '닷샛날', '엿샛날', '이렛날'];
+  const WEEKDAYS = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '주일'];
+  const WEEKDAY_SHORT = ['월', '화', '수', '목', '금', '토', '주일'];
   const KIND = { READING: 0, VIDEO: 1, REVIEW: 2 };
   const STATE_KEY = 'program40weeks_v1';
   const VERSE_JOHN_1_14 = '말씀이 사람이 되시어 우리 가운데 사셨다';
@@ -69,7 +72,20 @@
     const d = getData();
     return d.PROGRAM40_VIDEOS[week - 1] || null;
   }
-  function weekdayOf(day) { return WEEKDAYS[day - 1] || ''; }
+  function normalizeStartWeekday(value) {
+    const n = Number(value);
+    return Number.isInteger(n) && n >= 1 && n <= 7 ? n : 1;
+  }
+  function dayNameOf(day) { return DAY_NAMES[day - 1] || ''; }
+  function weekdayOf(day, startWeekday) {
+    if (!(day >= 1 && day <= DAYS_PER_WEEK)) return '';
+    return WEEKDAYS[(normalizeStartWeekday(startWeekday) + day - 2) % DAYS_PER_WEEK];
+  }
+  function dayLabel(day, state) {
+    const name = dayNameOf(day);
+    if (!name) return '';
+    return state && state.showWeekday ? name + ' · ' + weekdayOf(day, state.startWeekday) : name;
+  }
 
   /* 절 범위 표기: "창세기 1,1–3,24" — segments와 책 이름을 이용해 만든다.
    * names를 주지 않으면 books 전역에서 가져온다. */
@@ -176,7 +192,7 @@
     return { complete: true, needs };
   }
   function reviewDayCompletion(week, marks, totals) {
-    // 복습일: 그 주 1–5일 읽기를 모두 마치면 자동으로 채워진다.
+    // 복습일: 그 주 첫날–닷샛날 읽기를 모두 마치면 자동으로 채워진다.
     const needs = [];
     for (let day = 1; day <= 5; day++) {
       const r = dayCompletion(programDay(week, day), marks, totals);
@@ -225,23 +241,42 @@
 
   /* ---------- 브라우저 상태 ---------- */
   function defaultProgramState() {
-    return { startedAt: null, video: {}, issued: {}, completedAt: null };
+    return { startedAt: null, video: {}, issued: {}, completedAt: null,
+      showWeekday: false, startWeekday: 1, weekdaySettingUpdatedAt: null };
+  }
+  function normalizeProgramState(s) {
+    const state = s && typeof s === 'object' && !Array.isArray(s) ? s : {};
+    state.startedAt = state.startedAt || null;
+    state.video = state.video && typeof state.video === 'object' && !Array.isArray(state.video) ? state.video : {};
+    state.issued = state.issued && typeof state.issued === 'object' && !Array.isArray(state.issued) ? state.issued : {};
+    state.completedAt = state.completedAt || null;
+    state.showWeekday = state.showWeekday === true;
+    state.startWeekday = normalizeStartWeekday(state.startWeekday);
+    state.weekdaySettingUpdatedAt = typeof state.weekdaySettingUpdatedAt === 'string'
+      ? state.weekdaySettingUpdatedAt : null;
+    return state;
   }
   function loadProgramState() {
     try {
       const raw = (typeof store !== 'undefined' && store) ? store[STATE_KEY] : null;
       if (!raw) return defaultProgramState();
-      const s = JSON.parse(raw);
-      if (!s || typeof s !== 'object') return defaultProgramState();
-      s.video = s.video || {};
-      s.issued = s.issued || {};
-      return s;
+      return normalizeProgramState(JSON.parse(raw));
     } catch (e) { return defaultProgramState(); }
   }
   function saveProgramState(state) {
     try {
-      if (typeof store !== 'undefined' && store) store[STATE_KEY] = JSON.stringify(state);
+      if (typeof store !== 'undefined' && store) {
+        store[STATE_KEY] = JSON.stringify(normalizeProgramState(state));
+      }
     } catch (e) {}
+  }
+  function setWeekdayDisplay(showWeekday, startWeekday) {
+    const state = loadProgramState();
+    state.showWeekday = showWeekday === true;
+    state.startWeekday = normalizeStartWeekday(startWeekday == null ? state.startWeekday : startWeekday);
+    state.weekdaySettingUpdatedAt = new Date().toISOString();
+    saveProgramState(state);
+    return state;
   }
   function programMarks() {
     const out = {};
@@ -387,13 +422,13 @@
   }
 
   return {
-    VIDEO_COMPLETE_RATIO, TOTAL_WEEKS, DAYS_PER_WEEK, WEEKDAYS, KIND, STATE_KEY,
+    VIDEO_COMPLETE_RATIO, TOTAL_WEEKS, DAYS_PER_WEEK, DAY_NAMES, WEEKDAYS, WEEKDAY_SHORT, KIND, STATE_KEY,
     VERSE_JOHN_1_14, VERSE_JOHN_1_14_REF,
-    programDay, programWeekDays, programVideo, weekdayOf,
+    programDay, programWeekDays, programVideo, normalizeStartWeekday, dayNameOf, weekdayOf, dayLabel,
     refLabel, dayRangeLabel, weekRangeLabel,
     dayCompletion, reviewDayCompletion, videoComplete, weekCompletion, overallCompletion,
     puzzlePieces,
-    defaultProgramState, loadProgramState, saveProgramState,
+    defaultProgramState, normalizeProgramState, loadProgramState, saveProgramState, setWeekdayDisplay,
     programMarks, cachedTotals, fetchChapterTotal, ensureTotals,
     masteredWeeksFromState, videoDoneByWeekFromState,
     programDef, recordVideoProgress, refreshProgramStatus

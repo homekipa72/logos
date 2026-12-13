@@ -191,14 +191,16 @@ async function main() {
     assert.deepEqual(JSON.parse(merged5.planReadingState_v1), { x: 1, y: 9, z: 3 });
     // v180: 프로그램 상태는 진행률 최대·완료 유지·발급 합집합으로 합친다.
     const merged6 = get(ctx, `mergePayload(
-      { program40weeks_v1: JSON.stringify({ startedAt:'2026-12-01', video:{1:{progress:0.95,done:true},2:{progress:0.4,done:false}}, issued:{1:'2026-12-07'}, completedAt:null }) },
-      { program40weeks_v1: JSON.stringify({ startedAt:'2026-12-03', video:{1:{progress:0.5,done:false},2:{progress:0.92,done:false}}, issued:{2:'2026-12-14'}, completedAt:null }) }
+      { program40weeks_v1: JSON.stringify({ startedAt:'2026-12-01', video:{1:{progress:0.95,done:true},2:{progress:0.4,done:false}}, issued:{1:'2026-12-07'}, completedAt:null, showWeekday:true, startWeekday:3, weekdaySettingUpdatedAt:'2026-12-12T10:00:00.000Z' }) },
+      { program40weeks_v1: JSON.stringify({ startedAt:'2026-12-03', video:{1:{progress:0.5,done:false},2:{progress:0.92,done:false}}, issued:{2:'2026-12-14'}, completedAt:null, showWeekday:false, startWeekday:1, weekdaySettingUpdatedAt:'2026-12-12T11:00:00.000Z' }) }
     )`);
     const prog = JSON.parse(merged6.program40weeks_v1);
     assert.equal(prog.startedAt, '2026-12-01', 'earliest start date wins');
     assert.deepEqual(prog.video['1'], { progress: 0.95, done: true }, 'video completion is kept');
     assert.deepEqual(prog.video['2'], { progress: 0.92, done: true }, 'higher progress wins and completes at 90%');
     assert.deepEqual(Object.keys(prog.issued).sort(), ['1', '2'], 'issued weeks are unioned');
+    assert.equal(prog.showWeekday, false, 'latest weekday display setting wins');
+    assert.equal(prog.startWeekday, 1, 'latest start weekday wins');
   }
 
   // --- 5) clearLocalSyncData: 동기화 키는 지우고, 인증·마지막 사용자 키는 남긴다 ---

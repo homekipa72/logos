@@ -400,11 +400,24 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#guideContent .guide-faq')).toHaveCount(4);
     await expect(page.locator('#guideContent')).toContainText('성경통독 40주간');
     await expect(page.locator('#guideContent')).toContainText('90% 이상 시청하면 완료됩니다');
+    await expect(page.locator('#guideContent')).toContainText('첫날부터 엿샛날까지');
     const destinations = [
       ['plan', '#plan'], ['read', '#read'], ['missa', '#missa'],
       ['stats', '#stats'], ['badges', '#badges'], ['program40', '#program40'],
       ['settingsBackup', '#settings'], ['settingsReading', '#settings']
     ];
+    await page.locator('#guideContent [data-action="openGuideDestination"][data-arg="program40"]').first().click();
+    await expect(page.locator('#program40')).toBeVisible();
+    await expect(page.locator('#program40Root')).toContainText('첫날부터 엿샛날까지');
+    await page.locator('#program40Root [data-arg="week:1"]').click();
+    await expect(page.locator('#program40Root')).toContainText('첫날');
+    await expect(page.locator('#program40Root')).toContainText('이렛날');
+    await expect(page.locator('#program40Root')).not.toContainText('첫날 · 월요일');
+    await page.locator('#program40Root [data-arg="weekday-display:on"]').click();
+    await page.locator('#program40Root [data-arg="start-weekday:3"]').click();
+    await expect(page.locator('#program40Root')).toContainText('수요일');
+    await expect(page.locator('#program40Root')).toContainText('화요일');
+    await page.locator('.bottom-nav button[data-v="guide"]').click();
     for (const [destination, section] of destinations) {
       await page.evaluate(() => document.querySelectorAll('#guideContent .guide-faq').forEach(d => { d.open = true; }));
       await page.locator('#guideContent [data-action="openGuideDestination"][data-arg="' + destination + '"]').first().click();
@@ -920,7 +933,7 @@ test.describe('UI smoke after modularization', () => {
     const { AxeBuilder } = require('@axe-core/playwright');
     for (const theme of ['light', 'dark']) {
       await page.evaluate((t) => { document.documentElement.setAttribute('data-theme', t); }, theme);
-      for (const id of ['home', 'missa', 'plan', 'read', 'notes', 'badges', 'stats', 'guide', 'settings']) {
+      for (const id of ['home', 'missa', 'plan', 'read', 'notes', 'badges', 'stats', 'program40', 'guide', 'settings']) {
         await page.evaluate((v) => view(v), id);
         const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
         const bad = result.violations.filter((v) => v.impact === 'critical' || v.id === 'color-contrast' || v.id === 'label' || v.id === 'select-name');
