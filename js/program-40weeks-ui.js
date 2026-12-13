@@ -140,8 +140,11 @@ function program40WeeksHtml() {
     const doneDays = ws.days.filter(function (d) { return d.complete; }).length;
     const master = issued.includes(w);
     const range = Program40.weekRangeLabel(w);
+    const weekDone = master || doneDays === 7;
+    const weekCurrent = !weekDone && w === overall.currentWeek;
     rows.push(
-      '<button type="button" class="program40-week-row" data-action="program40" data-arg="week:' + w + '">' +
+      '<button type="button" class="program40-week-row' + (weekDone ? ' done' : '') + (weekCurrent ? ' current' : '') + '" data-action="program40" data-arg="week:' + w + '">' +
+      (weekDone ? '<span class="program40-ribbon" aria-hidden="true"></span>' : '') +
       '<span class="program40-week-no">제' + w + '주</span>' +
       '<span class="program40-week-range">' + safe(range) + '</span>' +
       '<span class="small ' + (master ? 'program40-done' : 'muted') + '">' +
@@ -168,7 +171,7 @@ function program40WeekHtml(week) {
       ? (video.done ? '시청 완료 (90% 이상)' : (videoPct > 0 ? '시청 ' + videoPct + '%' : '아직 시청하지 않았습니다'))
       : (d.kind === 2 ? '그 주 1–5일 읽기를 마치면 자동으로 채워집니다' : '절 단위로 읽음 표시와 연동됩니다');
     const action = d.kind === 1 ? 'video:' + week : 'day:' + week + ':' + d.day;
-    return '<button type="button" class="program40-day-row" data-action="program40" data-arg="' + action + '">' +
+    return '<button type="button" class="program40-day-row' + (d.complete ? ' done' : '') + '" data-action="program40" data-arg="' + action + '">' +
       '<span class="program40-day-no">' + dayNames[d.day - 1] + '</span>' +
       '<span class="min-w-0"><span class="program40-day-range">' + label + '</span>' +
       '<span class="small muted block">' + sub + '</span></span>' +

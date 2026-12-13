@@ -100,6 +100,8 @@ function gatherBackup(){
     days, start, planType, customPeriods:customPeriodSet, customBooks:customBookSet,
     savedPlans, completedPlans, verseShelf, activePlanId, lastReadByPlan, planReadingState, cumulativeReading,
     chapterRead, verseRead, verseTotal, notes, badgeAwards, badgeCompleteSnap,
+    // v180: 성경통독 40주간 상태(영상 진행·주간 마스터 발급)도 백업한다.
+    program40weeks: (()=>{ try{ const s=JSON.parse(store.program40weeks_v1||'null'); return (s&&typeof s==='object'&&!Array.isArray(s))?s:null; }catch(e){ return null; } })(),
     hideNotes: store.hideNotes||'0',
     reading:{
       fontFamily: store.fontFamily||'',
@@ -200,6 +202,17 @@ async function applyBackup(data,opts){
   if(data.badgeAwards&&typeof data.badgeAwards==="object") badgeAwards=data.badgeAwards;
   if(data.badgeCompleteSnap&&typeof data.badgeCompleteSnap==="object") badgeCompleteSnap=data.badgeCompleteSnap;
   if(data.badgeAwards||data.badgeCompleteSnap){ try{saveBadgeState()}catch(e){} }
+  // v180: 프로그램 상태가 있는 백업만 복원한다. 옛 백업에는 없으므로
+  // 그때는 현재 기기의 프로그램 기록을 그대로 둔다.
+  if(data.program40weeks&&typeof data.program40weeks==='object'&&!Array.isArray(data.program40weeks)){
+    const p=data.program40weeks;
+    store.program40weeks_v1=JSON.stringify({
+      startedAt:p.startedAt||null,
+      video:(p.video&&typeof p.video==='object'&&!Array.isArray(p.video))?p.video:{},
+      issued:(p.issued&&typeof p.issued==='object'&&!Array.isArray(p.issued))?p.issued:{},
+      completedAt:p.completedAt||null
+    });
+  }
   if(data.days) days=+data.days;
   if(data.start) start=data.start;
   if(data.planType) planType=data.planType;

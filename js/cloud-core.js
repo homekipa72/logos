@@ -13,7 +13,9 @@ const SYNC_KEYS = [
   // v167: 증표·인증서·카드 테마도 동기화해 JSON 백업 범위와 맞춘다.
   'badgeAwards_v1', 'badgeCompleteSnap_v1', 'pathCertificates_v1',
   'badgeCertificateName', 'badgeCertificateBaptismName', 'certificateSeq_v1',
-  'cardTheme'
+  'cardTheme',
+  // v180: 성경통독 40주간 상태(영상 진행·주간 마스터 발급)도 동기화한다.
+  'program40weeks_v1'
 ];
 
 const EVENT_COOLDOWN_MS = 8000;

@@ -157,6 +157,35 @@ function readSyncBase() {
   }
 }
 
+/* v180: 성경통독 40주간 상태 병합. 영상 진행은 더 많이 본 쪽, 완료는
+ * 한쪽이라도 완료면 유지, 발급 기록은 합집합, 날짜는 먼저 기록된 쪽을
+ * 유지해 두 기기에서 진행해도 기록이 뒤로 돌아가지 않는다. */
+function mergeProgram40State(local, cloud) {
+  const a = local && typeof local === 'object' && !Array.isArray(local) ? local : null;
+  const b = cloud && typeof cloud === 'object' && !Array.isArray(cloud) ? cloud : null;
+  if (!a) return b === null ? MISSING : b;
+  if (!b) return a;
+  const earlier = (x, y) => {
+    if (!x) return y || null;
+    if (!y) return x;
+    return String(x) <= String(y) ? x : y;
+  };
+  const video = {};
+  const weeks = new Set([...Object.keys(a.video || {}), ...Object.keys(b.video || {})]);
+  weeks.forEach((w) => {
+    const va = (a.video || {})[w] || {};
+    const vb = (b.video || {})[w] || {};
+    const progress = Math.max(Number(va.progress || 0), Number(vb.progress || 0));
+    video[w] = { progress, done: Boolean(va.done || vb.done || progress >= 0.9) };
+  });
+  return {
+    startedAt: earlier(a.startedAt, b.startedAt),
+    video,
+    issued: { ...(a.issued || {}), ...(b.issued || {}) },
+    completedAt: earlier(a.completedAt, b.completedAt)
+  };
+}
+
 function mergePayload(localPayload, cloudPayload) {
   const basePayload = readSyncBase();
   const result = {};
@@ -170,7 +199,11 @@ function mergePayload(localPayload, cloudPayload) {
     const localValue = localRaw === MISSING ? MISSING : parseRaw(localRaw);
     const cloudValue = cloudRaw === MISSING ? MISSING : parseRaw(cloudRaw);
 
-    const merged = mergeThreeWay(baseValue, localValue, cloudValue);
+    const merged = key === 'program40weeks_v1'
+      ? mergeProgram40State(
+          localValue === MISSING ? null : localValue,
+          cloudValue === MISSING ? null : cloudValue)
+      : mergeThreeWay(baseValue, localValue, cloudValue);
 
     if (merged !== MISSING) {
       result[key] = typeof merged === 'string' ? merged : JSON.stringify(merged);

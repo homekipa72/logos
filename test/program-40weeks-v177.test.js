@@ -153,7 +153,7 @@ assert.ok(read('js/program-40weeks-ui.js').includes('youtube.com/iframe_api'), '
 assert.ok(read('js/program-40weeks-ui.js').includes('recordVideoProgress'), '영상 진행률을 저장한다');
 
 /* ---------- 캐시·버전 ---------- */
-assert.ok(sw.includes("CACHE_VERSION = 'v179-program40-row-puzzle'"), 'CACHE_VERSION v177');
+assert.ok(sw.includes("CACHE_VERSION = 'v180-program40-sync-ribbon'"), 'CACHE_VERSION v177');
 for (const f of ['/js/program-40weeks-data.js', '/js/program-40weeks.js', '/js/program-40weeks-ui.js',
   '/css/program-40weeks.css', '/icons/program-40weeks-puzzle.webp']) {
   assert.ok(sw.includes("'" + f + "'"), 'SHELL에 ' + f + '가 있다');
@@ -223,6 +223,28 @@ for (const f of ['vercel.json', 'server.js']) {
   // 받지 않은 조각은 색이 거의 드러나지 않게 가리고, 받은 조각은 선명하게 둔다.
   assert.ok(css.includes('.program40-piece.closed{background:rgba(24,45,73,.93)}'), '닫힌 조각은 93% 가림');
   assert.ok(css.includes('.program40-piece.open{background:transparent}'), '열린 조각은 투명');
+}
+
+/* ---------- v180: 동기화·백업 포함 + 완료 리본·요일 띠 ---------- */
+{
+  const core = read('js/cloud-core.js');
+  assert.ok(core.includes("'program40weeks_v1'"), '동기화 목록에 프로그램 상태가 있다');
+  const sync = read('js/cloud-sync.js');
+  assert.ok(sync.includes('function mergeProgram40State'), '프로그램 상태 병합 함수가 있다');
+  assert.ok(sync.includes("key === 'program40weeks_v1'"), '병합에서 프로그램 상태를 특별 규칙으로 합친다');
+  const backup = read('js/backup.js');
+  assert.ok(backup.includes('program40weeks:'), '백업 내보내기에 프로그램 상태가 있다');
+  assert.ok(backup.includes('store.program40weeks_v1=JSON.stringify'), '백업 가져오기에서 프로그램 상태를 복원한다');
+  const ui = read('js/program-40weeks-ui.js');
+  assert.ok(ui.includes('program40-ribbon'), '완료한 주에 리본 표식이 있다');
+  assert.ok(ui.includes("weekDone ? ' done' : ''"), '완료한 주 행에 done 클래스가 붙는다');
+  assert.ok(ui.includes("weekCurrent ? ' current' : ''"), '진행 중인 주 행에 current 클래스가 붙는다');
+  assert.ok(ui.includes("d.complete ? ' done' : ''"), '완료한 요일 행에 done 클래스가 붙는다');
+  const css = read('css/program-40weeks.css');
+  assert.ok(css.includes('.program40-week-row.done{background:var(--soft-2);color:var(--muted)'), '완료한 주는 가라앉는다');
+  assert.ok(css.includes('.program40-week-row.current{border:2px solid var(--navy)}'), '진행 중인 주는 남색 테두리');
+  assert.ok(css.includes('.program40-ribbon{'), '리본 CSS가 있다');
+  assert.ok(css.includes('.program40-day-row.done::before'), '완료한 요일은 왼쪽 띠로 구분한다');
 }
 
 console.log('program-40weeks v177 tests: OK (287 entries, verse-level linking, review days, 90% video, weekly master, puzzle, certificates, diary)');

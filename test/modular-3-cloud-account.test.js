@@ -102,7 +102,7 @@ const run = (ctx, code) => vm.runInContext(code, ctx);
 const get = (ctx, code) => vm.runInContext(code, ctx);
 
 async function main() {
-  // --- 1) SYNC_KEYS allowlist: 33개(v167 증표·인증서·카드 테마 추가), 중복 없음 ---
+  // --- 1) SYNC_KEYS allowlist: 34개(v180 성경통독 40주간 상태 추가), 중복 없음 ---
   {
     const ctx = makeContext();
     const keys = get(ctx, 'SYNC_KEYS.slice()');
@@ -116,7 +116,7 @@ async function main() {
       'icsAlarm', 'icsRange', 'icsTime',
       'badgeAwards_v1', 'badgeCompleteSnap_v1', 'pathCertificates_v1',
       'badgeCertificateName', 'badgeCertificateBaptismName', 'certificateSeq_v1',
-      'cardTheme',
+      'cardTheme', 'program40weeks_v1',
     ]);
     assert.equal(new Set(keys).size, keys.length, 'SYNC_KEYS must not have duplicates');
     assert.equal(get(ctx, 'cloudState.client'), null);
@@ -189,6 +189,16 @@ async function main() {
       { planReadingState_v1: JSON.stringify({x:1,y:2,z:3}) }
     )`);
     assert.deepEqual(JSON.parse(merged5.planReadingState_v1), { x: 1, y: 9, z: 3 });
+    // v180: 프로그램 상태는 진행률 최대·완료 유지·발급 합집합으로 합친다.
+    const merged6 = get(ctx, `mergePayload(
+      { program40weeks_v1: JSON.stringify({ startedAt:'2026-12-01', video:{1:{progress:0.95,done:true},2:{progress:0.4,done:false}}, issued:{1:'2026-12-07'}, completedAt:null }) },
+      { program40weeks_v1: JSON.stringify({ startedAt:'2026-12-03', video:{1:{progress:0.5,done:false},2:{progress:0.92,done:false}}, issued:{2:'2026-12-14'}, completedAt:null }) }
+    )`);
+    const prog = JSON.parse(merged6.program40weeks_v1);
+    assert.equal(prog.startedAt, '2026-12-01', 'earliest start date wins');
+    assert.deepEqual(prog.video['1'], { progress: 0.95, done: true }, 'video completion is kept');
+    assert.deepEqual(prog.video['2'], { progress: 0.92, done: true }, 'higher progress wins and completes at 90%');
+    assert.deepEqual(Object.keys(prog.issued).sort(), ['1', '2'], 'issued weeks are unioned');
   }
 
   // --- 5) clearLocalSyncData: 동기화 키는 지우고, 인증·마지막 사용자 키는 남긴다 ---
