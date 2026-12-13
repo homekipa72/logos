@@ -54,3 +54,13 @@ html[data-theme="dark"] .program40-week-row,
 html[data-theme="dark"] .program40-day-row{background:var(--card);color:var(--ink);border-color:var(--line)}
 html[data-theme="dark"] .program40-week-row:active,
 html[data-theme="dark"] .program40-day-row:active{background:var(--soft)}
+
+/* v185: 프로그램 화면 상단 항목 메뉴 (주차 목록 · 증표·인증서) */
+.program40-top-menu{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:12px}
+.program40-top-menu .program40-top-item{flex:1;padding:11px 4px;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;color:var(--muted);font-weight:700;font-size:14px;cursor:pointer}
+.program40-top-menu .program40-top-item.on{color:var(--ink);border-bottom-color:#b88b35}
+/* v185: 증표·인증서 행 (v184 증표함 펼침 목록에서 옮겨 옴) */
+.program40-vault-row{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;width:100%;text-align:left;padding:10px 4px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-size:13px}
+.program40-vault-row:first-of-type{border-top:0}
+.program40-vault-row-title{font-weight:700;color:var(--navy)}
+html[data-theme="dark"] .program40-vault-row{background:none;color:var(--ink)}

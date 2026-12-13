@@ -153,7 +153,7 @@ assert.ok(read('js/program-40weeks-ui.js').includes('youtube.com/iframe_api'), '
 assert.ok(read('js/program-40weeks-ui.js').includes('recordVideoProgress'), '영상 진행률을 저장한다');
 
 /* ---------- 캐시·버전 ---------- */
-assert.ok(sw.includes("CACHE_VERSION = 'v184-program40-vault-progress'"), 'CACHE_VERSION v177');
+assert.ok(sw.includes("CACHE_VERSION = 'v185-program40-top-menu'"), 'CACHE_VERSION v177');
 for (const f of ['/js/program-40weeks-data.js', '/js/program-40weeks.js', '/js/program-40weeks-ui.js',
   '/css/program-40weeks.css', '/icons/program-40weeks-puzzle.webp']) {
   assert.ok(sw.includes("'" + f + "'"), 'SHELL에 ' + f + '가 있다');
@@ -330,11 +330,27 @@ for (const f of ['vercel.json', 'server.js']) {
     '영상 목록 원본 JSON이 저장소에 있다');
   const vault = read('js/certificate-vault.js');
   assert.ok(vault.includes('function program40VaultCardHtml()'), '증표함 전용 묶음 대표 카드가 있다');
-  assert.ok(vault.includes('function program40VaultDetailHtml()'), '펼친 주차별 증서 목록이 있다');
   assert.ok(vault.includes("if(def.program40Complete) return '';"), '완주 카드는 전용 묶음 안에 함께 보인다');
-  assert.ok(vault.includes('data-action="toggleProgram40Vault"'), '대표 카드 펼치기 동작이 있다');
   const app = read('js/app.js');
-  assert.ok(app.includes('toggleProgram40Vault: function()'), '펼치기 동작이 연결돼 있다');
+  assert.ok(app.includes('openProgram40Certs: function()'), '대표 카드 이동 동작이 연결돼 있다');
+}
+
+/* ---------- v185: 프로그램 상단 항목 메뉴 · 증표·인증서 항목 ---------- */
+{
+  const ui = read('js/program-40weeks-ui.js');
+  assert.ok(ui.includes('function program40TopMenuHtml(active)'), '상단 항목 메뉴가 있다');
+  assert.ok(ui.includes("program40TopMenuHtml('weeks')"), '주차 목록에 상단 메뉴가 붙는다');
+  assert.ok(ui.includes("program40TopMenuHtml('certs')"), '증표·인증서에 상단 메뉴가 붙는다');
+  assert.ok(ui.includes('function program40CertsHtml()'), '증표·인증서 화면이 있다');
+  assert.ok(ui.includes("mode: 'certs'"), '증표·인증서 모드로 이동한다');
+  assert.ok(ui.includes('data-action="openCertificateRecord"'), '증서 행을 눌러 열람·공유로 연다');
+  assert.ok(!ui.includes('program40PuzzleHtml'), '옛 퍼즐 단독 화면은 없다');
+  const vault = read('js/certificate-vault.js');
+  assert.ok(vault.includes('data-action="openProgram40Certs"'), '대표 카드는 프로그램 증표·인증서로 이동한다');
+  assert.ok(!vault.includes('program40VaultDetailHtml'), '증표함 맨 아래 펼침 상세는 없다');
+  assert.ok(!vault.includes('toggleProgram40Vault'), '대표 카드 펼치기 동작은 없다');
+  const css = read('css/program-40weeks.css');
+  assert.ok(css.includes('.program40-top-menu'), '상단 항목 메뉴 스타일이 있다');
 }
 
 console.log('program-40weeks v177 tests: OK (287 entries, verse-level linking, review days, 90% video, weekly master, puzzle, certificates, diary)');

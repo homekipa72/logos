@@ -109,7 +109,7 @@ function applyDataStyles(root){
     saveNote: function(){ saveNote(); },
     renderNotes: function(){ renderNotes(); },
     /* v177 성경통독 40주간: data-arg "동작:주:일" — weeks(주 목록), week:N, day:N:D,
-     * video:N, puzzle, read:N:D, verse:N:D, diary:N:D,
+     * video:N, certs(증표·인증서), read:N:D, verse:N:D, diary:N:D,
      * weekday-display:on|off, start-weekday:N */
     program40: function(el){
       const parts=(el.dataset.arg||'').split(':');
@@ -118,7 +118,7 @@ function applyDataStyles(root){
       if(kind==='week') openProgram40Week(w);
       else if(kind==='day') openProgram40Day(w,d);
       else if(kind==='video') openProgram40Video(w);
-      else if(kind==='puzzle') openProgram40Puzzle();
+      else if(kind==='certs'||kind==='puzzle') openProgram40Certs();
       else if(kind==='read') openProgram40DayReading(w,d);
       else if(kind==='verse') chooseVerseForProgram40Day(w,d);
       else if(kind==='diary') writeProgram40Diary(w,d);
@@ -169,7 +169,7 @@ function applyDataStyles(root){
     updateBadgeCertificateIdentity: function(){ updateBadgeCertificateIdentity(); },
     setRecognitionTab: function(el){ setRecognitionTab(el.dataset.arg || 'badges'); },
     openCertificateRecord: function(el){ openCertificateRecord(el.dataset.arg || ''); },
-    toggleProgram40Vault: function(){ toggleProgram40Vault(); },
+    openProgram40Certs: function(){ openProgram40Certs(); },
     openLatestCertificate: function(el){ openLatestCertificate(el.dataset.arg || ''); },
     viewBadgeFromCertificate: function(){ viewBadgeFromCertificate(); },
     requestDeleteCertificateRecord: function(){ requestDeleteCertificateRecord(); },

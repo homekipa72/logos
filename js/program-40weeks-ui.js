@@ -111,7 +111,7 @@ function renderProgram40HomeCard() {
     ' · 퍼즐 ' + pieces.open.length + '/40조각' + (pieces.final ? ' · 완주' : '') + '</div>' +
     '<div class="row mt-8 gap-6">' +
     '<button type="button" data-action="program40" data-arg="week:' + week + '">성경통독 40주간 이어 보기</button>' +
-    '<button type="button" class="alt" data-action="program40" data-arg="puzzle">퍼즐 보기</button>' +
+    '<button type="button" class="alt" data-action="program40" data-arg="certs">퍼즐 보기</button>' +
     '</div></div>';
   program40RefreshAndRerender();
 }
@@ -141,8 +141,8 @@ function openProgram40Video(week) {
   if (typeof currentViewId !== 'undefined' && currentViewId === 'program40') renderProgram40();
   else view('program40');
 }
-function openProgram40Puzzle() {
-  program40View = { mode: 'puzzle', week: 0, day: 0 };
+function openProgram40Certs() {
+  program40View = { mode: 'certs', week: 0, day: 0 };
   if (typeof currentViewId !== 'undefined' && currentViewId === 'program40') renderProgram40();
   else view('program40');
 }
@@ -155,9 +155,25 @@ function renderProgram40() {
   else if (program40View.mode === 'week') root.innerHTML = program40WeekHtml(program40View.week);
   else if (program40View.mode === 'day') root.innerHTML = program40DayHtml(program40View.week, program40View.day);
   else if (program40View.mode === 'video') { root.innerHTML = program40VideoHtml(program40View.week); startProgram40Video(program40View.week); }
-  else if (program40View.mode === 'puzzle') root.innerHTML = program40PuzzleHtml();
+  else if (program40View.mode === 'certs') root.innerHTML = program40CertsHtml();
   program40RefreshAndRerender();
   try { window.scrollTo(0, 0); } catch (e) {}
+}
+
+/* v185: 프로그램 화면 상단 항목 메뉴 — 주차 목록 · 증표·인증서.
+ * 앱 전체 메뉴는 그대로 두고 프로그램 안에서만 항목을 오간다. */
+function program40TopMenuHtml(active) {
+  const issued = Program40.masteredWeeksFromState(program40State());
+  const item = function (arg, label) {
+    const on = active === arg;
+    return '<button type="button" class="program40-top-item' + (on ? ' on' : '') +
+      '" data-action="program40" data-arg="' + arg + '"' +
+      (on ? ' aria-current="page"' : '') + '>' + label + '</button>';
+  };
+  return '<nav class="program40-top-menu" aria-label="성경통독 40주간 항목">' +
+    item('weeks', '주차 목록') +
+    item('certs', '증표·인증서' + (issued.length ? ' (' + issued.length + ')' : '')) +
+    '</nav>';
 }
 
 function program40WeeksHtml() {
@@ -180,11 +196,11 @@ function program40WeeksHtml() {
       '<span class="small ' + (master ? 'program40-done' : 'muted') + '">' +
       (master ? '주간 마스터 ✓' : doneDays + '/7일') + '</span></button>');
   }
-  return '<div class="card"><b>41주 여정</b> <span class="small muted">· 주간 마스터 ' + issued.length + '/41주 · 현재 제' + overall.currentWeek + '주</span>' +
+  return program40TopMenuHtml('weeks') +
+    '<div class="card"><b>41주 여정</b> <span class="small muted">· 주간 마스터 ' + issued.length + '/41주 · 현재 제' + overall.currentWeek + '주</span>' +
     '<div class="small muted mt-4">첫날부터 엿샛날까지 읽고, 이렛날에는 동영상강의를 봅니다. 어느 요일에 시작해도 좋고, 하루를 놓치면 다음에 이어서 읽으면 됩니다.</div>' +
     program40WeekdaySettingHtml(state) + '</div>' +
-    '<div class="program40-week-list mt-10">' + rows.join('') + '</div>' +
-    '<div class="row mt-10 gap-6"><button type="button" class="alt" data-action="program40" data-arg="puzzle">퍼즐 보기</button></div>';
+    '<div class="program40-week-list mt-10">' + rows.join('') + '</div>';
 }
 
 function program40WeekHtml(week) {
@@ -215,11 +231,11 @@ function program40WeekHtml(week) {
     program40WeekdaySettingHtml(state) +
     (firstOpen
       ? '<div class="row mt-8"><button type="button" data-action="program40" data-arg="read:' + week + ':' + firstOpen.day + '">이어 읽기</button></div>'
-      : (master ? '<p class="small program40-done mt-8">이 주는 모두 마쳤습니다. 주간 마스터 증서가 증표함에 있습니다.</p>' : '')) +
+      : (master ? '<p class="small program40-done mt-8">이 주는 모두 마쳤습니다. 주간 마스터 증서는 증표·인증서 항목에서 볼 수 있습니다.</p>' : '')) +
     '</div>' +
     '<div class="program40-day-list mt-10">' + rows + '</div>' +
     '<div class="row mt-10 gap-6"><button type="button" class="alt" data-action="program40" data-arg="weeks">주 목록으로</button>' +
-    '<button type="button" class="alt" data-action="program40" data-arg="puzzle">퍼즐 보기</button></div>';
+    '<button type="button" class="alt" data-action="program40" data-arg="certs">증표·인증서</button></div>';
 }
 
 function program40DayHtml(week, day) {
@@ -358,7 +374,7 @@ function stopProgram40Video() {
 }
 
 /* ---------- 퍼즐 ---------- */
-function program40PuzzleHtml() {
+function program40CertsHtml() {
   const state = program40State();
   const issued = Program40.masteredWeeksFromState(state);
   const pieces = Program40.puzzlePieces(issued);
@@ -370,25 +386,42 @@ function program40PuzzleHtml() {
     cells += '<span class="program40-piece ' + (openSet[i] ? 'open' : 'closed') + '">' +
       (openSet[i] ? '' : week) + '</span>';
   }
+  /* v185: 증서 행은 발급 기록을 눌러 기존 열람·공유로 연다.
+   * 완주 인증서가 맨 위, 주간 마스터는 주차 순이다. */
+  const records = (typeof certificateRecords !== 'undefined' && certificateRecords)
+    ? Object.values(certificateRecords).filter(function (r) { return r && r.program40 && r.week; })
+    : [];
+  const completeRec = records.find(function (r) { return r.defId === 'program40-complete'; });
+  const weekly = records.filter(function (r) { return r.defId === 'weekly-master'; })
+    .sort(function (a, b) { return a.week - b.week; });
+  const rowHtml = function (r) {
+    const date = r.issuedAt ? new Date(r.issuedAt).toLocaleDateString('ko-KR') : '';
+    const title = r.defId === 'program40-complete' ? '성경통독 40주간 완주 인증서' : ('제' + r.week + '주 주간 마스터');
+    const sub = [r.range || '', date].filter(Boolean).join(' · ');
+    return '<button type="button" class="program40-vault-row" data-action="openCertificateRecord" data-arg="' + safe(r.certificateNo) + '">' +
+      '<span class="program40-vault-row-title">' + safe(title) + '</span>' +
+      (sub ? '<span class="small muted">' + safe(sub) + '</span>' : '') +
+      '<span class="small muted">열어서 공유·저장</span></button>';
+  };
+  const recordRows = (completeRec ? rowHtml(completeRec) : '') + weekly.map(rowHtml).join('');
   const issuedRows = issued.map(function (w) {
     const range = Program40.weekRangeLabel(w);
     const rec = state.issued[w] || {};
     const date = rec.issuedAt ? new Date(rec.issuedAt).toLocaleDateString('ko-KR') : '';
     return '<div class="program40-cert-row"><b>제' + w + '주 주간 마스터</b> <span class="small muted">' + safe(range) + (date ? ' · ' + date : '') + '</span></div>';
   }).join('');
-  return '<div class="card"><b>말씀이 사람이 되어 우리 가운데 사셨다</b> <span class="small muted">— 요한 1,14</span>' +
-    '<div class="small muted mt-4">한 주를 마치면 조각 1개가 열립니다. 1–40주는 조각 1개씩, 41주는 금빛 테두리와 완주 증서가 마지막 완성 조각입니다.</div>' +
+  return program40TopMenuHtml('certs') +
+    '<div class="card"><b>말씀이 사람이 되어 우리 가운데 사셨다</b> <span class="small muted">— 요한 1,14</span>' +
+    '<div class="small muted mt-4">한 주를 마치면 조각 1개가 열립니다. 1–40주는 조각 1개씩, 41주는 금빛 테두리와 완주 인증서가 마지막 완성 조각입니다.</div>' +
     '<div class="program40-puzzle mt-10' + (pieces.final ? ' final' : '') + '">' +
     '<img src="/icons/program-40weeks-puzzle.webp" alt="말씀이 사람이 되어 우리 가운데 사셨다 — 스테인드글라스" loading="lazy">' +
     '<div class="program40-puzzle-grid" aria-hidden="true">' + cells + '</div></div>' +
     '<div class="small mt-8">열린 조각 ' + pieces.open.length + '/40' + (pieces.final ? ' · 금빛 테두리 완성 ✓' : '') + '</div></div>' +
-    (issuedRows
-      ? '<div class="card mt-10"><b>주간 마스터 증서</b><div class="mt-8">' + issuedRows + '</div></div>'
-      : '<p class="small muted mt-10">아직 받은 주간 마스터 증서가 없습니다.</p>') +
-    (pieces.final
-      ? '<div class="card mt-10"><b>성경통독 40주간 완주 증서</b><div class="small muted mt-4">가톨릭 성경 73권 전체를 완독하였습니다. 완주 증서는 증표함에서도 볼 수 있습니다.</div></div>'
-      : '') +
-    '<div class="row mt-10 gap-6"><button type="button" class="alt" data-action="program40" data-arg="weeks">주 목록으로</button></div>';
+    (recordRows
+      ? '<div class="card mt-10"><b>증표·인증서</b><div class="mt-8">' + recordRows + '</div></div>'
+      : (issuedRows
+        ? '<div class="card mt-10"><b>주간 마스터 증서</b><div class="mt-8">' + issuedRows + '</div></div>'
+        : '<p class="small muted mt-10">아직 받은 주간 마스터 증서가 없습니다. 한 주를 마치면 이곳에 쌓입니다.</p>'));
 }
 
 /* ---------- 읽기·일기 연결 ---------- */

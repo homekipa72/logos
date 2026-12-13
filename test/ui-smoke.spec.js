@@ -417,6 +417,14 @@ test.describe('UI smoke after modularization', () => {
     await page.locator('#program40Root [data-arg="start-weekday:3"]').click();
     await expect(page.locator('#program40Root')).toContainText('수요일');
     await expect(page.locator('#program40Root')).toContainText('화요일');
+    // v185: 상단 항목 메뉴로 주차 목록 ↔ 증표·인증서를 오간다.
+    await page.locator('#program40Root [data-arg="weeks"]').click();
+    await expect(page.locator('#program40Root .program40-top-menu')).toContainText('증표·인증서');
+    await page.locator('#program40Root .program40-top-menu [data-arg="certs"]').click();
+    await expect(page.locator('#program40Root')).toContainText('요한 1,14');
+    await expect(page.locator('#program40Root')).toContainText('열린 조각');
+    await page.locator('#program40Root .program40-top-menu [data-arg="weeks"]').click();
+    await expect(page.locator('#program40Root')).toContainText('41주 여정');
     await page.locator('.bottom-nav button[data-v="guide"]').click();
     for (const [destination, section] of destinations) {
       await page.evaluate(() => document.querySelectorAll('#guideContent .guide-faq').forEach(d => { d.open = true; }));
