@@ -1,9 +1,14 @@
 # VS Code에서 작업하기 (Logos)
 
-현재 상태: 말씀의 길 v177, `origin/main` `4ed62ba` 기준입니다.
+현재 상태: 운영 `main`은 v176(`4ed62ba`), 작업 브랜치 `program-40weeks`는
+v185(`07a14cb`)이며 별도 주소 logos-40weeks에 배포됐습니다.
 `CACHE_VERSION=v185-program40-top-menu`. 로컬 작업 폴더는 `~/Projects/bible`,
 원격은 GitHub `homekipa72/logos`입니다. (폴더명 bible은 로컬 이름일 뿐,
 프로젝트 이름은 말씀의 길입니다.)
+
+AI 작업자는 먼저 `docs/AI-HANDOFF.md`(현재 상태·다음 작업),
+`docs/AI-COLLABORATION.md`(협업 기준), `docs/PLATFORM-REDESIGN.md`(재설계안)를
+읽어 주십시오.
 
 ## 열기
 
