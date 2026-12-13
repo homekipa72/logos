@@ -195,7 +195,7 @@ function program40WeekHtml(week) {
       '<span class="program40-day-no"><span>' + Program40.dayNameOf(d.day) + '</span>' +
       (state.showWeekday ? '<span class="small muted">' + Program40.weekdayOf(d.day, state.startWeekday) + '</span>' : '') + '</span>' +
       '<span class="min-w-0"><span class="program40-day-range">' + label + '</span>' +
-      '<span class="small muted block">' + sub + '</span></span>' +
+      '<span class="small muted block">' + sub + (program40DiaryWritten(week, d.day) ? ' · 일기 작성됨' : '') + '</span></span>' +
       '<span class="small ' + (d.complete ? 'program40-done' : 'muted') + '">' + (d.complete ? '완료 ✓' : '미완료') + '</span></button>';
   }).join('');
   const firstOpen = ws.days.find(function (d) { return d.kind === 0 && !d.complete; });
@@ -423,15 +423,38 @@ function chooseVerseForProgram40Day(week, day) {
   if (t && typeof t.scrollIntoView === 'function') t.scrollIntoView({ block: 'start' });
   try { toast('구절을 선택한 뒤 선택 완료를 눌러 주세요.'); } catch (e) {}
 }
+/* v190(1-A): 이 주차·일자에 쓴 일기가 있는지. 기록의 context로 판단한다. */
+function program40DiaryWritten(week, day) {
+  try {
+    return (typeof notes !== 'undefined' ? notes : []).some(function (n) {
+      return n && n.context && n.context.programId === 'program40' &&
+        n.context.week === week && n.context.day === day;
+    });
+  } catch (e) { return false; }
+}
 function writeProgram40Diary(week, day) {
   const entry = Program40.programDay(week, day);
   const range = entry ? Program40.dayRangeLabel(entry) : '';
+  /* v190(1-A): 주차·일자·범위를 기록에 함께 저장한다. 범위는 표시
+   * 문자열과 책·장·절 구조(segments)를 모두 남긴다. */
+  try {
+    pendingNoteContext = {
+      programId: 'program40', week: week, day: day, range: range,
+      passage: entry && Array.isArray(entry[4]) ? entry[4].map(function (s) { return s.slice(); }) : []
+    };
+  } catch (e) {}
   view('notes');
   try {
     const ndate = $('ndate');
     if (ndate && !ndate.value) ndate.value = ymdLocal(new Date());
     const verse = $('verse');
     if (verse) verse.setAttribute('placeholder', '성경 구절 예: ' + range);
+    const hint = $('noteContextHint');
+    if (hint) {
+      hint.textContent = '성경통독 40주간 제' + week + '주 ' + Program40.dayNameOf(day) +
+        (range ? ' · ' + range : '') + ' 일기로 저장됩니다.';
+      hint.classList.remove('hidden');
+    }
     toast('오늘의 말씀은 그날 범위(' + range + ') 안에서 고르세요.');
   } catch (e) {}
 }

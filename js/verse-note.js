@@ -27,6 +27,9 @@ function openSelectedVerseCard(){const nums=[...selectSel].sort((a,b)=>a-b);if(!
 function chooseVerseForNote(){noteVerseTarget='today';view('read');if(typeof toggleSelectMode==='function')toggleSelectMode(true);const done=$('noteVerseDoneBtn');if(done)done.classList.remove('hidden');const bar=$('selectBar');if(bar)bar.classList.add('diary-mode');const t=$('bibleText');if(t&&typeof t.scrollIntoView==='function')t.scrollIntoView({block:'start'});toast('구절을 선택한 뒤 선택 완료를 눌러 주세요.');}
 
 let noteVerseTarget='', noteVerseText='';
+/* v190(1-A): 프로그램에서 일기 쓰기로 들어온 경우의 출처. 저장할 때
+ * 기록에 함께 넣고 비운다. 화면 안내(noteContextHint)로 사용자에게 보인다. */
+let pendingNoteContext=null;
 
 function chooseVerseForVerseMeditation(){noteVerseTarget='verse';view('read');}
 
@@ -62,7 +65,9 @@ function saveVerseNote(){
 function saveNote(){
   const refl=$('reflection').value.trim(), res=$('resolution').value.trim(), grat=$('gratitude').value.trim();
   if(!refl&&!res&&!grat){ toast('묵상 내용을 입력해 주세요.'); return; }
-  addNote({kind:'note',date:$('ndate').value, time:$('ntime').value, verse:$('verse').value.trim(),verseText:noteVerseText||'',reflection:refl,resolution:res,gratitude:grat});
+  addNote({kind:'note',date:$('ndate').value, time:$('ntime').value, verse:$('verse').value.trim(),verseText:noteVerseText||'',reflection:refl,resolution:res,gratitude:grat,context:pendingNoteContext||undefined});
+  pendingNoteContext=null;
+  if($('noteContextHint')){ $('noteContextHint').textContent=''; $('noteContextHint').classList.add('hidden'); }
   noteVerseText=''; if($('noteVersePreview'))$('noteVersePreview').textContent='아직 선택한 성경 구절이 없습니다.';
   $('verse').value=$('reflection').value=$('resolution').value=$('gratitude').value=''; if($('ntime'))$('ntime').value='';
   renderNotes(); toast('묵상을 저장했습니다.');

@@ -89,6 +89,17 @@ function normalizeNotes(){
   });
   if(changed) persistNotes();
 }
+/* v190(1-A): 프로그램 출처 메타정보. 기존 기록에는 없고, 새 기록에만
+ * context로 더한다. 기록 ID와 기존 필드는 그대로 둔다. */
+function noteContextLabel(n){
+  const c=n&&n.context;
+  if(!c||typeof c!=='object') return '';
+  if(c.programId==='program40'&&c.week&&c.day){
+    const dayName=(typeof Program40!=='undefined'&&Program40.dayNameOf)?Program40.dayNameOf(c.day):'';
+    return '성경통독 40주간 제'+c.week+'주 '+(dayName||(c.day+'일차'))+(c.range?' · '+c.range:'');
+  }
+  return '';
+}
 function addNote(o){
   const nowIso=new Date().toISOString();
   const kind=(o.kind==='line'?'verse':(o.kind || (o.resolution ? 'note' : 'verse')));
@@ -99,6 +110,7 @@ function addNote(o){
     kind:kind,
     created:nowIso, updated:nowIso
   };
+  if(o.context&&typeof o.context==='object'&&!Array.isArray(o.context)) n.context=o.context;
   notes.unshift(n); persistNotes();
   
   try{renderCompletedPlans()}catch(e){}
@@ -134,6 +146,7 @@ function noteViewHtml(n){
   return '<div class="card mb-8"><div class="row-between-start"><div class="min-w-0">'+
     (n.verse?'<b>'+safe(n.verse)+'</b>':'<span class="muted small">구절 없음</span>')+
     (n.verseText&&n.verseText!==n.verse?'<div class="notice small pre-wrap-mt-6"><b>성경 본문</b><div class="mt-4">'+safe(n.verseText)+'</div></div>':'')+
+    (noteContextLabel(n)?'<div class="small muted mt-7">'+safe(noteContextLabel(n))+'</div>':'')+
     '<div class="small muted mt-7">'+(notesDomain.isVerseMeditation(n)?'메모 · 구절 묵상':'묵상')+(n.time?' · '+safe(n.time):'')+'</div><p class="pre-wrap-m-4-6">'+safe(n.reflection)+'</p>'+
     (n.resolution?'<div class="small pre-wrap-muted"><b>말씀 살기</b><div class="mt-3">'+safe(n.resolution)+'</div></div>':'')+
     (n.gratitude?'<div class="small pre-wrap-muted"><b>오늘의 감사</b><div class="mt-3">'+safe(n.gratitude)+'</div></div>':'')+

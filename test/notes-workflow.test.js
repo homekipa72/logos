@@ -56,7 +56,9 @@ const viewFn = appSource.match(/function noteViewHtml\(n\)\s*\{[\s\S]*?\n\}/);
 assert.ok(viewFn, 'saved note renderer exists');
 const context = {
   safe: value => String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
-  notesDomain
+  notesDomain,
+  noteContextLabel: n => (n.context && n.context.programId === 'program40')
+    ? '성경통독 40주간 제' + n.context.week + '주' : ''
 };
 const noteViewHtml = vm.runInNewContext(`(${viewFn[0]})`, context);
 const rendered = noteViewHtml({
@@ -67,5 +69,16 @@ const rendered = noteViewHtml({
 for (const text of ['창세기 1,1', '성경 본문', '한처음에 하느님께서', '하느님의 창조를 묵상합니다.', '말씀 살기', '오늘 감사하며 살겠습니다.', '오늘의 감사', '하루를 주신 하느님께 감사합니다.']) {
   assert.ok(rendered.includes(text), `saved note shows ${text}`);
 }
+
+// v190(1-A): 프로그램 출처 메타정보는 기존 기록을 건드리지 않고 새 기록에만 더한다.
+assert.ok(appSource.includes('n.context=o.context'), 'addNote stores program context when given');
+assert.ok(appSource.includes('pendingNoteContext'), 'diary save consumes pending program context');
+assert.ok(html.includes('id="noteContextHint"'), 'notes screen shows which program the diary belongs to');
+const withContext = noteViewHtml({
+  id: 'test2', kind: 'note', verse: '마르코 4,14', reflection: '씨 뿌리는 사람',
+  context: { programId: 'program40', week: 6, day: 6, range: '마르코 4,14-20' }
+});
+assert.ok(withContext.includes('성경통독 40주간 제6주'), 'saved note shows program origin');
+assert.ok(!rendered.includes('성경통독 40주간'), 'existing notes without context show no origin label');
 
 console.log('notes workflow tests: OK (section order, unified verse selection, shelf UI removed but data kept, saved note fields)');
