@@ -27,10 +27,10 @@ Logos를 성경 프로그램의 홈과 공통 서비스로 확장한다. 프로�
 
 ## 2. 기준선과 작업 기록
 
-2026-12-12 21:38 PST 기준선은 다음과 같다.
+2026-12-12 21:52 PST 기준선은 다음과 같다.
 
 - 운영 `main`: v176-phone-header-48, 커밋 `4ed62ba`, https://logos-two-ruby.vercel.app/
-- `program-40weeks` 브랜치: v185-program40-top-menu, 커밋 `07a14cb`(부모 `2075013`), 별도 주소 https://logos-40weeks.vercel.app/ 에 배포 확인 완료. 폰 확인 대기.
+- `program-40weeks` 브랜치: v185-program40-top-menu, 커밋 `07a14cb`(부모 `2075013`), 별도 주소 https://logos-40weeks.vercel.app/ 에 배포 확인 완료. 폰 확인 완료(2026-12-12 21:49 PST).
 - 검증 상태: 단위 테스트 65/65(UTC·America/Los_Angeles·Asia/Seoul), lint globals 1533, 캐시 검사 변경 없음, 맥 e2e 49/49.
 - 공개 병합(`program-40weeks` → `main`)은 아직 하지 않았고 별도 승인이 필요하다. 병합 시 YouTube CSP 허용(`https://www.youtube.com`만 script-src·frame-src에 추가, unsafe-inline 없음)도 함께 들어간다.
 
