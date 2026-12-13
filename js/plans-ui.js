@@ -55,7 +55,7 @@ function todayPortionLabel(items){
  * 완료된 계획은 archiveIfComplete가 savedPlans에서 빼므로 여기에 들어오지 않는다. */
 function todayPortionPick(){
   if(!savedPlans.length) return null;
-  const active=getActivePlan&&getActivePlan();
+  const active=(typeof getActivePlan==='function'?getActivePlan():null);
   const order=active?[active,...savedPlans.filter(p=>p.id!==active.id)]:savedPlans.slice();
   for(const p of order){
     const items=todayItemsForPlan(p).filter(x=>!x.done);
@@ -74,7 +74,7 @@ function homeHeroState(){
   if(!savedPlans.length) return {state:'noPlan'};
   const found=todayPortionPick();
   if(found) return {state:'continue', plan:found.plan, items:found.items};
-  const active=getActivePlan&&getActivePlan();
+  const active=(typeof getActivePlan==='function'?getActivePlan():null);
   const order=active?[active,...savedPlans.filter(p=>p.id!==active.id)]:savedPlans.slice();
   for(const p of order){
     const backlog=backlogForPlan(p);
@@ -102,7 +102,7 @@ function renderHomeTodayCta(){
   const found=todayPortionPick();
   if(found){ pick=found.plan; items=found.items; }
   if(!pick){
-    pick=(getActivePlan&&getActivePlan())||savedPlans[0];
+    pick=((typeof getActivePlan==='function'?getActivePlan():null))||savedPlans[0];
     items=todayItemsForPlan(pick);
     const pr=planProgress(pick);
     const allDone=items.length && items.every(x=>x.done);

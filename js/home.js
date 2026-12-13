@@ -4,7 +4,7 @@
 
 function startItemsForPlan(p){
   const backlog=backlogForPlan(p).map(it=>({...it,done:false,planName:p.name||'',period:0}));
-  const today=todayItemsForPlan(p);
+  const today=todayItemsForPlan(p).filter(t=>!t.done);
   const mode=p.readOrder||'backlogFirst';
   if(mode==='todayFirst')return [...today,...backlog.filter(b=>!today.some(t=>t.key===b.key))];
   if(mode==='mix'){
