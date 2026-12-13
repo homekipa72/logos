@@ -108,7 +108,7 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v183-program40-day-names'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v184-program40-vault-progress'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step10-plan-fixes.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---
@@ -329,8 +329,8 @@ function extractFn(src, name) {
   run("setBadgeView('range')");
   assert.ok(countCards(gridEl.innerHTML) < 88, '필터를 걸면 보이는 증표가 줄어든다');
   run('resetBadgeFilters()');
-  assert.equal(countCards(gridEl.innerHTML), 88, '전체로 되돌리면 88개 증표가 보인다');
-  assert.ok(summaryEl.textContent.includes('전체 88'), '전체로 되돌린 요약은 전체 88');
+  assert.equal(countCards(gridEl.innerHTML), 87, '전체로 되돌리면 87개 카드 (40주간 전용 묶음 1개 포함)가 보인다');
+  assert.ok(summaryEl.textContent.includes('전체 87'), '전체로 되돌린 요약은 전체 88');
   // 인증서함: 미발급 자리는 인증서 형태(빈 틀)이고 증표 아이콘이 없다.
   run('renderCertificateVault()');
   assert.equal((vaultGridEl.innerHTML.match(/class="cert-placeholder-frame"/g) || []).length, 13, '미발급 범위 인증서 자리 13종이 보인다');

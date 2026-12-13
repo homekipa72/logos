@@ -140,7 +140,7 @@ assert.ok(!planSection.includes('저장된 말씀의 길'), '저장된 목록은
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v183-program40-day-names'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v184-program40-vault-progress'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step9-plan-restore.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---
@@ -299,10 +299,10 @@ function extractFn(src, name) {
   ['js/data.js', 'js/certificate-assets.js', 'js/badge-definitions.js', 'js/badge-progress.js', 'js/certificate-issue.js', 'js/certificate-vault.js', 'js/certificate-share.js'].forEach((f) => vm.runInContext(read(f), ctx));
   const run = (code) => vm.runInContext(code, ctx);
   const countCards = (htmlText) => (htmlText.match(/data-badge="/g) || []).length;
-  // 전체 보기: 범위 13 + 권별 73 + 성경통독 40주간 2 = 88개.
+  // 전체 보기: 범위 13 + 권별 73 + 성경통독 40주간 전용 묶음 1 = 87개.
   run("setBadgeView('all')");
-  assert.equal(countCards(gridEl.innerHTML), 88, '전체 보기: 88개 증표');
-  assert.ok(summaryEl.textContent.includes('전체 88'), '전체 보기 요약은 전체 88');
+  assert.equal(countCards(gridEl.innerHTML), 87, '전체 보기: 87개 카드 (40주간 전용 묶음 1개 포함)');
+  assert.ok(summaryEl.textContent.includes('전체 87'), '전체 보기 요약은 전체 87');
   // 범위 보기: 범위 증표 13개만.
   run("setBadgeView('range')");
   assert.equal(countCards(gridEl.innerHTML), 13, '범위 보기: 범위 증표 13개만');

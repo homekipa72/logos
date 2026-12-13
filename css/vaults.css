@@ -151,3 +151,10 @@ body.read-mode .read-typebar{bottom:80px}
 /* settings */
 #settings .card h3{margin-top:0}
 
+
+/* v184: 성경통독 40주간 전용 묶음 대표 카드와 펼친 목록 */
+.program40-vault-puzzle{width:100%;max-width:120px;aspect-ratio:3/2;object-fit:cover;border-radius:9px;border:1px solid var(--line)}
+.program40-vault-detail{grid-column:1/-1;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card)}
+.program40-vault-row{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;width:100%;text-align:left;padding:10px 4px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-size:13px}
+.program40-vault-row:first-of-type{border-top:0}
+.program40-vault-row-title{font-weight:700;color:var(--navy)}

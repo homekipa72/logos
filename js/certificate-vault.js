@@ -318,6 +318,61 @@ function setBadgeTab(tab){ ensureBadgeState();
   setBadgeView(tab==='book'?'book':'range');
 }
 
+/* v184: 성경통독 40주간 전용 묶음 — 주간 마스터·완주 두 카드를 대표 카드
+ * 하나로 묶고, 펼치면 주차별 증서가 나온다. 데이터·발급 방식은 바꾸지 않는다. */
+let program40VaultOpen=false;
+function toggleProgram40Vault(){ program40VaultOpen=!program40VaultOpen; renderBadges(); }
+function program40VaultPieces(issued){
+  try{
+    if(typeof Program40!=='undefined'&&Program40&&typeof Program40.puzzlePieces==='function'){
+      return Program40.puzzlePieces(issued);
+    }
+  }catch(e){}
+  return {open:issued.filter(w=>w>=1&&w<=40).map(w=>w-1), final:issued.length>=41};
+}
+function program40VaultCardHtml(){
+  const issued=program40IssuedWeeks();
+  const pieces=program40VaultPieces(issued);
+  const pct=Math.round(100*issued.length/41);
+  const complete=issued.length>=41;
+  const line=complete?'완주 · 퍼즐 완성':(issued.length+'/41주 · 퍼즐 '+pieces.open.length+'/40조각');
+  return '<button type="button" class="badge-card program40-vault-card '+(issued.length?'unlocked':'locked')+'" data-badge="program40-vault" data-action="toggleProgram40Vault" aria-expanded="'+(program40VaultOpen?'true':'false')+'" aria-label="성경통독 40주간 증표 묶음 · '+safe(line)+' · '+(program40VaultOpen?'접기':'펼치기')+'">' +
+    '<img class="program40-vault-puzzle" src="/icons/program-40weeks-puzzle.webp" alt="" loading="lazy">' +
+    '<span class="badge-name">성경통독 40주간</span>' +
+    '<span class="badge-line">'+safe(line)+'</span>' +
+    '<span class="badge-mini-bar" aria-hidden="true"><span data-pct="'+pct+'" class="progress-fill"></span></span>' +
+    '<span class="small muted">'+pct+'% · '+(program40VaultOpen?'접기':'펼쳐서 주차별 증서 보기')+'</span></button>';
+}
+function program40VaultDetailHtml(){
+  const issued=program40IssuedWeeks();
+  const pieces=program40VaultPieces(issued);
+  const openSet={}; pieces.open.forEach(i=>{openSet[i]=true;});
+  let cells='';
+  for(let i=0;i<40;i++){
+    cells+='<span class="program40-piece '+(openSet[i]?'open':'closed')+'">'+(openSet[i]?'':(i+1))+'</span>';
+  }
+  const records=Object.values(certificateRecords||{}).filter(r=>r&&r.program40&&r.week);
+  const completeRec=records.find(r=>r.defId==='program40-complete');
+  const weekly=records.filter(r=>r.defId==='weekly-master').sort((a,b)=>a.week-b.week);
+  const rowHtml=r=>{
+    const date=r.issuedAt?new Date(r.issuedAt).toLocaleDateString('ko-KR'):'';
+    const title=r.defId==='program40-complete'?'성경통독 40주간 완주 인증서':('제'+r.week+'주 주간 마스터');
+    const sub=[r.range||'', date].filter(Boolean).join(' · ');
+    return '<button type="button" class="program40-vault-row" data-action="openCertificateRecord" data-arg="'+safe(r.certificateNo)+'">' +
+      '<span class="program40-vault-row-title">'+safe(title)+'</span>' +
+      (sub?'<span class="small muted">'+safe(sub)+'</span>':'') +
+      '<span class="small muted">열어서 공유·저장</span></button>';
+  };
+  const rows=(completeRec?rowHtml(completeRec):'')+weekly.map(rowHtml).join('');
+  return '<div class="program40-vault-detail">' +
+    '<div class="program40-puzzle'+(pieces.final?' final':'')+'">' +
+    '<img src="/icons/program-40weeks-puzzle.webp" alt="말씀이 사람이 되어 우리 가운데 사셨다 — 스테인드글라스" loading="lazy">' +
+    '<div class="program40-puzzle-grid" aria-hidden="true">'+cells+'</div></div>' +
+    '<p class="small muted mt-8">말씀이 사람이 되어 우리 가운데 사셨다 — 요한 1,14 · 열린 조각 '+pieces.open.length+'/40'+(pieces.final?' · 금빛 테두리 완성 ✓':'')+'</p>' +
+    (rows||'<p class="small muted mt-8">아직 받은 주간 마스터 증서가 없습니다. 한 주를 마치면 이곳에 쌓입니다.</p>') +
+    '</div>';
+}
+
 function renderBadges(){ ensureBadgeState();
   setRecognitionTab(recognitionTab);
   const grid=$('badgeGrid'); if(!grid) return;
@@ -332,7 +387,8 @@ function renderBadges(){ ensureBadgeState();
   const bookFull=viewList.filter(d=>d.bookIndex!=null);
   const bookList=bookFull;
   const list=rangeList.concat(bookList);
-  let unlocked=0, total=list.length, shownUnlocked=0;
+  const hasProgram40Bundle=list.some(d=>d.program40Weekly)&&list.some(d=>d.program40Complete);
+  let unlocked=0, total=list.length-(hasProgram40Bundle?1:0), shownUnlocked=0;
   const near=[];
   // 시대 탭 UI 상태
   document.querySelectorAll('[data-badge-era]').forEach(btn=>{
@@ -344,12 +400,16 @@ function renderBadges(){ ensureBadgeState();
   });
   // 보이는 목록 기준으로 획득 수를 집계한다 (전체 보기면 시대 탭 전체와 같다).
   list.forEach(def=>{
+    if(def.program40Complete) return; // v184: 전용 묶음 대표 카드로 함께 센다
+    if(def.program40Weekly){ if(program40IssuedWeeks().length) unlocked++; return; }
     const award=badgeAwards[def.id];
     if(award&&award.count>0) unlocked++;
   });
   const eraLabel=(CERT_ERAS.find(e=>e.id===badgeEra)||{}).label||'전체';
   const viewLabel=badgeView==='range'?' · 범위':badgeView==='book'?' · 권별':'';
   const html=list.map(def=>{
+    if(def.program40Complete) return ''; // v184: 전용 묶음 안에 함께 보인다
+    if(def.program40Weekly) return program40VaultCardHtml();
     const prog=badgeProgress(def);
     const award=badgeAwards[def.id];
     const has=award&&award.count>0;
@@ -380,7 +440,7 @@ function renderBadges(){ ensureBadgeState();
       '<span class="small muted">'+prog.pct+'%</span>'+
       '</button>';
   }).join('');
-  grid.innerHTML=html||'<p class="muted small">표시할 증표가 없습니다.</p>';
+  grid.innerHTML=(html||'<p class="muted small">표시할 증표가 없습니다.</p>')+(program40VaultOpen&&hasProgram40Bundle?program40VaultDetailHtml():'');
   if($('badgeSummary')){
     $('badgeSummary').textContent='획득 '+unlocked+' · 전체 '+total+' ('+eraLabel+viewLabel+')';
   }
@@ -607,6 +667,7 @@ try{
   window.setBadgeEra = setBadgeEra;
   window.setCertEra = setCertEra;
   window.renderBadges = renderBadges;
+  window.toggleProgram40Vault = toggleProgram40Vault;
   window.readBookCertHtml = readBookCertHtml;
   window.setCertificateFilter = setCertificateFilter;
   window.setRecognitionTab = setRecognitionTab;

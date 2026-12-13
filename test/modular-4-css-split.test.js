@@ -61,7 +61,8 @@ const { CSS_FILES, readCss } = require('./css-all');
 // 영어 한 줄 + 동기화 버튼을 한 줄에 두며, 헤더 여백을 4px로 줄인다.
 // 폰 한 줄 헤더 48px(v176, 2026-12-10): 헤더 여백 4px→6px, 워드마크 24px→32px,
 // 영어 7px→9px, 동기화 버튼 24px/11px→36px/13px로 바꿔 아래 v176 기준값으로 고정한다.
-const ORIGINAL_APP_CSS_SHA256 = '1a7a6b866508c6e4d0de102c38e9af6f650173d1bf93f06e6f2f6fd342c0c832';
+// 성경통독 40주간 전용 묶음(v184, 2026-12-12): 증표함 대표 카드·펼친 목록 CSS를 더해 아래 v184 기준값으로 고정한다.
+const ORIGINAL_APP_CSS_SHA256 = 'c73e3bd2225fffc73c76994cfcca6404a0ac634591ea9903d1fce8a1b9bb50d6';
 
 const css = readCss();
 const html = read('index.html');
@@ -90,7 +91,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v183-program40-day-names'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v184-program40-vault-progress'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);

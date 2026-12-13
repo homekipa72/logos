@@ -5,7 +5,8 @@
  * 출력: js/program-40weeks-data.js (UMD, 브라우저·Node 공용).
  * 책 이름은 js/data.js의 books 배열 순서대로 인덱스로 바꿉니다.
  *
- * 사용법 (이 환경 기준):
+ * 원본 JSON은 저장소 scripts/data/에 함께 보관해 누구나 재생성할 수 있습니다.
+ * 사용법:
  *   node scripts/gen-program-40weeks-data.js
  *   node scripts/gen-program-40weeks-data.js <scope.json> <videos.json>
  * 맥에서는 생성기를 돌리지 않고, 묶음에 들어 있는 생성된 파일을 그대로 적용합니다.
@@ -14,8 +15,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const scopePath = process.argv[2] || path.join(root, '..', 'logos-design', 'word-became-flesh', 'bible31-scope.json');
-const videosPath = process.argv[3] || path.join(root, '..', 'logos-design', 'word-became-flesh', 'bible31-videos.json');
+const scopePath = process.argv[2] || path.join(root, 'scripts', 'data', 'bible31-scope.json');
+const videosPath = process.argv[3] || path.join(root, 'scripts', 'data', 'bible31-videos.json');
 const outPath = path.join(root, 'js', 'program-40weeks-data.js');
 
 // js/data.js의 books 배열에서 책 이름 순서대로 인덱스를 만든다.

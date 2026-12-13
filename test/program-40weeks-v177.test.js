@@ -153,7 +153,7 @@ assert.ok(read('js/program-40weeks-ui.js').includes('youtube.com/iframe_api'), '
 assert.ok(read('js/program-40weeks-ui.js').includes('recordVideoProgress'), '영상 진행률을 저장한다');
 
 /* ---------- 캐시·버전 ---------- */
-assert.ok(sw.includes("CACHE_VERSION = 'v183-program40-day-names'"), 'CACHE_VERSION v177');
+assert.ok(sw.includes("CACHE_VERSION = 'v184-program40-vault-progress'"), 'CACHE_VERSION v177');
 for (const f of ['/js/program-40weeks-data.js', '/js/program-40weeks.js', '/js/program-40weeks-ui.js',
   '/css/program-40weeks.css', '/icons/program-40weeks-puzzle.webp']) {
   assert.ok(sw.includes("'" + f + "'"), 'SHELL에 ' + f + '가 있다');
@@ -310,6 +310,31 @@ for (const f of ['vercel.json', 'server.js']) {
     '요일 왼쪽 띠는 12px로 두껍다');
   assert.ok(css.includes('html[data-theme="dark"] .program40-day-row.done{background:#151b25}'),
     '다크 모드에서도 완료한 요일이 가라앉는다');
+}
+
+
+/* ---------- v184: 진행률 바 CSP·원본 데이터·안내 문장·증표함 전용 묶음 ---------- */
+{
+  const ui = read('js/program-40weeks-ui.js');
+  assert.ok(!ui.includes('style="width:'), '영상 진행률 바에 인라인 스타일이 없다 (CSP style-src 차단 방지)');
+  assert.ok(ui.includes('id="program40VideoFill" data-pct="'), '진행률 바는 data-pct 방식으로 첫 표시를 한다');
+  const guide = read('js/guide.js');
+  assert.ok(guide.includes('이름은 원 프로그램명을 따랐지만 실제 여정은 41주입니다'),
+    '안내에 40주간 명칭과 41주 진행의 이유가 있다');
+  const gen = read('scripts/gen-program-40weeks-data.js');
+  assert.ok(gen.includes("path.join(root, 'scripts', 'data', 'bible31-scope.json')"),
+    '생성 스크립트 기본 입력이 저장소 안 원본을 가리킨다');
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'scripts', 'data', 'bible31-scope.json')),
+    '여정표 원본 JSON이 저장소에 있다');
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'scripts', 'data', 'bible31-videos.json')),
+    '영상 목록 원본 JSON이 저장소에 있다');
+  const vault = read('js/certificate-vault.js');
+  assert.ok(vault.includes('function program40VaultCardHtml()'), '증표함 전용 묶음 대표 카드가 있다');
+  assert.ok(vault.includes('function program40VaultDetailHtml()'), '펼친 주차별 증서 목록이 있다');
+  assert.ok(vault.includes("if(def.program40Complete) return '';"), '완주 카드는 전용 묶음 안에 함께 보인다');
+  assert.ok(vault.includes('data-action="toggleProgram40Vault"'), '대표 카드 펼치기 동작이 있다');
+  const app = read('js/app.js');
+  assert.ok(app.includes('toggleProgram40Vault: function()'), '펼치기 동작이 연결돼 있다');
 }
 
 console.log('program-40weeks v177 tests: OK (287 entries, verse-level linking, review days, 90% video, weekly master, puzzle, certificates, diary)');

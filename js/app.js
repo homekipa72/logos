@@ -169,6 +169,7 @@ function applyDataStyles(root){
     updateBadgeCertificateIdentity: function(){ updateBadgeCertificateIdentity(); },
     setRecognitionTab: function(el){ setRecognitionTab(el.dataset.arg || 'badges'); },
     openCertificateRecord: function(el){ openCertificateRecord(el.dataset.arg || ''); },
+    toggleProgram40Vault: function(){ toggleProgram40Vault(); },
     openLatestCertificate: function(el){ openLatestCertificate(el.dataset.arg || ''); },
     viewBadgeFromCertificate: function(){ viewBadgeFromCertificate(); },
     requestDeleteCertificateRecord: function(){ requestDeleteCertificateRecord(); },

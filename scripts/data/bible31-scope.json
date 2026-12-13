@@ -1,0 +1,5131 @@
+{
+ "title": "바이블 31 청년성경 통독 여정표 — 성경통독 40주간 통독 범위 (원문 기준)",
+ "source_file": "31.hwp",
+ "weeks": 41,
+ "reading_days": 244,
+ "video_days": 41,
+ "empty_days": 2,
+ "entries": [
+  {
+   "week": 1,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "창세기 1,1- 3,24",
+   "range_app": "창세기 1,1–3,24",
+   "segments": [
+    {
+     "start_book": "창세기",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "창세기",
+     "end_ch": 3,
+     "end_vs": 24
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 1,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "창세기 4,1- 7,24",
+   "range_app": "창세기 4,1–7,24",
+   "segments": [
+    {
+     "start_book": "창세기",
+     "start_ch": 4,
+     "start_vs": 1,
+     "end_book": "창세기",
+     "end_ch": 7,
+     "end_vs": 24
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 1,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "창세기 8,1- 11,32",
+   "range_app": "창세기 8,1–11,32",
+   "segments": [
+    {
+     "start_book": "창세기",
+     "start_ch": 8,
+     "start_vs": 1,
+     "end_book": "창세기",
+     "end_ch": 11,
+     "end_vs": 32
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 1,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "창세기 12,1- 14,24",
+   "range_app": "창세기 12,1–14,24",
+   "segments": [
+    {
+     "start_book": "창세기",
+     "start_ch": 12,
+     "start_vs": 1,
+     "end_book": "창세기",
+     "end_ch": 14,
+     "end_vs": 24
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 1,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "창세기 15,1- 18,15",
+   "range_app": "창세기 15,1–18,15",
+   "segments": [
+    {
+     "start_book": "창세기",
+     "start_ch": 15,
+     "start_vs": 1,
+     "end_book": "창세기",
+     "end_ch": 18,
+     "end_vs": 15
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 1,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "창세기 18,16- 20,18",
+   "range_app": "창세기 18,16–20,18",
+   "segments": [
+    {
+     "start_book": "창세기",
+     "start_ch": 18,
+     "start_vs": 16,
+     "end_book": "창세기",
+     "end_ch": 20,
+     "end_vs": 18
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 1,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 2,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "창세기 21,1- 25,34",
+   "range_app": "창세기 21,1–25,34",
+   "segments": [
+    {
+     "start_book": "창세기",
+     "start_ch": 21,
+     "start_vs": 1,
+     "end_book": "창세기",
+     "end_ch": 25,
+     "end_vs": 34
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 2,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "창세기 26,1- 30,43",
+   "range_app": "창세기 26,1–30,43",
+   "segments": [
+    {
+     "start_book": "창세기",
+     "start_ch": 26,
+     "start_vs": 1,
+     "end_book": "창세기",
+     "end_ch": 30,
+     "end_vs": 43
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 2,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "창세기 31,1- 35,29",
+   "range_app": "창세기 31,1–35,29",
+   "segments": [
+    {
+     "start_book": "창세기",
+     "start_ch": 31,
+     "start_vs": 1,
+     "end_book": "창세기",
+     "end_ch": 35,
+     "end_vs": 29
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 2,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "창세기 36,1- 40,23",
+   "range_app": "창세기 36,1–40,23",
+   "segments": [
+    {
+     "start_book": "창세기",
+     "start_ch": 36,
+     "start_vs": 1,
+     "end_book": "창세기",
+     "end_ch": 40,
+     "end_vs": 23
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 2,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "창세기 41,1- 45,28",
+   "range_app": "창세기 41,1–45,28",
+   "segments": [
+    {
+     "start_book": "창세기",
+     "start_ch": 41,
+     "start_vs": 1,
+     "end_book": "창세기",
+     "end_ch": 45,
+     "end_vs": 28
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 2,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "창세기 46,1- 50,26",
+   "range_app": "창세기 46,1–50,26",
+   "segments": [
+    {
+     "start_book": "창세기",
+     "start_ch": 46,
+     "start_vs": 1,
+     "end_book": "창세기",
+     "end_ch": 50,
+     "end_vs": 26
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 2,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 3,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "탈출기 1,1- 4,31",
+   "range_app": "탈출기 1,1–4,31",
+   "segments": [
+    {
+     "start_book": "탈출기",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "탈출기",
+     "end_ch": 4,
+     "end_vs": 31
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 3,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "탈출기 5,1- 7,29",
+   "range_app": "탈출기 5,1–7,29",
+   "segments": [
+    {
+     "start_book": "탈출기",
+     "start_ch": 5,
+     "start_vs": 1,
+     "end_book": "탈출기",
+     "end_ch": 7,
+     "end_vs": 29
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 3,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "탈출기 8,1- 10,29",
+   "range_app": "탈출기 8,1–10,29",
+   "segments": [
+    {
+     "start_book": "탈출기",
+     "start_ch": 8,
+     "start_vs": 1,
+     "end_book": "탈출기",
+     "end_ch": 10,
+     "end_vs": 29
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 3,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "탈출기 11,1- 13,16",
+   "range_app": "탈출기 11,1–13,16",
+   "segments": [
+    {
+     "start_book": "탈출기",
+     "start_ch": 11,
+     "start_vs": 1,
+     "end_book": "탈출기",
+     "end_ch": 13,
+     "end_vs": 16
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 3,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "탈출기 13,17- 15,27",
+   "range_app": "탈출기 13,17–15,27",
+   "segments": [
+    {
+     "start_book": "탈출기",
+     "start_ch": 13,
+     "start_vs": 17,
+     "end_book": "탈출기",
+     "end_ch": 15,
+     "end_vs": 27
+    }
+   ],
+   "notes": "원문 15,2를 15,27로 정정(2026-12-11 Johannes 확인) — 탈출기 15,3–27 틈 해소"
+  },
+  {
+   "week": 3,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "탈출기 16,1- 18,27",
+   "range_app": "탈출기 16,1–18,27",
+   "segments": [
+    {
+     "start_book": "탈출기",
+     "start_ch": 16,
+     "start_vs": 1,
+     "end_book": "탈출기",
+     "end_ch": 18,
+     "end_vs": 27
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 3,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 4,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "탈출기 19,1- 22,30",
+   "range_app": "탈출기 19,1–22,30",
+   "segments": [
+    {
+     "start_book": "탈출기",
+     "start_ch": 19,
+     "start_vs": 1,
+     "end_book": "탈출기",
+     "end_ch": 22,
+     "end_vs": 30
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 4,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "탈출기 23,1- 26,37",
+   "range_app": "탈출기 23,1–26,37",
+   "segments": [
+    {
+     "start_book": "탈출기",
+     "start_ch": 23,
+     "start_vs": 1,
+     "end_book": "탈출기",
+     "end_ch": 26,
+     "end_vs": 37
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 4,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "탈출기 27,1- 29,46",
+   "range_app": "탈출기 27,1–29,46",
+   "segments": [
+    {
+     "start_book": "탈출기",
+     "start_ch": 27,
+     "start_vs": 1,
+     "end_book": "탈출기",
+     "end_ch": 29,
+     "end_vs": 46
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 4,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "탈출기 30,1- 32,35",
+   "range_app": "탈출기 30,1–32,35",
+   "segments": [
+    {
+     "start_book": "탈출기",
+     "start_ch": 30,
+     "start_vs": 1,
+     "end_book": "탈출기",
+     "end_ch": 32,
+     "end_vs": 35
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 4,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "탈출기 33,1- 35,35",
+   "range_app": "탈출기 33,1–35,35",
+   "segments": [
+    {
+     "start_book": "탈출기",
+     "start_ch": 33,
+     "start_vs": 1,
+     "end_book": "탈출기",
+     "end_ch": 35,
+     "end_vs": 35
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 4,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "탈출기 36,1- 40,38",
+   "range_app": "탈출기 36,1–40,38",
+   "segments": [
+    {
+     "start_book": "탈출기",
+     "start_ch": 36,
+     "start_vs": 1,
+     "end_book": "탈출기",
+     "end_ch": 40,
+     "end_vs": 38
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 4,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 5,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "레위기 1,1- 7,38",
+   "range_app": "레위기 1,1–7,38",
+   "segments": [
+    {
+     "start_book": "레위기",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "레위기",
+     "end_ch": 7,
+     "end_vs": 38
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 5,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "레위기 8,1- 10,20",
+   "range_app": "레위기 8,1–10,20",
+   "segments": [
+    {
+     "start_book": "레위기",
+     "start_ch": 8,
+     "start_vs": 1,
+     "end_book": "레위기",
+     "end_ch": 10,
+     "end_vs": 20
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 5,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "레위기 11,1- 15,33",
+   "range_app": "레위기 11,1–15,33",
+   "segments": [
+    {
+     "start_book": "레위기",
+     "start_ch": 11,
+     "start_vs": 1,
+     "end_book": "레위기",
+     "end_ch": 15,
+     "end_vs": 33
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 5,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "레위기 16,1- 20,27",
+   "range_app": "레위기 16,1–20,27",
+   "segments": [
+    {
+     "start_book": "레위기",
+     "start_ch": 16,
+     "start_vs": 1,
+     "end_book": "레위기",
+     "end_ch": 20,
+     "end_vs": 27
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 5,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "레위기 21,1- 23,44",
+   "range_app": "레위기 21,1–23,44",
+   "segments": [
+    {
+     "start_book": "레위기",
+     "start_ch": 21,
+     "start_vs": 1,
+     "end_book": "레위기",
+     "end_ch": 23,
+     "end_vs": 44
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 5,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "레위기 24,1- 27,34",
+   "range_app": "레위기 24,1–27,34",
+   "segments": [
+    {
+     "start_book": "레위기",
+     "start_ch": 24,
+     "start_vs": 1,
+     "end_book": "레위기",
+     "end_ch": 27,
+     "end_vs": 34
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 5,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 6,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "민수기 1,1- 6,27",
+   "range_app": "민수기 1,1–6,27",
+   "segments": [
+    {
+     "start_book": "민수기",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "민수기",
+     "end_ch": 6,
+     "end_vs": 27
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 6,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "민수기 7,1- 10,10",
+   "range_app": "민수기 7,1–10,10",
+   "segments": [
+    {
+     "start_book": "민수기",
+     "start_ch": 7,
+     "start_vs": 1,
+     "end_book": "민수기",
+     "end_ch": 10,
+     "end_vs": 10
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 6,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "민수기 10,11- 19,2",
+   "range_app": "민수기 10,11–19,2",
+   "segments": [
+    {
+     "start_book": "민수기",
+     "start_ch": 10,
+     "start_vs": 11,
+     "end_book": "민수기",
+     "end_ch": 19,
+     "end_vs": 2
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 6,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "민수기 20,1- 24,25",
+   "range_app": "민수기 20,1–24,25",
+   "segments": [
+    {
+     "start_book": "민수기",
+     "start_ch": 20,
+     "start_vs": 1,
+     "end_book": "민수기",
+     "end_ch": 24,
+     "end_vs": 25
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 6,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "민수기 25,1- 30,1",
+   "range_app": "민수기 25,1–30,1",
+   "segments": [
+    {
+     "start_book": "민수기",
+     "start_ch": 25,
+     "start_vs": 1,
+     "end_book": "민수기",
+     "end_ch": 30,
+     "end_vs": 1
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 6,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "민수기 30,2- 36,13",
+   "range_app": "민수기 30,2–36,13",
+   "segments": [
+    {
+     "start_book": "민수기",
+     "start_ch": 30,
+     "start_vs": 2,
+     "end_book": "민수기",
+     "end_ch": 36,
+     "end_vs": 13
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 6,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 7,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "신명기 1,1- 4,49",
+   "range_app": "신명기 1,1–4,49",
+   "segments": [
+    {
+     "start_book": "신명기",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "신명기",
+     "end_ch": 4,
+     "end_vs": 49
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 7,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "신명기 5,1- 11,32",
+   "range_app": "신명기 5,1–11,32",
+   "segments": [
+    {
+     "start_book": "신명기",
+     "start_ch": 5,
+     "start_vs": 1,
+     "end_book": "신명기",
+     "end_ch": 11,
+     "end_vs": 32
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 7,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "신명기 12,1- 19,21",
+   "range_app": "신명기 12,1–19,21",
+   "segments": [
+    {
+     "start_book": "신명기",
+     "start_ch": 12,
+     "start_vs": 1,
+     "end_book": "신명기",
+     "end_ch": 19,
+     "end_vs": 21
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 7,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "신명기 20,1- 26,15",
+   "range_app": "신명기 20,1–26,15",
+   "segments": [
+    {
+     "start_book": "신명기",
+     "start_ch": 20,
+     "start_vs": 1,
+     "end_book": "신명기",
+     "end_ch": 26,
+     "end_vs": 15
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 7,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "신명기 26,16- 28,6",
+   "range_app": "신명기 26,16–28,6",
+   "segments": [
+    {
+     "start_book": "신명기",
+     "start_ch": 26,
+     "start_vs": 16,
+     "end_book": "신명기",
+     "end_ch": 28,
+     "end_vs": 6
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 7,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "신명기 29,1- 34,12",
+   "range_app": "신명기 29,1–34,12",
+   "segments": [
+    {
+     "start_book": "신명기",
+     "start_ch": 29,
+     "start_vs": 1,
+     "end_book": "신명기",
+     "end_ch": 34,
+     "end_vs": 12
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 7,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 8,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "여호수아기 1,1- 4,24",
+   "range_app": "여호수아기 1,1–4,24",
+   "segments": [
+    {
+     "start_book": "여호수아기",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "여호수아기",
+     "end_ch": 4,
+     "end_vs": 24
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 8,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "여호수아기 5,1- 8,35",
+   "range_app": "여호수아기 5,1–8,35",
+   "segments": [
+    {
+     "start_book": "여호수아기",
+     "start_ch": 5,
+     "start_vs": 1,
+     "end_book": "여호수아기",
+     "end_ch": 8,
+     "end_vs": 35
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 8,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "여호수아기 9,1- 12,24",
+   "range_app": "여호수아기 9,1–12,24",
+   "segments": [
+    {
+     "start_book": "여호수아기",
+     "start_ch": 9,
+     "start_vs": 1,
+     "end_book": "여호수아기",
+     "end_ch": 12,
+     "end_vs": 24
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 8,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "여호수아기 13,1- 16,10",
+   "range_app": "여호수아기 13,1–16,10",
+   "segments": [
+    {
+     "start_book": "여호수아기",
+     "start_ch": 13,
+     "start_vs": 1,
+     "end_book": "여호수아기",
+     "end_ch": 16,
+     "end_vs": 10
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 8,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "여호수아기 17,1- 20,9",
+   "range_app": "여호수아기 17,1–20,9",
+   "segments": [
+    {
+     "start_book": "여호수아기",
+     "start_ch": 17,
+     "start_vs": 1,
+     "end_book": "여호수아기",
+     "end_ch": 20,
+     "end_vs": 9
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 8,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "여호수아기 21,1- 24,33",
+   "range_app": "여호수아기 21,1–24,33",
+   "segments": [
+    {
+     "start_book": "여호수아기",
+     "start_ch": 21,
+     "start_vs": 1,
+     "end_book": "여호수아기",
+     "end_ch": 24,
+     "end_vs": 33
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 8,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 9,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "판관기 1,1- 5,31",
+   "range_app": "판관기 1,1–5,31",
+   "segments": [
+    {
+     "start_book": "판관기",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "판관기",
+     "end_ch": 5,
+     "end_vs": 31
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 9,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "판관기 6,1- 8,35",
+   "range_app": "판관기 6,1–8,35",
+   "segments": [
+    {
+     "start_book": "판관기",
+     "start_ch": 6,
+     "start_vs": 1,
+     "end_book": "판관기",
+     "end_ch": 8,
+     "end_vs": 35
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 9,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "판관기 9,1- 11,40",
+   "range_app": "판관기 9,1–11,40",
+   "segments": [
+    {
+     "start_book": "판관기",
+     "start_ch": 9,
+     "start_vs": 1,
+     "end_book": "판관기",
+     "end_ch": 11,
+     "end_vs": 40
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 9,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "판관기 12,1- 16,31",
+   "range_app": "판관기 12,1–16,31",
+   "segments": [
+    {
+     "start_book": "판관기",
+     "start_ch": 12,
+     "start_vs": 1,
+     "end_book": "판관기",
+     "end_ch": 16,
+     "end_vs": 31
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 9,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "판관기 17,1- 21,25",
+   "range_app": "판관기 17,1–21,25",
+   "segments": [
+    {
+     "start_book": "판관기",
+     "start_ch": 17,
+     "start_vs": 1,
+     "end_book": "판관기",
+     "end_ch": 21,
+     "end_vs": 25
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 9,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "룻기 1- 4장",
+   "range_app": "룻기 1–4장",
+   "segments": [
+    {
+     "start_book": "룻기",
+     "start_ch": 1,
+     "start_vs": null,
+     "end_book": "룻기",
+     "end_ch": 4,
+     "end_vs": null
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 9,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 10,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "사무엘기 상 1,1- 8,22",
+   "range_app": "사무엘기 상권 1,1–8,22",
+   "segments": [
+    {
+     "start_book": "사무엘기 상권",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "사무엘기 상권",
+     "end_ch": 8,
+     "end_vs": 22
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 10,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "사무엘기 상 9,1- 17,58",
+   "range_app": "사무엘기 상권 9,1–17,58",
+   "segments": [
+    {
+     "start_book": "사무엘기 상권",
+     "start_ch": 9,
+     "start_vs": 1,
+     "end_book": "사무엘기 상권",
+     "end_ch": 17,
+     "end_vs": 58
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 10,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "사무엘기 상 18,1- 27,12",
+   "range_app": "사무엘기 상권 18,1–27,12",
+   "segments": [
+    {
+     "start_book": "사무엘기 상권",
+     "start_ch": 18,
+     "start_vs": 1,
+     "end_book": "사무엘기 상권",
+     "end_ch": 27,
+     "end_vs": 12
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 10,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "사무엘기 상 28,1-2사무 8",
+   "range_app": "사무엘기 상권 28,1–사무엘기 하권 8장",
+   "segments": [
+    {
+     "start_book": "사무엘기 상권",
+     "start_ch": 28,
+     "start_vs": 1,
+     "end_book": "사무엘기 하권",
+     "end_ch": 8,
+     "end_vs": null
+    }
+   ],
+   "notes": "원문 약식: 끝이 '사무엘기 하권 8장'으로, 장 끝까지로 해석"
+  },
+  {
+   "week": 10,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "사무엘기 하 9,1- 17,29",
+   "range_app": "사무엘기 하권 9,1–17,29",
+   "segments": [
+    {
+     "start_book": "사무엘기 하권",
+     "start_ch": 9,
+     "start_vs": 1,
+     "end_book": "사무엘기 하권",
+     "end_ch": 17,
+     "end_vs": 29
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 10,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "사무엘기 하 18,1- 24,25",
+   "range_app": "사무엘기 하권 18,1–24,25",
+   "segments": [
+    {
+     "start_book": "사무엘기 하권",
+     "start_ch": 18,
+     "start_vs": 1,
+     "end_book": "사무엘기 하권",
+     "end_ch": 24,
+     "end_vs": 25
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 10,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 11,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "열왕기 상 1,1- 8,66",
+   "range_app": "열왕기 상권 1,1–8,66",
+   "segments": [
+    {
+     "start_book": "열왕기 상권",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "열왕기 상권",
+     "end_ch": 8,
+     "end_vs": 66
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 11,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "열왕기 상 9,1- 15,34",
+   "range_app": "열왕기 상권 9,1–15,34",
+   "segments": [
+    {
+     "start_book": "열왕기 상권",
+     "start_ch": 9,
+     "start_vs": 1,
+     "end_book": "열왕기 상권",
+     "end_ch": 15,
+     "end_vs": 34
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 11,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "열왕기 상 16,1- 22,54",
+   "range_app": "열왕기 상권 16,1–22,54",
+   "segments": [
+    {
+     "start_book": "열왕기 상권",
+     "start_ch": 16,
+     "start_vs": 1,
+     "end_book": "열왕기 상권",
+     "end_ch": 22,
+     "end_vs": 54
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 11,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "열왕기 하 1,1- 9,37",
+   "range_app": "열왕기 하권 1,1–9,37",
+   "segments": [
+    {
+     "start_book": "열왕기 하권",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "열왕기 하권",
+     "end_ch": 9,
+     "end_vs": 37
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 11,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "열왕기 하 10,1- 17,41",
+   "range_app": "열왕기 하권 10,1–17,41",
+   "segments": [
+    {
+     "start_book": "열왕기 하권",
+     "start_ch": 10,
+     "start_vs": 1,
+     "end_book": "열왕기 하권",
+     "end_ch": 17,
+     "end_vs": 41
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 11,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "열왕기 하 18,1- 25,30",
+   "range_app": "열왕기 하권 18,1–25,30",
+   "segments": [
+    {
+     "start_book": "열왕기 하권",
+     "start_ch": 18,
+     "start_vs": 1,
+     "end_book": "열왕기 하권",
+     "end_ch": 25,
+     "end_vs": 30
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 11,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 12,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "역대기 상 1,1- 10,14",
+   "range_app": "역대기 상권 1,1–10,14",
+   "segments": [
+    {
+     "start_book": "역대기 상권",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "역대기 상권",
+     "end_ch": 10,
+     "end_vs": 14
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 12,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "역대기 상 11,1- 21,30",
+   "range_app": "역대기 상권 11,1–21,30",
+   "segments": [
+    {
+     "start_book": "역대기 상권",
+     "start_ch": 11,
+     "start_vs": 1,
+     "end_book": "역대기 상권",
+     "end_ch": 21,
+     "end_vs": 30
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 12,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "역대기 상 22,1-2역대 4",
+   "range_app": "역대기 상권 22,1–역대기 하권 4장",
+   "segments": [
+    {
+     "start_book": "역대기 상권",
+     "start_ch": 22,
+     "start_vs": 1,
+     "end_book": "역대기 하권",
+     "end_ch": 4,
+     "end_vs": null
+    }
+   ],
+   "notes": "원문 약식: 끝이 '역대기 하권 4장'으로, 장 끝까지로 해석"
+  },
+  {
+   "week": 12,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "역대기 하 5,1- 16,14",
+   "range_app": "역대기 하권 5,1–16,14",
+   "segments": [
+    {
+     "start_book": "역대기 하권",
+     "start_ch": 5,
+     "start_vs": 1,
+     "end_book": "역대기 하권",
+     "end_ch": 16,
+     "end_vs": 14
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 12,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "역대기 하 17,1- 27,9",
+   "range_app": "역대기 하권 17,1–27,9",
+   "segments": [
+    {
+     "start_book": "역대기 하권",
+     "start_ch": 17,
+     "start_vs": 1,
+     "end_book": "역대기 하권",
+     "end_ch": 27,
+     "end_vs": 9
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 12,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "역대기 하 28,1- 36,23",
+   "range_app": "역대기 하권 28,1–36,23",
+   "segments": [
+    {
+     "start_book": "역대기 하권",
+     "start_ch": 28,
+     "start_vs": 1,
+     "end_book": "역대기 하권",
+     "end_ch": 36,
+     "end_vs": 23
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 12,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 13,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "에즈라기 1,1- 5,17",
+   "range_app": "에즈라기 1,1–5,17",
+   "segments": [
+    {
+     "start_book": "에즈라기",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "에즈라기",
+     "end_ch": 5,
+     "end_vs": 17
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 13,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "에즈라기 6,1- 10,44",
+   "range_app": "에즈라기 6,1–10,44",
+   "segments": [
+    {
+     "start_book": "에즈라기",
+     "start_ch": 6,
+     "start_vs": 1,
+     "end_book": "에즈라기",
+     "end_ch": 10,
+     "end_vs": 44
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 13,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "느헤미야기 1,1- 3,38",
+   "range_app": "느헤미야기 1,1–3,38",
+   "segments": [
+    {
+     "start_book": "느헤미야기",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "느헤미야기",
+     "end_ch": 3,
+     "end_vs": 38
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 13,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "느헤미야기 4,1- 7,72",
+   "range_app": "느헤미야기 4,1–7,72",
+   "segments": [
+    {
+     "start_book": "느헤미야기",
+     "start_ch": 4,
+     "start_vs": 1,
+     "end_book": "느헤미야기",
+     "end_ch": 7,
+     "end_vs": 72
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 13,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "느헤미야기 8,1- 9,37",
+   "range_app": "느헤미야기 8,1–9,37",
+   "segments": [
+    {
+     "start_book": "느헤미야기",
+     "start_ch": 8,
+     "start_vs": 1,
+     "end_book": "느헤미야기",
+     "end_ch": 9,
+     "end_vs": 37
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 13,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "느헤미야기 10,1- 13,31",
+   "range_app": "느헤미야기 10,1–13,31",
+   "segments": [
+    {
+     "start_book": "느헤미야기",
+     "start_ch": 10,
+     "start_vs": 1,
+     "end_book": "느헤미야기",
+     "end_ch": 13,
+     "end_vs": 31
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 13,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 14,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "토빗기 1,1- 6,18",
+   "range_app": "토빗기 1,1–6,18",
+   "segments": [
+    {
+     "start_book": "토빗기",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "토빗기",
+     "end_ch": 6,
+     "end_vs": 18
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 14,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "토빗기 7,1- 14,15",
+   "range_app": "토빗기 7,1–14,15",
+   "segments": [
+    {
+     "start_book": "토빗기",
+     "start_ch": 7,
+     "start_vs": 1,
+     "end_book": "토빗기",
+     "end_ch": 14,
+     "end_vs": 15
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 14,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "유딧기 1,1- 8,36",
+   "range_app": "유딧기 1,1–8,36",
+   "segments": [
+    {
+     "start_book": "유딧기",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "유딧기",
+     "end_ch": 8,
+     "end_vs": 36
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 14,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "유딧 9,1- 16,25",
+   "range_app": "유딧기 9,1–16,25",
+   "segments": [
+    {
+     "start_book": "유딧기",
+     "start_ch": 9,
+     "start_vs": 1,
+     "end_book": "유딧기",
+     "end_ch": 16,
+     "end_vs": 25
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 14,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "에스테르기 1,1- 5,14",
+   "range_app": "에스테르기 1,1–5,14",
+   "segments": [
+    {
+     "start_book": "에스테르기",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "에스테르기",
+     "end_ch": 5,
+     "end_vs": 14
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 14,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "에스테르기 6,1- 10,3⑪",
+   "range_app": "에스테르기 6,1–10,3",
+   "segments": [
+    {
+     "start_book": "에스테르기",
+     "start_ch": 6,
+     "start_vs": 1,
+     "end_book": "에스테르기",
+     "end_ch": 10,
+     "end_vs": 3
+    }
+   ],
+   "notes": "원문에 ⑪ 표시 있음(에스테르기 10,3)"
+  },
+  {
+   "week": 14,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 15,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "마카베오기 상 1,1- 5,68",
+   "range_app": "마카베오기 상권 1,1–5,68",
+   "segments": [
+    {
+     "start_book": "마카베오기 상권",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "마카베오기 상권",
+     "end_ch": 5,
+     "end_vs": 68
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 15,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "마카베오기 상 6,1- 10,89",
+   "range_app": "마카베오기 상권 6,1–10,89",
+   "segments": [
+    {
+     "start_book": "마카베오기 상권",
+     "start_ch": 6,
+     "start_vs": 1,
+     "end_book": "마카베오기 상권",
+     "end_ch": 10,
+     "end_vs": 89
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 15,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "마카베오기 상 11,1- 14,49",
+   "range_app": "마카베오기 상권 11,1–14,49",
+   "segments": [
+    {
+     "start_book": "마카베오기 상권",
+     "start_ch": 11,
+     "start_vs": 1,
+     "end_book": "마카베오기 상권",
+     "end_ch": 14,
+     "end_vs": 49
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 15,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "마카베오기 상 15,1-2마카 4",
+   "range_app": "마카베오기 상권 15,1–마카베오기 하권 4장",
+   "segments": [
+    {
+     "start_book": "마카베오기 상권",
+     "start_ch": 15,
+     "start_vs": 1,
+     "end_book": "마카베오기 하권",
+     "end_ch": 4,
+     "end_vs": null
+    }
+   ],
+   "notes": "원문 약식: 끝이 '마카베오기 하권 4장'으로, 장 끝까지로 해석"
+  },
+  {
+   "week": 15,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "마카베오기 하 5,1- 10,38",
+   "range_app": "마카베오기 하권 5,1–10,38",
+   "segments": [
+    {
+     "start_book": "마카베오기 하권",
+     "start_ch": 5,
+     "start_vs": 1,
+     "end_book": "마카베오기 하권",
+     "end_ch": 10,
+     "end_vs": 38
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 15,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "마카베오기 하 11,1- 15,39",
+   "range_app": "마카베오기 하권 11,1–15,39",
+   "segments": [
+    {
+     "start_book": "마카베오기 하권",
+     "start_ch": 11,
+     "start_vs": 1,
+     "end_book": "마카베오기 하권",
+     "end_ch": 15,
+     "end_vs": 39
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 15,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 16,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "욥기 1,1- 7,21",
+   "range_app": "욥기 1,1–7,21",
+   "segments": [
+    {
+     "start_book": "욥기",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "욥기",
+     "end_ch": 7,
+     "end_vs": 21
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 16,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "욥기 8,1- 14,22",
+   "range_app": "욥기 8,1–14,22",
+   "segments": [
+    {
+     "start_book": "욥기",
+     "start_ch": 8,
+     "start_vs": 1,
+     "end_book": "욥기",
+     "end_ch": 14,
+     "end_vs": 22
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 16,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "욥기 15,1- 21,34",
+   "range_app": "욥기 15,1–21,34",
+   "segments": [
+    {
+     "start_book": "욥기",
+     "start_ch": 15,
+     "start_vs": 1,
+     "end_book": "욥기",
+     "end_ch": 21,
+     "end_vs": 34
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 16,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "욥기 22,1- 31,40",
+   "range_app": "욥기 22,1–31,40",
+   "segments": [
+    {
+     "start_book": "욥기",
+     "start_ch": 22,
+     "start_vs": 1,
+     "end_book": "욥기",
+     "end_ch": 31,
+     "end_vs": 40
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 16,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "욥기 32,1- 37,24",
+   "range_app": "욥기 32,1–37,24",
+   "segments": [
+    {
+     "start_book": "욥기",
+     "start_ch": 32,
+     "start_vs": 1,
+     "end_book": "욥기",
+     "end_ch": 37,
+     "end_vs": 24
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 16,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "욥기 38,1- 42,17",
+   "range_app": "욥기 38,1–42,17",
+   "segments": [
+    {
+     "start_book": "욥기",
+     "start_ch": 38,
+     "start_vs": 1,
+     "end_book": "욥기",
+     "end_ch": 42,
+     "end_vs": 17
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 16,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 17,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "시편 1- 25편",
+   "range_app": "시편 1–25편",
+   "segments": [
+    {
+     "start_book": "시편",
+     "start_ch": 1,
+     "start_vs": null,
+     "end_book": "시편",
+     "end_ch": 25,
+     "end_vs": null
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 17,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "시편 26- 50편",
+   "range_app": "시편 26–50편",
+   "segments": [
+    {
+     "start_book": "시편",
+     "start_ch": 26,
+     "start_vs": null,
+     "end_book": "시편",
+     "end_ch": 50,
+     "end_vs": null
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 17,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "시편 51- 75편",
+   "range_app": "시편 51–75편",
+   "segments": [
+    {
+     "start_book": "시편",
+     "start_ch": 51,
+     "start_vs": null,
+     "end_book": "시편",
+     "end_ch": 75,
+     "end_vs": null
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 17,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "시편 76- 100편",
+   "range_app": "시편 76–100편",
+   "segments": [
+    {
+     "start_book": "시편",
+     "start_ch": 76,
+     "start_vs": null,
+     "end_book": "시편",
+     "end_ch": 100,
+     "end_vs": null
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 17,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "시편 101- 125편",
+   "range_app": "시편 101–125편",
+   "segments": [
+    {
+     "start_book": "시편",
+     "start_ch": 101,
+     "start_vs": null,
+     "end_book": "시편",
+     "end_ch": 125,
+     "end_vs": null
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 17,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "시편 126- 150편",
+   "range_app": "시편 126–150편",
+   "segments": [
+    {
+     "start_book": "시편",
+     "start_ch": 126,
+     "start_vs": null,
+     "end_book": "시편",
+     "end_ch": 150,
+     "end_vs": null
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 17,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 18,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "잠언 1,1- 9,18",
+   "range_app": "잠언 1,1–9,18",
+   "segments": [
+    {
+     "start_book": "잠언",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "잠언",
+     "end_ch": 9,
+     "end_vs": 18
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 18,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "잠언 10,1- 15,33",
+   "range_app": "잠언 10,1–15,33",
+   "segments": [
+    {
+     "start_book": "잠언",
+     "start_ch": 10,
+     "start_vs": 1,
+     "end_book": "잠언",
+     "end_ch": 15,
+     "end_vs": 33
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 18,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "잠언 16,1- 22,16",
+   "range_app": "잠언 16,1–22,16",
+   "segments": [
+    {
+     "start_book": "잠언",
+     "start_ch": 16,
+     "start_vs": 1,
+     "end_book": "잠언",
+     "end_ch": 22,
+     "end_vs": 16
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 18,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "잠언 22,17- 28,28",
+   "range_app": "잠언 22,17–28,28",
+   "segments": [
+    {
+     "start_book": "잠언",
+     "start_ch": 22,
+     "start_vs": 17,
+     "end_book": "잠언",
+     "end_ch": 28,
+     "end_vs": 28
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 18,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "잠언 29,1-코헬 5,19",
+   "range_app": "잠언 29,1–코헬렛 5,19",
+   "segments": [
+    {
+     "start_book": "잠언",
+     "start_ch": 29,
+     "start_vs": 1,
+     "end_book": "코헬렛",
+     "end_ch": 5,
+     "end_vs": 19
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 18,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "코헬렛 6,1- 12,14",
+   "range_app": "코헬렛 6,1–12,14",
+   "segments": [
+    {
+     "start_book": "코헬렛",
+     "start_ch": 6,
+     "start_vs": 1,
+     "end_book": "코헬렛",
+     "end_ch": 12,
+     "end_vs": 14
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 18,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 19,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "아가 1,1- 8,14",
+   "range_app": "아가 1,1–8,14",
+   "segments": [
+    {
+     "start_book": "아가",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "아가",
+     "end_ch": 8,
+     "end_vs": 14
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 19,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "지혜 1,1- 6,25",
+   "range_app": "지혜서 1,1–6,25",
+   "segments": [
+    {
+     "start_book": "지혜서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "지혜서",
+     "end_ch": 6,
+     "end_vs": 25
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 19,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "지혜 7,1- 12,27",
+   "range_app": "지혜서 7,1–12,27",
+   "segments": [
+    {
+     "start_book": "지혜서",
+     "start_ch": 7,
+     "start_vs": 1,
+     "end_book": "지혜서",
+     "end_ch": 12,
+     "end_vs": 27
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 19,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "지혜 13,1- 19,22",
+   "range_app": "지혜서 13,1–19,22",
+   "segments": [
+    {
+     "start_book": "지혜서",
+     "start_ch": 13,
+     "start_vs": 1,
+     "end_book": "지혜서",
+     "end_ch": 19,
+     "end_vs": 22
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 19,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "집회 1,1- 6,37",
+   "range_app": "집회서 1,1–6,37",
+   "segments": [
+    {
+     "start_book": "집회서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "집회서",
+     "end_ch": 6,
+     "end_vs": 37
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 19,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "집회 7,1- 12,18",
+   "range_app": "집회서 7,1–12,18",
+   "segments": [
+    {
+     "start_book": "집회서",
+     "start_ch": 7,
+     "start_vs": 1,
+     "end_book": "집회서",
+     "end_ch": 12,
+     "end_vs": 18
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 19,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 20,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "집회 13,1- 18,33",
+   "range_app": "집회서 13,1–18,33",
+   "segments": [
+    {
+     "start_book": "집회서",
+     "start_ch": 13,
+     "start_vs": 1,
+     "end_book": "집회서",
+     "end_ch": 18,
+     "end_vs": 33
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 20,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "집회 19,1- 23,28",
+   "range_app": "집회서 19,1–23,28",
+   "segments": [
+    {
+     "start_book": "집회서",
+     "start_ch": 19,
+     "start_vs": 1,
+     "end_book": "집회서",
+     "end_ch": 23,
+     "end_vs": 28
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 20,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "집회 24,1- 32,13",
+   "range_app": "집회서 24,1–32,13",
+   "segments": [
+    {
+     "start_book": "집회서",
+     "start_ch": 24,
+     "start_vs": 1,
+     "end_book": "집회서",
+     "end_ch": 32,
+     "end_vs": 13
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 20,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "집회 32,14- 39,35",
+   "range_app": "집회서 32,14–39,35",
+   "segments": [
+    {
+     "start_book": "집회서",
+     "start_ch": 32,
+     "start_vs": 14,
+     "end_book": "집회서",
+     "end_ch": 39,
+     "end_vs": 35
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 20,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "집회 40,1- 45,26",
+   "range_app": "집회서 40,1–45,26",
+   "segments": [
+    {
+     "start_book": "집회서",
+     "start_ch": 40,
+     "start_vs": 1,
+     "end_book": "집회서",
+     "end_ch": 45,
+     "end_vs": 26
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 20,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "집회 46,1- 51,30",
+   "range_app": "집회서 46,1–51,30",
+   "segments": [
+    {
+     "start_book": "집회서",
+     "start_ch": 46,
+     "start_vs": 1,
+     "end_book": "집회서",
+     "end_ch": 51,
+     "end_vs": 30
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 20,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 21,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "이사야서 1,1- 5,30",
+   "range_app": "이사야서 1,1–5,30",
+   "segments": [
+    {
+     "start_book": "이사야서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "이사야서",
+     "end_ch": 5,
+     "end_vs": 30
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 21,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "이사야서 6,1- 10,34",
+   "range_app": "이사야서 6,1–10,34",
+   "segments": [
+    {
+     "start_book": "이사야서",
+     "start_ch": 6,
+     "start_vs": 1,
+     "end_book": "이사야서",
+     "end_ch": 10,
+     "end_vs": 34
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 21,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "이사야서 11,1- 17,14",
+   "range_app": "이사야서 11,1–17,14",
+   "segments": [
+    {
+     "start_book": "이사야서",
+     "start_ch": 11,
+     "start_vs": 1,
+     "end_book": "이사야서",
+     "end_ch": 17,
+     "end_vs": 14
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 21,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "이사야서 18,1- 24,23",
+   "range_app": "이사야서 18,1–24,23",
+   "segments": [
+    {
+     "start_book": "이사야서",
+     "start_ch": 18,
+     "start_vs": 1,
+     "end_book": "이사야서",
+     "end_ch": 24,
+     "end_vs": 23
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 21,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "이사야서 25,1- 31,9",
+   "range_app": "이사야서 25,1–31,9",
+   "segments": [
+    {
+     "start_book": "이사야서",
+     "start_ch": 25,
+     "start_vs": 1,
+     "end_book": "이사야서",
+     "end_ch": 31,
+     "end_vs": 9
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 21,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "이사야서 32,1- 39,8",
+   "range_app": "이사야서 32,1–39,8",
+   "segments": [
+    {
+     "start_book": "이사야서",
+     "start_ch": 32,
+     "start_vs": 1,
+     "end_book": "이사야서",
+     "end_ch": 39,
+     "end_vs": 8
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 21,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 22,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "이사야서 40,1- 43,28",
+   "range_app": "이사야서 40,1–43,28",
+   "segments": [
+    {
+     "start_book": "이사야서",
+     "start_ch": 40,
+     "start_vs": 1,
+     "end_book": "이사야서",
+     "end_ch": 43,
+     "end_vs": 28
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 22,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "이사야서 44,1- 46,13",
+   "range_app": "이사야서 44,1–46,13",
+   "segments": [
+    {
+     "start_book": "이사야서",
+     "start_ch": 44,
+     "start_vs": 1,
+     "end_book": "이사야서",
+     "end_ch": 46,
+     "end_vs": 13
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 22,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "이사야서 47,1- 51,23",
+   "range_app": "이사야서 47,1–51,23",
+   "segments": [
+    {
+     "start_book": "이사야서",
+     "start_ch": 47,
+     "start_vs": 1,
+     "end_book": "이사야서",
+     "end_ch": 51,
+     "end_vs": 23
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 22,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "이사야서 52,1- 57,21",
+   "range_app": "이사야서 52,1–57,21",
+   "segments": [
+    {
+     "start_book": "이사야서",
+     "start_ch": 52,
+     "start_vs": 1,
+     "end_book": "이사야서",
+     "end_ch": 57,
+     "end_vs": 21
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 22,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "이사야서 58,1- 62,12",
+   "range_app": "이사야서 58,1–62,12",
+   "segments": [
+    {
+     "start_book": "이사야서",
+     "start_ch": 58,
+     "start_vs": 1,
+     "end_book": "이사야서",
+     "end_ch": 62,
+     "end_vs": 12
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 22,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "이사야서 63,1- 66,24",
+   "range_app": "이사야서 63,1–66,24",
+   "segments": [
+    {
+     "start_book": "이사야서",
+     "start_ch": 63,
+     "start_vs": 1,
+     "end_book": "이사야서",
+     "end_ch": 66,
+     "end_vs": 24
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 22,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 23,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "예레미야서 1,1- 4,31",
+   "range_app": "예레미야서 1,1–4,31",
+   "segments": [
+    {
+     "start_book": "예레미야서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "예레미야서",
+     "end_ch": 4,
+     "end_vs": 31
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 23,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "예레미야서 5,1- 8,23",
+   "range_app": "예레미야서 5,1–8,23",
+   "segments": [
+    {
+     "start_book": "예레미야서",
+     "start_ch": 5,
+     "start_vs": 1,
+     "end_book": "예레미야서",
+     "end_ch": 8,
+     "end_vs": 23
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 23,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "예레미야서 9,1- 13,27",
+   "range_app": "예레미야서 9,1–13,27",
+   "segments": [
+    {
+     "start_book": "예레미야서",
+     "start_ch": 9,
+     "start_vs": 1,
+     "end_book": "예레미야서",
+     "end_ch": 13,
+     "end_vs": 27
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 23,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "예레미야서 14,1- 18,23",
+   "range_app": "예레미야서 14,1–18,23",
+   "segments": [
+    {
+     "start_book": "예레미야서",
+     "start_ch": 14,
+     "start_vs": 1,
+     "end_book": "예레미야서",
+     "end_ch": 18,
+     "end_vs": 23
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 23,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "예레미야서 19,1- 24,10",
+   "range_app": "예레미야서 19,1–24,10",
+   "segments": [
+    {
+     "start_book": "예레미야서",
+     "start_ch": 19,
+     "start_vs": 1,
+     "end_book": "예레미야서",
+     "end_ch": 24,
+     "end_vs": 10
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 23,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "예레미야서 25,1- 30,24",
+   "range_app": "예레미야서 25,1–30,24",
+   "segments": [
+    {
+     "start_book": "예레미야서",
+     "start_ch": 25,
+     "start_vs": 1,
+     "end_book": "예레미야서",
+     "end_ch": 30,
+     "end_vs": 24
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 23,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 24,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "예레미야서 31,1- 35,19",
+   "range_app": "예레미야서 31,1–35,19",
+   "segments": [
+    {
+     "start_book": "예레미야서",
+     "start_ch": 31,
+     "start_vs": 1,
+     "end_book": "예레미야서",
+     "end_ch": 35,
+     "end_vs": 19
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 24,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "예레미야서 36,1- 41,18",
+   "range_app": "예레미야서 36,1–41,18",
+   "segments": [
+    {
+     "start_book": "예레미야서",
+     "start_ch": 36,
+     "start_vs": 1,
+     "end_book": "예레미야서",
+     "end_ch": 41,
+     "end_vs": 18
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 24,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "예레미야서 42,1- 48,47",
+   "range_app": "예레미야서 42,1–48,47",
+   "segments": [
+    {
+     "start_book": "예레미야서",
+     "start_ch": 42,
+     "start_vs": 1,
+     "end_book": "예레미야서",
+     "end_ch": 48,
+     "end_vs": 47
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 24,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "예레미야서 49,1- 52,34",
+   "range_app": "예레미야서 49,1–52,34",
+   "segments": [
+    {
+     "start_book": "예레미야서",
+     "start_ch": 49,
+     "start_vs": 1,
+     "end_book": "예레미야서",
+     "end_ch": 52,
+     "end_vs": 34
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 24,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "애가 1,1- 5,22",
+   "range_app": "애가 1,1–5,22",
+   "segments": [
+    {
+     "start_book": "애가",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "애가",
+     "end_ch": 5,
+     "end_vs": 22
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 24,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "바룩서 1,1- 6,72",
+   "range_app": "바룩서 1,1–6,72",
+   "segments": [
+    {
+     "start_book": "바룩서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "바룩서",
+     "end_ch": 6,
+     "end_vs": 72
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 24,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 25,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "에제키엘서 1,1- 8,18",
+   "range_app": "에제키엘서 1,1–8,18",
+   "segments": [
+    {
+     "start_book": "에제키엘서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "에제키엘서",
+     "end_ch": 8,
+     "end_vs": 18
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 25,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "에제키엘서 9,1- 16,63",
+   "range_app": "에제키엘서 9,1–16,63",
+   "segments": [
+    {
+     "start_book": "에제키엘서",
+     "start_ch": 9,
+     "start_vs": 1,
+     "end_book": "에제키엘서",
+     "end_ch": 16,
+     "end_vs": 63
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 25,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "에제키엘서 17,1- 24,27",
+   "range_app": "에제키엘서 17,1–24,27",
+   "segments": [
+    {
+     "start_book": "에제키엘서",
+     "start_ch": 17,
+     "start_vs": 1,
+     "end_book": "에제키엘서",
+     "end_ch": 24,
+     "end_vs": 27
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 25,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "에제키엘서 25,1- 32,32",
+   "range_app": "에제키엘서 25,1–32,32",
+   "segments": [
+    {
+     "start_book": "에제키엘서",
+     "start_ch": 25,
+     "start_vs": 1,
+     "end_book": "에제키엘서",
+     "end_ch": 32,
+     "end_vs": 32
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 25,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "에제키엘서 33,1- 39,29",
+   "range_app": "에제키엘서 33,1–39,29",
+   "segments": [
+    {
+     "start_book": "에제키엘서",
+     "start_ch": 33,
+     "start_vs": 1,
+     "end_book": "에제키엘서",
+     "end_ch": 39,
+     "end_vs": 29
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 25,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "에제키엘서 40,1- 48,35",
+   "range_app": "에제키엘서 40,1–48,35",
+   "segments": [
+    {
+     "start_book": "에제키엘서",
+     "start_ch": 40,
+     "start_vs": 1,
+     "end_book": "에제키엘서",
+     "end_ch": 48,
+     "end_vs": 35
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 25,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 26,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "다니엘서 1,1- 3,100",
+   "range_app": "다니엘서 1,1–3,100",
+   "segments": [
+    {
+     "start_book": "다니엘서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "다니엘서",
+     "end_ch": 3,
+     "end_vs": 100
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 26,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "다니엘서 4,1- 9,27",
+   "range_app": "다니엘서 4,1–9,27",
+   "segments": [
+    {
+     "start_book": "다니엘서",
+     "start_ch": 4,
+     "start_vs": 1,
+     "end_book": "다니엘서",
+     "end_ch": 9,
+     "end_vs": 27
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 26,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "다니엘서 10,1- 14,42",
+   "range_app": "다니엘서 10,1–14,42",
+   "segments": [
+    {
+     "start_book": "다니엘서",
+     "start_ch": 10,
+     "start_vs": 1,
+     "end_book": "다니엘서",
+     "end_ch": 14,
+     "end_vs": 42
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 26,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "호세아서 1,1- 7,16",
+   "range_app": "호세아서 1,1–7,16",
+   "segments": [
+    {
+     "start_book": "호세아서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "호세아서",
+     "end_ch": 7,
+     "end_vs": 16
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 26,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "호세아서 8,1- 14,10",
+   "range_app": "호세아서 8,1–14,10",
+   "segments": [
+    {
+     "start_book": "호세아서",
+     "start_ch": 8,
+     "start_vs": 1,
+     "end_book": "호세아서",
+     "end_ch": 14,
+     "end_vs": 10
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 26,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "요엘서 1,1- 4,21",
+   "range_app": "요엘서 1,1–4,21",
+   "segments": [
+    {
+     "start_book": "요엘서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "요엘서",
+     "end_ch": 4,
+     "end_vs": 21
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 26,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 27,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "아모스서 1,1- 4,13",
+   "range_app": "아모스서 1,1–4,13",
+   "segments": [
+    {
+     "start_book": "아모스서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "아모스서",
+     "end_ch": 4,
+     "end_vs": 13
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 27,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "아모스서 5,1- 7,17",
+   "range_app": "아모스서 5,1–7,17",
+   "segments": [
+    {
+     "start_book": "아모스서",
+     "start_ch": 5,
+     "start_vs": 1,
+     "end_book": "아모스서",
+     "end_ch": 7,
+     "end_vs": 17
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 27,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "아모스서 8,1-9,15 / 오바드야 1장",
+   "range_app": "아모스서 8,1–9,15 / 오바드야서 1장",
+   "segments": [
+    {
+     "start_book": "아모스서",
+     "start_ch": 8,
+     "start_vs": 1,
+     "end_book": "아모스서",
+     "end_ch": 9,
+     "end_vs": 15
+    },
+    {
+     "start_book": "오바드야서",
+     "start_ch": 1,
+     "start_vs": null,
+     "end_book": "오바드야서",
+     "end_ch": 1,
+     "end_vs": null
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 27,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "요나서 1,1- 4,11",
+   "range_app": "요나서 1,1–4,11",
+   "segments": [
+    {
+     "start_book": "요나서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "요나서",
+     "end_ch": 4,
+     "end_vs": 11
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 27,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "미카서 1,1- 5,14",
+   "range_app": "미카서 1,1–5,14",
+   "segments": [
+    {
+     "start_book": "미카서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "미카서",
+     "end_ch": 5,
+     "end_vs": 14
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 27,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "미카서 6,1-7,20 / 나훔 1- 3장",
+   "range_app": "미카서 6,1–7,20 / 나훔서 1–3장",
+   "segments": [
+    {
+     "start_book": "미카서",
+     "start_ch": 6,
+     "start_vs": 1,
+     "end_book": "미카서",
+     "end_ch": 7,
+     "end_vs": 20
+    },
+    {
+     "start_book": "나훔서",
+     "start_ch": 1,
+     "start_vs": null,
+     "end_book": "나훔서",
+     "end_ch": 3,
+     "end_vs": null
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 27,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 28,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "하바쿡서 1,1- 3,19",
+   "range_app": "하바쿡서 1,1–3,19",
+   "segments": [
+    {
+     "start_book": "하바쿡서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "하바쿡서",
+     "end_ch": 3,
+     "end_vs": 19
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 28,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "스바니야서 1,1- 3,20",
+   "range_app": "스바니야서 1,1–3,20",
+   "segments": [
+    {
+     "start_book": "스바니야서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "스바니야서",
+     "end_ch": 3,
+     "end_vs": 20
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 28,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "하까이서 1-2장 / 즈카 1,1- 3,10",
+   "range_app": "하까이서 1–2장 / 즈카르야서 1,1–3,10",
+   "segments": [
+    {
+     "start_book": "하까이서",
+     "start_ch": 1,
+     "start_vs": null,
+     "end_book": "하까이서",
+     "end_ch": 2,
+     "end_vs": null
+    },
+    {
+     "start_book": "즈카르야서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "즈카르야서",
+     "end_ch": 3,
+     "end_vs": 10
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 28,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "즈카르야서 4,1- 8,23",
+   "range_app": "즈카르야서 4,1–8,23",
+   "segments": [
+    {
+     "start_book": "즈카르야서",
+     "start_ch": 4,
+     "start_vs": 1,
+     "end_book": "즈카르야서",
+     "end_ch": 8,
+     "end_vs": 23
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 28,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "즈카르야서 9,1- 14,21",
+   "range_app": "즈카르야서 9,1–14,21",
+   "segments": [
+    {
+     "start_book": "즈카르야서",
+     "start_ch": 9,
+     "start_vs": 1,
+     "end_book": "즈카르야서",
+     "end_ch": 14,
+     "end_vs": 21
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 28,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "말라카서 1,1- 3,24",
+   "range_app": "말라키서 1,1–3,24",
+   "segments": [
+    {
+     "start_book": "말라키서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "말라키서",
+     "end_ch": 3,
+     "end_vs": 24
+    }
+   ],
+   "notes": "원문 표기 '말라카서'는 말라키서의 오기로 보임"
+  },
+  {
+   "week": 28,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 29,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "마태오 복음서 1,1- 7,29",
+   "range_app": "마태오 복음서 1,1–7,29",
+   "segments": [
+    {
+     "start_book": "마태오 복음서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "마태오 복음서",
+     "end_ch": 7,
+     "end_vs": 29
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 29,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "마태오 복음서 8,1- 11,30",
+   "range_app": "마태오 복음서 8,1–11,30",
+   "segments": [
+    {
+     "start_book": "마태오 복음서",
+     "start_ch": 8,
+     "start_vs": 1,
+     "end_book": "마태오 복음서",
+     "end_ch": 11,
+     "end_vs": 30
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 29,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "마태오 복음서 12,1- 15,39",
+   "range_app": "마태오 복음서 12,1–15,39",
+   "segments": [
+    {
+     "start_book": "마태오 복음서",
+     "start_ch": 12,
+     "start_vs": 1,
+     "end_book": "마태오 복음서",
+     "end_ch": 15,
+     "end_vs": 39
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 29,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "마태오 복음서 16,1- 19,30",
+   "range_app": "마태오 복음서 16,1–19,30",
+   "segments": [
+    {
+     "start_book": "마태오 복음서",
+     "start_ch": 16,
+     "start_vs": 1,
+     "end_book": "마태오 복음서",
+     "end_ch": 19,
+     "end_vs": 30
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 29,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "마태오 복음서 20,1- 23,39",
+   "range_app": "마태오 복음서 20,1–23,39",
+   "segments": [
+    {
+     "start_book": "마태오 복음서",
+     "start_ch": 20,
+     "start_vs": 1,
+     "end_book": "마태오 복음서",
+     "end_ch": 23,
+     "end_vs": 39
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 29,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "마태오 복음서 24,1- 28,20",
+   "range_app": "마태오 복음서 24,1–28,20",
+   "segments": [
+    {
+     "start_book": "마태오 복음서",
+     "start_ch": 24,
+     "start_vs": 1,
+     "end_book": "마태오 복음서",
+     "end_ch": 28,
+     "end_vs": 20
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 29,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 30,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "마르코 복음서 1,1- 3,35",
+   "range_app": "마르코 복음서 1,1–3,35",
+   "segments": [
+    {
+     "start_book": "마르코 복음서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "마르코 복음서",
+     "end_ch": 3,
+     "end_vs": 35
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 30,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "마르코 복음서 4,1- 6,56",
+   "range_app": "마르코 복음서 4,1–6,56",
+   "segments": [
+    {
+     "start_book": "마르코 복음서",
+     "start_ch": 4,
+     "start_vs": 1,
+     "end_book": "마르코 복음서",
+     "end_ch": 6,
+     "end_vs": 56
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 30,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "마르코 복음서 7,1- 9,50",
+   "range_app": "마르코 복음서 7,1–9,50",
+   "segments": [
+    {
+     "start_book": "마르코 복음서",
+     "start_ch": 7,
+     "start_vs": 1,
+     "end_book": "마르코 복음서",
+     "end_ch": 9,
+     "end_vs": 50
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 30,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "마르코 복음서 10,1- 12,44",
+   "range_app": "마르코 복음서 10,1–12,44",
+   "segments": [
+    {
+     "start_book": "마르코 복음서",
+     "start_ch": 10,
+     "start_vs": 1,
+     "end_book": "마르코 복음서",
+     "end_ch": 12,
+     "end_vs": 44
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 30,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "마르코 복음서 13,1- 14,72",
+   "range_app": "마르코 복음서 13,1–14,72",
+   "segments": [
+    {
+     "start_book": "마르코 복음서",
+     "start_ch": 13,
+     "start_vs": 1,
+     "end_book": "마르코 복음서",
+     "end_ch": 14,
+     "end_vs": 72
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 30,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "마르코 복음서 15,1- 16,20",
+   "range_app": "마르코 복음서 15,1–16,20",
+   "segments": [
+    {
+     "start_book": "마르코 복음서",
+     "start_ch": 15,
+     "start_vs": 1,
+     "end_book": "마르코 복음서",
+     "end_ch": 16,
+     "end_vs": 20
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 30,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 31,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "루카 복음서 1,1- 4,44",
+   "range_app": "루카 복음서 1,1–4,44",
+   "segments": [
+    {
+     "start_book": "루카 복음서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "루카 복음서",
+     "end_ch": 4,
+     "end_vs": 44
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 31,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "루카 복음서 5,1- 8,56",
+   "range_app": "루카 복음서 5,1–8,56",
+   "segments": [
+    {
+     "start_book": "루카 복음서",
+     "start_ch": 5,
+     "start_vs": 1,
+     "end_book": "루카 복음서",
+     "end_ch": 8,
+     "end_vs": 56
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 31,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "루카 복음서 9,1- 12,59",
+   "range_app": "루카 복음서 9,1–12,59",
+   "segments": [
+    {
+     "start_book": "루카 복음서",
+     "start_ch": 9,
+     "start_vs": 1,
+     "end_book": "루카 복음서",
+     "end_ch": 12,
+     "end_vs": 59
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 31,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "루카 복음서 13,1- 16,31",
+   "range_app": "루카 복음서 13,1–16,31",
+   "segments": [
+    {
+     "start_book": "루카 복음서",
+     "start_ch": 13,
+     "start_vs": 1,
+     "end_book": "루카 복음서",
+     "end_ch": 16,
+     "end_vs": 31
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 31,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "루카 복음서 17,1- 20,47",
+   "range_app": "루카 복음서 17,1–20,47",
+   "segments": [
+    {
+     "start_book": "루카 복음서",
+     "start_ch": 17,
+     "start_vs": 1,
+     "end_book": "루카 복음서",
+     "end_ch": 20,
+     "end_vs": 47
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 31,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "루카 복음서 21,1- 24,53",
+   "range_app": "루카 복음서 21,1–24,53",
+   "segments": [
+    {
+     "start_book": "루카 복음서",
+     "start_ch": 21,
+     "start_vs": 1,
+     "end_book": "루카 복음서",
+     "end_ch": 24,
+     "end_vs": 53
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 31,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 32,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "요한 복음서 1,1- 4,54",
+   "range_app": "요한 복음서 1,1–4,54",
+   "segments": [
+    {
+     "start_book": "요한 복음서",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "요한 복음서",
+     "end_ch": 4,
+     "end_vs": 54
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 32,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "요한 복음서 5,1- 7,52",
+   "range_app": "요한 복음서 5,1–7,52",
+   "segments": [
+    {
+     "start_book": "요한 복음서",
+     "start_ch": 5,
+     "start_vs": 1,
+     "end_book": "요한 복음서",
+     "end_ch": 7,
+     "end_vs": 52
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 32,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "요한 복음서 8,1- 10,42",
+   "range_app": "요한 복음서 8,1–10,42",
+   "segments": [
+    {
+     "start_book": "요한 복음서",
+     "start_ch": 8,
+     "start_vs": 1,
+     "end_book": "요한 복음서",
+     "end_ch": 10,
+     "end_vs": 42
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 32,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "요한 복음서 11,1- 13,38",
+   "range_app": "요한 복음서 11,1–13,38",
+   "segments": [
+    {
+     "start_book": "요한 복음서",
+     "start_ch": 11,
+     "start_vs": 1,
+     "end_book": "요한 복음서",
+     "end_ch": 13,
+     "end_vs": 38
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 32,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "요한 복음서 14,1- 17,26",
+   "range_app": "요한 복음서 14,1–17,26",
+   "segments": [
+    {
+     "start_book": "요한 복음서",
+     "start_ch": 14,
+     "start_vs": 1,
+     "end_book": "요한 복음서",
+     "end_ch": 17,
+     "end_vs": 26
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 32,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "요한 복음서 18,1- 21,25",
+   "range_app": "요한 복음서 18,1–21,25",
+   "segments": [
+    {
+     "start_book": "요한 복음서",
+     "start_ch": 18,
+     "start_vs": 1,
+     "end_book": "요한 복음서",
+     "end_ch": 21,
+     "end_vs": 25
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 32,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 33,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "사도행전 1,1- 5,42",
+   "range_app": "사도행전 1,1–5,42",
+   "segments": [
+    {
+     "start_book": "사도행전",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "사도행전",
+     "end_ch": 5,
+     "end_vs": 42
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 33,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "사도행전 6,1- 9,43",
+   "range_app": "사도행전 6,1–9,43",
+   "segments": [
+    {
+     "start_book": "사도행전",
+     "start_ch": 6,
+     "start_vs": 1,
+     "end_book": "사도행전",
+     "end_ch": 9,
+     "end_vs": 43
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 33,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "사도행전 10,1- 15,41",
+   "range_app": "사도행전 10,1–15,41",
+   "segments": [
+    {
+     "start_book": "사도행전",
+     "start_ch": 10,
+     "start_vs": 1,
+     "end_book": "사도행전",
+     "end_ch": 15,
+     "end_vs": 41
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 33,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "사도행전 16,1- 20,38",
+   "range_app": "사도행전 16,1–20,38",
+   "segments": [
+    {
+     "start_book": "사도행전",
+     "start_ch": 16,
+     "start_vs": 1,
+     "end_book": "사도행전",
+     "end_ch": 20,
+     "end_vs": 38
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 33,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "사도행전 21,1- 24,27",
+   "range_app": "사도행전 21,1–24,27",
+   "segments": [
+    {
+     "start_book": "사도행전",
+     "start_ch": 21,
+     "start_vs": 1,
+     "end_book": "사도행전",
+     "end_ch": 24,
+     "end_vs": 27
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 33,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "사도행전 25,1- 28,31",
+   "range_app": "사도행전 25,1–28,31",
+   "segments": [
+    {
+     "start_book": "사도행전",
+     "start_ch": 25,
+     "start_vs": 1,
+     "end_book": "사도행전",
+     "end_ch": 28,
+     "end_vs": 31
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 33,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 34,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "로마서 1,1- 2,29",
+   "range_app": "로마 신자들에게 보낸 서간 1,1–2,29",
+   "segments": [
+    {
+     "start_book": "로마 신자들에게 보낸 서간",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "로마 신자들에게 보낸 서간",
+     "end_ch": 2,
+     "end_vs": 29
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 34,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "로마서 3,1- 4,25",
+   "range_app": "로마 신자들에게 보낸 서간 3,1–4,25",
+   "segments": [
+    {
+     "start_book": "로마 신자들에게 보낸 서간",
+     "start_ch": 3,
+     "start_vs": 1,
+     "end_book": "로마 신자들에게 보낸 서간",
+     "end_ch": 4,
+     "end_vs": 25
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 34,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "로마서 5,1- 7,25",
+   "range_app": "로마 신자들에게 보낸 서간 5,1–7,25",
+   "segments": [
+    {
+     "start_book": "로마 신자들에게 보낸 서간",
+     "start_ch": 5,
+     "start_vs": 1,
+     "end_book": "로마 신자들에게 보낸 서간",
+     "end_ch": 7,
+     "end_vs": 25
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 34,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "로마서 8,1- 10,21",
+   "range_app": "로마 신자들에게 보낸 서간 8,1–10,21",
+   "segments": [
+    {
+     "start_book": "로마 신자들에게 보낸 서간",
+     "start_ch": 8,
+     "start_vs": 1,
+     "end_book": "로마 신자들에게 보낸 서간",
+     "end_ch": 10,
+     "end_vs": 21
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 34,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "로마서 11,1- 13,14",
+   "range_app": "로마 신자들에게 보낸 서간 11,1–13,14",
+   "segments": [
+    {
+     "start_book": "로마 신자들에게 보낸 서간",
+     "start_ch": 11,
+     "start_vs": 1,
+     "end_book": "로마 신자들에게 보낸 서간",
+     "end_ch": 13,
+     "end_vs": 14
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 34,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "로마서 14,1- 16,27",
+   "range_app": "로마 신자들에게 보낸 서간 14,1–16,27",
+   "segments": [
+    {
+     "start_book": "로마 신자들에게 보낸 서간",
+     "start_ch": 14,
+     "start_vs": 1,
+     "end_book": "로마 신자들에게 보낸 서간",
+     "end_ch": 16,
+     "end_vs": 27
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 34,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 35,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "코린토 1서 1,1- 5,13",
+   "range_app": "코린토 신자들에게 보낸 첫째 서간 1,1–5,13",
+   "segments": [
+    {
+     "start_book": "코린토 신자들에게 보낸 첫째 서간",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "코린토 신자들에게 보낸 첫째 서간",
+     "end_ch": 5,
+     "end_vs": 13
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 35,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "코린토 1서 6,1- 10,33",
+   "range_app": "코린토 신자들에게 보낸 첫째 서간 6,1–10,33",
+   "segments": [
+    {
+     "start_book": "코린토 신자들에게 보낸 첫째 서간",
+     "start_ch": 6,
+     "start_vs": 1,
+     "end_book": "코린토 신자들에게 보낸 첫째 서간",
+     "end_ch": 10,
+     "end_vs": 33
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 35,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "코린토 1서 11,1- 16,24",
+   "range_app": "코린토 신자들에게 보낸 첫째 서간 11,1–16,24",
+   "segments": [
+    {
+     "start_book": "코린토 신자들에게 보낸 첫째 서간",
+     "start_ch": 11,
+     "start_vs": 1,
+     "end_book": "코린토 신자들에게 보낸 첫째 서간",
+     "end_ch": 16,
+     "end_vs": 24
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 35,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "코린토 2서 1,1- 4,18",
+   "range_app": "코린토 신자들에게 보낸 둘째 서간 1,1–4,18",
+   "segments": [
+    {
+     "start_book": "코린토 신자들에게 보낸 둘째 서간",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "코린토 신자들에게 보낸 둘째 서간",
+     "end_ch": 4,
+     "end_vs": 18
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 35,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "코린토 2서 5,1- 8,24",
+   "range_app": "코린토 신자들에게 보낸 둘째 서간 5,1–8,24",
+   "segments": [
+    {
+     "start_book": "코린토 신자들에게 보낸 둘째 서간",
+     "start_ch": 5,
+     "start_vs": 1,
+     "end_book": "코린토 신자들에게 보낸 둘째 서간",
+     "end_ch": 8,
+     "end_vs": 24
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 35,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "코린토 2서 9,1- 13,13",
+   "range_app": "코린토 신자들에게 보낸 둘째 서간 9,1–13,13",
+   "segments": [
+    {
+     "start_book": "코린토 신자들에게 보낸 둘째 서간",
+     "start_ch": 9,
+     "start_vs": 1,
+     "end_book": "코린토 신자들에게 보낸 둘째 서간",
+     "end_ch": 13,
+     "end_vs": 13
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 35,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 36,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "갈라티아서 1,1- 3,29",
+   "range_app": "갈라티아 신자들에게 보낸 서간 1,1–3,29",
+   "segments": [
+    {
+     "start_book": "갈라티아 신자들에게 보낸 서간",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "갈라티아 신자들에게 보낸 서간",
+     "end_ch": 3,
+     "end_vs": 29
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 36,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "갈라티아서 4,1- 6,18",
+   "range_app": "갈라티아 신자들에게 보낸 서간 4,1–6,18",
+   "segments": [
+    {
+     "start_book": "갈라티아 신자들에게 보낸 서간",
+     "start_ch": 4,
+     "start_vs": 1,
+     "end_book": "갈라티아 신자들에게 보낸 서간",
+     "end_ch": 6,
+     "end_vs": 18
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 36,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "에페소서 1,1- 3,21",
+   "range_app": "에페소 신자들에게 보낸 서간 1,1–3,21",
+   "segments": [
+    {
+     "start_book": "에페소 신자들에게 보낸 서간",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "에페소 신자들에게 보낸 서간",
+     "end_ch": 3,
+     "end_vs": 21
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 36,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "에페소서 4,1- 6,24",
+   "range_app": "에페소 신자들에게 보낸 서간 4,1–6,24",
+   "segments": [
+    {
+     "start_book": "에페소 신자들에게 보낸 서간",
+     "start_ch": 4,
+     "start_vs": 1,
+     "end_book": "에페소 신자들에게 보낸 서간",
+     "end_ch": 6,
+     "end_vs": 24
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 36,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "필리피서 1,1- 4,23",
+   "range_app": "필리피 신자들에게 보낸 서간 1,1–4,23",
+   "segments": [
+    {
+     "start_book": "필리피 신자들에게 보낸 서간",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "필리피 신자들에게 보낸 서간",
+     "end_ch": 4,
+     "end_vs": 23
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 36,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "콜로새서 1,1- 4,18",
+   "range_app": "콜로새 신자들에게 보낸 서간 1,1–4,18",
+   "segments": [
+    {
+     "start_book": "콜로새 신자들에게 보낸 서간",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "콜로새 신자들에게 보낸 서간",
+     "end_ch": 4,
+     "end_vs": 18
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 36,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 37,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "테살로니카 1서 1,1- 5,28",
+   "range_app": "테살로니카 신자들에게 보낸 첫째 서간 1,1–5,28",
+   "segments": [
+    {
+     "start_book": "테살로니카 신자들에게 보낸 첫째 서간",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "테살로니카 신자들에게 보낸 첫째 서간",
+     "end_ch": 5,
+     "end_vs": 28
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 37,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "테살로니카 2서 1,1- 3,18",
+   "range_app": "테살로니카 신자들에게 보낸 둘째 서간 1,1–3,18",
+   "segments": [
+    {
+     "start_book": "테살로니카 신자들에게 보낸 둘째 서간",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "테살로니카 신자들에게 보낸 둘째 서간",
+     "end_ch": 3,
+     "end_vs": 18
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 37,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "티모테오 1서 1,1- 3,16",
+   "range_app": "티모테오에게 보낸 첫째 서간 1,1–3,16",
+   "segments": [
+    {
+     "start_book": "티모테오에게 보낸 첫째 서간",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "티모테오에게 보낸 첫째 서간",
+     "end_ch": 3,
+     "end_vs": 16
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 37,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "티모테오 1서 4,1- 6,21",
+   "range_app": "티모테오에게 보낸 첫째 서간 4,1–6,21",
+   "segments": [
+    {
+     "start_book": "티모테오에게 보낸 첫째 서간",
+     "start_ch": 4,
+     "start_vs": 1,
+     "end_book": "티모테오에게 보낸 첫째 서간",
+     "end_ch": 6,
+     "end_vs": 21
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 37,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "티모테오 2서 1,1- 4,22",
+   "range_app": "티모테오에게 보낸 둘째 서간 1,1–4,22",
+   "segments": [
+    {
+     "start_book": "티모테오에게 보낸 둘째 서간",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "티모테오에게 보낸 둘째 서간",
+     "end_ch": 4,
+     "end_vs": 22
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 37,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "티토 1,1- 3,15",
+   "range_app": "티토에게 보낸 서간 1,1–3,15",
+   "segments": [
+    {
+     "start_book": "티토에게 보낸 서간",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "티토에게 보낸 서간",
+     "end_ch": 3,
+     "end_vs": 15
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 37,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 38,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "필레몬서 1,1- 25",
+   "range_app": "필레몬에게 보낸 서간 1,1–25",
+   "segments": [
+    {
+     "start_book": "필레몬에게 보낸 서간",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "필레몬에게 보낸 서간",
+     "end_ch": 1,
+     "end_vs": 25
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 38,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "히브리서 1,1- 3,19",
+   "range_app": "히브리인들에게 보낸 서간 1,1–3,19",
+   "segments": [
+    {
+     "start_book": "히브리인들에게 보낸 서간",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "히브리인들에게 보낸 서간",
+     "end_ch": 3,
+     "end_vs": 19
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 38,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "히브리서 4,1- 6,20",
+   "range_app": "히브리인들에게 보낸 서간 4,1–6,20",
+   "segments": [
+    {
+     "start_book": "히브리인들에게 보낸 서간",
+     "start_ch": 4,
+     "start_vs": 1,
+     "end_book": "히브리인들에게 보낸 서간",
+     "end_ch": 6,
+     "end_vs": 20
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 38,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "히브리서 7,1- 9,28",
+   "range_app": "히브리인들에게 보낸 서간 7,1–9,28",
+   "segments": [
+    {
+     "start_book": "히브리인들에게 보낸 서간",
+     "start_ch": 7,
+     "start_vs": 1,
+     "end_book": "히브리인들에게 보낸 서간",
+     "end_ch": 9,
+     "end_vs": 28
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 38,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "히브리서 10,1- 11,40",
+   "range_app": "히브리인들에게 보낸 서간 10,1–11,40",
+   "segments": [
+    {
+     "start_book": "히브리인들에게 보낸 서간",
+     "start_ch": 10,
+     "start_vs": 1,
+     "end_book": "히브리인들에게 보낸 서간",
+     "end_ch": 11,
+     "end_vs": 40
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 38,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "히브리서 12,1- 13,25",
+   "range_app": "히브리인들에게 보낸 서간 12,1–13,25",
+   "segments": [
+    {
+     "start_book": "히브리인들에게 보낸 서간",
+     "start_ch": 12,
+     "start_vs": 1,
+     "end_book": "히브리인들에게 보낸 서간",
+     "end_ch": 13,
+     "end_vs": 25
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 38,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 39,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "야고보서 1,1- 2,26",
+   "range_app": "야고보 서간 1,1–2,26",
+   "segments": [
+    {
+     "start_book": "야고보 서간",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "야고보 서간",
+     "end_ch": 2,
+     "end_vs": 26
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 39,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "야고보서 3,1- 5,20",
+   "range_app": "야고보 서간 3,1–5,20",
+   "segments": [
+    {
+     "start_book": "야고보 서간",
+     "start_ch": 3,
+     "start_vs": 1,
+     "end_book": "야고보 서간",
+     "end_ch": 5,
+     "end_vs": 20
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 39,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "베드로 1서 1,1- 2,25",
+   "range_app": "베드로의 첫째 서간 1,1–2,25",
+   "segments": [
+    {
+     "start_book": "베드로의 첫째 서간",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "베드로의 첫째 서간",
+     "end_ch": 2,
+     "end_vs": 25
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 39,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "베드로 1서 3,1- 5,14",
+   "range_app": "베드로의 첫째 서간 3,1–5,14",
+   "segments": [
+    {
+     "start_book": "베드로의 첫째 서간",
+     "start_ch": 3,
+     "start_vs": 1,
+     "end_book": "베드로의 첫째 서간",
+     "end_ch": 5,
+     "end_vs": 14
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 39,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "베드로 2서 1,1- 3,18",
+   "range_app": "베드로의 둘째 서간 1,1–3,18",
+   "segments": [
+    {
+     "start_book": "베드로의 둘째 서간",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "베드로의 둘째 서간",
+     "end_ch": 3,
+     "end_vs": 18
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 39,
+   "day": 6,
+   "weekday": "토",
+   "kind": "review",
+   "source": "",
+   "range_app": "복습일 — 그 주에 읽은 말씀 되새기기",
+   "segments": [],
+   "notes": "원문에 빈칸이었으나 2026-12-11 Johannes 확인으로 복습일로 정함. 그 주 1–5일 읽기를 마치면 자동으로 채워지는 것으로 제안"
+  },
+  {
+   "week": 39,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 40,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "요한 1서 1,1- 3,24",
+   "range_app": "요한의 첫째 서간 1,1–3,24",
+   "segments": [
+    {
+     "start_book": "요한의 첫째 서간",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "요한의 첫째 서간",
+     "end_ch": 3,
+     "end_vs": 24
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 40,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "요한 1서 4,1- 5,21",
+   "range_app": "요한의 첫째 서간 4,1–5,21",
+   "segments": [
+    {
+     "start_book": "요한의 첫째 서간",
+     "start_ch": 4,
+     "start_vs": 1,
+     "end_book": "요한의 첫째 서간",
+     "end_ch": 5,
+     "end_vs": 21
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 40,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "요한 2서 1장",
+   "range_app": "요한의 둘째 서간 1장",
+   "segments": [
+    {
+     "start_book": "요한의 둘째 서간",
+     "start_ch": 1,
+     "start_vs": null,
+     "end_book": "요한의 둘째 서간",
+     "end_ch": 1,
+     "end_vs": null
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 40,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "요한 3서 1장",
+   "range_app": "요한의 셋째 서간 1장",
+   "segments": [
+    {
+     "start_book": "요한의 셋째 서간",
+     "start_ch": 1,
+     "start_vs": null,
+     "end_book": "요한의 셋째 서간",
+     "end_ch": 1,
+     "end_vs": null
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 40,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "유다서 1장",
+   "range_app": "유다 서간 1장",
+   "segments": [
+    {
+     "start_book": "유다 서간",
+     "start_ch": 1,
+     "start_vs": null,
+     "end_book": "유다 서간",
+     "end_ch": 1,
+     "end_vs": null
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 40,
+   "day": 6,
+   "weekday": "토",
+   "kind": "review",
+   "source": "",
+   "range_app": "복습일 — 그 주에 읽은 말씀 되새기기",
+   "segments": [],
+   "notes": "원문에 빈칸이었으나 2026-12-11 Johannes 확인으로 복습일로 정함. 그 주 1–5일 읽기를 마치면 자동으로 채워지는 것으로 제안"
+  },
+  {
+   "week": 40,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  },
+  {
+   "week": 41,
+   "day": 1,
+   "weekday": "월",
+   "kind": "reading",
+   "source": "요한 묵시록 1,1- 3,22",
+   "range_app": "요한 묵시록 1,1–3,22",
+   "segments": [
+    {
+     "start_book": "요한 묵시록",
+     "start_ch": 1,
+     "start_vs": 1,
+     "end_book": "요한 묵시록",
+     "end_ch": 3,
+     "end_vs": 22
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 41,
+   "day": 2,
+   "weekday": "화",
+   "kind": "reading",
+   "source": "요한 묵시록 4,1- 8,13",
+   "range_app": "요한 묵시록 4,1–8,13",
+   "segments": [
+    {
+     "start_book": "요한 묵시록",
+     "start_ch": 4,
+     "start_vs": 1,
+     "end_book": "요한 묵시록",
+     "end_ch": 8,
+     "end_vs": 13
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 41,
+   "day": 3,
+   "weekday": "수",
+   "kind": "reading",
+   "source": "요한 묵시록 9,1- 12,18",
+   "range_app": "요한 묵시록 9,1–12,18",
+   "segments": [
+    {
+     "start_book": "요한 묵시록",
+     "start_ch": 9,
+     "start_vs": 1,
+     "end_book": "요한 묵시록",
+     "end_ch": 12,
+     "end_vs": 18
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 41,
+   "day": 4,
+   "weekday": "목",
+   "kind": "reading",
+   "source": "요한 묵시록 13,1- 16,21",
+   "range_app": "요한 묵시록 13,1–16,21",
+   "segments": [
+    {
+     "start_book": "요한 묵시록",
+     "start_ch": 13,
+     "start_vs": 1,
+     "end_book": "요한 묵시록",
+     "end_ch": 16,
+     "end_vs": 21
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 41,
+   "day": 5,
+   "weekday": "금",
+   "kind": "reading",
+   "source": "요한 묵시록 17,1- 19,21",
+   "range_app": "요한 묵시록 17,1–19,21",
+   "segments": [
+    {
+     "start_book": "요한 묵시록",
+     "start_ch": 17,
+     "start_vs": 1,
+     "end_book": "요한 묵시록",
+     "end_ch": 19,
+     "end_vs": 21
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 41,
+   "day": 6,
+   "weekday": "토",
+   "kind": "reading",
+   "source": "요한 묵시록 20,1- 22,21",
+   "range_app": "요한 묵시록 20,1–22,21",
+   "segments": [
+    {
+     "start_book": "요한 묵시록",
+     "start_ch": 20,
+     "start_vs": 1,
+     "end_book": "요한 묵시록",
+     "end_ch": 22,
+     "end_vs": 21
+    }
+   ],
+   "notes": ""
+  },
+  {
+   "week": 41,
+   "day": 7,
+   "weekday": "주일",
+   "kind": "video",
+   "source": "동영상강의",
+   "range_app": "동영상강의",
+   "segments": [],
+   "notes": ""
+  }
+ ],
+ "corrections": [
+  {
+   "week": 3,
+   "day": 5,
+   "field": "range",
+   "original": "탈출기 13,17–15,2",
+   "corrected": "탈출기 13,17–15,27",
+   "confirmed_by": "Johannes",
+   "date": "2026-12-11"
+  },
+  {
+   "week": 37,
+   "day": 2,
+   "field": "book_name",
+   "original": "테살로니카 신들에게 보낸 둘째 서간",
+   "corrected": "테살로니카 신자들에게 보낸 둘째 서간",
+   "note": "원문 추출본의 '신들에게'는 앱 표기 '신자들에게'의 오기로 확인하여 정정. 범위(1,1–3,18)는 그대로."
+  }
+ ],
+ "review_days": [
+  {
+   "week": 39,
+   "day": 6
+  },
+  {
+   "week": 40,
+   "day": 6
+  }
+ ],
+ "program_name": "성경통독 40주간",
+ "program_weeks": 41
+}

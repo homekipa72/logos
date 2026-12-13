@@ -260,7 +260,7 @@ function program40VideoHtml(week) {
     '<div class="small muted mt-4">천주교대구대교구 온라인 성경통독 40주간 강의입니다. 90% 이상 시청하면 완료됩니다.' +
     (video && video[1] ? ' (약 ' + Math.round(video[1] / 60) + '분)' : '') + '</div>' +
     '<div class="program40-video-wrap mt-10"><div id="program40Player"></div></div>' +
-    '<div class="program40-video-progress mt-8"><span class="program40-video-fill" id="program40VideoFill" style="width:' + pct + '%"></span></div>' +
+    '<div class="program40-video-progress mt-8"><span class="program40-video-fill" id="program40VideoFill" data-pct="' + pct + '"></span></div>' +
     '<div class="row-between-start mt-4"><span class="small" id="program40VideoLabel">' + (v.done ? '시청 완료 ✓' : '시청 ' + pct + '%') + '</span>' +
     '<a class="small" href="' + watchUrl + '" target="_blank" rel="noopener">유튜브에서 열기</a></div>' +
     '<p class="small muted mt-8">끝까지 넘기거나 빨리 감기로만 채우면 시청으로 보지 않습니다. 재생이 멈추면 그 자리까지의 진행률이 저장됩니다.</p></div>' +
