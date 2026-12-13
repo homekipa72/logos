@@ -133,7 +133,9 @@ function renderProgram40() {
 }
 
 /* v185: 프로그램 화면 상단 항목 메뉴 — 주차 목록 · 증표·인증서.
- * 앱 전체 메뉴는 그대로 두고 프로그램 안에서만 항목을 오간다. */
+ * 앱 전체 메뉴는 그대로 두고 프로그램 안에서만 항목을 오간다.
+ * v188: 주차 상세에도 붙이고 스크롤해도 상단에 고정한다(CSS sticky).
+ * 주차 상세 하단의 중복 이동 버튼은 없앴다. */
 function program40TopMenuHtml(active) {
   const issued = Program40.masteredWeeksFromState(program40State());
   const item = function (arg, label) {
@@ -197,7 +199,8 @@ function program40WeekHtml(week) {
       '<span class="small ' + (d.complete ? 'program40-done' : 'muted') + '">' + (d.complete ? '완료 ✓' : '미완료') + '</span></button>';
   }).join('');
   const firstOpen = ws.days.find(function (d) { return d.kind === 0 && !d.complete; });
-  return '<div class="card"><div class="row-between-start"><div><b>제' + week + '주</b> <span class="small muted">' + safe(range) + '</span></div>' +
+  return program40TopMenuHtml('weeks') +
+    '<div class="card"><div class="row-between-start"><div><b>제' + week + '주</b> <span class="small muted">' + safe(range) + '</span></div>' +
     '<span class="small ' + (master ? 'program40-done' : 'muted') + '">' + (master ? '주간 마스터 ✓' : '진행 ' + ws.days.filter(function (d) { return d.complete; }).length + '/7일') + '</span></div>' +
     '<div class="small muted mt-4">첫날부터 이렛날까지 모두 마치면 주간 마스터 증서를 받고 퍼즐 조각 1개가 열립니다.</div>' +
     program40WeekdaySettingHtml(state) +
@@ -205,9 +208,7 @@ function program40WeekHtml(week) {
       ? '<div class="row mt-8"><button type="button" data-action="program40" data-arg="read:' + week + ':' + firstOpen.day + '">이어 읽기</button></div>'
       : (master ? '<p class="small program40-done mt-8">이 주는 모두 마쳤습니다. 주간 마스터 증서는 증표·인증서 항목에서 볼 수 있습니다.</p>' : '')) +
     '</div>' +
-    '<div class="program40-day-list mt-10">' + rows + '</div>' +
-    '<div class="row mt-10 gap-6"><button type="button" class="alt" data-action="program40" data-arg="weeks">주 목록으로</button>' +
-    '<button type="button" class="alt" data-action="program40" data-arg="certs">증표·인증서</button></div>';
+    '<div class="program40-day-list mt-10">' + rows + '</div>';
 }
 
 function program40DayHtml(week, day) {

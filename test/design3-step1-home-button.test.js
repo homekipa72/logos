@@ -57,7 +57,7 @@ assert.ok(plansUi.includes("if(st.state==='done'){ view('stats'); return; }"), '
 }
 
 // --- 4) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v187-logos-home'/, 'CACHE_VERSION은 v187-logos-home');
+assert.match(sw, /CACHE_VERSION = 'v188-program40-menu-sticky'/, 'CACHE_VERSION은 v188-program40-menu-sticky');
 assert.ok(read('scripts/run-tests.js').includes('test/design3-step1-home-button.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 5) 동작 테스트: 네 상태 (vm으로 함수만 실행) ---

@@ -55,8 +55,10 @@ html[data-theme="dark"] .program40-day-row{background:var(--card);color:var(--in
 html[data-theme="dark"] .program40-week-row:active,
 html[data-theme="dark"] .program40-day-row:active{background:var(--soft)}
 
-/* v185: 프로그램 화면 상단 항목 메뉴 (주차 목록 · 증표·인증서) */
-.program40-top-menu{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:12px}
+/* v185: 프로그램 화면 상단 항목 메뉴 (주차 목록 · 증표·인증서)
+ * v188: 스크롤해도 상단에 붙어 있게 고정한다. 배경은 화면 바탕색으로
+ * 채워 아래 내용이 비쳐 보이지 않게 한다(stats 목차와 같은 방식). */
+.program40-top-menu{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:12px}
 .program40-top-menu .program40-top-item{flex:1;padding:11px 4px;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;background:none;color:var(--muted);font-weight:700;font-size:14px;cursor:pointer}
 .program40-top-menu .program40-top-item.on{color:var(--ink);border-bottom-color:#b88b35}
 /* v185: 증표·인증서 행 (v184 증표함 펼침 목록에서 옮겨 옴) */

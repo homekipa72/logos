@@ -153,7 +153,7 @@ assert.ok(read('js/program-40weeks-ui.js').includes('youtube.com/iframe_api'), '
 assert.ok(read('js/program-40weeks-ui.js').includes('recordVideoProgress'), '영상 진행률을 저장한다');
 
 /* ---------- 캐시·버전 ---------- */
-assert.ok(sw.includes("CACHE_VERSION = 'v187-logos-home'"), 'CACHE_VERSION v177');
+assert.ok(sw.includes("CACHE_VERSION = 'v188-program40-menu-sticky'"), 'CACHE_VERSION v177');
 for (const f of ['/js/program-40weeks-data.js', '/js/program-40weeks.js', '/js/program-40weeks-ui.js',
   '/css/program-40weeks.css', '/icons/program-40weeks-puzzle.webp']) {
   assert.ok(sw.includes("'" + f + "'"), 'SHELL에 ' + f + '가 있다');
@@ -351,6 +351,12 @@ for (const f of ['vercel.json', 'server.js']) {
   assert.ok(!vault.includes('toggleProgram40Vault'), '대표 카드 펼치기 동작은 없다');
   const css = read('css/program-40weeks.css');
   assert.ok(css.includes('.program40-top-menu'), '상단 항목 메뉴 스타일이 있다');
+  // v188: 주차 상세에도 상단 메뉴를 붙이고 하단 중복 버튼은 없앤다.
+  assert.ok((ui.match(/program40TopMenuHtml\('weeks'\)/g) || []).length >= 2,
+    '주차 목록과 주차 상세 모두 상단 메뉴가 붙는다');
+  assert.ok(!ui.includes('주 목록으로'), '주차 상세 하단 중복 버튼이 없다');
+  assert.ok(/\.program40-top-menu\{[^}]*position:sticky/.test(css),
+    '상단 항목 메뉴는 스크롤해도 고정된다');
 }
 
 console.log('program-40weeks v177 tests: OK (287 entries, verse-level linking, review days, 90% video, weekly master, puzzle, certificates, diary)');
