@@ -1,8 +1,8 @@
 # VS Code에서 작업하기 (Logos)
 
 현재 상태: 운영 `main`은 v176(`4ed62ba`), 작업 브랜치 `program-40weeks`는
-v190이며 별도 주소 logos-40weeks에 배포됩니다.
-`CACHE_VERSION=v190-note-context`. 로컬 작업 폴더는 `~/Projects/bible`,
+v191이며 별도 주소 logos-40weeks에 배포됩니다.
+`CACHE_VERSION=v191-diary-mark`. 로컬 작업 폴더는 `~/Projects/bible`,
 원격은 GitHub `homekipa72/logos`입니다. (폴더명 bible은 로컬 이름일 뿐,
 프로젝트 이름은 말씀의 길입니다.)
 

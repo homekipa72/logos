@@ -26,6 +26,8 @@
 .program40-day-list .program40-day-row.done{background:var(--soft-2);color:var(--muted);padding-left:26px}
 .program40-day-row.done::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:#2e7d32;border-radius:12px 0 0 12px}
 .program40-done{color:#2e7d32;font-weight:700}
+.program40-day-state{display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-left:auto;flex:none}
+.program40-diary-mark{color:var(--gold-text);font-weight:700}
 .program40-video-wrap{position:relative;width:100%;aspect-ratio:16/9;background:#111;border-radius:12px;overflow:hidden}
 .program40-video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .program40-video-progress{height:8px;background:#e8e2d4;border-radius:99px;overflow:hidden}

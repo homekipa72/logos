@@ -195,8 +195,9 @@ function program40WeekHtml(week) {
       '<span class="program40-day-no"><span>' + Program40.dayNameOf(d.day) + '</span>' +
       (state.showWeekday ? '<span class="small muted">' + Program40.weekdayOf(d.day, state.startWeekday) + '</span>' : '') + '</span>' +
       '<span class="min-w-0"><span class="program40-day-range">' + label + '</span>' +
-      '<span class="small muted block">' + sub + (program40DiaryWritten(week, d.day) ? ' · 일기 작성됨' : '') + '</span></span>' +
-      '<span class="small ' + (d.complete ? 'program40-done' : 'muted') + '">' + (d.complete ? '완료 ✓' : '미완료') + '</span></button>';
+      '<span class="small muted block">' + sub + '</span></span>' +
+      '<span class="program40-day-state"><span class="small ' + (d.complete ? 'program40-done' : 'muted') + '">' + (d.complete ? '완료 ✓' : '미완료') + '</span>' +
+      (program40DiaryWritten(week, d.day) ? '<span class="small program40-diary-mark">일기 ✓</span>' : '') + '</span></button>';
   }).join('');
   const firstOpen = ws.days.find(function (d) { return d.kind === 0 && !d.complete; });
   return program40TopMenuHtml('weeks') +

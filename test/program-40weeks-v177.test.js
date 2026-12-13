@@ -153,7 +153,7 @@ assert.ok(read('js/program-40weeks-ui.js').includes('youtube.com/iframe_api'), '
 assert.ok(read('js/program-40weeks-ui.js').includes('recordVideoProgress'), '영상 진행률을 저장한다');
 
 /* ---------- 캐시·버전 ---------- */
-assert.ok(sw.includes("CACHE_VERSION = 'v190-note-context'"), 'CACHE_VERSION v177');
+assert.ok(sw.includes("CACHE_VERSION = 'v191-diary-mark'"), 'CACHE_VERSION v177');
 for (const f of ['/js/program-40weeks-data.js', '/js/program-40weeks.js', '/js/program-40weeks-ui.js',
   '/css/program-40weeks.css', '/icons/program-40weeks-puzzle.webp']) {
   assert.ok(sw.includes("'" + f + "'"), 'SHELL에 ' + f + '가 있다');
@@ -361,7 +361,7 @@ for (const f of ['vercel.json', 'server.js']) {
   // 주차 상세 일자 행에 일기 작성 표시가 붙는다.
   assert.ok(ui.includes("programId: 'program40'"), '일기 출처에 프로그램 구분이 들어간다');
   assert.ok(ui.includes('pendingNoteContext'), '일기 쓰기가 출처를 저장 단계로 넘긴다');
-  assert.ok(ui.includes('일기 작성됨'), '주차 상세에 일기 작성 표시가 있다');
+  assert.ok(ui.includes('일기 ✓'), '주차 상세 완료 표시 옆에 일기 표시가 있다');
   assert.ok(ui.includes('program40DiaryWritten'), '일기 여부는 기록의 context로 판단한다');
 }
 
