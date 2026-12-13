@@ -137,7 +137,7 @@ assert.deepEqual(P.puzzlePieces([40]), { open: [39], final: false });
 /* ---------- 화면·배선 ---------- */
 assert.ok(html.includes('<section id="program40"'), '프로그램 화면이 있다');
 assert.ok(html.includes('id="program40Root"'), '프로그램 화면 루트가 있다');
-assert.ok(html.includes('id="program40HomeCard"'), '홈 카드 자리가 있다');
+assert.ok(html.includes('id="logosProgramList"'), 'v187 Logos 홈 프로그램 목록 자리가 있다(기존 홈 카드 통합)');
 assert.ok(html.includes('data-v="program40"'), '메뉴에 성경통독 40주간이 있다');
 assert.ok(html.includes('<script src="/js/program-40weeks-data.js" defer></script>'), '데이터 스크립트가 있다');
 assert.ok(html.includes('<script src="/js/program-40weeks.js" defer></script>'), '도메인 스크립트가 있다');
@@ -153,7 +153,7 @@ assert.ok(read('js/program-40weeks-ui.js').includes('youtube.com/iframe_api'), '
 assert.ok(read('js/program-40weeks-ui.js').includes('recordVideoProgress'), '영상 진행률을 저장한다');
 
 /* ---------- 캐시·버전 ---------- */
-assert.ok(sw.includes("CACHE_VERSION = 'v186-home-button-fix'"), 'CACHE_VERSION v177');
+assert.ok(sw.includes("CACHE_VERSION = 'v187-logos-home'"), 'CACHE_VERSION v177');
 for (const f of ['/js/program-40weeks-data.js', '/js/program-40weeks.js', '/js/program-40weeks-ui.js',
   '/css/program-40weeks.css', '/icons/program-40weeks-puzzle.webp']) {
   assert.ok(sw.includes("'" + f + "'"), 'SHELL에 ' + f + '가 있다');

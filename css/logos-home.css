@@ -1,0 +1,24 @@
+/* logos-home.css — Logos 홈 프로그램 목록 (v187).
+ * 색은 기존 토큰만 쓴다. 글자색에 var(--gold)는 쓰지 않는다(--gold-text).
+ * 다크 모드는 토큰이 바뀌므로 별도 규칙이 필요 없다. */
+.logos-programs{margin-top:18px}
+.logos-programs-title{font-size:18px;margin:0 0 10px;color:var(--ink)}
+.logos-program-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+@media (min-width:720px){
+  .logos-program-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  .logos-program-grid .logos-program-card{margin-bottom:0}
+}
+.logos-program-card{border:1px solid var(--line)}
+.logos-program-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.logos-program-title{font-size:18px;margin:0;color:var(--ink)}
+.logos-program-state{font-size:12px;font-weight:700;color:var(--gold-text);white-space:nowrap}
+.logos-program-summary{margin:8px 0 0;line-height:1.55;color:var(--ink)}
+.logos-program-meta{margin:6px 0 0}
+.logos-program-progress-label{margin:12px 0 0;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.logos-program-detail{margin:4px 0 0;overflow-wrap:anywhere}
+.logos-program-bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:10px}
+.logos-program-bar .progress-fill{background:var(--gold-text)}
+.logos-program-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.logos-program-btn{min-height:44px;padding:10px 18px;font-weight:700}
+.logos-program-sub-btn{min-height:44px;padding:10px 14px}
+.logos-program-card button:focus-visible{outline:2px solid var(--gold-text);outline-offset:2px}

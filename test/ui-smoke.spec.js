@@ -1049,4 +1049,64 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#readSelectCard')).toBeVisible();
     await expect(page.locator('#btnChangeBook')).toBeVisible();
   });
+  test('v187 Logos 홈: 프로그램 목록 두 카드와 카드 진입·뒤로가기', async ({ page }) => {
+    await expect(page.locator('#home')).toBeVisible();
+    await expect(page.locator('#logosProgramList .logos-programs-title')).toHaveText('프로그램');
+    await expect(page.locator('#logosProgramList .logos-program-card')).toHaveCount(2);
+    await expect(page.locator('#logosProgramList [data-program="malssumgil"] .logos-program-title'))
+      .toHaveText('말씀의 길');
+    await expect(page.locator('#logosProgramList [data-program="program40"] .logos-program-title'))
+      .toHaveText('성경통독 40주간');
+    await expect(page.locator('#logosProgramList [data-program="malssumgil"] .logos-program-state'))
+      .toHaveText('미시작');
+    await expect(page.locator('#logosProgramList [data-program="program40"] .logos-program-state'))
+      .toHaveText('미시작');
+    // 기존 40주간 홈 카드는 목록 카드로 통합되어 따로 있지 않다.
+    await expect(page.locator('#program40HomeCard')).toHaveCount(0);
+
+    // 40주간 카드로 들어가면 주소도 ?view=program40으로 맞는다.
+    await page.locator('#logosProgramList [data-program="program40"] [data-action="openProgram"]').click();
+    await expect(page.locator('#program40')).toBeVisible();
+    await expect(page).toHaveURL(/\?view=program40$/);
+
+    // 뒤로가기는 홈으로 돌아오고 주소도 홈으로 맞는다.
+    await page.goBack();
+    await expect(page.locator('#home')).toBeVisible();
+    await expect(page).not.toHaveURL(/view=/);
+
+    // 계획이 없을 때 말씀의 길 카드는 순례 만들기로 간다.
+    await page.locator('#logosProgramList [data-program="malssumgil"] [data-action="openProgram"]').click();
+    await expect(page.locator('#plan')).toBeVisible();
+  });
+
+  test('v187 딥링크: ?view= 직접 진입과 모르는 view 정규화', async ({ page }) => {
+    await page.goto('/?view=program40', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#program40')).toBeVisible();
+    await expect(page.locator('#home')).toBeHidden();
+
+    await page.goto('/?view=malssumgil', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#read')).toBeVisible();
+
+    await page.goto('/?view=logos', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#home')).toBeVisible();
+
+    await page.goto('/?view=unknown', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#home')).toBeVisible();
+    await expect(page).not.toHaveURL(/view=unknown/);
+  });
+
+  test('v187 말씀의 길 카드: 진행 중 상태와 이어 읽기·새로고침', async ({ page }) => {
+    await seedOneChapterPlan(page);
+    await expect(page.locator('#logosProgramList [data-program="malssumgil"] .logos-program-state'))
+      .toHaveText('진행 중');
+    const btn = page.locator('#logosProgramList [data-program="malssumgil"] [data-action="openProgram"]');
+    await expect(btn).toHaveText('이어 읽기');
+    await btn.click();
+    await expect(page.locator('#read')).toBeVisible();
+    await expect(page).toHaveURL(/\?view=malssumgil$/);
+    // 새로고침해도 같은 화면으로 돌아온다.
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#read')).toBeVisible();
+  });
+
 });

@@ -151,9 +151,9 @@ function dashboard(){
   if(t) t.textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
   try{ renderHomeTodayCta(); }catch(e){}
   try{ renderHomeHeroPlanBtn(); }catch(e){}
-  try{ renderProgram40HomeCard(); }catch(e){}
-  /* 6단계: 홈 하단 순례 계획 목록을 없앤다. 홈 진입점은 히어로 하단
-   * "말씀의 길 걷기 / 순례 만들기" 버튼 하나뿐이다. */
+  try{ renderLogosPrograms(); }catch(e){}
+  /* 6단계: 홈 하단 순례 계획 목록은 없앴다. v187부터 히어로 아래
+   * Logos 홈 프로그램 목록 카드가 프로그램 진입점을 맡는다. */
   
   try{renderCompletedPlans()}catch(e){}
   try{ maybeShowStartWindow(); }catch(e){}

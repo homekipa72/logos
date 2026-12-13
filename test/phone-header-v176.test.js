@@ -53,7 +53,7 @@ assert.ok(css.includes('    padding:6px 12px;\n    font-size:13px;'),
 const imgPath = path.join(root, 'icons/malssumgil-wordmark-thin.webp');
 assert.ok(fs.existsSync(imgPath), '워드마크 파일이 있다');
 assert.ok(fs.statSync(imgPath).size > 0, '워드마크 파일이 비어 있지 않다');
-assert.ok(sw.includes("CACHE_VERSION = 'v186-home-button-fix'"), '캐시 버전 v176');
+assert.ok(sw.includes("CACHE_VERSION = 'v187-logos-home'"), '캐시 버전 v176');
 assert.ok(sw.includes("'/icons/malssumgil-wordmark-thin.webp'"), '워드마크를 서비스 워커 캐시에 넣는다');
 
 /* ---------- npm test 체인에 연결 ---------- */

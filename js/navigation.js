@@ -77,7 +77,16 @@ function updatePlanToggleLabel(){
  * 메인(home)이 첫 기록이라 메인에서 뒤로가기를 누르면 앱을 나간다. */
 let currentViewId='home';
 let restoringView=false;
-try{ if(!history.state||!history.state.logosView) history.replaceState({logosView:'home'},''); }catch(e){}
+/* v187 딥링크: 첫 진입 주소를 해석해 첫 history 기록을 그 화면·정규화된
+ * 주소로 맞춘다. 쿼리 없는 진입은 지금처럼 홈이다. */
+try{
+  const route=(typeof LogosRouter!=='undefined')
+    ? LogosRouter.initialRoute(location.search,location.href) : null;
+  if(route){
+    currentViewId=route.viewId;
+    history.replaceState({logosView:route.viewId},'',route.url);
+  } else if(!history.state||!history.state.logosView) history.replaceState({logosView:'home'},'');
+}catch(e){}
 
 function applyReadEntry(entry){
   const showPicker = entry !== 'continue';
@@ -96,17 +105,18 @@ function view(id,planId,entry){
   if(id==='certAdmin'&&!(window.cloudAccount&&window.cloudAccount.isAdmin)){ try{toast('관리자 화면 권한이 필요합니다.')}catch(e){} id='home'; }
   if(id==='verseShelf') id='notes';
   if(!restoringView&&id!==currentViewId){
-    try{ history.pushState({logosView:id},''); }catch(e){}
+    /* v187: 주소 동기화(딥링크 화면은 view 유지, 그 밖은 제거). */
+    try{
+      const url=(typeof LogosRouter!=='undefined') ? LogosRouter.urlForView(id,location.href) : '';
+      history.pushState({logosView:id},'',url||undefined);
+    }catch(e){}
   }
   currentViewId=id;
   if(id!=='read'&&noteVerseTarget==='today') noteVerseTarget='';
   /* v170: 읽기 화면을 벗어나면 스크롤로 숨긴 상단 헤더(aside-sunk)를 되돌린다. */
   try{ document.body.classList.remove('aside-sunk'); }catch(e){}
-  /* v170: planId·entry를 명시하지 않은 진입(메뉴 외 경로 포함)에서
-   * 저장된 계획이 있으면 활성 계획으로 읽는다. 본문 우선 진입에서
-   * 책·장 범위가 계획 범위대로 잡히게 한다. 명시한 진입은 그대로 둔다.
-   * (지도에서 계획 밖 책을 열 때처럼 planId 없이 continue를 명시한
-   * 호출은 계획 범위로 좁히지 않는다.) */
+  /* v170: planId·entry 없는 진입은 저장된 계획을 활성 계획으로 읽는다.
+   * 명시한 진입(지도에서 계획 밖 책 열기 등)은 그대로 둔다. */
   if(id==='read'){
     let resolvedPlanId=planId||'';
     if(!resolvedPlanId && !entry && readEntryMode('', entry, hasSavedPlan())==='continue'){

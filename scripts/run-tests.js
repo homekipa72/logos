@@ -95,6 +95,7 @@ const TEST_FILES = [
   'test/design2-all-remaining.test.js',
   'test/design3-step1-home-button.test.js',
   'test/home-button-v186.test.js',
+  'test/logos-home-v187.test.js',
   'test/logos-home-stats-read.test.js',
   'test/dst-calendar-days.test.js',
   'test/program-40weeks-v177.test.js',

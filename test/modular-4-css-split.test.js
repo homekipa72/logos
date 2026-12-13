@@ -63,6 +63,7 @@ const { CSS_FILES, readCss } = require('./css-all');
 // 영어 7px→9px, 동기화 버튼 24px/11px→36px/13px로 바꿔 아래 v176 기준값으로 고정한다.
 // 성경통독 40주간 전용 묶음(v184, 2026-12-12): 증표함 대표 카드·펼친 목록 CSS를 더해 아래 v184 기준값으로 고정한다.
 // 상단 항목 메뉴(v185, 2026-12-12): 펼친 목록 CSS를 프로그램 화면으로 옮겨 아래 v185 기준값으로 고정한다.
+// Logos 홈(v187, 2026-12-13): logos-home.css는 새 파일이라 원래 app.css 해시 비교에서는 뺀다(program-40weeks.css와 같은 방식).
 const ORIGINAL_APP_CSS_SHA256 = 'db974a6220808958b04c077dc23ac40b2aed94402201180e8d3977e740e50ad3';
 
 const css = readCss();
@@ -73,12 +74,12 @@ const pkg = read('package.json');
 
 // --- 1) 14개 파일이 있고, 원래 13개를 합치면 원래 app.css와 바이트 단위로 같다 ---
 // (v177: program-40weeks.css는 새로 추가된 파일이라 원래 app.css 해시 비교에서는 뺀다)
-assert.strictEqual(CSS_FILES.length, 14, 'CSS 파일은 14개');
+assert.strictEqual(CSS_FILES.length, 15, 'CSS 파일은 15개');
 for (const f of CSS_FILES) {
   assert.ok(fs.existsSync(path.join(root, f)), 'CSS 파일이 없다: ' + f);
 }
 assert.ok(!fs.existsSync(path.join(root, 'css', 'app.css')), 'css/app.css는 삭제되어야 한다');
-const originalCss = CSS_FILES.filter((f) => f !== 'css/program-40weeks.css')
+const originalCss = CSS_FILES.filter((f) => f !== 'css/program-40weeks.css' && f !== 'css/logos-home.css')
   .map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('');
 assert.strictEqual(
   crypto.createHash('sha256').update(originalCss).digest('hex'),
@@ -92,7 +93,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v186-home-button-fix'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v187-logos-home'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);
@@ -137,4 +138,4 @@ assert.ok(css.includes('.read-typebar{'), '글꼴 바 규칙이 있어야 한다
 // --- 6) npm test 체인에 연결 ---
 assert.ok(read('scripts/run-tests.js').includes('test/modular-4-css-split.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
-console.log('modular-4-css-split tests: OK (13 files, pinned concat hash, link/cache/server order, button override order)');
+console.log('modular-4-css-split tests: OK (15 files, pinned concat hash, link/cache/server order, button override order)');

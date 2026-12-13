@@ -197,6 +197,8 @@ function applyDataStyles(root){
     // 대표 버튼 하나(문구·목적지는 homeHeroState()가 정한다). 분기는 goHomeHeroPlan이 하고,
     // 상태별 보조 버튼(순례 만들기 / 순례 지도 보기)은 goHomeHeroSub이 한다.
     homeHeroPlan: function(){ goHomeHeroPlan(); },
+    // v187 Logos 홈 프로그램 카드 진입 (말씀의 길 · 성경통독 40주간)
+    openProgram: function(el){ openProgram(el.dataset.arg || 'malssumgil'); },
     homeHeroSub: function(){ goHomeHeroSub(); },
     // v150: 순례 지도 스티키 목차에서 해당 섹션으로 이동한다.
     gotoStatsSection: function(el){
@@ -322,7 +324,13 @@ else if($('planType'))$('planType').value=planType;
 if([90,180,365,730].includes(days)){if($('days'))$('days').value=String(days)}
 else if($('days')){$('days').value='customDays';if($('customDays'))$('customDays').value=days;if($('customDaysWrap'))$('customDaysWrap').classList.add('hidden')}
 if(planType==='chrono'||planType==='custom'){if($('chronoInfoCard'))$('chronoInfoCard').classList.remove('hidden')}
-selectBook(0);renderSavedPlans();dashboard();preview();
+selectBook(0);renderSavedPlans();
+/* v187 딥링크 첫 진입: 주소가 가리키는 화면을 연다. 홈이면 기존처럼
+ * dashboard()만 부르고, 다른 화면이면 view()가 그 화면을 그린다
+ * (currentViewId가 이미 그 화면이라 history 기록은 늘지 않는다). */
+if(typeof currentViewId!=='undefined'&&currentViewId&&currentViewId!=='home') view(currentViewId);
+else dashboard();
+preview();
 
 document.addEventListener('click',function(e){ const m=$('badgeModal'); if(m&&!m.classList.contains('hidden')&&e.target===m) closeBadgeModal(); });
 

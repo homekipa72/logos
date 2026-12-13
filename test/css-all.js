@@ -21,6 +21,7 @@ const CSS_FILES = [
   'css/guide.css',
   'css/cert-map.css',
   'css/program-40weeks.css',
+  'css/logos-home.css',
 ];
 
 function readCss() {

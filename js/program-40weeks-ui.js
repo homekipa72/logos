@@ -81,40 +81,12 @@ function program40RefreshAndRerender() {
     }
     if (program40View.mode === 'video') { updateProgram40VideoDone(); return; }
     try { if (typeof currentViewId !== 'undefined' && currentViewId === 'program40') renderProgram40(); } catch (e) {}
-    try { renderProgram40HomeCard(); } catch (e) {}
+    try { if (typeof renderLogosPrograms === 'function') renderLogosPrograms(); } catch (e) {}
   }).catch(function () {});
 }
 
-/* ---------- 홈 카드 ---------- */
-function renderProgram40HomeCard() {
-  const host = $('program40HomeCard');
-  if (!host || typeof Program40 === 'undefined') return;
-  const state = program40State();
-  const issued = Program40.masteredWeeksFromState(state);
-  const overall = program40Overall();
-  const week = overall.currentWeek;
-  const range = Program40.weekRangeLabel(week);
-  const ws = program40WeekStatus(week);
-  const doneDays = ws.days.filter(function (d) { return d.complete; }).length;
-  const pieces = Program40.puzzlePieces(issued);
-  const video = state.video[week] || {};
-  const videoPct = Math.round((video.progress || 0) * 100);
-  host.innerHTML =
-    '<div class="card program40-home-card">' +
-    '<div class="row-between-start"><div class="min-w-0">' +
-    '<b class="color-navy">성경통독 40주간</b>' +
-    '<div class="small muted mt-4">가톨릭 성경 전체를 매일 읽고, 한 주의 끝에서 영상 강의로 마무리하는 여정입니다.</div>' +
-    '</div><span class="program40-master-count">' + issued.length + '/41주</span></div>' +
-    '<div class="mt-8"><b>제' + week + '주</b> <span class="small muted">' + safe(range) + '</span></div>' +
-    '<div class="small mt-4">이번 주 ' + doneDays + '/7일' +
-    (video.done ? ' · 이렛날 영상 완료' : (videoPct > 0 ? ' · 이렛날 영상 ' + videoPct + '%' : '')) +
-    ' · 퍼즐 ' + pieces.open.length + '/40조각' + (pieces.final ? ' · 완주' : '') + '</div>' +
-    '<div class="row mt-8 gap-6">' +
-    '<button type="button" data-action="program40" data-arg="week:' + week + '">성경통독 40주간 이어 보기</button>' +
-    '<button type="button" class="alt" data-action="program40" data-arg="certs">퍼즐 보기</button>' +
-    '</div></div>';
-  program40RefreshAndRerender();
-}
+/* v187: 홈 카드는 Logos 홈 프로그램 목록(js/logos-home.js)으로 통합했다.
+ * 이번 주·진행·퍼즐 정보는 js/program-catalog.js의 카드 모델이 읽는다. */
 
 /* ---------- 프로그램 화면 ---------- */
 function openProgram40(week) {
