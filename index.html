@@ -33,6 +33,7 @@
 <link rel="stylesheet" href="/css/cert-map.css">
 <link rel="stylesheet" href="/css/program-40weeks.css">
 <link rel="stylesheet" href="/css/logos-home.css">
+<link rel="stylesheet" href="/css/note-sheet.css">
 </head>
 <body>
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -197,7 +198,7 @@
   <button type="button" class="alt typebar-btn typebar-font" id="readingFontSansBtn" data-action="setReadingFont" data-arg="sans" aria-label="글꼴 고딕">고딕</button>
   <button type="button" class="alt typebar-btn typebar-action" data-action="hideReadTypebar" aria-label="글꼴 바 숨기기">숨기기</button>
 </div>
-<div class="card"><div class="row row-between-center" ><h3 id="chapterHeading" class="m-0">성경 본문</h3></div><div id="selectHint" class="notice hidden m-10-0" >본문의 구절을 눌러 선택한 뒤 전체 선택, 공유 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><label class="copy-nums small sel-extra"><input type="checkbox" id="copyNums" checked> 절 번호</label><button type="button" class="alt sel-extra" data-action="selectAllVerses">전체</button><button type="button" class="sel-extra" data-action="doCopyVerses">공유</button><button type="button" class="alt sel-extra" data-action="openSelectedVerseNote">구절 묵상</button><button type="button" id="noteVerseDoneBtn" class="hidden" data-action="completeNoteVerseSelection">선택 완료</button><button type="button" class="alt" data-action="clearSelectMode">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
+<div class="card"><div class="row row-between-center" ><h3 id="chapterHeading" class="m-0">성경 본문</h3></div><div id="selectHint" class="notice hidden m-10-0" >본문의 구절을 눌러 선택한 뒤 전체 선택, 공유 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><label class="copy-nums small sel-extra"><input type="checkbox" id="copyNums" checked> 절 번호</label><button type="button" class="alt sel-extra" data-action="selectAllVerses">전체</button><button type="button" class="sel-extra" data-action="doCopyVerses">공유</button><button type="button" class="alt sel-extra" data-action="openSelectedVerseNote">구절 묵상</button><button type="button" class="alt sel-extra" data-action="openSelectedNoteSheet">일기 쓰기</button><button type="button" id="noteVerseDoneBtn" class="hidden" data-action="completeNoteVerseSelection">선택 완료</button><button type="button" class="alt" data-action="clearSelectMode">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
 <div id="bibleText" class="bible-text bible-verses"><p class="muted">성경의 책과 장을 선택하면 본문이 표시됩니다.</p></div></div>
 <!-- 8단계: 장 이동 버튼은 화면 하단 중앙에 떠 있는 막대 — 스크롤해도 계속 보인다.
      7단계의 본문 아래 배치를 되돌린다. DOM 순서는 본문 뒤 그대로 두고 CSS(.read-nav-bottom)만 고정한다.
@@ -349,17 +350,18 @@
   <b class="color-navy block mb-8">오늘의 순례 일기</b>
   <p class="small muted mb-10">매일 묵상노트 양식입니다. 날짜·시간·오늘의 말씀·이유와 느낌·말씀 살기·오늘의 감사를 남깁니다.</p>
   <p id="noteContextHint" class="notice small mb-10 hidden"></p>
+  <p id="noteDraftHint" class="notice small mb-10 hidden"></p>
   <label>날짜 <input type="date" id="ndate"></label>
   <label class="ml-8">시간 <input type="time" id="ntime"></label>
   <p class="mt-8"><label for="verse">오늘의 말씀</label><input id="verse" aria-label="오늘의 말씀" placeholder="성경 구절 예: 창세기 1,1" class="w-full" readonly></p>
   <button type="button" class="alt" data-action="chooseVerseForNote">성경 구절 선택</button>
   <div id="noteVersePreview" class="notice small mt-8" >아직 선택한 성경 구절이 없습니다.</div>
   <label for="reflection">이유와 느낌 · 기도와 묵상</label>
-  <textarea id="reflection"></textarea>
+  <textarea id="reflection" data-input="noteDraftInput"></textarea>
   <p><label for="resolution">말씀 살기</label></p>
-  <textarea id="resolution"></textarea>
+  <textarea id="resolution" data-input="noteDraftInput"></textarea>
   <p><label for="gratitude">오늘의 감사</label></p>
-  <textarea id="gratitude"></textarea>
+  <textarea id="gratitude" data-input="noteDraftInput"></textarea>
   <p class="mt-10"><button type="button" data-action="saveNote">묵상 저장</button></p>
 </div>
 
@@ -974,6 +976,30 @@
     <div class="row row row-end-mt-12">
       <button type="button" class="alt" data-action="closeVerseNote">취소</button>
       <button type="button" data-action="saveVerseNote">기록 저장</button>
+    </div>
+  </section>
+</div>
+<div class="note-sheet-backdrop hidden" id="noteSheetBackdrop" data-backdrop-close="closeNoteSheet" aria-hidden="true">
+  <section class="note-sheet" role="dialog" aria-modal="true" aria-labelledby="noteSheetTitle">
+    <div class="note-sheet-grab" aria-hidden="true"></div>
+    <div class="row row-between-center">
+      <h2 id="noteSheetTitle" class="title-24-navy">순례 일기</h2>
+      <button type="button" class="alt pad-6-12" data-action="closeNoteSheet">닫기</button>
+    </div>
+    <p id="noteSheetHint" class="notice small mb-10 hidden"></p>
+    <label for="sheetVerse">오늘의 말씀</label>
+    <input id="sheetVerse" class="w-full" data-input="noteDraftInput" placeholder="성경 구절 예: 창세기 4,3">
+    <div id="sheetVersePreview" class="notice small mt-8 hidden"></div>
+    <label for="sheetReflection">이유와 느낌 · 기도와 묵상</label>
+    <textarea id="sheetReflection" rows="3" data-input="noteDraftInput"></textarea>
+    <label for="sheetResolution">말씀 살기</label>
+    <textarea id="sheetResolution" rows="2" data-input="noteDraftInput"></textarea>
+    <label for="sheetGratitude">오늘의 감사</label>
+    <textarea id="sheetGratitude" rows="2" data-input="noteDraftInput"></textarea>
+    <p class="small muted mt-8" id="noteSheetDraft">작성 내용은 이 기기에 임시 저장됩니다.</p>
+    <div class="row row-end-mt-12">
+      <button type="button" class="alt" data-action="closeNoteSheet">닫기</button>
+      <button type="button" data-action="saveNoteSheet">묵상 저장</button>
     </div>
   </section>
 </div>

@@ -70,5 +70,123 @@ function saveNote(){
   if($('noteContextHint')){ $('noteContextHint').textContent=''; $('noteContextHint').classList.add('hidden'); }
   noteVerseText=''; if($('noteVersePreview'))$('noteVersePreview').textContent='아직 선택한 성경 구절이 없습니다.';
   $('verse').value=$('reflection').value=$('resolution').value=$('gratitude').value=''; if($('ntime'))$('ntime').value='';
+  clearNoteDraft();
   renderNotes(); toast('묵상을 저장했습니다.');
 }
+
+/* v192(1-B): 읽는 자리 기록 — 하단 시트와 임시 저장.
+ * 임시 저장은 이 기기에만 둔다(noteDraft_v1). 동기화 키를 만들지
+ * 않으므로 동기화·백업 범위는 바뀌지 않는다. 시트와 순례 일기
+ * 양식은 같은 임시 저장을 나눠 쓴다. */
+const NOTE_DRAFT_KEY='noteDraft_v1';
+let noteSheetContext=null, noteSheetVerseText='', noteSheetPreviousOverflow='';
+function loadNoteDraft(){
+  try{ const d=JSON.parse(localStorage.getItem(NOTE_DRAFT_KEY)||'null');
+    return (d&&typeof d==='object'&&!Array.isArray(d))?d:null; }catch(e){ return null; }
+}
+function storeNoteDraft(d){
+  try{
+    const has=[d.verse,d.reflection,d.resolution,d.gratitude].some(function(v){return String(v||'').trim();});
+    if(has) localStorage.setItem(NOTE_DRAFT_KEY,JSON.stringify(d));
+    else localStorage.removeItem(NOTE_DRAFT_KEY);
+  }catch(e){}
+}
+function clearNoteDraft(){ try{ localStorage.removeItem(NOTE_DRAFT_KEY); }catch(e){} }
+function saveNoteDraftFromForm(){
+  storeNoteDraft({verse:$('verse')?$('verse').value:'',verseText:noteVerseText||'',
+    reflection:$('reflection')?$('reflection').value:'',
+    resolution:$('resolution')?$('resolution').value:'',
+    gratitude:$('gratitude')?$('gratitude').value:'',
+    context:pendingNoteContext||undefined});
+}
+function saveNoteDraftFromSheet(){
+  storeNoteDraft({verse:$('sheetVerse')?$('sheetVerse').value:'',verseText:noteSheetVerseText||'',
+    reflection:$('sheetReflection')?$('sheetReflection').value:'',
+    resolution:$('sheetResolution')?$('sheetResolution').value:'',
+    gratitude:$('sheetGratitude')?$('sheetGratitude').value:'',
+    context:noteSheetContext||undefined});
+  const el=$('noteSheetDraft');
+  if(el) el.textContent='작성 내용이 이 기기에 임시 저장됐습니다.';
+}
+function noteDraftInput(el){
+  if(el&&el.id&&el.id.indexOf('sheet')===0) saveNoteDraftFromSheet();
+  else saveNoteDraftFromForm();
+}
+function restoreNoteDraft(){
+  const d=loadNoteDraft(); if(!d) return;
+  const has=[d.reflection,d.resolution,d.gratitude].some(function(v){return String(v||'').trim();});
+  if(!has&&!String(d.verse||'').trim()) return;
+  if($('verse')&&d.verse) $('verse').value=d.verse;
+  noteVerseText=d.verseText||'';
+  if(noteVerseText&&$('noteVersePreview')) $('noteVersePreview').textContent=(d.verse?d.verse+'\n':'')+noteVerseText;
+  if($('reflection')) $('reflection').value=d.reflection||'';
+  if($('resolution')) $('resolution').value=d.resolution||'';
+  if($('gratitude')) $('gratitude').value=d.gratitude||'';
+  if(d.context&&typeof d.context==='object') pendingNoteContext=d.context;
+  const hint=$('noteDraftHint');
+  if(hint){ hint.textContent='작성 중이던 내용을 불러왔습니다. 저장하면 임시 저장은 지워집니다.'; hint.classList.remove('hidden'); }
+}
+function openNoteSheet(opts){
+  opts=opts||{};
+  const d=loadNoteDraft()||{};
+  noteSheetContext=opts.context||d.context||null;
+  noteSheetVerseText=opts.verseText||d.verseText||'';
+  if($('sheetVerse')) $('sheetVerse').value=opts.verse||d.verse||'';
+  if($('sheetReflection')) $('sheetReflection').value=d.reflection||'';
+  if($('sheetResolution')) $('sheetResolution').value=d.resolution||'';
+  if($('sheetGratitude')) $('sheetGratitude').value=d.gratitude||'';
+  const prev=$('sheetVersePreview');
+  if(prev){
+    if(noteSheetVerseText){ prev.textContent=noteSheetVerseText; prev.classList.remove('hidden'); }
+    else { prev.textContent=''; prev.classList.add('hidden'); }
+  }
+  const hint=$('noteSheetHint');
+  if(hint){
+    if(opts.hint){ hint.textContent=opts.hint; hint.classList.remove('hidden'); }
+    else { hint.textContent=''; hint.classList.add('hidden'); }
+  }
+  const bd=$('noteSheetBackdrop'); if(!bd) return;
+  noteSheetPreviousOverflow=document.body.style.overflow;
+  document.body.style.overflow='hidden';
+  bd.classList.remove('hidden'); bd.setAttribute('aria-hidden','false');
+  const first=$('sheetReflection'); if(first) first.focus();
+}
+function openSelectedNoteSheet(){
+  const nums=[...selectSel].sort((a,b)=>a-b);
+  if(!nums.length){ toast('구절을 먼저 선택해 주세요.'); return; }
+  const chosen=currentVerses.filter(function(v){return nums.includes(v.n);});
+  const ref=verseRefLabel(selectedBook,selectedChapter,nums);
+  const body=chosen.map(function(v){return v.n+'. '+stripFootnotes(v.text);}).join('\n');
+  clearSelectMode();
+  openNoteSheet({verse:ref,verseText:body});
+}
+function closeNoteSheet(){
+  const bd=$('noteSheetBackdrop'); if(!bd||bd.classList.contains('hidden')) return;
+  saveNoteDraftFromSheet();
+  bd.classList.add('hidden'); bd.setAttribute('aria-hidden','true');
+  document.body.style.overflow=noteSheetPreviousOverflow;
+}
+function saveNoteSheet(){
+  const refl=$('sheetReflection').value.trim(), res=$('sheetResolution').value.trim(), grat=$('sheetGratitude').value.trim();
+  if(!refl&&!res&&!grat){ toast('묵상 내용을 입력해 주세요.'); $('sheetReflection').focus(); return; }
+  addNote({kind:'note',verse:$('sheetVerse').value.trim(),verseText:noteSheetVerseText||'',
+    reflection:refl,resolution:res,gratitude:grat,context:noteSheetContext||undefined});
+  const ctx=noteSheetContext;
+  noteSheetContext=null; noteSheetVerseText='';
+  clearNoteDraft();
+  ['sheetVerse','sheetReflection','sheetResolution','sheetGratitude','verse','reflection','resolution','gratitude']
+    .forEach(function(id){ if($(id)) $(id).value=''; });
+  noteVerseText=''; pendingNoteContext=null;
+  if($('noteVersePreview')) $('noteVersePreview').textContent='아직 선택한 성경 구절이 없습니다.';
+  if($('noteDraftHint')) $('noteDraftHint').classList.add('hidden');
+  if($('noteContextHint')){ $('noteContextHint').textContent=''; $('noteContextHint').classList.add('hidden'); }
+  const bd=$('noteSheetBackdrop');
+  if(bd){ bd.classList.add('hidden'); bd.setAttribute('aria-hidden','true'); }
+  document.body.style.overflow=noteSheetPreviousOverflow;
+  try{ renderNotes(); }catch(e){}
+  if(ctx&&ctx.programId==='program40'&&typeof renderProgram40==='function'){
+    try{ renderProgram40(); }catch(e){}
+  }
+  toast('묵상을 저장했습니다.');
+}
+try{ restoreNoteDraft(); }catch(e){}

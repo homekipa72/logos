@@ -64,6 +64,7 @@ const { CSS_FILES, readCss } = require('./css-all');
 // 성경통독 40주간 전용 묶음(v184, 2026-12-12): 증표함 대표 카드·펼친 목록 CSS를 더해 아래 v184 기준값으로 고정한다.
 // 상단 항목 메뉴(v185, 2026-12-12): 펼친 목록 CSS를 프로그램 화면으로 옮겨 아래 v185 기준값으로 고정한다.
 // Logos 홈(v187, 2026-12-13): logos-home.css는 새 파일이라 원래 app.css 해시 비교에서는 뺀다(program-40weeks.css와 같은 방식).
+// 읽는 자리 기록 하단 시트(v192, 2026-12-13): note-sheet.css도 새 파일이라 같은 방식으로 뺀다.
 const ORIGINAL_APP_CSS_SHA256 = 'db974a6220808958b04c077dc23ac40b2aed94402201180e8d3977e740e50ad3';
 
 const css = readCss();
@@ -74,12 +75,12 @@ const pkg = read('package.json');
 
 // --- 1) 14개 파일이 있고, 원래 13개를 합치면 원래 app.css와 바이트 단위로 같다 ---
 // (v177: program-40weeks.css는 새로 추가된 파일이라 원래 app.css 해시 비교에서는 뺀다)
-assert.strictEqual(CSS_FILES.length, 15, 'CSS 파일은 15개');
+assert.strictEqual(CSS_FILES.length, 16, 'CSS 파일은 16개');
 for (const f of CSS_FILES) {
   assert.ok(fs.existsSync(path.join(root, f)), 'CSS 파일이 없다: ' + f);
 }
 assert.ok(!fs.existsSync(path.join(root, 'css', 'app.css')), 'css/app.css는 삭제되어야 한다');
-const originalCss = CSS_FILES.filter((f) => f !== 'css/program-40weeks.css' && f !== 'css/logos-home.css')
+const originalCss = CSS_FILES.filter((f) => f !== 'css/program-40weeks.css' && f !== 'css/logos-home.css' && f !== 'css/note-sheet.css')
   .map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('');
 assert.strictEqual(
   crypto.createHash('sha256').update(originalCss).digest('hex'),
@@ -93,7 +94,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v191-diary-mark'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v192-note-sheet'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);

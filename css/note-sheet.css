@@ -1,0 +1,9 @@
+/* note-sheet.css — 읽는 자리 기록 하단 시트 (1-B, v192)
+ * 본문이 위에 남아 보이는 하단 시트. 키보드가 켜지면 시트 안에서
+ * 스크롤해 입력칸을 볼 수 있게 최대 높이와 overflow를 둔다. */
+.note-sheet-backdrop{position:fixed;inset:0;background:#00000066;z-index:110;display:flex;align-items:flex-end;justify-content:center}
+.note-sheet{background:var(--surface);color:var(--ink);width:min(680px,100%);max-height:88dvh;overflow:auto;border-radius:20px 20px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 28px #00000033}
+.note-sheet-grab{width:42px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 10px}
+.note-sheet label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.note-sheet textarea{width:100%;box-sizing:border-box}
+.note-sheet h2{margin:0}

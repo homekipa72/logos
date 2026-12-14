@@ -436,26 +436,17 @@ function program40DiaryWritten(week, day) {
 function writeProgram40Diary(week, day) {
   const entry = Program40.programDay(week, day);
   const range = entry ? Program40.dayRangeLabel(entry) : '';
-  /* v190(1-A): 주차·일자·범위를 기록에 함께 저장한다. 범위는 표시
-   * 문자열과 책·장·절 구조(segments)를 모두 남긴다. */
-  try {
-    pendingNoteContext = {
-      programId: 'program40', week: week, day: day, range: range,
-      passage: entry && Array.isArray(entry[4]) ? entry[4].map(function (s) { return s.slice(); }) : []
-    };
-  } catch (e) {}
-  view('notes');
-  try {
-    const ndate = $('ndate');
-    if (ndate && !ndate.value) ndate.value = ymdLocal(new Date());
-    const verse = $('verse');
-    if (verse) verse.setAttribute('placeholder', '성경 구절 예: ' + range);
-    const hint = $('noteContextHint');
-    if (hint) {
-      hint.textContent = '성경통독 40주간 제' + week + '주 ' + Program40.dayNameOf(day) +
-        (range ? ' · ' + range : '') + ' 일기로 저장됩니다.';
-      hint.classList.remove('hidden');
-    }
-    toast('오늘의 말씀은 그날 범위(' + range + ') 안에서 고르세요.');
-  } catch (e) {}
+  /* v190(1-A) 출처 기록 + v192(1-B) 하단 시트: 읽던 주차 상세를
+   * 떠나지 않고 그 자리에서 쓴다. 닫으면 주차 상세로 그대로 돌아온다. */
+  const context = {
+    programId: 'program40', week: week, day: day, range: range,
+    passage: entry && Array.isArray(entry[4]) ? entry[4].map(function (s) { return s.slice(); }) : []
+  };
+  pendingNoteContext = context;
+  openNoteSheet({
+    verse: range,
+    context: context,
+    hint: '성경통독 40주간 제' + week + '주 ' + Program40.dayNameOf(day) +
+      (range ? ' · ' + range : '') + ' 일기로 저장됩니다. 오늘의 말씀은 그날 범위 안에서 고쳐 적을 수 있습니다.'
+  });
 }
