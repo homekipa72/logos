@@ -20,7 +20,7 @@ assert.ok(html.includes('id="sheetReflection"'), '시트 묵상 입력이 있어
 assert.ok(html.includes('data-action="openSelectedNoteSheet"'), '구절 선택에서 일기 쓰기 진입이 있어야 한다');
 assert.ok(html.includes('data-action="saveNoteSheet"'), '시트 저장 버튼이 있어야 한다');
 assert.ok(html.includes('/css/note-sheet.css'), '시트 CSS가 연결되어야 한다');
-assert.ok(css.includes('max-height:88dvh'), '키보드 대응 최대 높이가 있어야 한다');
+assert.ok(css.includes('max-height:min(88dvh,100%)'), '키보드 대응 최대 높이가 있어야 한다 (v193 보이는 화면 높이로 제한)');
 assert.ok(css.includes('overflow:auto'), '시트 안 스크롤이 있어야 한다');
 
 assert.ok(vn.includes("const NOTE_DRAFT_KEY='noteDraft_v1'"), '임시 저장 키는 noteDraft_v1');

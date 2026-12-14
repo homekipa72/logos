@@ -16,6 +16,13 @@
       String(b.created || '').localeCompare(String(a.created || ''));
   }
 
+  /* v193: 40주간 묵상은 출처(context.programId='program40')로 갈라
+   * 순례 일기와 따로 본다. 기존 기록은 출처 유무로 자동 분리된다. */
+  function isProgram40Note(note) {
+    return !isVerseMeditation(note) && !!(note && note.context &&
+      note.context.programId === 'program40');
+  }
+
   function filterAndSortNotes(notes, options) {
     const settings = options || {};
     const filter = settings.filter || 'all';
@@ -23,7 +30,8 @@
     const sort = settings.sort || 'new';
     const list = notes.filter(note => {
       if (filter === 'verse' && !isVerseMeditation(note)) return false;
-      if (filter === 'note' && isVerseMeditation(note)) return false;
+      if (filter === 'note' && (isVerseMeditation(note) || isProgram40Note(note))) return false;
+      if (filter === 'program40' && !isProgram40Note(note)) return false;
       if (!query) return true;
       return [note.verse, note.verseText, note.reflection, note.resolution, note.gratitude, note.date]
         .join(' ').toLowerCase().includes(query);
@@ -44,5 +52,5 @@
     return notes.filter(isVerseMeditation).slice().sort(compareByDateDesc).slice(0, max);
   }
 
-  return { isVerseMeditation, filterAndSortNotes, recentVerseMeditations };
+  return { isVerseMeditation, isProgram40Note, filterAndSortNotes, recentVerseMeditations };
 });

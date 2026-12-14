@@ -112,6 +112,7 @@ function applyDataStyles(root){
     saveNoteSheet: function(){ saveNoteSheet(); },
     noteDraftInput: function(el){ noteDraftInput(el); },
     renderNotes: function(){ renderNotes(); },
+    openNoteRecords: function(el){ view('notes'); setNoteFilter(el.dataset.arg||'note'); },
     /* v177 성경통독 40주간: data-arg "동작:주:일" — weeks(주 목록), week:N, day:N:D,
      * video:N, certs(증표·인증서), read:N:D, verse:N:D, diary:N:D,
      * weekday-display:on|off, start-weekday:N */
@@ -122,6 +123,7 @@ function applyDataStyles(root){
       if(kind==='week') openProgram40Week(w);
       else if(kind==='day') openProgram40Day(w,d);
       else if(kind==='video') openProgram40Video(w);
+      else if(kind==='notes') openProgram40Notes();
       else if(kind==='certs'||kind==='puzzle') openProgram40Certs();
       else if(kind==='read') openProgram40DayReading(w,d);
       else if(kind==='verse') chooseVerseForProgram40Day(w,d);

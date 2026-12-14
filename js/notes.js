@@ -135,7 +135,8 @@ function noteStreak(){
   return count;
 }
 /* v163: 구절 묵상 별도 카드는 기록 확인 탭으로 합쳤다. */
-/* v163: 기록 확인은 종류별 탭으로 각각 본다. 기본은 오늘의 순례 일기. */
+/* v163: 기록 확인은 종류별 탭으로 각각 본다. 기본은 순례 일기.
+ * v193: 40주간 묵상 탭을 따로 두어 순례 일기와 섞이지 않게 한다. */
 let noteFilter='note', noteEditId=null;
 function setNoteFilter(f){
   noteFilter=f;
@@ -147,7 +148,7 @@ function noteViewHtml(n){
     (n.verse?'<b>'+safe(n.verse)+'</b>':'<span class="muted small">구절 없음</span>')+
     (n.verseText&&n.verseText!==n.verse?'<div class="notice small pre-wrap-mt-6"><b>성경 본문</b><div class="mt-4">'+safe(n.verseText)+'</div></div>':'')+
     (noteContextLabel(n)?'<div class="small muted mt-7">'+safe(noteContextLabel(n))+'</div>':'')+
-    '<div class="small muted mt-7">'+(notesDomain.isVerseMeditation(n)?'메모 · 구절 묵상':'묵상')+(n.time?' · '+safe(n.time):'')+'</div><p class="pre-wrap-m-4-6">'+safe(n.reflection)+'</p>'+
+    '<div class="small muted mt-7">'+(notesDomain.isVerseMeditation(n)?'메모 · 구절 묵상':(notesDomain.isProgram40Note(n)?'40주간 묵상':'순례 일기'))+(n.time?' · '+safe(n.time):'')+'</div><p class="pre-wrap-m-4-6">'+safe(n.reflection)+'</p>'+
     (n.resolution?'<div class="small pre-wrap-muted"><b>말씀 살기</b><div class="mt-3">'+safe(n.resolution)+'</div></div>':'')+
     (n.gratitude?'<div class="small pre-wrap-muted"><b>오늘의 감사</b><div class="mt-3">'+safe(n.gratitude)+'</div></div>':'')+
     '</div><div class="note-actions stack-gap-6">'+

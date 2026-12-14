@@ -50,6 +50,7 @@ const TEST_FILES = [
   'test/notes-domain.test.js',
   'test/notes-workflow.test.js',
   'test/note-sheet-v192.test.js',
+  'test/note-separation-v193.test.js',
   'test/settings-domain.test.js',
   'test/settings-workflow.test.js',
   'test/account-config.test.js',

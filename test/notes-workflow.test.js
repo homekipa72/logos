@@ -27,7 +27,7 @@ assert.ok(!notesSection.includes('구절 보관함'), '구절 보관함 섹션�
 const barMatch = html.match(/<div id="selectBar"[^>]*>([\s\S]*?)<\/div>/);
 assert.ok(barMatch, 'verse selection toolbar exists');
 const actions = [...barMatch[1].matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map(m => m[1].trim());
-assert.deepEqual(actions, ['전체', '공유', '구절 묵상', '일기 쓰기', '선택 완료', '닫기']); // v192: 읽는 자리 일기 쓰기 추가
+assert.deepEqual(actions, ['전체', '공유', '구절 묵상', '순례 일기', '선택 완료', '닫기']); // v192 읽는 자리 기록, v193 순례 일기로 이름 구분
 assert.ok(!html.includes('id="copyBar"'), 'separate copy toolbar removed');
 assert.ok(!html.includes('id="copyHint"'), 'separate copy mode hint removed');
 assert.ok(app.includes('오늘의 묵상 작성'), 'home task provides a route to today meditation');
