@@ -25,13 +25,13 @@ const pkg = read('package.json');
 const homeSection = html.slice(html.indexOf('<section id="home">'), html.indexOf('<section id="read"'));
 
 // --- 1) 홈 히어로 하단 버튼은 하나뿐 — 9단계: 오늘의 말씀 보기 알약은 홈에 다시 보인다 ---
-assert.match(homeSection, /<button type="button" class="home-word-main" id="homeHeroPlanBtn" data-action="homeHeroPlan">순례 만들기<\/button>/, '히어로 하단 버튼 하나(큰 금색, 기본 문구 순례 만들기)');
+assert.ok(!homeSection.includes('id="homeHeroPlanBtn"'), 'v195: 진입 화면 아래 이전 메인 대표 버튼은 없다');
 // v150: 알약 버튼 삭제. 오늘의 말씀 진입은 대표·보조 버튼이 맡는다.
 assert.equal((homeSection.match(/오늘의 말씀 보기<\/button>/g) || []).length, 0, '홈 정적 HTML에 오늘의 말씀 보기 버튼은 없다 (v150)');
 assert.ok(!homeSection.includes('home-word-pill'), '알약형 오늘의 말씀 보기 버튼은 삭제됐다 (v150)');
 assert.ok(!css.includes('.home-word-pill{'), '오늘의 말씀 알약 버튼 CSS도 삭제됐다 (v150)');
-assert.match(homeSection, /<button type="button" class="alt home-guide-btn" data-action="view" data-arg="guide">말씀의 길 안내<\/button>/, '사용방법 안내 버튼은 히어로 하단 주 버튼 아래에 둔다');
-assert.match(homeSection, /<button type="button" class="alt home-hero-sub-btn hidden" id="homeHeroSubBtn" data-action="homeHeroSub">순례 만들기<\/button>/, '상태별 보조 버튼이 있다(기본 숨김, 기본 문구 순례 만들기)');
+assert.ok(!homeSection.includes('home-guide-btn'), 'v195: 진입 화면 아래 이전 메인 안내 버튼은 없다');
+assert.ok(!homeSection.includes('id="homeHeroSubBtn"'), 'v195: 진입 화면 아래 이전 메인 보조 버튼은 없다');
 assert.ok(css.includes('.home-hero-sub-btn{'), '상태별 보조 버튼 CSS가 있다');
 assert.ok(!homeSection.includes('home-plan-create-btn'), '옛 순례 만들기 버튼은 없어져야 한다');
 assert.ok(!css.includes('.home-plan-create-btn'), '쓰지 않는 순례 만들기 버튼 CSS도 지운다');
@@ -39,11 +39,7 @@ assert.ok(!homeSection.includes('data-action="view" data-arg="plan"'), '히어�
 
 // --- 2) 분량 고르기는 한곳에 — 홈에 보이는 분량과 걷기 버튼이 같은 기준을 쓴다 ---
 assert.match(plansUi, /function todayPortionPick\(\)\{/, '오늘의 순례 분량 고르기(todayPortionPick)가 한곳에 있다');
-const ctaStart = plansUi.indexOf('function renderHomeTodayCta(){');
-const ctaEnd = plansUi.indexOf('\nfunction ', ctaStart + 1);
-const ctaBody = plansUi.slice(ctaStart, ctaEnd);
-assert.ok(ctaBody.includes('todayPortionPick()'), '오늘의 순례 블록이 todayPortionPick를 쓴다');
-assert.ok(!ctaBody.includes('openPlanReading'), '오늘의 순례 블록에는 읽기 바로가기 버튼이 없다');
+assert.ok(!plansUi.includes('function renderHomeTodayCta()'), 'v195: 이전 메인 오늘의 순례 렌더는 없다');
 
 // --- 3) 걷기는 오늘 분량으로, 오늘 분량이 없으면 이어읽기로 ---
 assert.match(plansUi, /mode==='todayPortion'/, "openPlanReading에 'todayPortion' 분기가 있다");
@@ -62,16 +58,12 @@ assert.ok(!todayPortionBody.includes("openPlanReading(p.id,'today')"), '걷기�
 
 // --- 4) 버튼 문구 전환과 액션 연결 (설계 3 단계 1: 네 상태) ---
 assert.match(plansUi, /function homeHeroState\(\)\{/, '대표 버튼 상태는 homeHeroState() 한곳에서 정한다');
-assert.match(plansUi, /function renderHomeHeroPlanBtn\(\)\{/, '히어로 버튼 문구 렌더가 있다');
-assert.match(plansUi, /noPlan:\['오늘의 말씀 보기'/, '계획이 없으면 대표 버튼은 오늘의 말씀 보기');
-assert.match(plansUi, /continue:\['말씀의 길 이어 읽기'/, '읽을 분량이 남으면 대표 버튼은 말씀의 길 이어 읽기');
-assert.match(plansUi, /backlog:\['말씀의 길 이어 읽기'/, '오늘 완료 + 밀림이 있어도 대표 버튼은 말씀의 길 이어 읽기 (v161)');
-assert.match(plansUi, /done:\['오늘의 말씀 보기'/, '오늘 모두 끝남이면 대표 버튼은 오늘의 말씀 보기');
+assert.ok(!plansUi.includes('function renderHomeHeroPlanBtn()'), 'v195: 이전 메인 버튼 렌더는 없다');
 assert.match(plansUi, /function goHomeHeroPlan\(\)\{/, '히어로 버튼 동작(goHomeHeroPlan)이 있다');
 assert.match(plansUi, /function goHomeHeroSub\(\)\{/, '보조 버튼 동작(goHomeHeroSub)이 있다');
 assert.match(appJs, /homeHeroPlan: function\(\)\{ goHomeHeroPlan\(\); \}/, 'data-action homeHeroPlan이 goHomeHeroPlan으로 연결된다');
 assert.match(appJs, /homeHeroSub: function\(\)\{ goHomeHeroSub\(\); \}/, 'data-action homeHeroSub이 goHomeHeroSub으로 연결된다');
-assert.ok(homeJs.includes('renderHomeHeroPlanBtn()'), 'dashboard()가 히어로 버튼 문구를 갱신한다');
+assert.ok(!homeJs.includes('renderHomeHeroPlanBtn()'), 'v195: dashboard()는 이전 메인 버튼을 그리지 않는다');
 const newCodeStart = plansUi.indexOf('function todayPortionPick(){');
 const goEnd = plansUi.indexOf('\nfunction ', plansUi.indexOf('function goHomeHeroSub(){') + 1);
 const newCode = plansUi.slice(newCodeStart, goEnd === -1 ? undefined : goEnd);
@@ -79,7 +71,7 @@ assert.ok(!newCode.includes('store.'), '새 코드는 저장소를 만지지 않
 assert.ok(!newCode.includes('localStorage'), '새 코드는 localStorage를 직접 만지지 않는다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v194-logos-library'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v195-program-entry-clean'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step2b-home-button.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 6) 동작 테스트: todayPortionPick (vm으로 함수만 실행) ---
@@ -196,13 +188,9 @@ function runWith(src, name, ctx) {
     openTodayPortion: () => calls.push(['openTodayPortion']),
     readBacklog: (id) => calls.push(['readBacklog', id]),
   };
-  for (const name of ['todayPortionPick', 'homeHeroState', 'renderHomeHeroPlanBtn', 'goHomeHeroPlan', 'goHomeHeroSub']) {
+  for (const name of ['todayPortionPick', 'homeHeroState', 'goHomeHeroPlan', 'goHomeHeroSub']) {
     runWith(plansUi, name, ctx);
   }
-  ctx.renderHomeHeroPlanBtn();
-  assert.equal(btn.textContent, '오늘의 말씀 보기', '계획이 없으면 대표 버튼은 오늘의 말씀 보기');
-  assert.ok(!classes.has('hidden'), '계획이 없으면 보조 버튼이 보인다');
-  assert.equal(sub.textContent, '순례 만들기', '계획이 없으면 보조 버튼은 순례 만들기');
   ctx.goHomeHeroPlan();
   assert.deepEqual(calls, [['view', 'missa']], '계획이 없으면 대표 버튼은 매일미사로 간다');
   ctx.goHomeHeroSub();
@@ -211,10 +199,7 @@ function runWith(src, name, ctx) {
   ctx.savedPlans = [plan];
   ctx.getActivePlan = () => plan;
   ctx.todayItemsForPlan = () => [{ key: '0:1', done: false, book: 0, chapter: 1 }];
-  ctx.renderHomeHeroPlanBtn();
-  assert.ok(!btnClasses.has('hidden'), '진행 중에는 말씀의 길 이어 읽기 대표 버튼을 보인다 (v161)');
   // v150: 알약 삭제 후 보조 버튼은 오늘의 말씀 보기다.
-  assert.ok(classes.has('hidden'), '진행 중에는 보조 오늘의 말씀 보기를 숨긴다 (v161)');
   ctx.goHomeHeroPlan();
   assert.deepEqual(calls, [['view', 'missa'], ['view', 'plan'], ['openTodayPortion']], '읽을 분량이 남으면 오늘의 순례 분량으로 간다');
 }

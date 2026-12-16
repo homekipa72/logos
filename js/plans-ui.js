@@ -86,45 +86,6 @@ function homeHeroState(){
   }
   return {state:'done', plan:active||savedPlans[0]};
 }
-/* 홈 히어로의 "오늘의 순례" 블록. 실제 통독 기록에서 오늘 분량·범위·전체 진행률을 읽는다.
- * 설계도 3쪽: 홈에 "오늘 분량 읽기" 바로가기 버튼은 따로 두지 않으므로, 이 블록에는 버튼을 두지 않는다.
- * 히어로 하단의 버튼 하나가 "말씀의 길 걷기"일 때 이 블록과 같은 분량으로 이어진다.
- * 묵상은 버튼이 아니라 안내 문장으로만 잇는다. */
-function renderHomeTodayCta(){
-  const el=$('homeTodayCta'); if(!el) return;
-  if(!savedPlans.length){
-    el.innerHTML=
-      '<div class="home-today-label">오늘의 순례</div>'+
-      '<p class="home-today-note">진행 중인 순례가 없습니다. 아래 「순례 만들기」로 범위와 기간을 정해 주세요.</p>';
-    return;
-  }
-  let pick=null, items=[];
-  const found=todayPortionPick();
-  if(found){ pick=found.plan; items=found.items; }
-  if(!pick){
-    pick=((typeof getActivePlan==='function'?getActivePlan():null))||savedPlans[0];
-    items=todayItemsForPlan(pick);
-    const pr=planProgress(pick);
-    const allDone=items.length && items.every(x=>x.done);
-    // 설계 3 단계 1: 오늘 분량이 없어도 밀린 분량이 있으면 그 내용을 함께 보인다.
-    const backlog=backlogForPlan(pick);
-    el.innerHTML=
-      '<div class="home-today-label">오늘의 순례</div>'+
-      '<div class="home-today-row"><span class="home-today-portion">'+safe(pick.name)+'</span>'+
-      '<span class="home-today-meta">'+(allDone?'오늘 분량 완료':'오늘 배정 없음')+(backlog.length?' · 밀린 분량 '+backlog.length+'개':'')+' · 전체 '+pr.pct+'%</span></div>'+
-      '<div class="home-today-progress" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+safe(pick.name)+' 진행률 '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>'+
-      (backlog.length?'<p class="home-today-hint">밀린 분량은 '+safe(todayPortionLabel(backlog))+'입니다. 말씀의 길 걷기에서 이어 읽을 수 있습니다.</p>':'');
-    return;
-  }
-  const pr=planProgress(pick);
-  const era=eraLabelForBook(items[0].book);
-  el.innerHTML=
-    '<div class="home-today-label">오늘의 순례</div>'+
-    '<div class="home-today-row"><span class="home-today-portion">'+safe(todayPortionLabel(items))+'</span>'+
-    '<span class="home-today-meta">'+safe(pick.name)+(era?' · '+safe(era):'')+' · 전체 '+pr.pct+'%</span></div>'+
-    '<div class="home-today-progress" role="progressbar" aria-valuenow="'+pr.pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="'+safe(pick.name)+' 진행률 '+pr.pct+'%"><span data-pct="'+pr.pct+'" class="progress-fill"></span></div>'+
-    '<p class="home-today-hint">읽은 뒤 「오늘의 묵상 작성」에서 구절과 묵상을 기록해 주세요.</p>';
-}
 function openPlanReading(planId, mode){
   setActivePlan(planId);
   activeReadPlanId=planId;
@@ -181,44 +142,6 @@ function openTodayPortion(){
   // 오늘 분량이 없으면(오늘 분량을 다 읽었거나 오늘 배정이 없으면) 이어읽기로 간다.
   if(!getActivePlan()){ view('plan'); return; }
   resumeLastRead();
-}
-/* 설계 3 단계 1 — 홈 히어로 하단 대표 버튼 하나: homeHeroState()의 네 상태에 따라
- * 문구와 보조 버튼이 바뀐다. 대표 버튼의 data-action은 homeHeroPlan 하나로 고정하고,
- * 보조 버튼의 data-action은 homeHeroSub 하나로 고정한다. dashboard()가 부르므로
- * 계획을 만들거나 삭제하거나 읽음 상태가 바뀌면 문구가 바로 바뀐다.
- * - 계획 없음: 대표 "오늘의 말씀 보기"(→ 매일미사), 보조 "순례 만들기"(→ 순례 만들기)
- * - 읽을 분량 남음: 대표 "말씀의 길 이어 읽기"(→ 오늘 분량), 보조 "오늘의 말씀 보기"
- * - 오늘 완료 + 밀림 있음: 대표 "남은 분량 이어 읽기"(→ 밀린 분량), 보조 "오늘의 말씀 보기"
- *   (v150: 알약 버튼 삭제 후에도 매일미사 진입을 유지하기 위함)
- * - 오늘 모두 끝남: 대표 "오늘의 말씀 보기"(→ 매일미사), 보조 "순례 지도 보기"(→ 순례 지도) */
-function renderHomeHeroPlanBtn(){
-  const btn=$('homeHeroPlanBtn'); if(!btn) return;
-  const st=homeHeroState();
-  const label={
-    noPlan:['오늘의 말씀 보기','오늘의 말씀 보기 — 오늘의 말씀으로 이동'],
-    continue:['말씀의 길 이어 읽기','말씀의 길 이어 읽기 — 오늘의 순례 분량으로 이동'],
-    backlog:['말씀의 길 이어 읽기','말씀의 길 이어 읽기 — 밀린 분량부터 이동'],
-    done:['오늘의 말씀 보기','오늘의 말씀 보기 — 오늘의 말씀으로 이동']
-  }[st.state];
-  btn.textContent=label[0];
-  btn.setAttribute('aria-label', label[1]);
-  /* v161: 계획 진행 중(continue·backlog)에는 말씀의 길 이어 읽기, 계획
-   * 없음·오늘 완료에는 오늘의 말씀 보기가 대표 버튼이다. */
-  btn.classList.remove('hidden');
-  const sub=$('homeHeroSubBtn');
-  if(!sub) return;
-  if(st.state==='noPlan'){
-    sub.classList.remove('hidden');
-    sub.textContent='순례 만들기';
-    sub.setAttribute('aria-label','순례 만들기 — 순례 계획 만들기');
-  } else if(st.state==='done'){
-    sub.classList.remove('hidden');
-    sub.textContent='순례 지도 보기';
-    sub.setAttribute('aria-label','순례 지도 보기 — 순례 지도로 이동');
-  } else {
-    /* v161: 진행 중에는 보조 오늘의 말씀 보기를 숨긴다. */
-    sub.classList.add('hidden');
-  }
 }
 function goHomeHeroPlan(){
   const st=homeHeroState();

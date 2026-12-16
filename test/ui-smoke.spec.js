@@ -104,44 +104,21 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#home')).toBeVisible();
   });
 
-  test('홈 9단계 + 설계 3 단계 1: 계획 없으면 대표 버튼은 오늘의 말씀 보기, 보조 버튼은 순례 만들기', async ({ page }) => {
+  test('v195: 계획 없으면 진입 화면 대표 버튼은 순례 만들기, 이전 메인은 없다', async ({ page }) => {
     await page.locator('[data-action="openProgramEntry"][data-arg="malssumgil"]').click();
-    await expect(page.locator('#programEntry .home-hero-title')).toHaveText('말씀의 길');
-    // v150: 오늘의 말씀 알약 버튼은 중복이라 삭제됐다.
-    await expect(page.locator('#programEntry .home-word-pill')).toHaveCount(0);
-    await expect(page.locator('#programEntry #homeHeroPlanBtn')).toHaveCount(1);
-    await expect(page.locator('#programEntry #homeHeroPlanBtn')).toHaveText('오늘의 말씀 보기');
-    await expect(page.locator('#programEntry #homeHeroSubBtn')).toBeVisible();
-    await expect(page.locator('#programEntry #homeHeroSubBtn')).toHaveText('순례 만들기');
-    await expect(page.locator('#programEntry .home-today-label')).toHaveText('오늘의 순례');
-    await expect(page.locator('#programEntry .home-guide-btn')).toHaveCount(2); // 순례 일기 + 안내 (v159)
+    await expect(page.locator('#programEntry .library-entry-title')).toHaveText('말씀의 길');
+    await expect(page.locator('#programEntry .home-hero')).toHaveCount(0);
+    await expect(page.locator('#programEntry .library-entry-btn')).toHaveText('순례 만들기');
+    await expect(page.locator('#programEntry .library-entry-menu button')).toHaveCount(4);
 
-    // 오늘의 말씀은 홈 대표 버튼으로 연다. 사이드·하단 네비의 오늘의 말씀 항목은 숨긴다.
-    await expect(page.locator('.bottom-nav button[data-v="missa"]')).toBeHidden();
-    await page.locator('#programEntry #homeHeroPlanBtn').click();
-    await expect(page.locator('#missa')).toBeVisible();
-
-    await page.locator('.bottom-nav button[data-v="home"]').click();
-    await expect(page.locator('#home')).toBeVisible();
-    await page.locator('[data-action="openProgramEntry"][data-arg="malssumgil"]').click();
-    
-    // 사용방법 안내 버튼은 사용방법 화면으로 간다.
-    await page.locator('#programEntry .home-guide-btn', { hasText: '말씀의 길 안내' }).click();
+    // 안내 메뉴는 사용방법 화면으로 간다.
+    await page.locator('#programEntry .library-entry-menu button', { hasText: '안내' }).click();
     await expect(page.locator('#guide')).toBeVisible();
 
     await page.locator('.bottom-nav button[data-v="home"]').click();
     await expect(page.locator('#home')).toBeVisible();
     await page.locator('[data-action="openProgramEntry"][data-arg="malssumgil"]').click();
-    
-    // 대표 버튼은 매일미사로, 보조 버튼은 순례 만들기로 간다.
-    await page.locator('#programEntry #homeHeroPlanBtn').click();
-    await expect(page.locator('#missa')).toBeVisible();
-
-    await page.locator('.bottom-nav button[data-v="home"]').click();
-    await expect(page.locator('#home')).toBeVisible();
-    await page.locator('[data-action="openProgramEntry"][data-arg="malssumgil"]').click();
-    
-    await page.locator('#programEntry #homeHeroSubBtn').click();
+    await page.locator('#programEntry .library-entry-btn').click();
     await expect(page.locator('#plan')).toBeVisible();
   });
 
@@ -163,11 +140,10 @@ test.describe('UI smoke after modularization', () => {
     }, plan);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.locator('[data-action="openProgramEntry"][data-arg="malssumgil"]').click();
-    await expect(page.locator('#programEntry #homeHeroPlanBtn')).toHaveText('말씀의 길 이어 읽기'); // v161
-    await expect(page.locator('#programEntry #homeHeroSubBtn')).toBeHidden(); // v161: 진행 중 보조 오늘의 말씀 숨김
-    // 오늘의 순례 블록에 계획 이름과 실제로 열릴 첫 장이 보인다.
-    await expect(page.locator('#homeTodayCta')).toContainText('창세기 1–25장');
-    await expect(page.locator('#homeTodayCta')).toContainText('전체통독');
+    await expect(page.locator('#programEntry .library-entry-btn')).toHaveText('이어 읽기');
+    await expect(page.locator('#programEntry .home-hero')).toHaveCount(0);
+    await expect(page.locator('#programEntry .library-entry-label')).toContainText('창세기 1–25장');
+    await expect(page.locator('#programEntry .library-entry-detail')).toContainText('전체통독');
     // v160: 걷기 메뉴로 들어가면 본문이 열린다.
     await page.locator('.bottom-nav button[data-v="read"]').click();
     await expect(page.locator('#read')).toBeVisible();
@@ -194,18 +170,17 @@ test.describe('UI smoke after modularization', () => {
     }, plan);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.locator('[data-action="openProgramEntry"][data-arg="malssumgil"]').click();
-    await expect(page.locator('#programEntry #homeHeroPlanBtn')).toHaveText('말씀의 길 이어 읽기'); // v161
-    await expect(page.locator('#programEntry #homeHeroSubBtn')).toBeHidden(); // v161: 진행 중 보조 오늘의 말씀 숨김
-    await expect(page.locator('#homeTodayCta')).toContainText('오늘 분량 완료');
-    await expect(page.locator('#homeTodayCta')).toContainText('밀린 분량 25개');
-    await expect(page.locator('#homeTodayCta')).toContainText('창세기 1–25장');
+    await expect(page.locator('#programEntry .library-entry-btn')).toHaveText('이어 읽기');
+    await expect(page.locator('#programEntry .home-hero')).toHaveCount(0);
+    await expect(page.locator('#programEntry .library-entry-label')).toContainText('밀린 분량');
+    await expect(page.locator('#programEntry .library-entry-label')).toContainText('창세기 1–25장');
     // v160: 걷기 메뉴로 들어가면 본문이 열린다.
     await page.locator('.bottom-nav button[data-v="read"]').click();
     await expect(page.locator('#read')).toBeVisible();
     await expect(page.locator('#chapterHeading')).toHaveText('창세기 1장');
   });
 
-  test('설계 3 단계 1: 오늘 모두 끝남이면 대표 버튼은 오늘의 말씀 보기, 보조는 순례 지도 보기', async ({ page }) => {
+  test('v195: 오늘 모두 끝남이면 진입 화면은 이어 읽기와 오늘 분량 완료만 보인다', async ({ page }) => {
     // 오늘 분량(1일차 1–25장)은 다 읽었고, 아직 남은 분량(2일차)이 있어 계획이
     // 완료 아카이브로 넘어가지 않는 상태. (전부 다 읽은 계획은 로드 시 완료
     // 기록으로 옮겨져 계획 없음 상태가 되므로, 오늘 완료 상태는 이렇게 만든다.)
@@ -228,13 +203,11 @@ test.describe('UI smoke after modularization', () => {
     }, plan);
     await page.reload({ waitUntil: 'domcontentloaded' });
     await page.locator('[data-action="openProgramEntry"][data-arg="malssumgil"]').click();
-    await expect(page.locator('#programEntry #homeHeroPlanBtn')).toHaveText('오늘의 말씀 보기');
-    await expect(page.locator('#programEntry #homeHeroSubBtn')).toBeVisible();
-    await expect(page.locator('#programEntry #homeHeroSubBtn')).toHaveText('순례 지도 보기');
-    await expect(page.locator('#homeTodayCta')).toContainText('오늘 분량 완료');
-    await expect(page.locator('#homeTodayCta')).not.toContainText('밀린 분량');
-    // 보조 버튼은 순례 지도로 간다.
-    await page.locator('#programEntry #homeHeroSubBtn').click();
+    await expect(page.locator('#programEntry .library-entry-btn')).toHaveText('이어 읽기');
+    await expect(page.locator('#programEntry .home-hero')).toHaveCount(0);
+    await expect(page.locator('#programEntry .library-entry-label')).toHaveText('오늘 분량 완료');
+    // 순례 지도는 하단 메뉴로 간다.
+    await page.locator('.bottom-nav button[data-v="stats"]').click();
     await expect(page.locator('#stats')).toBeVisible();
     await expect(page.locator('#stats h1')).toHaveText('나의 순례 지도');
   });
@@ -297,16 +270,18 @@ test.describe('UI smoke after modularization', () => {
   });
 
   test('매일미사 화면 진입과 data-action 버튼이 존재한다', async ({ page }) => {
-    await page.locator('[data-action="openProgramEntry"][data-arg="malssumgil"]').click();
-    await page.locator('#programEntry #homeHeroPlanBtn').click();
+    await page.locator('[data-action="selectLibraryBook"][data-arg="today"]').click();
+    await page.locator('.library-go-btn').click();
+    await page.locator('#programEntry .library-entry-btn').click();
     await expect(page.locator('#missa')).toBeVisible();
     await expect(page.locator('#missaPrev[data-action="moveMissaDate"]')).toHaveCount(1);
     await expect(page.locator('#missaToday[data-action="loadMissa"]')).toHaveCount(1);
   });
 
   test('말씀의 길 2단계: 오늘의 말씀 보기에서 돌아가기로 진입 화면에 돌아간다', async ({ page }) => {
-    await page.locator('[data-action="openProgramEntry"][data-arg="malssumgil"]').click();
-    await page.locator('#programEntry #homeHeroPlanBtn').click();
+    await page.locator('[data-action="selectLibraryBook"][data-arg="today"]').click();
+    await page.locator('.library-go-btn').click();
+    await page.locator('#programEntry .library-entry-btn').click();
     await expect(page.locator('#missa')).toBeVisible();
     await expect(page.locator('#missa [data-action="backFromMissa"]')).toHaveText('← 돌아가기');
     await expect(page.locator('#missa .missa-sub')).toHaveText('오늘의 전례독서와 복음 · 매일미사');
@@ -1029,8 +1004,8 @@ test.describe('UI smoke after modularization', () => {
   test('Step 3: 걷기 메뉴 진입은 본문을 바로 보여주고 계획 보기로 토글한다', async ({ page }) => {
     await seedOneChapterPlan(page);
     await page.locator('[data-action="openProgramEntry"][data-arg="malssumgil"]').click();
-    // v161: 진행 중 대표 버튼은 말씀의 길 이어 읽기다.
-    await expect(page.locator('#programEntry #homeHeroPlanBtn')).toHaveText('말씀의 길 이어 읽기');
+    await expect(page.locator('#programEntry .library-entry-btn')).toHaveText('이어 읽기');
+    await expect(page.locator('#programEntry .home-hero')).toHaveCount(0);
     await page.locator('.bottom-nav button[data-v="read"]').click();
     await expect(page.locator('#read')).toBeVisible();
     // v170: 메뉴 진입은 오늘의 순례 분량부터 본문 우선으로 읽는다.
@@ -1056,9 +1031,9 @@ test.describe('UI smoke after modularization', () => {
 
   test('Step 3: 직접 장 탐색은 책·장 선택을 처음부터 보여준다', async ({ page }) => {
     // 직접 탐색은 계획 화면의 "말씀의 길 걷기"로 들어간다. 계획이 없을 때 계획
-    // 화면으로 가는 길은 홈 보조 버튼 "순례 만들기"다. (v150: 알약 버튼 삭제)
+    // 화면으로 가는 길은 진입 화면 대표 버튼 "순례 만들기"다.
     await page.locator('[data-action="openProgramEntry"][data-arg="malssumgil"]').click();
-    await page.locator('#programEntry #homeHeroSubBtn').click();
+    await page.locator('#programEntry .library-entry-btn').click();
     await expect(page.locator('#plan')).toBeVisible();
     await page.locator('#plan button', { hasText: '말씀의 길 걷기' }).click();
     await expect(page.locator('#read')).toBeVisible();
@@ -1091,7 +1066,8 @@ test.describe('UI smoke after modularization', () => {
     await page.locator('[data-action="selectLibraryBook"][data-arg="malssumgil"]').click();
     await page.locator('.library-go-btn').click();
     await expect(page.locator('#programEntry')).toBeVisible();
-    await page.locator('#programEntry #homeHeroSubBtn').click();
+    await expect(page.locator('#programEntry .home-hero')).toHaveCount(0);
+    await page.locator('#programEntry .library-entry-btn').click();
     await expect(page.locator('#plan')).toBeVisible();
   });
 

@@ -1,5 +1,5 @@
 'use strict';
-// v194 — Logos Library 서재 첫 화면 (C안 진열장).
+// v194 — Logos Library 서재 첫 화면 (C안 진열장). v195 진입 화면 정리 포함.
 // - 첫 화면은 제목·벽 진열장·책장만 두고 이어 읽기는 진입 화면에 있다.
 // - 책 클릭은 프로그램 진입 화면, 일기장은 공유 서재(전체 칩)로 간다.
 // - 반응형 규칙(태블릿·데스크톱)과 캐시 버전 핀을 확인한다.
@@ -15,9 +15,14 @@ const homeCss = read('css/logos-home.css');
 const appJs = read('js/app.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v194-logos-library'/, 'CACHE_VERSION은 v194-logos-library');
+assert.match(sw, /CACHE_VERSION = 'v195-program-entry-clean'/, 'CACHE_VERSION은 v195-program-entry-clean');
 assert.ok(html.includes('id="logosProgramList"'), '서재 자리');
 assert.ok(html.includes('<section id="programEntry"'), '프로그램 진입 화면');
+const entrySection = html.slice(html.indexOf('<section id="programEntry"'),
+  html.indexOf('<section id="read"'));
+assert.ok(entrySection.includes('id="programEntryBody"'), '진입 화면 본문 자리');
+assert.ok(!entrySection.includes('class="home-hero"'), 'v195: 진입 화면 아래 이전 메인은 없다');
+assert.ok(!homeJs.includes('renderHomeVerse()'), 'v195: 진입 화면에서 이전 메인 구절을 그리지 않는다');
 assert.ok(homeJs.includes('Logos Library'), '제목은 Logos Library');
 assert.ok(!homeJs.includes('엠마오 길에서'), '시그니처 문장은 넣지 않는다');
 for (const t of ['말씀의 길', '연대순 통독', '성경통독 40주간', '오늘의 말씀', '묵상 일기장', '100주간']) {

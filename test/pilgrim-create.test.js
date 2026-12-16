@@ -34,13 +34,13 @@ assert.ok(!read('sw.js').includes('/js/onboarding.js'), '서비스 워커 캐시
 // 순례 만들기를 맡는다. 정적 HTML의 순례 만들기 문구는 대표 기본값 + 숨긴 보조 버튼 2개이고,
 // 실행 중에는 보이는 순례 만들기 버튼이 하나뿐이다.
 // v172: 사이드 메뉴 진입점(#planNavBtn)이 하나 더 생겨 정적 문구는 3개가 된다.
-assert.match(html, /<button type="button" class="home-word-main" id="homeHeroPlanBtn" data-action="homeHeroPlan">순례 만들기<\/button>/, '홈 히어로 하단 버튼 하나(기본 문구 순례 만들기)');
-assert.equal((html.match(/>순례 만들기<\/button>/g) || []).length, 3, 'index.html의 순례 만들기 문구는 대표 기본값 + 숨긴 보조 버튼 + 사이드 메뉴 진입점이다');
+assert.ok(!html.includes('id="homeHeroPlanBtn"'), 'v195: 진입 화면 아래 이전 메인 대표 버튼은 없다');
+assert.equal((html.match(/>순례 만들기<\/button>/g) || []).length, 1, 'index.html의 순례 만들기 문구는 사이드 메뉴 진입점 하나다');
 assert.ok(!html.includes('homePlanShortcut'), '② 카드(homePlanShortcut)는 1단계에서 제거된다');
-assert.match(html, /<p class="h1 home-hero-title sr-only">말씀의 길<\/p>/, '홈 H1 프로그램명은 말씀의 길 그대로');
+assert.ok(!html.includes('home-hero-title'), 'v195: 진입 화면 아래 이전 메인 제목은 없다');
 assert.match(html, /<span class="nav-label">홈<\/span>/, '하단 네비 홈 라벨 축약 (v169)');
 assert.match(html, /<h1 class="h1" tabindex="-1">순례 만들기<\/h1>/, '계획 화면 H1은 순례 만들기 (9단계)');
-assert.match(plansUi, /아래 「순례 만들기」로 범위와 기간을 정해 주세요/, '빈 상태 안내 문구(오늘의 순례 — 6단계에서 홈 계획 목록이 없어져도 안내는 남는다)');
+assert.ok(!plansUi.includes('function renderHomeTodayCta()'), 'v195: 이전 메인 오늘의 순례 안내는 없다');
 assert.ok(!/>순례 만들기<\/button>/.test(plansUi), 'plans-ui.js에는 중복 순례 만들기 버튼이 없어야 한다');
 assert.match(preview, /홈에서 「순례 만들기」로 저장해 주세요/, '읽기 미리보기 안내 문구');
 assert.ok(!html.includes('말씀의 길 만들기'), 'index.html에 옛 생성 문구는 남지 않아야 한다');

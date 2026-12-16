@@ -38,11 +38,10 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
 
 // --- 2) v150: 홈 오늘의 말씀 알약 버튼은 중복이라 삭제 ---
 {
-  const divider = homeSection.indexOf('home-hero-divider');
-  const today = homeSection.indexOf('homeTodayCta');
-  const heroBtn = homeSection.indexOf('homeHeroPlanBtn');
-  assert.ok(divider >= 0 && today > divider && heroBtn > today,
-    '순서는 날짜 → 오늘의 순례 → 말씀의 길 걷기 버튼');
+  assert.ok(!homeSection.includes('home-hero-divider') &&
+    !homeSection.includes('homeTodayCta') &&
+    !homeSection.includes('homeHeroPlanBtn'),
+    'v195: 진입 화면 아래 이전 메인은 없다');
   assert.ok(!homeSection.includes('home-word-pill'), '오늘의 말씀 보기 알약 버튼은 삭제됐다 (v150)');
 }
 
@@ -108,7 +107,7 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v194-logos-library'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v195-program-entry-clean'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step10-plan-fixes.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---

@@ -30,7 +30,7 @@ const actions = [...barMatch[1].matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map
 assert.deepEqual(actions, ['전체', '공유', '구절 묵상', '순례 일기', '선택 완료', '닫기']); // v192 읽는 자리 기록, v193 순례 일기로 이름 구분
 assert.ok(!html.includes('id="copyBar"'), 'separate copy toolbar removed');
 assert.ok(!html.includes('id="copyHint"'), 'separate copy mode hint removed');
-assert.ok(app.includes('오늘의 묵상 작성'), 'home task provides a route to today meditation');
+assert.ok(notesSection.includes('오늘의 순례 일기'), 'v195: 묵상 기록 입구는 기록 화면의 오늘의 순례 일기다');
 assert.ok(html.includes('id="noteVersePreview"'), 'today meditation has selected scripture preview');
 assert.ok(!html.includes('id="verseMeditationList"'), '구절 묵상 별도 카드는 기록 확인 탭으로 합쳤다 (v163)');
 // 6단계: 보관함 화면은 없애지만, 이미 저장된 보관 기록 데이터는 건드리지 않는다.

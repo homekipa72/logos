@@ -54,7 +54,7 @@ assert.deepEqual(
 assert.ok(html.includes('<meta property="og:image" content="/icons/og-image.png">'), 'OG 이미지가 있어야 한다');
 assert.ok(html.includes('<img class="brand-card-img" src="/icons/malssumgil-sidebar.webp"'), '사이드바 브랜드는 말씀의 길 이미지 카드이다 (v169)');
 assert.ok(!html.includes('brand-text'), '옛 Logos 글자 브랜드는 남기지 않는다 (v169)');
-assert.ok(html.includes('<img class="home-hero-signature" src="/icons/malssumgil-main-signature.webp"'), '히어로에 말씀의 길 시그니처 이미지가 있어야 한다 (v152)');
+assert.ok(!html.includes('<img class="home-hero-signature"'), 'v195: 진입 화면 아래 이전 메인 시그니처 이미지는 없다');
 assert.ok(!html.includes('<svg class="home-hero-icon"'), '히어로 인라인 SVG는 v2 이미지로 교체되어야 한다');
 assert.ok(!html.includes('home-hero-banner'), '히어로 배너는 시그니처와 중복이라 삭제됐다 (v152)');
 // v150: 안내 상단은 세로 엠블럼 대신 가로형 웹 시그니처를 쓴다.
@@ -71,7 +71,7 @@ assert.ok(!css.includes('.home-hero-banner'), '히어로 배너 규칙은 삭제
 assert.ok(css.includes('.guide-signature{display:block;width:100%;max-width:880px'), '가이드 시그니처 규칙이 있어야 한다 (v150)');
 
 // --- 6) 캐시 버전과 SHELL ---
-assert.match(sw, /CACHE_VERSION = 'v194-logos-library'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v195-program-entry-clean'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of ['/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png', '/icons/logos-mark.png', '/icons/malssumgil-sidebar.webp', '/icons/malssumgil-main-signature.webp', '/icons/malssumgil-signature.webp', '/icons/og-image.png']) {
   assert.ok(shell.includes(`'${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);

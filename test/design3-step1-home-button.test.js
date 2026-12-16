@@ -31,33 +31,25 @@ function extractFn(src, name) {
 }
 
 // --- 1) 정적 구조: 대표 버튼 + 상태별 보조 버튼 + 액션 연결 ---
-assert.match(homeSection, /<button type="button" class="home-word-main" id="homeHeroPlanBtn" data-action="homeHeroPlan">순례 만들기<\/button>/, '대표 버튼은 큰 금색 버튼 하나(기본 문구 순례 만들기)');
-assert.match(homeSection, /<button type="button" class="alt home-hero-sub-btn hidden" id="homeHeroSubBtn" data-action="homeHeroSub">순례 만들기<\/button>/, '상태별 보조 버튼이 대표 버튼 아래에 있다(기본 숨김)');
+assert.ok(!homeSection.includes('id="homeHeroPlanBtn"'), 'v195: 진입 화면 아래 이전 메인 대표 버튼은 없다');
+assert.ok(!homeSection.includes('id="homeHeroSubBtn"'), 'v195: 진입 화면 아래 이전 메인 보조 버튼은 없다');
 assert.ok(css.includes('.home-hero-sub-btn{'), '보조 버튼 CSS가 있다');
 assert.match(appJs, /homeHeroSub: function\(\)\{ goHomeHeroSub\(\); \}/, 'data-action homeHeroSub이 goHomeHeroSub으로 연결된다');
 assert.match(plansUi, /function homeHeroState\(\)\{/, 'homeHeroState()가 있다');
 assert.match(plansUi, /function goHomeHeroSub\(\)\{/, 'goHomeHeroSub()가 있다');
-assert.ok(homeJs.includes('renderHomeHeroPlanBtn()'), 'dashboard()가 대표 버튼 문구를 갱신한다');
+assert.ok(!homeJs.includes('renderHomeHeroPlanBtn()'), 'v195: dashboard()는 이전 메인 버튼을 그리지 않는다');
 
 // --- 2) 상태 판정과 이동은 같은 계산을 쓴다 ---
 assert.match(plansUi, /const st=homeHeroState\(\);\n  if\(st\.state==='noPlan'\)\{ view\('missa'\); return; \}/, 'goHomeHeroPlan은 homeHeroState()로 분기한다');
-assert.ok(!plansUi.slice(plansUi.indexOf('function homeHeroState(){'), plansUi.indexOf('function renderHomeTodayCta(){')).includes('planProgress('), '상태 판정은 진도를 다시 계산하지 않는다(todayPortionPick·backlogForPlan만 쓴다)');
+assert.ok(!plansUi.slice(plansUi.indexOf('function homeHeroState(){'), plansUi.indexOf('function openPlanReading')).includes('planProgress('), '상태 판정은 진도를 다시 계산하지 않는다(todayPortionPick·backlogForPlan만 쓴다)');
 assert.ok(plansUi.includes("if(st.state==='backlog'){ readBacklog(st.plan.id); return; }"), '밀린 분량 상태는 readBacklog로 간다(밀린 분량 첫 장)');
 assert.ok(plansUi.includes("if(st.state==='done'){ view('stats'); return; }"), '오늘 모두 끝남 상태의 보조 버튼은 순례 지도로 간다');
 
-// --- 3) 오늘의 순례 블록: 계획 이름과 밀린 분량 설명 ---
-{
-  const ctaStart = plansUi.indexOf('function renderHomeTodayCta(){');
-  const ctaEnd = plansUi.indexOf('\nfunction ', ctaStart + 1);
-  const ctaBody = plansUi.slice(ctaStart, ctaEnd);
-  assert.ok(ctaBody.includes("safe(pick.name)+(era?' · '+safe(era):'')"), '오늘 분량이 남으면 계획 이름을 함께 보인다');
-  assert.ok(ctaBody.includes('backlogForPlan(pick)'), '오늘 분량이 없을 때 밀린 분량을 확인한다');
-  assert.ok(ctaBody.includes("밀린 분량 '+backlog.length+'개'"), '밀린 분량이 있으면 개수를 보인다');
-  assert.ok(ctaBody.includes('todayPortionLabel(backlog)'), '밀린 분량 첫 장을 표시한다');
-}
+// --- 3) v195: 오늘의 순례 블록 렌더는 없다 ---
+assert.ok(!plansUi.includes('function renderHomeTodayCta()'), '이전 메인 오늘의 순례 렌더는 없다');
 
 // --- 4) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v194-logos-library'/, 'CACHE_VERSION은 v194-logos-library');
+assert.match(sw, /CACHE_VERSION = 'v195-program-entry-clean'/, 'CACHE_VERSION은 v195-program-entry-clean');
 assert.ok(read('scripts/run-tests.js').includes('test/design3-step1-home-button.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 5) 동작 테스트: 네 상태 (vm으로 함수만 실행) ---
@@ -103,7 +95,7 @@ function baseCtx(overrides) {
   };
   return Object.assign(ctx, overrides || {});
 }
-const FNS = ['todayPortionPick', 'homeHeroState', 'todayPortionLabel', 'eraLabelForBook', 'renderHomeTodayCta', 'renderHomeHeroPlanBtn', 'goHomeHeroPlan', 'goHomeHeroSub'];
+const FNS = ['todayPortionPick', 'homeHeroState', 'todayPortionLabel', 'eraLabelForBook', 'goHomeHeroPlan', 'goHomeHeroSub'];
 
 function runState(name, setup) {
   const ctx = baseCtx(setup.ctx || {});
@@ -117,16 +109,10 @@ function runState(name, setup) {
   const { ctx } = runState('noPlan', {
     run(c) {
       assert.equal(c.homeHeroState().state, 'noPlan', '계획이 없으면 noPlan 상태다');
-      c.renderHomeHeroPlanBtn();
-      assert.equal(c.heroBtn.textContent, '오늘의 말씀 보기', '계획이 없으면 대표 버튼은 오늘의 말씀 보기');
-      assert.ok(!c.subBtn.classList.contains('hidden'), '계획이 없으면 보조 버튼이 보인다');
-      assert.equal(c.subBtn.textContent, '순례 만들기', '계획이 없으면 보조 버튼은 순례 만들기');
       c.goHomeHeroPlan();
       assert.deepEqual(c.calls[c.calls.length - 1], ['view', 'missa'], '대표 버튼은 매일미사로 간다');
       c.goHomeHeroSub();
       assert.deepEqual(c.calls[c.calls.length - 1], ['view', 'plan'], '보조 버튼은 순례 만들기로 간다');
-      c.renderHomeTodayCta();
-      assert.ok(c.ctaEl.innerHTML.includes('진행 중인 순례가 없습니다'), '계획이 없으면 오늘의 순례 블록에 없다고 보인다');
     },
   });
 }
@@ -147,15 +133,9 @@ function runState(name, setup) {
       const st = c.homeHeroState();
       assert.equal(st.state, 'continue', '안 읽은 오늘 분량이 있으면 continue 상태다');
       assert.equal(st.items[0].key, '0:1', '첫 분량은 창세기 1장이다');
-      c.renderHomeHeroPlanBtn();
-      assert.ok(!c.heroBtn.classList.contains('hidden'), '진행 중에는 말씀의 길 이어 읽기 대표 버튼을 보인다 (v161)');
       // v150: 알약 삭제 후 이어 읽기 상태의 보조 버튼은 오늘의 말씀 보기다.
-      assert.ok(c.subBtn.classList.contains('hidden'), '진행 중에는 보조 오늘의 말씀 보기를 숨긴다 (v161)');
       c.goHomeHeroPlan();
       assert.deepEqual(c.calls[c.calls.length - 1], ['openTodayPortion'], '대표 버튼은 오늘 분량으로 이어 읽는다');
-      c.renderHomeTodayCta();
-      assert.ok(c.ctaEl.innerHTML.includes('창세기 1–2장'), '오늘의 순례 블록에 첫 분량(범위)이 보인다');
-      assert.ok(c.ctaEl.innerHTML.includes('전체통독'), '오늘의 순례 블록에 계획 이름이 보인다');
     },
   });
 }
@@ -181,16 +161,9 @@ function runState(name, setup) {
       assert.equal(st.state, 'backlog', '오늘 분량 완료 + 밀림이 있으면 backlog 상태다');
       assert.equal(st.todayDone, true, '오늘 분량 완료가 구분된다');
       assert.equal(st.backlog.length, 2, '밀린 분량 2개다');
-      c.renderHomeHeroPlanBtn();
-      assert.ok(!c.heroBtn.classList.contains('hidden'), '밀림이 있어도 말씀의 길 이어 읽기 대표 버튼을 보인다 (v161)');
       // v150: 밀림 상태의 보조 버튼도 오늘의 말씀 보기다.
-      assert.ok(c.subBtn.classList.contains('hidden'), '밀린 분량이 있어도 보조 오늘의 말씀 보기를 숨긴다 (v161)');
       c.goHomeHeroPlan();
       assert.deepEqual(c.calls[c.calls.length - 1], ['readBacklog', 'a'], '대표 버튼은 밀린 분량 첫 장으로 간다');
-      c.renderHomeTodayCta();
-      assert.ok(c.ctaEl.innerHTML.includes('오늘 분량 완료'), '오늘 분량 완료 상태가 보인다');
-      assert.ok(c.ctaEl.innerHTML.includes('밀린 분량 2개'), '밀린 분량 개수가 보인다');
-      assert.ok(c.ctaEl.innerHTML.includes('창세기 1–2장'), '밀린 분량 첫 장이 보인다');
     },
   });
 }
@@ -209,9 +182,6 @@ function runState(name, setup) {
       const st = c.homeHeroState();
       assert.equal(st.state, 'backlog', '오늘 배정이 없어도 밀림이 있으면 backlog 상태다');
       assert.equal(st.todayDone, false, '오늘 배정 없음은 완료와 다르다');
-      c.renderHomeTodayCta();
-      assert.ok(c.ctaEl.innerHTML.includes('오늘 배정 없음'), '오늘 배정 없음이 보인다');
-      assert.ok(c.ctaEl.innerHTML.includes('밀린 분량 1개'), '밀린 분량 개수가 보인다');
     },
   });
 }
@@ -228,17 +198,10 @@ function runState(name, setup) {
     },
     run(c) {
       assert.equal(c.homeHeroState().state, 'done', '오늘 분량 완료 + 밀림 없음이면 done 상태다');
-      c.renderHomeHeroPlanBtn();
-      assert.equal(c.heroBtn.textContent, '오늘의 말씀 보기', '오늘 모두 끝남이면 대표 버튼은 오늘의 말씀 보기');
-      assert.ok(!c.subBtn.classList.contains('hidden'), '오늘 모두 끝남이면 보조 버튼이 보인다');
-      assert.equal(c.subBtn.textContent, '순례 지도 보기', '오늘 모두 끝남이면 보조 버튼은 순례 지도 보기');
       c.goHomeHeroPlan();
       assert.deepEqual(c.calls[c.calls.length - 1], ['view', 'missa'], '대표 버튼은 매일미사로 간다');
       c.goHomeHeroSub();
       assert.deepEqual(c.calls[c.calls.length - 1], ['view', 'stats'], '보조 버튼은 순례 지도로 간다');
-      c.renderHomeTodayCta();
-      assert.ok(c.ctaEl.innerHTML.includes('오늘 분량 완료'), '오늘 분량 완료 상태가 보인다');
-      assert.ok(!c.ctaEl.innerHTML.includes('밀린 분량'), '밀린 분량이 없으면 밀린 분량 문구가 없다');
     },
   });
 }
@@ -266,8 +229,6 @@ function runState(name, setup) {
   });
   delete ctx.openTodayPortion;
   loadFns(ctx, [...FNS, 'openTodayPortion', 'openPlanReading']);
-  ctx.renderHomeTodayCta();
-  assert.ok(ctx.ctaEl.innerHTML.includes('창세기 1–2장'), '표시된 첫 분량은 창세기 1–2장이다');
   ctx.goHomeHeroPlan();
   assert.equal(opened.planId, 'a', '열린 계획이 표시된 계획이다');
   assert.equal(opened.chapter, 1, '클릭 뒤 열린 장은 표시된 첫 장(창세기 1장)과 같다');

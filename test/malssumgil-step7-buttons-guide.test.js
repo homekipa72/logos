@@ -30,7 +30,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const homeSection = html.slice(html.indexOf('<section id="home"'), html.indexOf('<section id="read"'));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v194-logos-library'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v195-program-entry-clean'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step7-buttons-guide.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 버튼 역할별 통일: main button 규칙(명시도 0,2,2)에 지던 작은 버튼 규칙을 같은 명시도로 뒤에 둔다 ---
@@ -179,13 +179,13 @@ assert.ok(!html.includes('id="btnBackHome"'), '홈으로 버튼은 삭제했다 
   // 시작 팝업(환영 모달)이 없어져 온보딩의 오늘의 말씀 버튼도 함께 없어진다 (9단계 3번).
   assert.ok(!html.includes('data-action="finishOnboard"'), '시작 팝업 버튼은 없어져야 한다');
   // 히어로 하단 주 버튼은 그대로 둔다.
-  assert.ok(homeSection.includes('id="homeHeroPlanBtn"'), '히어로 하단 버튼은 남는다');
+  assert.ok(!homeSection.includes('id="homeHeroPlanBtn"'), 'v195: 진입 화면 아래 이전 메인 대표 버튼은 없다');
 }
 
 // --- 4) 메인 화면 사용방법 안내 버튼 + 안내문 검토 ---
 {
-  assert.ok(homeSection.includes('class="alt home-guide-btn" data-action="view" data-arg="guide">말씀의 길 안내</button>'), '홈 히어로 하단에 말씀의 길 안내 버튼이 있다');
-  assert.ok(homeSection.indexOf('id="homeHeroPlanBtn"') < homeSection.indexOf('home-guide-btn'), '말씀의 길 안내 버튼은 히어로 주 버튼 아래에 있다');
+  assert.ok(!homeSection.includes('home-guide-btn'), 'v195: 진입 화면 아래 이전 메인 안내 버튼은 없다');
+  assert.ok(!homeSection.includes('class="home-hero"'), 'v195: 진입 화면 아래 이전 메인 히어로는 없다');
   assert.ok(css.includes('.home-guide-btn{'), '말씀의 길 안내 버튼 CSS가 있다');
   assert.ok(html.includes('data-v="guide"'), '네비의 말씀의 길 안내 탭도 그대로 둔다');
   // 안내문 내용은 지금 상황에 맞는다 (js/guide.js topics).

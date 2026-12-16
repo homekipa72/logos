@@ -38,7 +38,7 @@ const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf(
 const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexOf('</section>', html.indexOf('<section id="stats"')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v194-logos-library'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v195-program-entry-clean'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map-create.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 읽기 화면 폰 표시: 글자 바는 한 줄, 읽기 도구 버튼은 두 줄로 풀린다 ---
@@ -117,8 +117,8 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map
   assert.ok(!homeSection.includes('id="homePlanList"'), '홈 계획 목록은 홈에 남지 않는다');
   assert.ok(!homeSection.includes('id="homeHint"'), '홈 계획 목록 안내 문구는 홈에 남지 않는다');
   assert.ok(!homeSection.includes('home-plan-card'), '홈 계획 카드는 홈에 남지 않는다');
-  assert.ok(homeSection.includes('id="homeHeroPlanBtn"'), '히어로 하단 버튼은 남는다');
-  assert.ok(homeSection.includes('id="homeTodayCta"'), '오늘의 순례는 남는다');
+  assert.ok(!homeSection.includes('id="homeHeroPlanBtn"'), 'v195: 진입 화면 아래 이전 메인 대표 버튼은 없다');
+  assert.ok(!homeSection.includes('id="homeTodayCta"'), 'v195: 진입 화면 아래 오늘의 순례 블록은 없다');
   assert.ok(!plansUi.includes('function renderHomePlans'), '홈 계획 목록 렌더 함수는 지운다');
   assert.ok(!homeJs.includes('renderHomePlans'), 'dashboard()에서 홈 계획 목록을 그리지 않는다');
   assert.ok(!readerJs.includes('renderHomePlans'), '읽기 화면에서 홈 계획 목록을 그리지 않는다');

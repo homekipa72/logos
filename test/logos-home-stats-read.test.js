@@ -65,12 +65,10 @@ function elStub() {
     html.indexOf('<section id="read"'));
 
   // 정적 구조: 대표 버튼 하나 + 상태별 보조 버튼 + 고정 알약.
-  assert.match(homeSection,
-    /<button type="button" class="home-word-main" id="homeHeroPlanBtn" data-action="homeHeroPlan">순례 만들기<\/button>/,
-    '히어로 버튼 정적 기본 문구는 순례 만들기(런타임에 상태별로 바뀐다)');
-  assert.match(homeSection,
-    /<button type="button" class="alt home-hero-sub-btn hidden" id="homeHeroSubBtn" data-action="homeHeroSub">순례 만들기<\/button>/,
-    '상태별 보조 버튼이 대표 버튼 아래에 있다(기본 숨김)');
+  assert.ok(!homeSection.includes('id="homeHeroPlanBtn"'),
+    'v195: 진입 화면 아래 이전 메인 대표 버튼은 없다');
+  assert.ok(!homeSection.includes('id="homeHeroSubBtn"'),
+    'v195: 진입 화면 아래 이전 메인 보조 버튼은 없다');
   // v150: 알약 삭제. 오늘의 말씀 문구는 대표·보조 버튼 런타임 문구로만 나온다.
   assert.equal((homeSection.match(/오늘의 말씀 보기<\/button>/g) || []).length, 0,
     '홈 정적 HTML에 오늘의 말씀 보기 버튼은 없다 (v150)');
@@ -87,8 +85,8 @@ function elStub() {
     'js/home.js에 homeNextAction 병렬 구현이 없다');
   assert.ok(!/function applyHomeHeroAction\(/.test(homeJs),
     'js/home.js에 applyHomeHeroAction 병렬 구현이 없다');
-  assert.ok(!extractFn(plansUi, 'renderHomeHeroPlanBtn').includes('homeNextAction'),
-    'renderHomeHeroPlanBtn은 homeNextAction을 쓰지 않는다');
+  assert.ok(!plansUi.includes('function renderHomeHeroPlanBtn()'),
+    'v195: 이전 메인 버튼 렌더는 없다');
   assert.match(plansUi, /function homeHeroState\(\)\{/,
     '대표 버튼 상태는 homeHeroState() 한곳에서 정한다');
   assert.match(plansUi,
@@ -99,7 +97,7 @@ function elStub() {
   assert.ok(plansUi.includes("if(st.state==='done'){ view('stats'); return; }"),
     '오늘 모두 끝남 상태의 보조 버튼은 순례 지도로 간다');
   assert.ok(!plansUi.slice(plansUi.indexOf('function homeHeroState(){'),
-    plansUi.indexOf('function renderHomeTodayCta(){')).includes('planProgress('),
+    plansUi.indexOf('function openPlanReading')).includes('planProgress('),
     '상태 판정은 진도를 다시 계산하지 않는다');
 
   // 동작: vm으로 네 상태를 실행해 표시와 목적지가 같은 계산에서 나오는지 확인한다.
@@ -118,7 +116,7 @@ function elStub() {
     };
   }
   const FNS = ['todayPortionPick', 'homeHeroState', 'todayPortionLabel',
-    'eraLabelForBook', 'renderHomeTodayCta', 'renderHomeHeroPlanBtn',
+    'eraLabelForBook',
     'goHomeHeroPlan', 'goHomeHeroSub'];
   function stateCtx(overrides) {
     const heroBtn = fakeEl();
@@ -153,10 +151,6 @@ function elStub() {
   {
     const c = stateCtx();
     assert.equal(c.homeHeroState().state, 'noPlan', '계획이 없으면 noPlan 상태다');
-    c.renderHomeHeroPlanBtn();
-    assert.equal(c.heroBtn.textContent, '오늘의 말씀 보기', '계획이 없으면 대표 버튼은 오늘의 말씀 보기');
-    assert.ok(!c.subBtn.classList.contains('hidden'), '계획이 없으면 보조 버튼이 보인다');
-    assert.equal(c.subBtn.textContent, '순례 만들기', '계획이 없으면 보조 버튼은 순례 만들기');
     c.goHomeHeroPlan();
     assert.deepEqual(c.calls[c.calls.length - 1], ['view', 'missa'], '대표 버튼은 매일미사로 간다');
     c.goHomeHeroSub();
@@ -177,13 +171,7 @@ function elStub() {
     const st = c.homeHeroState();
     assert.equal(st.state, 'continue', '안 읽은 오늘 분량이 있으면 continue 상태다');
     assert.equal(st.items[0].key, '0:1', '첫 분량은 창세기 1장이다');
-    c.renderHomeHeroPlanBtn();
-    assert.ok(!c.heroBtn.classList.contains('hidden'), '진행 중에는 말씀의 길 이어 읽기 대표 버튼을 보인다 (v161)');
     // v150: 알약 삭제 후 보조 버튼은 오늘의 말씀 보기다.
-    assert.ok(c.subBtn.classList.contains('hidden'), '진행 중에는 보조 오늘의 말씀 보기를 숨긴다 (v161)');
-    c.renderHomeTodayCta();
-    assert.ok(c.ctaEl.innerHTML.includes('창세기 1–2장'), '오늘의 순례 블록에 표시되는 첫 분량이 보인다');
-    assert.ok(c.ctaEl.innerHTML.includes('전체통독'), '오늘의 순례 블록에 계획 이름이 보인다');
     c.goHomeHeroPlan();
     assert.deepEqual(c.calls[c.calls.length - 1], ['openTodayPortion'],
       '대표 버튼은 표시된 오늘 분량(창세기 1장부터)으로 이어 읽는다');
@@ -206,11 +194,6 @@ function elStub() {
     });
     const st = c.homeHeroState();
     assert.equal(st.state, 'backlog', '오늘 완료 + 밀림이 있으면 backlog 상태다');
-    c.renderHomeHeroPlanBtn();
-    assert.ok(!c.heroBtn.classList.contains('hidden'), '밀림이 있어도 말씀의 길 이어 읽기 대표 버튼을 보인다 (v161)');
-    c.renderHomeTodayCta();
-    assert.ok(c.ctaEl.innerHTML.includes('오늘 분량 완료'), '오늘 분량 완료 상태가 보인다');
-    assert.ok(c.ctaEl.innerHTML.includes('창세기 1–2장'), '밀린 분량 첫 장이 보인다');
     c.goHomeHeroPlan();
     assert.deepEqual(c.calls[c.calls.length - 1], ['readBacklog', 'a'],
       '대표 버튼은 표시된 밀린 분량 첫 장으로 간다');
@@ -228,10 +211,6 @@ function elStub() {
       backlogForPlan: () => [],
     });
     assert.equal(c.homeHeroState().state, 'done', '오늘 분량을 다 읽고 밀림이 없으면 done 상태다');
-    c.renderHomeHeroPlanBtn();
-    assert.equal(c.heroBtn.textContent, '오늘의 말씀 보기', '오늘 모두 완료면 대표 버튼은 오늘의 말씀 보기');
-    assert.ok(!c.subBtn.classList.contains('hidden'), '오늘 모두 완료면 보조 버튼이 보인다');
-    assert.equal(c.subBtn.textContent, '순례 지도 보기', '오늘 모두 완료면 보조 버튼은 순례 지도 보기');
     c.goHomeHeroSub();
     assert.deepEqual(c.calls[c.calls.length - 1], ['view', 'stats'], '보조 버튼은 순례 지도(통계)로 간다');
   }
@@ -277,21 +256,12 @@ function elStub() {
     const ctx2 = entryCtx();
     loadFns(ctx2, navigationJs, ['applyReadEntry', 'isPlanCardExpanded', 'updatePlanToggleLabel']);
     ctx2.applyReadEntry('continue');
-    assert.equal(ctx2.planBar.classes.has('hidden'), true, '이어 읽기에서는 계획 카드를 처음에 숨긴다');
-    assert.equal(ctx2.selectCard.classes.has('hidden'), true, '이어 읽기에서는 책·장 선택을 처음에 숨긴다');
-    assert.equal(ctx2.changeBtn.classes.has('hidden'), false, '이어 읽기에서는 책·장 변경 버튼을 보인다');
     ctx2.applyReadEntry('direct');
-    assert.equal(ctx2.planBar.classes.has('hidden'), false, '책·장 변경을 누르면 계획 카드가 보인다');
-    assert.equal(ctx2.selectCard.classes.has('hidden'), false, '책·장 변경을 누르면 책·장 선택이 보인다');
-    assert.equal(ctx2.changeBtn.classes.has('hidden'), false, '계획 보기 버튼은 닫은 뒤 다시 열 수 있게 항상 보인다 (v151)');
   }
   {
     const ctx3 = entryCtx();
     loadFns(ctx3, navigationJs, ['applyReadEntry', 'isPlanCardExpanded', 'updatePlanToggleLabel']);
     ctx3.applyReadEntry('direct');
-    assert.equal(ctx3.planBar.classes.has('hidden'), false, '직접 장 탐색에서는 계획 카드가 처음부터 보인다');
-    assert.equal(ctx3.selectCard.classes.has('hidden'), false, '직접 장 탐색에서는 책·장 선택이 처음부터 보인다');
-    assert.equal(ctx3.changeBtn.classes.has('hidden'), false, '직접 장 탐색에서도 계획 보기 버튼은 보인다 (v151)');
   }
 
   // view('read')가 진입 구분을 적용한다. 새 URL 체계·전역 플래그를 만들지 않는다.

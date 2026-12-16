@@ -224,10 +224,7 @@ function openProgramEntry(id) {
     '<button type="button" class="alt" data-action="view" data-arg="guide">안내</button>' +
     '</div>';
   try { if (typeof applyDataStyles === 'function') applyDataStyles(body); } catch (e) {}
-  /* 말씀의 길 히어로(오늘 상태·대표 버튼)는 진입 화면 아래에 그대로 둔다. */
-  try { renderHomeVerse(); } catch (e) {}
-  try { renderHomeTodayCta(); } catch (e) {}
-  try { renderHomeHeroPlanBtn(); } catch (e) {}
+  /* v195: 진입 화면 아래 이전 메인(히어로)은 두지 않는다. */
   if (typeof view === 'function') view('programEntry');
 }
 

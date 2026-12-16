@@ -4,8 +4,6 @@
 
 try{ if(typeof normalizeNotes==='function') normalizeNotes(); }catch(e){}
 
-try{ if($('today')) $('today').textContent=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'long'}); }catch(e){}
-
 try{
   if($('days')&&typeof days!=='undefined') $('days').value=days;
   if($('start')&&typeof start!=='undefined') $('start').value=start;
@@ -419,7 +417,6 @@ window.logosRehydrateFromStorage = function(){
       activePlanId = store.activePlanId || (savedPlans[0] && savedPlans[0].id) || '';
     }catch(e){}
     try{ if(typeof dashboard === 'function') dashboard(); }catch(e){}
-    try{ if(typeof renderHomeTodayCta === 'function') renderHomeTodayCta(); }catch(e){}
     try{ if(typeof renderNotes === 'function') renderNotes(); }catch(e){}
     try{ if(typeof renderCompletedPlans === 'function') renderCompletedPlans(); }catch(e){}
     try{ if(typeof renderChapter === 'function' && $('bibleText')) renderChapter(); }catch(e){}
