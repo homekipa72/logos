@@ -54,9 +54,10 @@ function todayPortionLabel(items){
  * 아직 안 읽은 오늘 분량이 하나도 없으면 null을 돌려준다(호출하는 쪽이 이어읽기로 간다).
  * 완료된 계획은 archiveIfComplete가 savedPlans에서 빼므로 여기에 들어오지 않는다. */
 function todayPortionPick(){
-  if(!savedPlans.length) return null;
+  const activePlans=savedPlans.filter(p=>typeof planStatus!=='function'||planStatus(p)==='in_progress');
+  if(!activePlans.length) return null;
   const active=(typeof getActivePlan==='function'?getActivePlan():null);
-  const order=active?[active,...savedPlans.filter(p=>p.id!==active.id)]:savedPlans.slice();
+  const order=active?[active,...activePlans.filter(p=>p.id!==active.id)]:activePlans.slice();
   for(const p of order){
     const items=todayItemsForPlan(p).filter(x=>!x.done);
     if(items.length) return {plan:p, items};
@@ -71,11 +72,12 @@ function todayPortionPick(){
  * - backlog: 오늘 분량 완료(또는 오늘 배정 없음) + 밀린 분량 있음 → 남은 분량 이어 읽기
  * - done: 오늘 읽을 분량 모두 끝남(밀린 분량 없음) → 오늘의 말씀 보기 (순례 지도는 보조 버튼) */
 function homeHeroState(){
-  if(!savedPlans.length) return {state:'noPlan'};
+  const activePlans=savedPlans.filter(p=>typeof planStatus!=='function'||planStatus(p)==='in_progress');
+  if(!activePlans.length) return {state:'noPlan'};
   const found=todayPortionPick();
   if(found) return {state:'continue', plan:found.plan, items:found.items};
   const active=(typeof getActivePlan==='function'?getActivePlan():null);
-  const order=active?[active,...savedPlans.filter(p=>p.id!==active.id)]:savedPlans.slice();
+  const order=active?[active,...activePlans.filter(p=>p.id!==active.id)]:activePlans.slice();
   for(const p of order){
     const backlog=backlogForPlan(p);
     if(backlog.length){
@@ -84,7 +86,7 @@ function homeHeroState(){
       return {state:'backlog', plan:p, backlog, todayDone, todayItems:items};
     }
   }
-  return {state:'done', plan:active||savedPlans[0]};
+  return {state:'done', plan:active||activePlans[0]};
 }
 function openPlanReading(planId, mode){
   setActivePlan(planId);
@@ -471,6 +473,13 @@ function savePlan(){
     return;
   }
   const existing=editingPlanId?savedPlans.find(x=>x.id===editingPlanId):null;
+  if(!existing&&typeof activeReadingPrograms==='function'){
+    const other=activeReadingPrograms().find(function(x){return x.id==='program40';});
+    if(other){
+      appAlert('현재 성경통독 40주간이 진행 중입니다. 먼저 중단하거나 삭제한 뒤 새 순례를 시작해 주세요.');
+      return;
+    }
+  }
   // 9단계: 계획은 1개만 만든다. 이미 저장된 계획은 그대로 보이고 읽힌다.
   // 편집 중인 계획을 다시 저장하는 경우는 개수 제한에 걸리지 않는다.
   if(!existing&&savedPlans.length>=1){
@@ -488,12 +497,15 @@ function savePlan(){
       readOrder:(($('planReadOrder')||{}).value||'backlogFirst'),
     calendarDays:planSkipSundays?planCalendarDays:null,
     customPeriodSet:customPeriodSet.slice(),
-    customBookSet:customBookSet.slice()
+    customBookSet:customBookSet.slice(),
+    status:existing&&existing.status==='paused'?'paused':'in_progress',
+    pausedAt:existing&&existing.status==='paused'?(existing.pausedAt||null):null,
+    statusUpdatedAt:new Date().toISOString()
   };
   if(existing){Object.assign(existing,plan);delete existing.snap;}else savedPlans.push(plan);
   editingPlanId='';editingPlanSnapshot=null;
   if($('planSaveBtn'))$('planSaveBtn').textContent='계획 저장';
-  setActivePlan(plan.id);
+  setActivePlan(plan.status==='paused'?'':plan.id);
   persistPlans();
   /* 5단계: 낡은 단일 계획 키(days·start·planType)를 저장하지 않는다.
    * 저장할 때마다 이관 조건(store.planType && store.start)이 다시 갖춰져,

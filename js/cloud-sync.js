@@ -170,13 +170,18 @@ function mergeProgram40State(local, cloud) {
     if (!y) return x;
     return String(x) <= String(y) ? x : y;
   };
-  const video = {};
-  const weeks = new Set([...Object.keys(a.video || {}), ...Object.keys(b.video || {})]);
-  weeks.forEach((w) => {
-    const va = (a.video || {})[w] || {};
-    const vb = (b.video || {})[w] || {};
-    const progress = Math.max(Number(va.progress || 0), Number(vb.progress || 0));
-    video[w] = { progress, done: Boolean(va.done || vb.done || progress >= 0.9) };
+  const later = (x, y) => {
+    if (!x) return y || null;
+    if (!y) return x;
+    return String(x) >= String(y) ? x : y;
+  };
+  const progressOf = (state) => !!(state.startedAt || state.completedAt ||
+    Object.keys(state.video || {}).length || Object.keys(state.issued || {}).length ||
+    Object.keys(state.completedDays || {}).length);
+  const runIdOf = (state) => state.runId || (progressOf(state) ? 'legacy-program40' : null);
+  const deletedRuns = { ...(a.deletedRuns || {}) };
+  Object.entries(b.deletedRuns || {}).forEach(([runId, deletedAt]) => {
+    deletedRuns[runId] = later(deletedRuns[runId], deletedAt);
   });
   const weekdaySetting = (() => {
     const at = typeof a.weekdaySettingUpdatedAt === 'string' ? a.weekdaySettingUpdatedAt : '';
@@ -189,11 +194,54 @@ function mergeProgram40State(local, cloud) {
       weekdaySettingUpdatedAt: bt > at ? bt : (at || null)
     };
   })();
+  const aRun = runIdOf(a), bRun = runIdOf(b);
+  const deletedState = (deletedAt) => ({
+    runId: null, status: 'deleted', startedAt: null, pausedAt: null,
+    completedDays: {}, video: {}, issued: {}, completedAt: null,
+    completedCertificateNo: '', deletedRuns,
+    runUpdatedAt: later(deletedAt, later(a.runUpdatedAt, b.runUpdatedAt)),
+    ...weekdaySetting
+  });
+  if (aRun && bRun && aRun !== bRun) {
+    const aDeleted = deletedRuns[aRun], bDeleted = deletedRuns[bRun];
+    if (aDeleted && !bDeleted) return { ...b, deletedRuns, ...weekdaySetting };
+    if (bDeleted && !aDeleted) return { ...a, deletedRuns, ...weekdaySetting };
+    const aAt = String(a.runUpdatedAt || a.startedAt || '');
+    const bAt = String(b.runUpdatedAt || b.startedAt || '');
+    return { ...(bAt > aAt ? b : a), deletedRuns, ...weekdaySetting };
+  }
+  const runId = aRun || bRun;
+  if (runId && deletedRuns[runId]) return deletedState(deletedRuns[runId]);
+  if (!runId) {
+    const chosen = String(b.runUpdatedAt || '') > String(a.runUpdatedAt || '') ? b : a;
+    return { ...chosen, runId: null, deletedRuns, ...weekdaySetting };
+  }
+  const video = {};
+  const weeks = new Set([...Object.keys(a.video || {}), ...Object.keys(b.video || {})]);
+  weeks.forEach((w) => {
+    const va = (a.video || {})[w] || {};
+    const vb = (b.video || {})[w] || {};
+    const progress = Math.max(Number(va.progress || 0), Number(vb.progress || 0));
+    video[w] = {
+      progress,
+      done: Boolean(va.done || vb.done || progress >= 0.9),
+      updatedAt: later(va.updatedAt, vb.updatedAt)
+    };
+  });
+  const statusChosen = String(b.runUpdatedAt || '') > String(a.runUpdatedAt || '') ? b : a;
+  const completedAt = earlier(a.completedAt, b.completedAt);
   return {
+    runId,
+    status: completedAt ? 'completed' : (statusChosen.status || 'in_progress'),
     startedAt: earlier(a.startedAt, b.startedAt),
+    pausedAt: statusChosen.status === 'paused' ? (statusChosen.pausedAt || null) : null,
+    completedDays: { ...(a.completedDays || {}), ...(b.completedDays || {}) },
     video,
     issued: { ...(a.issued || {}), ...(b.issued || {}) },
-    completedAt: earlier(a.completedAt, b.completedAt),
+    completedAt,
+    completedCertificateNo: a.completedCertificateNo || b.completedCertificateNo || '',
+    deletedRuns,
+    runUpdatedAt: later(a.runUpdatedAt, b.runUpdatedAt),
     ...weekdaySetting
   };
 }

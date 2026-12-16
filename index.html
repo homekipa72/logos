@@ -78,6 +78,7 @@
   <p id="missaStatus" class="small missa-status m-10-0-0" role="status" aria-live="polite">매일미사를 불러오는 중…</p>
   <p id="missaFallbackNote" class="small muted hidden m-10-0-0">기기 날짜의 미사가 원문 목록에 없어 한국 날짜 기준으로 보여줍니다.</p>
   <button type="button" id="missaRetry" class="alt hidden mt-8" data-action="loadMissa">다시 불러오기</button>
+  <div class="row mt-8"><button type="button" class="alt" data-action="writeTodayNote">오늘의 말씀 묵상 쓰기</button></div>
 </div>
 <div id="missaSkeleton" class="hidden" aria-hidden="true">
   <div class="card missa-skeleton-card"><div class="missa-skeleton-line w40"></div><div class="missa-skeleton-line w70"></div></div>
@@ -91,9 +92,9 @@
 </div>
 </section>
 <section id="home">
-<!-- v194: Logos Library 서재 첫 화면. 벽 진열장(인증서함·증표함)과
-     책장(프로그램 책·묵상 일기장)만 두고, 이어 읽기는 프로그램 진입
-     화면에서 나온다. 렌더링은 js/logos-home.js renderLogosPrograms(). -->
+<!-- v196: Logos Library B안 진행 책 중심 첫 화면. 진행 중인 책을 크게,
+     오늘의 말씀·묵상 일기장·증표·인증서 앨범을 작은 책으로 보여준다.
+     렌더링은 js/logos-home.js renderLogosPrograms(). -->
 <h1 class="library-title" tabindex="-1">Logos Library</h1>
 <div id="logosProgramList" class="logos-library"></div>
 <!-- ④ 출처 고지 -->
@@ -323,11 +324,11 @@
 </div>
 </section>
 <section id="notes" class="hidden">
-<h1 class="h1" tabindex="-1">순례 일기</h1>
-<p class="muted">하루의 묵상과, 읽다가 떠오른 생각을 기록합니다.</p>
+<h1 class="h1" tabindex="-1">묵상 일기장</h1>
+<p class="muted">각 프로그램에서 기록한 순례 일기와 묵상노트, 구절 묵상을 출처별로 보관합니다.</p>
 
 <div class="card notes-meditation-card">
-  <b class="color-navy block mb-8">오늘의 순례 일기</b>
+  <b class="color-navy block mb-8">묵상 기록하기</b>
   <p class="small muted mb-10">매일 묵상노트 양식입니다. 날짜·시간·오늘의 말씀·이유와 느낌·말씀 살기·오늘의 감사를 남깁니다.</p>
   <p id="noteContextHint" class="notice small mb-10 hidden"></p>
   <p id="noteDraftHint" class="notice small mb-10 hidden"></p>
@@ -353,18 +354,27 @@
 <div class="card">
   <h3 class="m-0">기록 확인 <span class="small muted" id="noteCount"></span></h3>
   <div class="row mt-10" >
-    <input id="noteSearch" aria-label="순례 일기 검색" type="search" placeholder="구절·내용 검색" data-input="renderNotes" class="min-w-200">
-    <select id="noteSort" aria-label="순례 일기 정렬" data-change="renderNotes">
+    <input id="noteSearch" aria-label="묵상 일기장 검색" type="search" placeholder="구절·내용 검색" data-input="renderNotes" class="min-w-200">
+    <select id="noteSort" aria-label="묵상 일기장 정렬" data-change="renderNotes">
       <option value="new">최신순</option>
       <option value="upd">수정일순</option>
       <option value="old">오래된순</option>
     </select>
   </div>
-  <div class="row mt-8 gap-6" id="noteChips">
-    <button type="button" class="alt chip" data-f="all" data-action="setNoteFilter" data-arg="all">전체</button>
-    <button type="button" class="alt chip on" data-f="note" data-action="setNoteFilter" data-arg="note">순례 일기</button>
-    <button type="button" class="alt chip" data-f="program40" data-action="setNoteFilter" data-arg="program40">40주간 묵상</button>
-    <button type="button" class="alt chip" data-f="verse" data-action="setNoteFilter" data-arg="verse">구절 묵상</button>
+  <div class="row mt-8 gap-6" id="noteProgramChips" aria-label="프로그램별 기록">
+    <button type="button" class="alt chip on" data-f="all" data-action="setNoteProgramFilter" data-arg="all">전체</button>
+    <button type="button" class="alt chip" data-f="malssumgil" data-action="setNoteProgramFilter" data-arg="malssumgil">말씀의 길</button>
+    <button type="button" class="alt chip" data-f="chrono" data-action="setNoteProgramFilter" data-arg="chrono">연대순 통독</button>
+    <button type="button" class="alt chip" data-f="program40" data-action="setNoteProgramFilter" data-arg="program40">성경통독 40주간</button>
+    <button type="button" class="alt chip" data-f="today" data-action="setNoteProgramFilter" data-arg="today">오늘의 말씀</button>
+    <button type="button" class="alt chip" data-f="general" data-action="setNoteProgramFilter" data-arg="general">일반 기록</button>
+    <button type="button" class="alt chip" data-f="legacy" data-action="setNoteProgramFilter" data-arg="legacy">기존 기록</button>
+  </div>
+  <div class="row mt-8 gap-6" id="noteTypeChips" aria-label="기록 종류">
+    <button type="button" class="alt chip on" data-f="all" data-action="setNoteTypeFilter" data-arg="all">전체 종류</button>
+    <button type="button" class="alt chip" data-f="pilgrim-diary" data-action="setNoteTypeFilter" data-arg="pilgrim-diary">순례 일기</button>
+    <button type="button" class="alt chip" data-f="meditation-note" data-action="setNoteTypeFilter" data-arg="meditation-note">묵상노트</button>
+    <button type="button" class="alt chip" data-f="verse-meditation" data-action="setNoteTypeFilter" data-arg="verse-meditation">구절 묵상</button>
   </div>
   <div id="noteList" class="mt-10"></div>
 </div>
@@ -858,20 +868,6 @@
   </div>
 </div>
 
-
-<div class="modal hidden" id="startWindow" aria-hidden="true">
-  <div class="modal-box start-window-box" role="dialog" aria-modal="true" aria-labelledby="startWindowTitle">
-    <button type="button" class="alt start-window-close" id="startWindowCloseBtn" data-action="closeStartWindow" aria-label="시작하기 창 닫기">×</button>
-    <h3 id="startWindowTitle" class="start-window-title">시작하기</h3>
-    <ol class="guide-start start-window-list">
-      <li><b>1. 순례 만들기</b><p>읽을 범위와 기간을 정해 오늘의 분량을 만듭니다.</p></li>
-      <li><b>2. 말씀의 길 걷기</b><p>오늘의 분량을 읽고 읽은 장을 표시합니다.</p></li>
-      <li><b>3. 순례 일기</b><p>하루의 묵상과 읽다가 떠오른 생각을 기록합니다. 기록은 이 기기에 저장되므로 환경 설정 5. 백업에서 가끔 백업해 두시면 안전합니다.</p></li>
-    </ol>
-    <div class="guide-action-row"><button type="button" data-action="startWindowGoPlan">순례 만들기부터 시작하기 →</button></div>
-    <div class="start-window-foot"><button type="button" class="alt" data-action="hideStartWindowToday">오늘 하루 보지 않기</button></div>
-  </div>
-</div>
 
 <div class="modal hidden" id="badgeModal" role="dialog" aria-modal="true" aria-labelledby="badgeModalTitle">
   <div class="modal-box badge-modal-box parchment-card">

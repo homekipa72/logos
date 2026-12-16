@@ -92,13 +92,63 @@ function normalizeNotes(){
 /* v190(1-A): 프로그램 출처 메타정보. 기존 기록에는 없고, 새 기록에만
  * context로 더한다. 기록 ID와 기존 필드는 그대로 둔다. */
 function noteContextLabel(n){
+  const pid=notesDomain.noteProgramId(n);
+  const type=notesDomain.noteRecordType(n);
+  const parts=[notesDomain.PROGRAM_LABELS[pid],notesDomain.TYPE_LABELS[type]];
   const c=n&&n.context;
-  if(!c||typeof c!=='object') return '';
-  if(c.programId==='program40'&&c.week&&c.day){
+  if(c&&c.programId==='program40'&&c.week&&c.day){
     const dayName=(typeof Program40!=='undefined'&&Program40.dayNameOf)?Program40.dayNameOf(c.day):'';
-    return '성경통독 40주간 제'+c.week+'주 '+(dayName||(c.day+'일차'))+(c.range?' · '+c.range:'');
+    parts.push('제'+c.week+'주 '+(dayName||(c.day+'일차')));
+    if(c.range) parts.push(c.range);
+  }else if(c&&c.range){
+    parts.push(c.range);
   }
-  return '';
+  return parts.filter(Boolean).join(' · ');
+}
+function generalNoteContext(recordType){
+  return {programId:'general',recordType:recordType||'meditation-note'};
+}
+function todayNoteContext(recordType){
+  return {programId:'today',recordType:recordType||'verse-meditation'};
+}
+function planNoteContext(plan,recordType){
+  if(!plan) return generalNoteContext(recordType);
+  return {
+    programId:(typeof planProgramId==='function'?planProgramId(plan):'malssumgil'),
+    recordType:recordType||'pilgrim-diary',
+    planId:plan.id,
+    runId:plan.id
+  };
+}
+function currentPlanNoteContext(recordType){
+  let plan=null;
+  try{
+    if(typeof activeReadPlanId!=='undefined'&&activeReadPlanId&&typeof savedPlans!=='undefined'){
+      plan=savedPlans.find(function(p){return p.id===activeReadPlanId;})||null;
+    }
+    if(!plan&&typeof getActivePlan==='function') plan=getActivePlan();
+  }catch(e){}
+  return plan?planNoteContext(plan,recordType):null;
+}
+function assignNoteSource(id,programId){
+  const n=notes.find(function(x){return x.id===id;});
+  if(!n||!programId) return;
+  const type=notesDomain.noteRecordType(n);
+  const context={programId:programId,recordType:type};
+  try{
+    if(programId==='malssumgil'||programId==='chrono'){
+      const plan=(typeof getSavedPlan==='function')?getSavedPlan():null;
+      if(plan&&(typeof planProgramId!=='function'||planProgramId(plan)===programId)){
+        context.planId=plan.id; context.runId=plan.id;
+      }
+    }else if(programId==='program40'&&typeof program40State==='function'){
+      context.runId=program40State().runId||'legacy-program40';
+    }
+  }catch(e){}
+  n.context=context;
+  n.updated=new Date().toISOString();
+  persistNotes(); renderNotes();
+  try{ toast('기록 출처를 지정했습니다.'); }catch(e){}
 }
 function addNote(o){
   const nowIso=new Date().toISOString();
@@ -137,25 +187,57 @@ function noteStreak(){
 /* v163: 구절 묵상 별도 카드는 기록 확인 탭으로 합쳤다. */
 /* v163: 기록 확인은 종류별 탭으로 각각 본다. 기본은 순례 일기.
  * v193: 40주간 묵상 탭을 따로 두어 순례 일기와 섞이지 않게 한다. */
-let noteFilter='note', noteEditId=null;
-function setNoteFilter(f){
-  noteFilter=f;
-  document.querySelectorAll('#noteChips .chip').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
+let noteFilter='all', noteProgramFilter='all', noteTypeFilter='all', noteEditId=null;
+function setNoteFilters(program,type){
+  noteProgramFilter=program||'all';
+  noteTypeFilter=type||'all';
+  noteFilter='all';
+  document.querySelectorAll('#noteProgramChips .chip').forEach(b=>b.classList.toggle('on',b.dataset.f===noteProgramFilter));
+  document.querySelectorAll('#noteTypeChips .chip').forEach(b=>b.classList.toggle('on',b.dataset.f===noteTypeFilter));
   renderNotes();
 }
-function noteViewHtml(n){
+function setNoteFilter(f){
+  if(f==='verse') setNoteFilters('all','verse-meditation');
+  else if(f==='program40') setNoteFilters('program40','all');
+  else if(f==='note') setNoteFilters('all','pilgrim-diary');
+  else setNoteFilters(f||'all','all');
+}
+function setNoteProgramFilter(f){ setNoteFilters(f||'all',noteTypeFilter); }
+function setNoteTypeFilter(f){ setNoteFilters(noteProgramFilter,f||'all'); }
+function programRecordsList(id,type){
+  let runId='';
+  try{
+    if(id==='malssumgil'||id==='chrono'){
+      const plan=(typeof getSavedPlan==='function')?getSavedPlan():null;
+      if(plan&&(typeof planProgramId!=='function'||planProgramId(plan)===id)) runId=plan.id;
+      else{
+        const done=(typeof completedPlans!=='undefined'&&Array.isArray(completedPlans))
+          ? completedPlans.filter(function(p){return (typeof planProgramId==='function'?planProgramId(p):'malssumgil')===id;}) : [];
+        if(done.length) runId=done[done.length-1].id;
+      }
+      if(!runId) return [];
+    }else if(id==='program40'&&typeof program40State==='function'){
+      runId=program40State().runId||'legacy-program40';
+    }
+  }catch(e){}
+  return notesDomain.filterAndSortNotes(notes,{program:id,type:type||'all',runId:runId,sort:'new'});
+}
+function programRecordCardHtml(n){ return noteViewHtml(n,false); }
+function noteViewHtml(n,showActions){
   return '<div class="card mb-8"><div class="row-between-start"><div class="min-w-0">'+
     (n.verse?'<b>'+safe(n.verse)+'</b>':'<span class="muted small">구절 없음</span>')+
     (n.verseText&&n.verseText!==n.verse?'<div class="notice small pre-wrap-mt-6"><b>성경 본문</b><div class="mt-4">'+safe(n.verseText)+'</div></div>':'')+
     (noteContextLabel(n)?'<div class="small muted mt-7">'+safe(noteContextLabel(n))+'</div>':'')+
-    '<div class="small muted mt-7">'+(notesDomain.isVerseMeditation(n)?'메모 · 구절 묵상':(notesDomain.isProgram40Note(n)?'40주간 묵상':'순례 일기'))+(n.time?' · '+safe(n.time):'')+'</div><p class="pre-wrap-m-4-6">'+safe(n.reflection)+'</p>'+
+    (n.time?'<div class="small muted mt-7">'+safe(n.time)+'</div>':'')+'<p class="pre-wrap-m-4-6">'+safe(n.reflection)+'</p>'+
     (n.resolution?'<div class="small pre-wrap-muted"><b>말씀 살기</b><div class="mt-3">'+safe(n.resolution)+'</div></div>':'')+
     (n.gratitude?'<div class="small pre-wrap-muted"><b>오늘의 감사</b><div class="mt-3">'+safe(n.gratitude)+'</div></div>':'')+
-    '</div><div class="note-actions stack-gap-6">'+
+    '</div>'+(showActions===false?'':'<div class="note-actions stack-gap-6">'+
+    (notesDomain.noteProgramId(n)==='legacy'
+      ? '<label class="small">출처 지정 <select data-change="assignNoteSource" data-arg="'+n.id+'" aria-label="기존 기록 출처 지정"><option value="">선택</option><option value="malssumgil">말씀의 길</option><option value="chrono">연대순 통독</option><option value="program40">성경통독 40주간</option><option value="today">오늘의 말씀</option><option value="general">일반 기록</option></select></label>'
+      : '')+
     '<button type="button" class="alt note-btn" data-action="startEditNote" data-arg="'+n.id+'">수정</button>'+
     '<button type="button" class="alt note-btn" data-action="openCard" data-card-type="note" data-arg="'+n.id+'">카드</button>'+
-    '<button type="button" class="alt note-btn note-btn-danger" data-action="deleteNote" data-arg="'+n.id+'">삭제</button>'+
-    '</div></div></div>';
+    '<button type="button" class="alt note-btn note-btn-danger" data-action="deleteNote" data-arg="'+n.id+'">삭제</button></div>')+'</div></div>';
 }
 function noteEditHtml(n){
   return '<div class="card border-gold-mb-8">'+
@@ -171,7 +253,7 @@ function renderNotes(){
   const host=$('noteList'); if(!host) return;
   const q=(($('noteSearch')&&$('noteSearch').value)||'').trim().toLowerCase();
   const sort=$('noteSort')?$('noteSort').value:'new';
-  const list=notesDomain.filterAndSortNotes(notes,{filter:noteFilter,query:q,sort});
+  const list=notesDomain.filterAndSortNotes(notes,{program:noteProgramFilter,type:noteTypeFilter,query:q,sort});
   if($('noteCount')) $('noteCount').textContent='('+list.length+')';
   if(!notes.length){ host.innerHTML='<p class="muted">저장된 기록이 없습니다.</p>'; return; }
   if(!list.length){ host.innerHTML='<p class="muted">조건에 맞는 기록이 없습니다.</p>'; return; }

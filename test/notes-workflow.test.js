@@ -13,7 +13,7 @@ const appSource = app;
 // The notes screen has the requested three-part order.
 // 6단계: 구절 보관함(책갈피·밑줄·메모) 화면을 정리한다. 구절 묵상은 남는다.
 const notesSection = html.slice(html.indexOf('<section id="notes"'), html.indexOf('</section>', html.indexOf('<section id="notes"')));
-const order = ['오늘의 순례 일기', '기록 확인', '구절 묵상'];
+const order = ['묵상 일기장', '묵상 기록하기', '기록 확인'];
 let previous = -1;
 for (const label of order) {
   const index = notesSection.indexOf(label);
@@ -30,7 +30,7 @@ const actions = [...barMatch[1].matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map
 assert.deepEqual(actions, ['전체', '공유', '구절 묵상', '순례 일기', '선택 완료', '닫기']); // v192 읽는 자리 기록, v193 순례 일기로 이름 구분
 assert.ok(!html.includes('id="copyBar"'), 'separate copy toolbar removed');
 assert.ok(!html.includes('id="copyHint"'), 'separate copy mode hint removed');
-assert.ok(notesSection.includes('오늘의 순례 일기'), 'v195: 묵상 기록 입구는 기록 화면의 오늘의 순례 일기다');
+assert.ok(notesSection.includes('묵상 기록하기'), 'v196: 묵상 일기장 기록 입구');
 assert.ok(html.includes('id="noteVersePreview"'), 'today meditation has selected scripture preview');
 assert.ok(!html.includes('id="verseMeditationList"'), '구절 묵상 별도 카드는 기록 확인 탭으로 합쳤다 (v163)');
 // 6단계: 보관함 화면은 없애지만, 이미 저장된 보관 기록 데이터는 건드리지 않는다.
@@ -52,7 +52,7 @@ assert.ok(appSource.includes('notesDomain.filterAndSortNotes'), 'notes UI delega
 assert.ok(!appSource.includes('recentVerseMeditations'), '구절 묵상은 기록 확인 탭에서 본다 (v163)');
 
 // Saved-note renderer includes scripture reference, scripture text, meditation and resolution.
-const viewFn = appSource.match(/function noteViewHtml\(n\)\s*\{[\s\S]*?\n\}/);
+const viewFn = appSource.match(/function noteViewHtml\(n,showActions\)\s*\{[\s\S]*?\n\}/);
 assert.ok(viewFn, 'saved note renderer exists');
 const context = {
   safe: value => String(value || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
@@ -79,6 +79,6 @@ const withContext = noteViewHtml({
   context: { programId: 'program40', week: 6, day: 6, range: '마르코 4,14-20' }
 });
 assert.ok(withContext.includes('성경통독 40주간 제6주'), 'saved note shows program origin');
-assert.ok(!rendered.includes('성경통독 40주간'), 'existing notes without context show no origin label');
+assert.ok(rendered.includes('기존 기록'), 'existing notes without context stay in legacy records');
 
 console.log('notes workflow tests: OK (section order, unified verse selection, shelf UI removed but data kept, saved note fields)');

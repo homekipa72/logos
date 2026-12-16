@@ -53,7 +53,7 @@ let planSeq=[];
 
 function persistPlans(){ store.savedPlans=JSON.stringify(savedPlans); }
 function persistCompletedPlans(){store.completedPlans_v1=JSON.stringify(completedPlans)}
-function archiveIfComplete(id){const p=savedPlans.find(x=>x.id===id);if(!p)return;const pr=planProgress(p);if(pr.total&&pr.done===pr.total){if(!completedPlans.some(x=>x.id===id)){completedPlans.push({...p,completedAt:new Date().toISOString()});persistCompletedPlans()}savedPlans=savedPlans.filter(x=>x.id!==id);persistPlans();if(activePlanId===id)setActivePlan(savedPlans[0]?.id||'')}}
+function archiveIfComplete(id){const p=savedPlans.find(x=>x.id===id);if(!p)return;const pr=planProgress(p);if(pr.total&&pr.done===pr.total){if(!completedPlans.some(x=>x.id===id)){completedPlans.push({...p,status:'completed',completedAt:new Date().toISOString()});persistCompletedPlans()}savedPlans=savedPlans.filter(x=>x.id!==id);persistPlans();if(activePlanId===id)setActivePlan(savedPlans[0]?.id||'')}}
 function recoverCompletedPlans(){savedPlans.slice().forEach(p=>archiveIfComplete(p.id))}
 function persistLastRead(){ store.lastReadByPlan=JSON.stringify(lastReadByPlan); }
 function savePlanReadingState(){store.planReadingState_v1=JSON.stringify(planReadingState)}
@@ -76,11 +76,21 @@ function setActivePlan(id){
   activePlanId=id||'';
   store.activePlanId=activePlanId;
 }
+function planProgramId(plan){
+  return plan&&(plan.planType==='chrono'||plan.planType==='custom')?'chrono':'malssumgil';
+}
+function planStatus(plan){
+  return plan&&plan.status==='paused'?'paused':'in_progress';
+}
+function getSavedPlan(){
+  if(!savedPlans.length) return null;
+  return savedPlans.find(x=>x.id===activePlanId)||savedPlans[0]||null;
+}
 function getActivePlan(){
   if(!savedPlans.length) return null;
-  let p=savedPlans.find(x=>x.id===activePlanId);
-  if(!p) p=savedPlans[0];
-  return p;
+  let p=savedPlans.find(x=>x.id===activePlanId&&planStatus(x)==='in_progress');
+  if(!p) p=savedPlans.find(x=>planStatus(x)==='in_progress');
+  return p||null;
 }
 function rememberLastRead(bi, ch, planId){
   const pid=planId||activeReadPlanId;
@@ -88,7 +98,7 @@ function rememberLastRead(bi, ch, planId){
   lastReadByPlan[pid]={book:+bi, chapter:+ch, at:new Date().toISOString()};
   persistLastRead();
 }
-function archivePlan(planId){const p=savedPlans.find(x=>x.id===planId);if(!p)return;const pr=planProgress(p);if(pr.total&&pr.done>=pr.total){if(!completedPlans.some(x=>x.id===p.id)){completedPlans.push({...p,completedAt:new Date().toISOString()});persistCompletedPlans()}savedPlans=savedPlans.filter(x=>x.id!==p.id);persistPlans();dashboard();renderCompletedPlans()}}
+function archivePlan(planId){const p=savedPlans.find(x=>x.id===planId);if(!p)return;const pr=planProgress(p);if(pr.total&&pr.done>=pr.total){if(!completedPlans.some(x=>x.id===p.id)){completedPlans.push({...p,status:'completed',completedAt:new Date().toISOString()});persistCompletedPlans()}savedPlans=savedPlans.filter(x=>x.id!==p.id);persistPlans();dashboard();renderCompletedPlans()}}
 
 /* E2E/디버그용 전역 노출 */
 try{
@@ -96,4 +106,7 @@ try{
   window.planChapterDone = planChapterDone;
   window.archiveIfComplete = archiveIfComplete;
   window.getActivePlan = getActivePlan;
+  window.getSavedPlan = getSavedPlan;
+  window.planProgramId = planProgramId;
+  window.planStatus = planStatus;
 }catch(e){}

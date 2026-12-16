@@ -95,9 +95,9 @@ function saveCertificateRecord(def, award){
  * (일반 인증서의 '사용자가 「인증서 발급」을 누를 때만 생성' 규칙과 달리,
  *  주간 마스터는 완료 시점에 발급하고 증표함에 저장하는 것이 설계이다).
  * 같은 주에 두 번 발급하지 않는다. 완주는 week=41로 한 번만 발급한다. */
-function saveProgramCertificateRecord(def, week, range){
+function saveProgramCertificateRecord(def, week, range, runId){
   ensureBadgeState();
-  const existing=Object.values(certificateRecords).find(r=>r&&r.defId===def.id&&r.program40&&r.week===week);
+  const existing=Object.values(certificateRecords).find(r=>r&&r.defId===def.id&&r.program40&&r.week===week&&((r.runId||'legacy-program40')===(runId||'legacy-program40')));
   if(existing) return existing;
   const now=new Date().toISOString();
   const issued=makeBadgeCertificateNo(def.id,now,def);
@@ -105,7 +105,7 @@ function saveProgramCertificateRecord(def, week, range){
   const seqNum=typeof issued==='object'?issued.seq:null;
   const rec={certificateNo:no,defId:def.id,count:1,seq:seqNum,issuedAt:now,completedAt:now,
     kind:badgeCertificateKind(def),category:certificateVaultCategory(def),
-    program40:true,week:week,range:range||''};
+    program40:true,week:week,range:range||'',runId:runId||'legacy-program40'};
   certificateRecords[no]=rec;
   saveBadgeState();
   return rec;

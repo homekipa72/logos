@@ -10,8 +10,8 @@
  * - 이렛날 영상: 앱 안에서 재생, 진행률 90% 이상이면 시청 완료.
  * - 주간 마스터: 7일(읽기 6일 + 영상 1일)이 모두 완료되면 발급하고 증표함에 저장한다.
  *   동시에 퍼즐 조각 1개가 열린다. 1–40주는 조각 1개씩, 41주는 금빛 테두리 + 완주 증서.
- * - 기존 걷기 계획과 별도 프로그램이다. 프로그램은 읽기 기록을 읽기만 한다
- *   (새 계획을 만들지 않고, 걷기 계획의 한 번에 하나 규칙을 건드리지 않는다).
+ * - 통독 프로그램은 한 번에 하나만 진행한다. 중단한 여정은 보관해
+ *   같은 자리에서 이어서 시작하고, 삭제한 여정은 기록을 남긴 채 처음부터 시작한다.
  *
  * 읽기 기록을 읽는 곳 (union 규칙):
  * - 성경 화면에서 절을 누르면, 걷기 계획이 있으면 그 계획의 상태에,
@@ -231,6 +231,41 @@
     return { mastered, currentWeek, allDone: mastered.length >= TOTAL_WEEKS, needs };
   }
 
+  /* v196: 여정별 완료 기록. 공유 읽음 표시와 분리해 중단·삭제 뒤
+   * 다른 프로그램의 읽기가 40주간 진행을 자동으로 앞당기지 않게 한다. */
+  function completedDayKey(week, day) { return week + ':' + day; }
+  function normalizeCompletedDays(value) {
+    const out = {};
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
+    Object.keys(value).forEach(function (key) {
+      const parts = String(key).split(':');
+      const week = Number(parts[0]), day = Number(parts[1]);
+      if (week >= 1 && week <= TOTAL_WEEKS && day >= 1 && day <= DAYS_PER_WEEK) {
+        out[completedDayKey(week, day)] = value[key] || true;
+      }
+    });
+    return out;
+  }
+  function weekCompletionFromDays(week, completedDays, videoDone) {
+    const done = normalizeCompletedDays(completedDays);
+    const days = programWeekDays(week).map(function (entry) {
+      const complete = entry[2] === KIND.VIDEO
+        ? !!videoDone
+        : !!done[completedDayKey(entry[0], entry[1])];
+      return { week: entry[0], day: entry[1], kind: entry[2], range: entry[3], complete: complete };
+    });
+    return { days: days, master: days.length === DAYS_PER_WEEK && days.every(function (d) { return d.complete; }), needs: [] };
+  }
+  function overallFromCompletedDays(completedDays, videoDoneByWeek) {
+    const mastered = [];
+    for (let w = 1; w <= TOTAL_WEEKS; w++) {
+      if (weekCompletionFromDays(w, completedDays, !!(videoDoneByWeek && videoDoneByWeek[w])).master) mastered.push(w);
+    }
+    const currentWeek = mastered.length >= TOTAL_WEEKS ? TOTAL_WEEKS
+      : (function () { for (let w = 1; w <= TOTAL_WEEKS; w++) if (!mastered.includes(w)) return w; return TOTAL_WEEKS; })();
+    return { mastered: mastered, currentWeek: currentWeek, allDone: mastered.length >= TOTAL_WEEKS, needs: [] };
+  }
+
   /* ---------- 퍼즐 ---------- */
   function puzzlePieces(masteredWeeks) {
     const open = [];
@@ -241,19 +276,103 @@
 
   /* ---------- 브라우저 상태 ---------- */
   function defaultProgramState() {
-    return { startedAt: null, video: {}, issued: {}, completedAt: null,
+    return { runId: null, status: 'not_started', startedAt: null, pausedAt: null,
+      completedDays: {}, video: {}, issued: {}, completedAt: null,
+      completedCertificateNo: '', deletedRuns: {}, runUpdatedAt: null,
       showWeekday: false, startWeekday: 1, weekdaySettingUpdatedAt: null };
   }
   function normalizeProgramState(s) {
     const state = s && typeof s === 'object' && !Array.isArray(s) ? s : {};
+    state.runId = typeof state.runId === 'string' && state.runId ? state.runId : null;
     state.startedAt = state.startedAt || null;
+    state.pausedAt = state.pausedAt || null;
+    state.completedDays = normalizeCompletedDays(state.completedDays);
     state.video = state.video && typeof state.video === 'object' && !Array.isArray(state.video) ? state.video : {};
     state.issued = state.issued && typeof state.issued === 'object' && !Array.isArray(state.issued) ? state.issued : {};
     state.completedAt = state.completedAt || null;
+    state.completedCertificateNo = typeof state.completedCertificateNo === 'string'
+      ? state.completedCertificateNo : '';
+    state.deletedRuns = state.deletedRuns && typeof state.deletedRuns === 'object' &&
+      !Array.isArray(state.deletedRuns) ? state.deletedRuns : {};
+    state.runUpdatedAt = typeof state.runUpdatedAt === 'string' ? state.runUpdatedAt : null;
+    const hasProgress = !!(state.startedAt || Object.keys(state.completedDays).length ||
+      Object.keys(state.video).length || Object.keys(state.issued).length || state.completedAt);
+    if (!state.runId && hasProgress) state.runId = 'legacy-program40';
+    if (!['not_started', 'in_progress', 'paused', 'completed', 'deleted'].includes(state.status)) {
+      state.status = state.completedAt ? 'completed' : (hasProgress ? 'in_progress' : 'not_started');
+    }
+    if (state.runId && state.deletedRuns[state.runId] && state.status !== 'deleted') {
+      state.status = 'deleted';
+    }
     state.showWeekday = state.showWeekday === true;
     state.startWeekday = normalizeStartWeekday(state.startWeekday);
     state.weekdaySettingUpdatedAt = typeof state.weekdaySettingUpdatedAt === 'string'
       ? state.weekdaySettingUpdatedAt : null;
+    return state;
+  }
+  function newProgramRunId() {
+    return 'p40-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+  function startProgramRun() {
+    const state = loadProgramState();
+    const now = new Date().toISOString();
+    state.runId = newProgramRunId();
+    state.status = 'in_progress';
+    state.startedAt = now;
+    state.pausedAt = null;
+    state.completedDays = {};
+    state.video = {};
+    state.issued = {};
+    state.completedAt = null;
+    state.completedCertificateNo = '';
+    state.runUpdatedAt = now;
+    saveProgramState(state);
+    return state;
+  }
+  function pauseProgramRun() {
+    const state = loadProgramState();
+    if (state.status !== 'in_progress') return state;
+    const now = new Date().toISOString();
+    state.status = 'paused';
+    state.pausedAt = now;
+    state.runUpdatedAt = now;
+    saveProgramState(state);
+    return state;
+  }
+  function resumeProgramRun() {
+    const state = loadProgramState();
+    if (state.status !== 'paused') return state;
+    const now = new Date().toISOString();
+    state.status = 'in_progress';
+    state.pausedAt = null;
+    state.runUpdatedAt = now;
+    saveProgramState(state);
+    return state;
+  }
+  function deleteProgramRun() {
+    const state = loadProgramState();
+    const now = new Date().toISOString();
+    if (state.runId) state.deletedRuns[state.runId] = now;
+    state.runId = null;
+    state.status = 'deleted';
+    state.startedAt = null;
+    state.pausedAt = null;
+    state.completedDays = {};
+    state.video = {};
+    state.issued = {};
+    state.completedAt = null;
+    state.completedCertificateNo = '';
+    state.runUpdatedAt = now;
+    saveProgramState(state);
+    return state;
+  }
+  function markProgramDayComplete(week, day) {
+    const state = loadProgramState();
+    if (state.status !== 'in_progress') return state;
+    const now = new Date().toISOString();
+    state.completedDays[completedDayKey(week, day)] = now;
+    state.runUpdatedAt = now;
+    saveProgramState(state);
     return state;
   }
   function loadProgramState() {
@@ -375,24 +494,46 @@
   }
   function recordVideoProgress(week, progress) {
     const state = loadProgramState();
+    if (state.status !== 'in_progress') {
+      const prev = state.video[week] || { progress: 0, done: false };
+      return { progress: Number(prev.progress || 0), done: !!prev.done, newlyDone: false };
+    }
     const prev = state.video[week] || { progress: 0, done: false };
     const next = Math.max(Number(prev.progress || 0), Number(progress || 0));
     const done = videoComplete(next);
     const newlyDone = done && !prev.done;
     state.video[week] = { progress: next, done: done, updatedAt: new Date().toISOString() };
+    state.runUpdatedAt = state.video[week].updatedAt;
     saveProgramState(state);
     return { progress: next, done: done, newlyDone: newlyDone };
   }
   async function refreshProgramStatus() {
     const state = loadProgramState();
-    const marks = programMarks();
     const videoDone = videoDoneByWeekFromState(state);
-    let totals = cachedTotals();
-    let overall = overallCompletion(marks, totals, videoDone);
-    for (let i = 0; i < 4 && overall.needs.length; i++) {
-      totals = await ensureTotals(overall.needs);
-      overall = overallCompletion(marks, totals, videoDone);
+    if (state.status !== 'in_progress') {
+      return { overall: overallFromCompletedDays(state.completedDays, videoDone), newly: [], state: state };
     }
+    const marks = programMarks();
+    let totals = cachedTotals();
+    let derived = overallCompletion(marks, totals, videoDone);
+    for (let i = 0; i < 4 && derived.needs.length; i++) {
+      totals = await ensureTotals(derived.needs);
+      derived = overallCompletion(marks, totals, videoDone);
+    }
+    const now = new Date().toISOString();
+    let changed = false;
+    for (let w = 1; w <= TOTAL_WEEKS; w++) {
+      const ws = weekCompletion(w, marks, totals, !!videoDone[w]);
+      ws.days.forEach(function (d) {
+        if (d.kind !== KIND.VIDEO && d.complete &&
+            !state.completedDays[completedDayKey(d.week, d.day)]) {
+          state.completedDays[completedDayKey(d.week, d.day)] = now;
+          changed = true;
+        }
+      });
+    }
+    if (changed) state.runUpdatedAt = now;
+    const overall = overallFromCompletedDays(state.completedDays, videoDone);
     const newly = [];
     const weeklyDef = programDef('weekly-master');
     if (weeklyDef) {
@@ -400,7 +541,7 @@
         if (state.issued[w]) continue;
         const range = weekRangeLabel(w);
         let rec = null;
-        try { rec = saveProgramCertificateRecord(weeklyDef, w, range); } catch (e) { rec = null; }
+        try { rec = saveProgramCertificateRecord(weeklyDef, w, range, state.runId); } catch (e) { rec = null; }
         state.issued[w] = { issuedAt: (rec && rec.issuedAt) || new Date().toISOString(), certificateNo: (rec && rec.certificateNo) || '' };
         try { if (typeof awardBadge === 'function') awardBadge(weeklyDef); } catch (e) {}
         newly.push({ week: w, kind: 'weekly' });
@@ -408,10 +549,12 @@
     }
     if (overall.allDone && !state.completedAt) {
       state.completedAt = new Date().toISOString();
+      state.status = 'completed';
+      state.runUpdatedAt = state.completedAt;
       const completeDef = programDef('program40-complete');
       if (completeDef) {
         let rec = null;
-        try { rec = saveProgramCertificateRecord(completeDef, 41, '가톨릭 성경 73권 전체'); } catch (e) { rec = null; }
+        try { rec = saveProgramCertificateRecord(completeDef, 41, '가톨릭 성경 73권 전체', state.runId); } catch (e) { rec = null; }
         state.completedCertificateNo = (rec && rec.certificateNo) || '';
         try { if (typeof awardBadge === 'function') awardBadge(completeDef); } catch (e) {}
         newly.push({ week: 41, kind: 'complete' });
@@ -427,8 +570,10 @@
     programDay, programWeekDays, programVideo, normalizeStartWeekday, dayNameOf, weekdayOf, dayLabel,
     refLabel, dayRangeLabel, weekRangeLabel,
     dayCompletion, reviewDayCompletion, videoComplete, weekCompletion, overallCompletion,
+    completedDayKey, normalizeCompletedDays, weekCompletionFromDays, overallFromCompletedDays,
     puzzlePieces,
     defaultProgramState, normalizeProgramState, loadProgramState, saveProgramState, setWeekdayDisplay,
+    startProgramRun, pauseProgramRun, resumeProgramRun, deleteProgramRun, markProgramDayComplete,
     programMarks, cachedTotals, fetchChapterTotal, ensureTotals,
     masteredWeeksFromState, videoDoneByWeekFromState,
     programDef, recordVideoProgress, refreshProgramStatus

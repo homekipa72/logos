@@ -196,8 +196,8 @@ async function main() {
     )`);
     const prog = JSON.parse(merged6.program40weeks_v1);
     assert.equal(prog.startedAt, '2026-12-01', 'earliest start date wins');
-    assert.deepEqual(prog.video['1'], { progress: 0.95, done: true }, 'video completion is kept');
-    assert.deepEqual(prog.video['2'], { progress: 0.92, done: true }, 'higher progress wins and completes at 90%');
+    assert.deepEqual(prog.video['1'], { progress: 0.95, done: true, updatedAt: null }, 'video completion is kept');
+    assert.deepEqual(prog.video['2'], { progress: 0.92, done: true, updatedAt: null }, 'higher progress wins and completes at 90%');
     assert.deepEqual(Object.keys(prog.issued).sort(), ['1', '2'], 'issued weeks are unioned');
     assert.equal(prog.showWeekday, false, 'latest weekday display setting wins');
     assert.equal(prog.startWeekday, 1, 'latest start weekday wins');

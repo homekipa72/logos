@@ -206,15 +206,31 @@ async function applyBackup(data,opts){
   // 그때는 현재 기기의 프로그램 기록을 그대로 둔다.
   if(data.program40weeks&&typeof data.program40weeks==='object'&&!Array.isArray(data.program40weeks)){
     const p=data.program40weeks;
-    store.program40weeks_v1=JSON.stringify({
-      startedAt:p.startedAt||null,
-      video:(p.video&&typeof p.video==='object'&&!Array.isArray(p.video))?p.video:{},
-      issued:(p.issued&&typeof p.issued==='object'&&!Array.isArray(p.issued))?p.issued:{},
-      completedAt:p.completedAt||null,
-      showWeekday:p.showWeekday===true,
-      startWeekday:(Number.isInteger(p.startWeekday)&&p.startWeekday>=1&&p.startWeekday<=7)?p.startWeekday:1,
-      weekdaySettingUpdatedAt:typeof p.weekdaySettingUpdatedAt==='string'?p.weekdaySettingUpdatedAt:null
-    });
+    let current={};
+    try{ current=JSON.parse(store.program40weeks_v1||'{}')||{}; }catch(e){ current={}; }
+    const deletedRuns={...((current.deletedRuns&&typeof current.deletedRuns==='object')?current.deletedRuns:{}),
+      ...((p.deletedRuns&&typeof p.deletedRuns==='object'&&!Array.isArray(p.deletedRuns))?p.deletedRuns:{})};
+    const backupRunId=p.runId||((p.startedAt||p.completedAt||Object.keys(p.video||{}).length||Object.keys(p.issued||{}).length)?'legacy-program40':null);
+    if(backupRunId&&deletedRuns[backupRunId]&&current.status==='deleted'){
+      store.program40weeks_v1=JSON.stringify({...current,deletedRuns});
+    }else{
+      store.program40weeks_v1=JSON.stringify({
+        runId:backupRunId,
+        status:['not_started','in_progress','paused','completed','deleted'].includes(p.status)?p.status:(p.completedAt?'completed':(backupRunId?'in_progress':'not_started')),
+        startedAt:p.startedAt||null,
+        pausedAt:p.pausedAt||null,
+        completedDays:(p.completedDays&&typeof p.completedDays==='object'&&!Array.isArray(p.completedDays))?p.completedDays:{},
+        video:(p.video&&typeof p.video==='object'&&!Array.isArray(p.video))?p.video:{},
+        issued:(p.issued&&typeof p.issued==='object'&&!Array.isArray(p.issued))?p.issued:{},
+        completedAt:p.completedAt||null,
+        completedCertificateNo:typeof p.completedCertificateNo==='string'?p.completedCertificateNo:'',
+        deletedRuns,
+        runUpdatedAt:typeof p.runUpdatedAt==='string'?p.runUpdatedAt:null,
+        showWeekday:p.showWeekday===true,
+        startWeekday:(Number.isInteger(p.startWeekday)&&p.startWeekday>=1&&p.startWeekday<=7)?p.startWeekday:1,
+        weekdaySettingUpdatedAt:typeof p.weekdaySettingUpdatedAt==='string'?p.weekdaySettingUpdatedAt:null
+      });
+    }
   }
   if(data.days) days=+data.days;
   if(data.start) start=data.start;

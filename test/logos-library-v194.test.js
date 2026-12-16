@@ -1,7 +1,7 @@
 'use strict';
-// v194 — Logos Library 서재 첫 화면 (C안 진열장). v195 진입 화면 정리 포함.
-// - 첫 화면은 제목·벽 진열장·책장만 두고 이어 읽기는 진입 화면에 있다.
-// - 책 클릭은 프로그램 진입 화면, 일기장은 공유 서재(전체 칩)로 간다.
+// v194 Logos Library, v196 B안 진행 책 중심.
+// - 진행 중에는 큰 책과 작은 책 세 권, 처음에는 안내와 선택 책장을 보여준다.
+// - 책 클릭은 프로그램 진입 화면, 일기장은 묵상 일기장 전체 보기로 간다.
 // - 반응형 규칙(태블릿·데스크톱)과 캐시 버전 핀을 확인한다.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -15,7 +15,7 @@ const homeCss = read('css/logos-home.css');
 const appJs = read('js/app.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v195-program-entry-clean'/, 'CACHE_VERSION은 v195-program-entry-clean');
+assert.match(sw, /CACHE_VERSION = 'v196-program-pause-records'/, 'CACHE_VERSION은 v196-program-pause-records');
 assert.ok(html.includes('id="logosProgramList"'), '서재 자리');
 assert.ok(html.includes('<section id="programEntry"'), '프로그램 진입 화면');
 const entrySection = html.slice(html.indexOf('<section id="programEntry"'),
@@ -28,12 +28,13 @@ assert.ok(!homeJs.includes('엠마오 길에서'), '시그니처 문장은 넣�
 for (const t of ['말씀의 길', '연대순 통독', '성경통독 40주간', '오늘의 말씀', '묵상 일기장', '100주간']) {
   assert.ok(homeJs.includes(t), '책장에 ' + t + ' 책이 있다');
 }
-assert.ok(homeJs.includes('library-case'), '벽 진열장(C안)');
-assert.ok(homeJs.includes('인증서함') && homeJs.includes('증표함'), '진열장 이름');
+assert.ok(homeJs.includes('library-active'), '진행 책 중심 화면');
+assert.ok(homeJs.includes('증표·인증서 앨범'), '증표·인증서 앨범 작은 책');
+assert.ok(homeJs.includes('library-select-books'), '처음·완료·중단·삭제 뒤 선택 책장');
 assert.ok(homeJs.includes('openProgramEntry'), '책 클릭은 진입 화면으로');
-assert.ok(homeJs.includes("setNoteFilter('all')"), '일기장은 공유 서재 전체 보기로');
-assert.ok(html.includes('data-f="all" data-action="setNoteFilter" data-arg="all">전체</button>'),
-  '기록 확인 전체 칩');
+assert.ok(homeJs.includes("setNoteFilters('all', 'all')"), '일기장은 묵상 일기장 전체 보기로');
+assert.ok(html.includes('id="noteProgramChips"'), '프로그램별 기록 칩');
+assert.ok(html.includes('id="noteTypeChips"'), '기록 종류 칩');
 assert.ok(appJs.includes('openProgramEntry: function'), '진입 액션 연결');
 assert.ok(appJs.includes('openLibraryCase: function'), '진열장 액션 연결');
 assert.ok(!homeJs.includes('style='), '인라인 style 없음(CSP)');

@@ -42,9 +42,6 @@ function applyDataStyles(root){
   const ACTIONS = {
     view: function(el){ view(el.dataset.arg || el.dataset.v || 'home'); },
     openGuideDestination: function(el){ if(window.openGuideDestination) window.openGuideDestination(el.dataset.arg); },
-    closeStartWindow: function(){ closeStartWindow(); },
-    hideStartWindowToday: function(){ hideStartWindowToday(); },
-    startWindowGoPlan: function(){ startWindowGoPlan(); },
     installApp: function(){ if(window.promptPwaInstall) window.promptPwaInstall(); },
     showInstallHelp: function(){ if(window.togglePwaInstallHelp) window.togglePwaInstallHelp(); },
     markChapter: function(){ markChapter(); },
@@ -84,6 +81,8 @@ function applyDataStyles(root){
     setBadgeView: function(el){ setBadgeView(el.dataset.arg || 'all'); },
     resetBadgeFilters: function(){ resetBadgeFilters(); },
     setNoteFilter: function(el){ setNoteFilter(el.dataset.arg || 'all'); },
+    setNoteProgramFilter: function(el){ setNoteProgramFilter(el.dataset.arg || 'all'); },
+    setNoteTypeFilter: function(el){ setNoteTypeFilter(el.dataset.arg || 'all'); },
     setBadgeTab: function(el){ setBadgeTab(el.dataset.arg || 'range'); },
     setBadgeEra: function(el){ setBadgeEra(el.dataset.arg || 'all'); },
     // 증표함·인증서함 검색은 삭제됐다 (2026-12-04 직전 패키지의 되돌림). renderCertificateVault는 그대로 둔다.
@@ -105,12 +104,13 @@ function applyDataStyles(root){
     exportPlanIcs: function(){ exportPlanIcs(); },
     chooseVerseForNote: function(){ chooseVerseForNote(); },
     saveNote: function(){ saveNote(); },
+    writeTodayNote: function(){ writeTodayNote(); },
     openSelectedNoteSheet: function(){ openSelectedNoteSheet(); },
     closeNoteSheet: function(){ closeNoteSheet(); },
     saveNoteSheet: function(){ saveNoteSheet(); },
     noteDraftInput: function(el){ noteDraftInput(el); },
     renderNotes: function(){ renderNotes(); },
-    openNoteRecords: function(el){ view('notes'); setNoteFilter(el.dataset.arg||'note'); },
+    openNoteRecords: function(el){ view('notes'); if(typeof setNoteFilters==='function') setNoteFilters(el.dataset.arg||'all','all'); else setNoteFilter(el.dataset.arg||'all'); },
     /* v177 성경통독 40주간: data-arg "동작:주:일" — weeks(주 목록), week:N, day:N:D,
      * video:N, certs(증표·인증서), read:N:D, verse:N:D, diary:N:D,
      * weekday-display:on|off, start-weekday:N */
@@ -118,6 +118,14 @@ function applyDataStyles(root){
       const parts=(el.dataset.arg||'').split(':');
       const kind=parts[0]||'weeks';
       const w=Number(parts[1]||0), d=Number(parts[2]||0);
+      if(['read','video','verse','diary','complete-day'].includes(kind)){
+        const st=(typeof program40State==='function')?program40State():null;
+        if(!st||st.status!=='in_progress'){
+          try{ toast('성경통독 40주간을 시작하거나 이어서 시작한 뒤 진행할 수 있습니다.'); }catch(e){}
+          if(typeof openProgramEntry==='function') openProgramEntry('program40');
+          return;
+        }
+      }
       if(kind==='week') openProgram40Week(w);
       else if(kind==='day') openProgram40Day(w,d);
       else if(kind==='video') openProgram40Video(w);
@@ -126,6 +134,8 @@ function applyDataStyles(root){
       else if(kind==='read') openProgram40DayReading(w,d);
       else if(kind==='verse') chooseVerseForProgram40Day(w,d);
       else if(kind==='diary') writeProgram40Diary(w,d);
+      else if(kind==='complete-day') completeProgram40Day(w,d);
+      else if(kind==='notes-type') setProgram40NoteTypeFilter(parts[1]||'all');
       else if(kind==='weekday-display') setProgram40WeekdayDisplay(parts[1]==='on');
       else if(kind==='start-weekday') setProgram40StartWeekday(w);
       else openProgram40Weeks();
@@ -204,8 +214,13 @@ function applyDataStyles(root){
     // v187 Logos 홈 프로그램 카드 진입 (말씀의 길 · 성경통독 40주간)
     openProgram: function(el){ openProgram(el.dataset.arg || 'malssumgil'); },
     openProgramEntry: function(el){ openProgramEntry(el.dataset.arg || 'malssumgil'); },
-    selectLibraryBook: function(el){ selectLibraryBook(el.dataset.arg || 'malssumgil'); },
     openLibraryCase: function(el){ openLibraryCase(el.dataset.arg || 'certificates'); },
+    programPrimary: function(el){ programPrimary(el.dataset.arg || 'malssumgil'); },
+    pauseProgram: function(el){ pauseProgram(el.dataset.arg || 'malssumgil'); },
+    deleteProgram: function(el){ deleteProgram(el.dataset.arg || 'malssumgil'); },
+    restartProgram: function(el){ restartProgram(el.dataset.arg || 'program40'); },
+    openProgramRecords: function(el){ openProgramRecords(el.dataset.arg || 'malssumgil'); },
+    programRecordType: function(el){ const p=(el.dataset.arg||'').split(':'); openProgramRecords(p[0]||'malssumgil',p[1]||'all'); },
     homeHeroSub: function(){ goHomeHeroSub(); },
     // v150: 순례 지도 스티키 목차에서 해당 섹션으로 이동한다.
     gotoStatsSection: function(el){
@@ -291,6 +306,7 @@ function applyDataStyles(root){
       else if(name === 'preview') preview();
       else if(name === 'importData') importData(e);
       else if(name === 'renderNotes') renderNotes();
+      else if(name === 'assignNoteSource') assignNoteSource(el.dataset.arg, el.value);
       else if(name === 'renderVerseShelf') renderVerseShelf();
       else if(name === 'toggleNotes') toggleNotes();
       else if(name === 'weeklyPlan'){ store.weeklyPlanId=el.value; renderWeeklySummary(); }
@@ -307,6 +323,7 @@ function applyDataStyles(root){
       if(name === 'updateVerseNoteCount') updateVerseNoteCount();
       else if(name === 'renderPlanCardPreview') renderPlanCardPreview();
       else if(name === 'renderNotes') renderNotes();
+      else if(name === 'assignNoteSource') assignNoteSource(el.dataset.arg, el.value);
       else if(name === 'renderVerseShelf') renderVerseShelf();
       else if(ACTIONS[name]) ACTIONS[name](el);
     }catch(err){ console.warn('data-input', name, err); }

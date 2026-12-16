@@ -58,7 +58,9 @@ function program40Stub(started) {
     program40State: () => ({
       startedAt: started ? '2026-12-01' : null,
       video: started ? { 3: { progress: 0.5, done: false } } : {},
-      issued: {}, completedAt: null
+      issued: {}, completedAt: null,
+      runId: started ? 'legacy-program40' : null,
+      status: started ? 'in_progress' : 'not_started', completedDays: {}
     }),
     program40Overall: () => ({
       mastered: started ? [1, 2] : [],
@@ -186,7 +188,7 @@ function malssumgilStub(started) {
   assert.ok(at('/js/logos-home.js') > at('/js/program-catalog.js') &&
     at('/js/logos-home.js') < at('/js/app.js'),
     'logos-home은 카탈로그 뒤, app 앞에 읽힌다');
-  assert.match(sw, /CACHE_VERSION = 'v195-program-entry-clean'/, 'CACHE_VERSION은 v195-program-entry-clean');
+  assert.match(sw, /CACHE_VERSION = 'v196-program-pause-records'/, 'CACHE_VERSION은 v196-program-pause-records');
   for (const f of ['/css/logos-home.css', '/js/router.js',
     '/js/program-catalog.js', '/js/logos-home.js']) {
     assert.ok(sw.includes("'" + f + "'"), 'sw.js SHELL에 ' + f + '가 있다');
