@@ -65,7 +65,7 @@
 <section id="missa" class="hidden">
 <!-- 말씀의 길 2단계 오늘의 말씀 보기 (조합형 B 확장): 홈으로 돌아가기, 오늘의 말씀,
      오늘의 전례독서와 복음 · 매일미사. 전례독서와 복음만 출처와 함께 표시한다. -->
-<div class="missa-back-row"><button type="button" class="alt" data-action="backFromMissa">← 홈으로 돌아가기</button></div>
+<div class="missa-back-row"><button type="button" class="alt" data-action="backFromMissa">← 돌아가기</button></div>
 <div class="eyebrow">매일미사</div><h1 class="h1" tabindex="-1">오늘의 말씀</h1>
 <p class="muted missa-sub">오늘의 전례독서와 복음 · 매일미사</p>
 <div class="card missa-toolbar-card">
@@ -91,16 +91,21 @@
 </div>
 </section>
 <section id="home">
-<!-- 말씀의 길 2단계b 홈 버튼 단일화: 고정 순서 — 금선 성경 아이콘, 말씀의 길, 시편 119,105,
-     오늘의 순례와 얇은 진행선, 히어로 하단 버튼 하나.
-     설계 3 단계 1: 대표 버튼 하나가 계획 상태에 따라 다음 행동을 표시한다.
-     계획 없음 → "오늘의 말씀 보기"(보조 "순례 만들기"), 읽을 분량 남음 → "말씀의 길 이어 읽기",
-     오늘 완료 + 밀림 있음 → "남은 분량 이어 읽기", 오늘 모두 끝남 → "오늘의 말씀 보기"(보조 "순례 지도 보기").
-     v150: 오늘의 말씀 알약 버튼은 중복이라 삭제. 매일미사는 대표 버튼
-     (계획 없음·오늘 완료) 또는 보조 버튼(이어 읽기·밀림)으로 들어가고,
-     사이드·하단 네비의 오늘의 말씀 항목은 숨긴다. -->
+<!-- v194: Logos Library 서재 첫 화면. 벽 진열장(인증서함·증표함)과
+     책장(프로그램 책·묵상 일기장)만 두고, 이어 읽기는 프로그램 진입
+     화면에서 나온다. 렌더링은 js/logos-home.js renderLogosPrograms(). -->
+<h1 class="library-title" tabindex="-1">Logos Library</h1>
+<div id="logosProgramList" class="logos-library"></div>
+<!-- ④ 출처 고지 -->
+<div class="home-source">
+  <p class="small muted m-0" >본문 출처: <a href="https://bible.cbck.or.kr/Knb" target="_blank" rel="noopener">한국천주교주교회의 성경</a> · 개인 통독·묵상 목적</p>
+</div>
+</section>
+<section id="programEntry" class="hidden">
+<button type="button" class="alt library-back-btn" data-action="view" data-arg="home">‹ 서재로 돌아가기</button>
+<div id="programEntryBody"></div>
 <div class="home-hero">
-  <h1 class="h1 home-hero-title sr-only" tabindex="-1">말씀의 길</h1>
+  <p class="h1 home-hero-title sr-only">말씀의 길</p>
   <img class="home-hero-signature" src="/icons/malssumgil-main-signature.webp" width="1728" height="870" alt="" aria-hidden="true">
   <p class="home-hero-verse" id="homeHeroVerse"><span id="homeHeroVerseText">“당신의 말씀은 제 발에 등불, 제 길에 빛입니다.”</span></p>
   <p class="home-hero-verse-source" id="homeHeroVerseSource">시편 119,105</p>
@@ -116,14 +121,6 @@
   <button type="button" class="alt home-guide-btn" data-action="view" data-arg="guide">말씀의 길 안내</button>
 </div>
 
-<!-- v187: Logos 홈 프로그램 목록 (말씀의 길 · 성경통독 40주간 카드).
-     기존 40주간 홈 카드는 목록 카드로 통합했다. -->
-<div id="logosProgramList" class="logos-programs"></div>
-
-<!-- ④ 출처 고지 -->
-<div class="home-source">
-  <p class="small muted m-0" >본문 출처: <a href="https://bible.cbck.or.kr/Knb" target="_blank" rel="noopener">한국천주교주교회의 성경</a> · 개인 통독·묵상 목적</p>
-</div>
 </section>
 <section id="read" class="hidden">
 <div class="read-header">
@@ -381,6 +378,7 @@
     </select>
   </div>
   <div class="row mt-8 gap-6" id="noteChips">
+    <button type="button" class="alt chip" data-f="all" data-action="setNoteFilter" data-arg="all">전체</button>
     <button type="button" class="alt chip on" data-f="note" data-action="setNoteFilter" data-arg="note">순례 일기</button>
     <button type="button" class="alt chip" data-f="program40" data-action="setNoteFilter" data-arg="program40">40주간 묵상</button>
     <button type="button" class="alt chip" data-f="verse" data-action="setNoteFilter" data-arg="verse">구절 묵상</button>

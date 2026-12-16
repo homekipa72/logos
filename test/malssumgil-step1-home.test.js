@@ -19,7 +19,7 @@ const sw = read('sw.js');
 const pkg = read('package.json');
 
 // --- 1) 홈 히어로 고정 순서 ---
-const homeSection = html.slice(html.indexOf('<section id="home">'), html.indexOf('</section>', html.indexOf('<section id="home">')));
+const homeSection = html.slice(html.indexOf('<section id="home">'), html.indexOf('<section id="read"'));
 const order = ['home-hero-title', 'home-hero-signature', 'home-hero-verse', 'homeTodayCta', 'homeHeroPlanBtn', 'homeHeroSubBtn', 'home-guide-btn'];
 let prev = -1;
 for (const cls of order) {
@@ -27,7 +27,7 @@ for (const cls of order) {
   assert.ok(idx > prev, `홈 고정 순서: ${cls}가 앞 요소보다 뒤에 있어야 한다`);
   prev = idx;
 }
-assert.match(homeSection, /<h1 class="h1 home-hero-title sr-only" tabindex="-1">말씀의 길<\/h1>/, '히어로 제목은 말씀의 길');
+assert.match(homeSection, /<p class="h1 home-hero-title sr-only">말씀의 길<\/p>/, '히어로 제목은 말씀의 길');
 assert.match(homeSection, /당신의 말씀은 제 발에 등불, 제 길에 빛입니다\./, '메인 구절 기본값은 시편 119,105 (v155·v156)');
 assert.equal((homeJs.match(/\{sentence:'/g)||[]).length,30,'메인 구절은 인증서 구절 중 짧은 30개 (v156)');
 assert.match(homeJs,/Math\.random\(\)/,'접속할 때마다 무작위로 고른다 (v156)');

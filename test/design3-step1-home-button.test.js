@@ -21,7 +21,7 @@ const homeJs = read('js/home.js');
 const appJs = read('js/app.js');
 const sw = read('sw.js');
 
-const homeSection = html.slice(html.indexOf('<section id="home">'), html.indexOf('</section>', html.indexOf('<section id="home">')));
+const homeSection = html.slice(html.indexOf('<section id="home">'), html.indexOf('<section id="read"'));
 
 function extractFn(src, name) {
   const start = src.indexOf('function ' + name + '(');
@@ -57,7 +57,7 @@ assert.ok(plansUi.includes("if(st.state==='done'){ view('stats'); return; }"), '
 }
 
 // --- 4) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v193-note-separation'/, 'CACHE_VERSION은 v193-note-separation');
+assert.match(sw, /CACHE_VERSION = 'v194-logos-library'/, 'CACHE_VERSION은 v194-logos-library');
 assert.ok(read('scripts/run-tests.js').includes('test/design3-step1-home-button.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 5) 동작 테스트: 네 상태 (vm으로 함수만 실행) ---

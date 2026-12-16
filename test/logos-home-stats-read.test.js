@@ -62,7 +62,7 @@ function elStub() {
 {
   const appJs = read('js/app.js');
   const homeSection = html.slice(html.indexOf('<section id="home">'),
-    html.indexOf('</section>', html.indexOf('<section id="home">')));
+    html.indexOf('<section id="read"'));
 
   // 정적 구조: 대표 버튼 하나 + 상태별 보조 버튼 + 고정 알약.
   assert.match(homeSection,

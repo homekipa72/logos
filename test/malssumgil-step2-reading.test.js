@@ -82,7 +82,7 @@ for (const action of ['setReadingFont:', 'resetFontSize:', 'hideReadTypebar:', '
 }
 
 // --- 3) 오늘의 말씀 보기 (B 확장): 전용 화면, 제1독서·화답송·복음, 출처 → 본문 ---
-assert.ok(missaSection.indexOf('홈으로 돌아가기') < missaSection.indexOf('<h1'), '맨 위에 홈으로 돌아가기가 있다');
+assert.ok(missaSection.indexOf('← 돌아가기') < missaSection.indexOf('<h1'), '맨 위에 돌아가기가 있다');
 assert.ok(missaSection.includes('data-action="backFromMissa"'), '돌아가기는 뒤로 가기와 같은 동작');
 assert.ok(missaSection.includes('오늘의 전례독서와 복음 · 매일미사'), '화면 설명은 오늘의 전례독서와 복음');
 assert.ok(missaSection.includes('id="missaRetry"'), '다시 시도 버튼을 둔다');
