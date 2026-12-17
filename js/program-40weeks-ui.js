@@ -112,39 +112,47 @@ function program40RefreshAndRerender() {
  * 이번 주·진행·퍼즐 정보는 js/program-catalog.js의 카드 모델이 읽는다. */
 
 /* ---------- 프로그램 화면 ---------- */
+/* v198: 하위 화면 전환을 이동 기록에 쌓아 뒤로가기가 한 단계씩 돌아간다. */
+function program40Sub() {
+  return { kind: 'program40', mode: program40View.mode, week: program40View.week || 0, day: program40View.day || 0 };
+}
+function openProgram40View() {
+  const sub = program40Sub();
+  if (typeof currentViewId !== 'undefined' && currentViewId === 'program40') {
+    if (typeof navPushSub === 'function') navPushSub('program40', sub);
+    renderProgram40();
+  } else {
+    view('program40', undefined, undefined, { sub: sub });
+  }
+}
 function openProgram40(week) {
   if (week && week >= 1 && week <= 41) program40View = { mode: 'week', week: week, day: 0 };
   else program40View = { mode: 'weeks', week: 0, day: 0 };
-  view('program40');
+  openProgram40View();
 }
 function openProgram40Weeks() {
   program40View = { mode: 'weeks', week: 0, day: 0 };
-  view('program40');
+  openProgram40View();
 }
 function openProgram40Week(week) {
   program40View = { mode: 'week', week: week, day: 0 };
-  if (typeof currentViewId !== 'undefined' && currentViewId === 'program40') renderProgram40();
-  else view('program40');
+  openProgram40View();
 }
 function openProgram40Day(week, day) {
   program40View = { mode: 'day', week: week, day: day };
-  if (typeof currentViewId !== 'undefined' && currentViewId === 'program40') renderProgram40();
-  else view('program40');
+  openProgram40View();
 }
 function openProgram40Video(week) {
   program40View = { mode: 'video', week: week, day: 7 };
-  if (typeof currentViewId !== 'undefined' && currentViewId === 'program40') renderProgram40();
-  else view('program40');
+  openProgram40View();
 }
 function openProgram40Notes() {
   program40View = { mode: 'notes', week: 0, day: 0 };
-  if (typeof currentViewId !== 'undefined' && currentViewId === 'program40') renderProgram40();
-  else view('program40');
+  openProgram40View();
 }
 function openProgram40Certs() {
   program40View = { mode: 'certs', week: 0, day: 0 };
-  if (typeof currentViewId !== 'undefined' && currentViewId === 'program40') renderProgram40();
-  else view('program40');
+  openProgram40View();
 }
 
 function renderProgram40() {

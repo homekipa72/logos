@@ -15,12 +15,12 @@ const homeCss = read('css/logos-home.css');
 const appJs = read('js/app.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v197-library-c-home'/, 'CACHE_VERSION은 v197-library-c-home');
+assert.match(sw, /CACHE_VERSION = 'v198-direct-navigation'/, 'CACHE_VERSION은 v198-direct-navigation');
 assert.ok(html.includes('id="logosProgramList"'), '서재 자리');
-assert.ok(html.includes('<section id="programEntry"'), '프로그램 진입 화면');
+assert.ok(html.includes('<section id="programEntry"'), '순례일기 기록 화면');
 const entrySection = html.slice(html.indexOf('<section id="programEntry"'),
   html.indexOf('<section id="read"'));
-assert.ok(entrySection.includes('id="programEntryBody"'), '진입 화면 본문 자리');
+assert.ok(entrySection.includes('id="programEntryBody"'), '기록 화면 본문 자리');
 assert.ok(!entrySection.includes('class="home-hero"'), 'v195: 진입 화면 아래 이전 메인은 없다');
 assert.ok(!homeJs.includes('renderHomeVerse()'), 'v195: 진입 화면에서 이전 메인 구절을 그리지 않는다');
 assert.ok(homeJs.includes('Logos Library'), '제목은 Logos Library');
@@ -31,11 +31,11 @@ for (const t of ['말씀의 길', '연대순 통독', '성경통독 40주간', '
 assert.ok(homeJs.includes('library-active'), '진행 책 중심 화면');
 assert.ok(homeJs.includes('증표·인증서 앨범'), '증표·인증서 앨범 작은 책');
 assert.ok(homeJs.includes('library-select-books'), '처음·완료·중단·삭제 뒤 선택 책장');
-assert.ok(homeJs.includes('openProgramEntry'), '책 클릭은 진입 화면으로');
+assert.ok(homeJs.includes('data-action="programPrimary"'), 'v198: 책 클릭은 바로 진행');
 assert.ok(homeJs.includes("setNoteFilters('all', 'all')"), '일기장은 묵상 일기장 전체 보기로');
 assert.ok(html.includes('id="noteProgramChips"'), '프로그램별 기록 칩');
 assert.ok(html.includes('id="noteTypeChips"'), '기록 종류 칩');
-assert.ok(appJs.includes('openProgramEntry: function'), '진입 액션 연결');
+assert.ok(appJs.includes('programPrimary: function'), '직접 진행 액션 연결');
 assert.ok(appJs.includes('openLibraryCase: function'), '진열장 액션 연결');
 assert.ok(!homeJs.includes('style='), '인라인 style 없음(CSP)');
 assert.ok(homeCss.includes('@media (min-width:720px)'), '태블릿 반응형');

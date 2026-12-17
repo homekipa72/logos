@@ -72,10 +72,8 @@ function applyDataStyles(root){
     resetFontSize: function(){ resetFontSize(); },
     hideReadTypebar: function(){ hideReadTypebar(); },
     // 말씀의 길 2단계 오늘의 말씀 보기: 뒤로 가기와 같은 동작으로 홈으로 돌아간다.
-    backFromMissa: function(){
-      try{ if(history.state && history.state.logosView === 'missa'){ history.back(); return; } }catch(e){}
-      view('home');
-    },
+    backFromMissa: function(){ navBack(); },
+    navBack: function(){ navBack(); },
     toggleSundaySkip: function(){ toggleSundaySkip(); },
     onPlanDurationSelect: function(){ onPlanDurationSelect(); },
     setBadgeView: function(el){ setBadgeView(el.dataset.arg || 'all'); },
@@ -122,7 +120,7 @@ function applyDataStyles(root){
         const st=(typeof program40State==='function')?program40State():null;
         if(!st||st.status!=='in_progress'){
           try{ toast('성경통독 40주간을 시작하거나 이어서 시작한 뒤 진행할 수 있습니다.'); }catch(e){}
-          if(typeof openProgramEntry==='function') openProgramEntry('program40');
+          if(typeof openProgram40Weeks==='function') openProgram40Weeks();
           return;
         }
       }

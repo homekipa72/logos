@@ -77,6 +77,71 @@ function updatePlanToggleLabel(){
  * 메인(home)이 첫 기록이라 메인에서 뒤로가기를 누르면 앱을 나간다. */
 let currentViewId='home';
 let restoringView=false;
+/* v198: 화면 이동 기록. 큰 화면뿐 아니라 40주간 안쪽 화면(주차·날짜·
+ * 영상·묵상노트·증표·인증서)과 순례일기 기록 화면까지 한 단계씩 쌓아,
+ * 기기 뒤로가기와 화면의 돌아가기 버튼이 같은 곳으로 가게 한다.
+ * 각 기록은 떠날 때 스크롤 위치를 저장해 목록으로 돌아올 때 복원한다. */
+let navStack=[{view:'home',sub:null,scroll:0}];
+let navIndex=0;
+let navCurrentSub=null;
+function navSubKey(sub){ try{ return JSON.stringify(sub||null); }catch(e){ return ''; } }
+function navSaveScroll(){
+  try{ if(navStack[navIndex]) navStack[navIndex].scroll=window.scrollY||0; }catch(e){}
+}
+function navRouteLabel(entry){
+  if(!entry) return '서재';
+  const sub=entry.sub||{};
+  if(entry.view==='program40'){
+    if(sub.mode==='weeks') return '주차 목록';
+    if(sub.mode==='week'||sub.mode==='day') return '제'+(sub.week||1)+'주';
+    if(sub.mode==='video') return '이렛날 영상';
+    if(sub.mode==='notes') return '묵상노트';
+    if(sub.mode==='certs') return '증표·인증서';
+    return '성경통독 40주간';
+  }
+  if(entry.view==='programEntry') return '순례일기';
+  return {home:'서재',missa:'오늘의 말씀',read:'말씀의 길 걷기',plan:'순례 만들기',
+    notes:'묵상 일기장',badges:'증표·인증서',stats:'순례 지도',guide:'안내',
+    settings:'설정',admin:'관리자 화면',certAdmin:'인증번호 관리'}[entry.view]||'서재';
+}
+function updateBackButtons(){
+  try{
+    const prev=navIndex>0?navStack[navIndex-1]:null;
+    const label='‹ '+navRouteLabel(prev);
+    document.querySelectorAll('.nav-back-btn').forEach(function(b){ b.textContent=label; });
+  }catch(e){}
+}
+/* 같은 화면 안의 거르기 전환처럼 새 단계를 만들지 않고 현재 기록만 바꾼다. */
+function navReplaceSub(viewId,sub){
+  navCurrentSub=sub||null;
+  if(navStack[navIndex]) navStack[navIndex].sub=sub||null;
+  try{
+    const url=(typeof LogosRouter!=='undefined') ? LogosRouter.urlForView(viewId,location.href) : '';
+    history.replaceState({logosView:viewId,logosSub:sub||null,logosIndex:navIndex},'',url||undefined);
+  }catch(e){}
+  updateBackButtons();
+}
+/* 화면의 돌아가기 버튼: 기록이 있으면 기기 뒤로가기와 같은 경로,
+ * 딥링크로 바로 들어와 기록이 없으면 서재로 간다. */
+function navBack(){
+  if(navIndex>0){ history.back(); return; }
+  if(currentViewId!=='home') view('home');
+}
+/* 같은 큰 화면 안의 하위 화면 전환을 기록에 쌓는다(40주간·순례일기). */
+function navPushSub(viewId,sub){
+  if(currentViewId===viewId&&navSubKey(navCurrentSub)===navSubKey(sub)) return false;
+  navSaveScroll();
+  navStack=navStack.slice(0,navIndex+1);
+  navStack.push({view:viewId,sub:sub||null,scroll:0});
+  navIndex=navStack.length-1;
+  navCurrentSub=sub||null;
+  try{
+    const url=(typeof LogosRouter!=='undefined') ? LogosRouter.urlForView(viewId,location.href) : '';
+    history.pushState({logosView:viewId,logosSub:sub||null,logosIndex:navIndex},'',url||undefined);
+  }catch(e){}
+  updateBackButtons();
+  return true;
+}
 /* v187 딥링크: 첫 진입 주소를 해석해 첫 history 기록을 그 화면·정규화된
  * 주소로 맞춘다. 쿼리 없는 진입은 지금처럼 홈이다. */
 try{
@@ -84,8 +149,9 @@ try{
     ? LogosRouter.initialRoute(location.search,location.href) : null;
   if(route){
     currentViewId=route.viewId;
-    history.replaceState({logosView:route.viewId},'',route.url);
-  } else if(!history.state||!history.state.logosView) history.replaceState({logosView:'home'},'');
+    navStack=[{view:route.viewId,sub:null,scroll:0}];
+    history.replaceState({logosView:route.viewId,logosSub:null,logosIndex:0},'',route.url);
+  } else if(!history.state||!history.state.logosView) history.replaceState({logosView:'home',logosSub:null,logosIndex:0},'');
 }catch(e){}
 
 function applyReadEntry(entry){
@@ -100,23 +166,20 @@ function applyReadEntry(entry){
   updatePlanToggleLabel();
 }
 
-function view(id,planId,entry){
+function view(id,planId,entry,opts){
   if(id==='admin'&&!(window.cloudAccount&&window.cloudAccount.isAdmin)){ try{toast('관리자 화면 권한이 필요합니다.')}catch(e){} id='home'; }
   if(id==='certAdmin'&&!(window.cloudAccount&&window.cloudAccount.isAdmin)){ try{toast('관리자 화면 권한이 필요합니다.')}catch(e){} id='home'; }
   if(id==='verseShelf') id='notes';
-  if(!restoringView&&id!==currentViewId){
-    /* v187: 주소 동기화(딥링크 화면은 view 유지, 그 밖은 제거). */
-    try{
-      const url=(typeof LogosRouter!=='undefined') ? LogosRouter.urlForView(id,location.href) : '';
-      history.pushState({logosView:id},'',url||undefined);
-    }catch(e){}
-  }
+  const nextSub=(opts&&Object.prototype.hasOwnProperty.call(opts,'sub'))?opts.sub:(id===currentViewId?navCurrentSub:null);
+  /* v198: 화면·하위 화면 전환을 기록에 쌓는다(navPushSub가 같은 화면·같은
+   * 하위 화면이면 쌓지 않고, 주소 동기화도 함께 한다). */
+  if(!restoringView) navPushSub(id,nextSub);
+  navCurrentSub=nextSub||null;
   currentViewId=id;
   if(id!=='read'&&noteVerseTarget==='today') noteVerseTarget='';
   /* v170: 읽기 화면을 벗어나면 스크롤로 숨긴 상단 헤더(aside-sunk)를 되돌린다. */
   try{ document.body.classList.remove('aside-sunk'); }catch(e){}
-  /* v170: planId·entry 없는 진입은 저장된 계획을 활성 계획으로 읽는다.
-   * 명시한 진입(지도에서 계획 밖 책 열기 등)은 그대로 둔다. */
+  /* v170: planId·entry 없는 진입은 저장된 계획을 활성 계획으로 읽는다. */
   if(id==='read'){
     let resolvedPlanId=planId||'';
     if(!resolvedPlanId && !entry && readEntryMode('', entry, hasSavedPlan())==='continue'){
@@ -135,6 +198,20 @@ function view(id,planId,entry){
     if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
   });
   document.body.classList.toggle('read-mode', id==='read');
+  renderViewHooks(id,planId,entry);
+  announceView(id);
+  /* v177: 성경통독 40주간 화면을 그린다. 다른 화면으로 나가면 영상을 멈춘다
+   * (a11y 테스트가 view() 앞부분 3000자 안에서 announceView를 찾으므로, 이 갈고리는 그 뒤에 둔다). */
+  if(id==='program40'){ try{ renderProgram40(); }catch(e){} }
+  else { try{ if(typeof stopProgram40Video==='function') stopProgram40Video(); }catch(e){} }
+  /* v198: 말씀의 길·연대순 상단 메뉴와 순례 지도 관리 영역 갱신. */
+  try{ if(typeof renderPilgrimProgramChrome==='function') renderPilgrimProgramChrome(); }catch(e){}
+  updateBackButtons();
+  if(!(opts&&opts.keepScroll)) window.scrollTo(0,0);
+}
+
+/* 화면별 렌더 갈고리. view() 본문이 길어지지 않게 분리했다(v198). */
+function renderViewHooks(id,planId,entry){
   if(id==='home')dashboard();
   if(id==='missa'){
     if(!missaLoaded)loadMissa();
@@ -150,12 +227,6 @@ function view(id,planId,entry){
   if(id==='settings'){ try{ applyTextStyle(); }catch(e){} if(window.syncSettingsIdentity) window.syncSettingsIdentity(); try{ if(typeof renderBackupStatus==='function') renderBackupStatus(); }catch(e){} }
   if(id==='guide'&&window.renderGuide) window.renderGuide();
   if(id==='read'){refreshReadBookSelect(true);refreshReadChapterSelect(selectedChapter);loadChapter(false);renderReadPlanPreview();updateMarkButtons();try{ showReadTypebar(); }catch(e){} applyReadEntry(readEntryMode(planId, entry, hasSavedPlan()));}
-  announceView(id);
-  /* v177: 성경통독 40주간 화면을 그린다. 다른 화면으로 나가면 영상을 멈춘다
-   * (a11y 테스트가 view() 앞부분 3000자 안에서 announceView를 찾으므로, 이 갈고리는 그 뒤에 둔다). */
-  if(id==='program40'){ try{ renderProgram40(); }catch(e){} }
-  else { try{ if(typeof stopProgram40Video==='function') stopProgram40Video(); }catch(e){} }
-  window.scrollTo(0,0);
 }
 
 /* 기기 뒤로 가기(v169 일반화): 쌓인 화면 기록으로 복원한다.
@@ -163,9 +234,27 @@ function view(id,planId,entry){
  * "홈으로 돌아가기" 버튼은 history.back()으로 같은 경로를 탄다 (app.js backFromMissa). */
 window.addEventListener('popstate', function(e){
   try{
-    const target=(e&&e.state&&e.state.logosView)||'home';
+    const state=(e&&e.state)||{};
+    const target=state.logosView||'home';
+    const idx=(typeof state.logosIndex==='number')?state.logosIndex:null;
+    navSaveScroll();
+    let entry=null;
+    if(idx!==null&&navStack[idx]){ navIndex=idx; entry=navStack[idx]; }
+    else { navStack=[{view:target,sub:state.logosSub||null,scroll:0}]; navIndex=0; entry=navStack[0]; }
+    const sub=entry.sub||state.logosSub||null;
+    /* 하위 화면 상태 복원: 40주간 모드와 순례일기 기록 화면. */
+    try{
+      if(target==='program40'&&sub&&sub.mode&&typeof program40View!=='undefined'){
+        program40View={mode:sub.mode,week:sub.week||0,day:sub.day||0};
+      }
+      if(target==='programEntry'&&sub&&sub.kind==='records'&&typeof renderProgramRecordsBody==='function'){
+        renderProgramRecordsBody(sub.program,sub.type||'all');
+      }
+    }catch(err2){}
     restoringView=true;
-    try{ view(target); }finally{ restoringView=false; }
+    try{ view(target,undefined,undefined,{sub:sub,keepScroll:true}); }finally{ restoringView=false; }
+    try{ window.scrollTo(0,entry.scroll||0); }catch(err3){}
+    updateBackButtons();
   }catch(err){ restoringView=false; }
 });
 

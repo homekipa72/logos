@@ -266,7 +266,11 @@ function elStub() {
 
   // view('read')가 진입 구분을 적용한다. 새 URL 체계·전역 플래그를 만들지 않는다.
   const viewFn = extractFn(navigationJs, 'view');
-  assert.ok(viewFn.includes('applyReadEntry(readEntryMode(planId, entry, hasSavedPlan()))'), 'view(read)가 진입 구분을 적용한다 (v170: 계획 유무 포함)');
+  const renderHooksFn = extractFn(navigationJs, 'renderViewHooks');
+  assert.ok(viewFn.includes('renderViewHooks(id,planId,entry);'),
+    'view()가 화면별 렌더 갈고리를 호출한다 (v198)');
+  assert.ok(renderHooksFn.includes('applyReadEntry(readEntryMode(planId, entry, hasSavedPlan()))'),
+    'view(read)가 진입 구분을 적용한다 (v170: 계획 유무 포함)');
   assert.ok(!extractFn(navigationJs, 'applyReadEntry').match(/history|location/), '진입 구분에 URL·히스토리를 쓰지 않는다');
 
   // 특정 장으로 들어가는 호출은 본문 우선이다.

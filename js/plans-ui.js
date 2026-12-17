@@ -278,13 +278,16 @@ function renderSavedPlans(){
 function legacyPlanTypeTarget(t){
   return {custom:'chrono',ot:'all',nt:'all',psalms:'all',gospels:'all',customBooks:'all'}[t]||null;
 }
-/* 설계 2-1번 §5.3 값 가드: 숨은 옛 종류 옵션을 삭제했으므로, 선택 상자에
- * 없는 값을 넣으면 선택이 풀려 비어 보인다. 없는 값이면 'all'로 떨어뜨린다.
- * app.js 첫 진입·backup.js 복원과 함께 3곳 가드 중 하나이다. */
+/* v198: 통독 범위는 고른 책으로 고정한다. 선택 칸 없이 고정 표시만 하고
+ * 내부 값은 숨은 입력(#planType)에 둔다. 전체통독(all)·연대순(chrono)
+ * 밖의 옛 값은 'all'로 떨어뜨린다. app.js 첫 진입·backup.js 복원 가드와
+ * 같은 함수를 쓴다. */
 function setPlanTypeSelectValue(v){
-  const el=$('planType'); if(!el) return;
-  const ok=el.options&&[...el.options].some(o=>o.value===v);
-  el.value=ok?v:'all';
+  const value=(v==='chrono')?'chrono':'all';
+  const el=$('planType'); if(el) el.value=value;
+  const label=$('planTypeFixedLabel');
+  if(label) label.textContent=(value==='chrono')?'연대순 통독':'전체통독';
+  return value;
 }
 async function editSavedPlan(planId){
   const p=savedPlans.find(x=>x.id===planId);if(!p)return;
@@ -335,6 +338,7 @@ function cancelPlanEdit(){
     for(const [id,value] of Object.entries(snap.formValues)){const el=$(id);if(el)el.value=value}
     planType=snap.planType;customPeriodSet=snap.customPeriodSet.slice();customBookSet=snap.customBookSet.slice();
     planSkipSundays=snap.planSkipSundays;planCalendarDays=snap.planCalendarDays;days=snap.days;start=snap.start;
+    setPlanTypeSelectValue(($('planType')&&$('planType').value)||planType);
   }else if($('planName'))$('planName').value='';
   if($('planSaveBtn'))$('planSaveBtn').textContent=editingPlanId?'수정 저장':'계획 저장';
   syncPeriodFromAuto();renderPlanCardPreview();
@@ -356,7 +360,7 @@ async function deleteSavedPlan(idx){
   if(typeof stats==='function') try{stats()}catch(e){}
 }
 function onPlanTypeChange(){
-  planType=$('planType').value;
+  planType=setPlanTypeSelectValue(($('planType')&&$('planType').value)||planType);
   /* 설계 2-1번: 연대순 안내(12시대 핵심 본문만 포함)는 연대순 통독(chrono)을
    * 고를 때 보인다. 조건은 chrono||custom 그대로 둔다 — 새로 만들기에서는
    * custom이 될 수 없어 실질적으로 chrono일 때만 보이고, 옛 custom 계획을

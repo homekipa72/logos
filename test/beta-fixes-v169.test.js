@@ -33,8 +33,8 @@ assert.ok(plansUi.includes("confirmLabel:'오늘 분량 읽기'"), '저장 후 �
 assert.ok(plansUi.includes("view('read',plan.id,'continue')"), '확인 시 걷기 화면으로 이동');
 
 // 2. 뒤로가기 일반화
-assert.ok(nav.includes('history.pushState({logosView:id}'), '화면 전환마다 history 기록');
-assert.ok(nav.includes("history.replaceState({logosView:'home'}"), '첫 기록은 메인');
+assert.ok(nav.includes('history.pushState({logosView:viewId,logosSub:sub||null,logosIndex:navIndex}'), '화면 전환마다 history 기록');
+assert.ok(nav.includes("history.replaceState({logosView:'home',logosSub:null,logosIndex:0},'')"), '첫 기록은 메인');
 assert.ok(nav.includes('restoringView'), 'popstate 복원 시 다시 쌓지 않음');
 assert.ok(!nav.includes("logosView:'missa'"), 'missa 전용 기록 제거');
 
@@ -70,6 +70,6 @@ assert.ok(preview.includes('말씀의 길 계획'), '계획 카드 한국어 라
 const dup = html.split('\n').filter((line) => /class="[^"]*"[^>]*class=/.test(line));
 assert.deepEqual(dup, [], '중복 class 속성 없음');
 
-assert.ok(sw.includes("CACHE_VERSION = 'v197-library-c-home'"), '캐시 버전 v171');
+assert.ok(sw.includes("CACHE_VERSION = 'v198-direct-navigation'"), '캐시 버전 v171');
 
 console.log('beta-fixes-v169 tests: OK (브랜드·뒤로가기·이름·터치·대화상자)');

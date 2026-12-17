@@ -47,7 +47,7 @@
         <span id="accountButtonLabel">동기화</span>
       </button>
       <div class="top-tools" aria-label="안내와 설정">
-        <button type="button" class="top-tool-btn" data-action="view" data-arg="guide" aria-label="안내">?</button>
+        <button type="button" class="top-tool-btn top-guide-btn" data-action="view" data-arg="guide" aria-label="안내">안내</button>
         <button type="button" class="top-tool-btn" data-action="view" data-arg="settings" aria-label="설정">⚙</button>
       </div>
     </div>
@@ -71,7 +71,7 @@
 <section id="missa" class="hidden">
 <!-- 말씀의 길 2단계 오늘의 말씀 보기 (조합형 B 확장): 홈으로 돌아가기, 오늘의 말씀,
      오늘의 전례독서와 복음 · 매일미사. 전례독서와 복음만 출처와 함께 표시한다. -->
-<div class="missa-back-row"><button type="button" class="alt" data-action="backFromMissa">← 돌아가기</button></div>
+<div class="missa-back-row"><button type="button" class="alt nav-back-btn" data-action="navBack">‹ 서재</button></div>
 <div class="eyebrow">매일미사</div><h1 class="h1" tabindex="-1">오늘의 말씀</h1>
 <p class="muted missa-sub">오늘의 전례독서와 복음 · 매일미사</p>
 <div class="card missa-toolbar-card">
@@ -109,10 +109,12 @@
 </div>
 </section>
 <section id="programEntry" class="hidden">
-<button type="button" class="alt library-back-btn" data-action="view" data-arg="home">‹ 서재로 돌아가기</button>
+<button type="button" class="alt library-back-btn nav-back-btn" data-action="navBack">‹ 서재</button>
 <div id="programEntryBody"></div>
 </section>
 <section id="read" class="hidden">
+<button type="button" class="alt nav-back-btn" data-action="navBack">‹ 서재</button>
+<div class="pilgrim-program-menu-host" data-menu-current="read"></div>
 <div class="read-header">
   <div>
     <h1 class="h1 mb-6" tabindex="-1">말씀의 길 걷기</h1>
@@ -201,11 +203,13 @@
 <p class="small">성경 본문 출처: <a href="https://bible.cbck.or.kr/Knb" target="_blank" rel="noopener">한국천주교주교회의 성경</a>. 앱 내 본문 저장 및 이용은 승인된 사용 범위에 따라 운영합니다.</p></section>
 <!-- v177: 성경통독 40주간 (41주 · 월–토 읽기 + 주일 영상 · 퍼즐 · 주간 마스터) -->
 <section id="program40" class="hidden">
+<button type="button" class="alt nav-back-btn" data-action="navBack">‹ 서재</button>
 <h1 class="h1" tabindex="-1">성경통독 40주간</h1>
 <p class="muted">가톨릭 성경 전체를 매일 읽고, 한 주의 끝에서 영상 강의로 마무리하는 여정입니다. 강의보다 매일의 읽기가 이끌어 가는 시간을 지향합니다.</p>
 <div id="program40Root"></div>
 </section>
-<section id="plan" class="hidden"><h1 class="h1" tabindex="-1">순례 만들기</h1>
+<section id="plan" class="hidden"><button type="button" class="alt nav-back-btn" data-action="navBack">‹ 서재</button>
+<h1 class="h1" tabindex="-1">순례 만들기</h1>
 
 <div class="card">
 <p class="muted">① 말씀의 길 이름 설정 → ② 통독 범위 → ③ 말씀의 길 시작일 → ④ 말씀의 길 설정 순서로 진행한 뒤 계획을 저장합니다. 계획은 1개만 저장할 수 있습니다.</p>
@@ -218,16 +222,12 @@
 
 <div class="mt-14">
 <div class="small label-strong" >2. 통독 범위</div>
-<label class="block">범위
-<select id="planType" data-change="onPlanTypeChange" class="w-max-320">
-<option value="all">전체통독</option>
-<option value="chrono">연대순 통독</option>
-<!-- 설계 2-1번: 만들기 선택지는 전체통독·연대순 통독 두 가지만 보인다.
-     옛 종류(시대 선택·개별 선택·구약·신약·시편·복음서) 옵션은 삭제했다.
-     이미 저장된 옛 종류 계획은 분량 생성·라벨을 남겨 계속 읽히고,
-     편집할 때는 확인창을 거쳐 전체통독·연대순 통독으로 전환한다. -->
-</select>
-</label>
+<!-- v198: 범위는 고른 책으로 고정한다. 말씀의 길=전체통독(all),
+     연대순 통독=연대순(chrono). 선택 칸 없이 고정 표시만 하고,
+     내부 값은 숨은 입력에 둔다. 옛 종류 계획 편집은 확인창을 거쳐
+     전체통독·연대순으로 전환된 값이 고정 표시된다. -->
+<p class="plan-type-fixed">범위 <b id="planTypeFixedLabel">전체통독</b></p>
+<input type="hidden" id="planType" value="all">
 </div>
 
 <div class="pt-14-border">
@@ -309,7 +309,7 @@
 </div>
 
 <div class="card hidden" id="chronoInfoCard">
-<p class="small muted">연대순 통독은 아래 <b>12시대 핵심 본문</b>만 포함합니다. <b>전체 73권이 아닙니다.</b> 레위기·신명기·시편·예언서·서간 등은 빠져 있으니, 전체 통독은 범위에서 「전체통독」을 선택하세요. 창세기·열왕기 등은 장 단위로 시대가 나뉩니다.</p>
+<p class="small muted">연대순 통독은 아래 <b>12시대 핵심 본문</b>만 포함합니다. <b>전체 73권이 아닙니다.</b> 레위기·신명기·시편·예언서·서간 등은 빠져 있습니다. 전체 73권을 읽으려면 서재에서 「말씀의 길」 책으로 시작하세요. 창세기·열왕기 등은 장 단위로 시대가 나뉩니다.</p>
 <details id="chronoBookList" class="mt-8">
 <summary class="cursor-strong-navy">연대순 통독 성경 목록 (12시대 · 일부 책만)</summary>
 <div class="small line-1-55" >
@@ -330,6 +330,7 @@
 </div>
 </section>
 <section id="notes" class="hidden">
+<button type="button" class="alt nav-back-btn" data-action="navBack">‹ 서재</button>
 <h1 class="h1" tabindex="-1">묵상 일기장</h1>
 <p class="muted">각 프로그램에서 기록한 순례 일기와 묵상노트, 구절 묵상을 출처별로 보관합니다.</p>
 
@@ -388,6 +389,8 @@
 
 
 <section id="badges" class="hidden">
+<button type="button" class="alt nav-back-btn" data-action="navBack">‹ 서재</button>
+<div class="pilgrim-program-menu-host" data-menu-current="badges"></div>
   <h1 class="h1" tabindex="-1">증표·인증서</h1>
   <p class="muted">각 범위를 모두 읽으면 <b>말씀의 흔적</b>이 남습니다. 증표와 인증서로 여정을 간직하고 나눕니다.</p>
   <div class="row recognition-tabs" id="recognitionTabs" role="group" aria-label="인증 보기 선택">
@@ -441,7 +444,9 @@
   </div>
 </section>
 
-<section id="stats" class="hidden"><h1 class="h1" tabindex="-1">나의 순례 지도</h1>
+<section id="stats" class="hidden"><button type="button" class="alt nav-back-btn" data-action="navBack">‹ 서재</button>
+<div class="pilgrim-program-menu-host" data-menu-current="stats"></div>
+<h1 class="h1" tabindex="-1">나의 순례 지도</h1>
 <p class="small muted" id="backupReminder" role="status"></p>
 <p class="muted" id="planProgressLabel">73권의 순례 길 위에서 지금 어디까지 왔는지 확인합니다. 계획별 진도와 전체 누적 통계는 아래에서 이어서 볼 수 있습니다.</p>
 <nav class="stats-toc" aria-label="순례 지도 목차">
@@ -450,6 +455,7 @@
   <button type="button" class="alt" data-action="gotoStatsSection" data-arg="statsWeekly">3. 이번 주 말씀의 길 요약</button>
   <button type="button" class="alt" data-action="gotoStatsSection" data-arg="statsOverall">4. 전체 누적 말씀의 길 통계</button>
 </nav>
+<div id="pilgrimProgramManage"></div>
 
 <div class="card pilgrim-map-card stats-anchor" id="statsMap">
   <div class="row row-between-base">
@@ -539,6 +545,7 @@
 
 
 <section id="guide" class="hidden" aria-labelledby="guidePageTitle">
+<button type="button" class="alt nav-back-btn" data-action="navBack">‹ 서재</button>
   <h1 class="h1" tabindex="-1" id="guidePageTitle">말씀의 길 안내</h1>
   <img class="guide-signature" src="/icons/malssumgil-signature.webp" width="2352" height="1008" alt="말씀의 길 — 다섯 사람이 손잡고 열린 성경에서 이어지는 빛나는 길을 함께 걷습니다">
   <div id="guideContent"></div>
@@ -546,6 +553,7 @@
 
 
 <section id="settings" class="hidden">
+<button type="button" class="alt nav-back-btn" data-action="navBack">‹ 서재</button>
   <h1 class="h1" tabindex="-1">환경 설정</h1>
   <p class="muted">성경 본문 표시, 나의 정보, 데이터 백업·기기 동기화를 한곳에서 관리합니다.</p>
 
@@ -669,6 +677,7 @@
 </section>
 
 <section id="admin" class="hidden">
+<button type="button" class="alt nav-back-btn" data-action="navBack">‹ 서재</button>
   <h1 class="h1" tabindex="-1">관리자 화면</h1>
   <p class="muted">계정 가입, 권한, 이메일 인증 및 앱 이용 현황을 확인합니다. 개인 묵상 내용은 관리자에게 표시하지 않습니다.</p>
 
@@ -738,6 +747,7 @@
 </section>
 
 <section id="certAdmin" class="hidden">
+<button type="button" class="alt nav-back-btn" data-action="navBack">‹ 서재</button>
   <h1 class="h1" tabindex="-1">인증번호 관리</h1>
   <p class="muted">관리자 전용 화면입니다. 이 기기에 저장된 발급 기록의 인증번호를 관리합니다. 무효화·재발급해도 기존 기록은 삭제되지 않습니다.</p>
 

@@ -38,7 +38,7 @@ const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf(
 const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexOf('</section>', html.indexOf('<section id="stats"')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v197-library-c-home'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v198-direct-navigation'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map-create.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 읽기 화면 폰 표시: 글자 바는 한 줄, 읽기 도구 버튼은 두 줄로 풀린다 ---
@@ -133,17 +133,10 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map
 
 // --- 5) 순례 만들기 단순화 (설계 2-1번) ---
 {
-  // 5a) 범위 선택지는 보이는 것 두 개만: 전체통독·연대순 통독.
-  const selectMatch = planSection.match(/<select id="planType"[^>]*>([\s\S]*?)<\/select>/);
-  assert.ok(selectMatch, '범위 select가 있다');
-  const visible = [...selectMatch[1].matchAll(/<option value="([^"]+)"([^>]*)>([^<]+)<\/option>/g)]
-    .filter((m) => !/hidden/.test(m[2]))
-    .map((m) => [m[1], m[3]]);
-  assert.deepEqual(visible, [['all', '전체통독'], ['chrono', '연대순 통독']], '보이는 선택지는 전체통독·연대순 통독 두 개만');
-  // 옛 종류 hidden 옵션도 삭제했다. 이미 저장된 옛 종류 계획은 편집 시 확인창을
-  // 거쳐 전환하고, 분량 생성·라벨 맵은 건드리지 않는다.
-  assert.ok(!selectMatch[1].includes('value="custom"'), '옛 시대 선택 hidden 옵션은 없다');
-  assert.ok(!selectMatch[1].includes('value="customBooks"'), '옛 개별 선택 hidden 옵션은 없다');
+  // v198 5a) 범위 선택 칸은 없고 고른 책으로 고정 표시한다.
+  assert.ok(!planSection.includes('<select id="planType"'), '범위 select는 없다');
+  assert.ok(planSection.includes('id="planTypeFixedLabel"'), '고정 범위 표시가 있다');
+  assert.ok(planSection.includes('<input type="hidden" id="planType"'), '내부 값은 숨은 입력에 있다');
   assert.ok(domainJs.includes("ot:'구약',nt:'신약',chrono:'연대순 통독',psalms:'시편',gospels:'복음서',custom:'연대순 통독',customBooks:'개별 선택'"), 'plans-domain.js 라벨 맵은 연대순 통독으로 통일한다');
   assert.ok(workerJs.includes("if (planType === 'ot')"), 'worker.js 분량 생성(구약)은 그대로 둔다');
   assert.ok(workerJs.includes("else if (planType === 'gospels')"), 'worker.js 분량 생성(복음서)은 그대로 둔다');
@@ -159,7 +152,7 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map
   // 5c) 연대순 안내 문구는 연대순 선택 시에만 보인다.
   assert.ok(planSection.includes('id="chronoInfoCard" class="card hidden"') || planSection.includes('<div class="card hidden" id="chronoInfoCard">'), '연대순 안내 카드는 기본 숨김이다');
   assert.ok(planSection.includes('연대순 통독은 아래 <b>12시대 핵심 본문</b>만 포함합니다'), '연대순 안내 문구는 "연대순 통독은 아래…"이다');
-  assert.ok(plansUi.includes("classList.toggle('hidden', !(planType==='chrono'||planType==='custom'))"), '연대순 안내는 연대순(chrono·custom) 선택 시에만 보인다');
+  assert.ok(plansUi.includes("classList.toggle('hidden', !(planType==='chrono'||planType==='custom'))"), '연대순 안내는 연대순(chrono·custom)일 때만 보인다');
   // 5d) 기간 선택 상자: 주일 제외보다 먼저, 읽기 순서처럼 선택 상자에 4개 값만 있다 (9단계).
   assert.ok(planSection.indexOf('id="planDurationSelect"') < planSection.indexOf('id="skipSundayBtn"'), '기간 선택 상자는 주일 제외 버튼보다 먼저 있다');
   assert.ok(!planSection.includes('id="planDurationBtn"'), '기간 버튼은 없어져야 한다 (9단계)');

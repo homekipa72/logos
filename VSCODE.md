@@ -1,9 +1,9 @@
 # VS Code에서 작업하기 (Logos)
 
 현재 상태: 운영 `main`은 v176(`4ed62ba`), 작업 브랜치 `program-40weeks`는
-v196(`fa02a8c`)까지 배포·폰 확인이 완료됐고, v197 홈페이지 개편은
-맥 적용·검증 전입니다.
-`CACHE_VERSION=v197-library-c-home`. 로컬 작업 폴더는 `~/Projects/bible`,
+v197(`8ee7eb0`)까지 배포·폰 확인이 완료됐고, v198 직접 진입·화면 이동
+개편은 맥 적용·검증 전입니다.
+`CACHE_VERSION=v198-direct-navigation`. 로컬 작업 폴더는 `~/Projects/bible`,
 원격은 GitHub `homekipa72/logos`입니다. (폴더명 bible은 로컬 이름일 뿐,
 프로젝트 이름은 말씀의 길입니다.)
 

@@ -30,7 +30,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const homeSection = html.slice(html.indexOf('<section id="home"'), html.indexOf('<section id="read"'));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v197-library-c-home'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v198-direct-navigation'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step7-buttons-guide.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 버튼 역할별 통일: main button 규칙(명시도 0,2,2)에 지던 작은 버튼 규칙을 같은 명시도로 뒤에 둔다 ---
@@ -189,7 +189,7 @@ assert.ok(!html.includes('id="btnBackHome"'), '홈으로 버튼은 삭제했다 
   assert.ok(css.includes('.home-guide-btn{'), '말씀의 길 안내 버튼 CSS가 있다');
   assert.ok(html.includes('data-v="guide"'), '네비의 말씀의 길 안내 탭도 그대로 둔다');
   // 안내문 내용은 지금 상황에 맞는다 (js/guide.js topics).
-  assert.ok(guideJs.includes('범위는 전체통독과 연대순 통독, 두 가지 중에서 고릅니다.'), '만들기 안내: 범위 선택지는 두 가지만');
+  assert.ok(guideJs.includes('범위는 고른 책으로 고정됩니다.'), '만들기 안내: 범위는 책으로 고정');
   assert.ok(guideJs.includes('100일·40주간·1년·2년 중에서 고릅니다.'), '만들기 안내: 기간 펼침 버튼 4개 값');
   assert.ok(guideJs.includes('진행 방식과 읽기 순서를 확인합니다.'), '만들기 안내: 진행 방식·읽기 순서');
   assert.ok(guideJs.includes('12시대 핵심 본문만 포함합니다'), '만들기 안내: 연대순은 12시대 핵심 본문만');

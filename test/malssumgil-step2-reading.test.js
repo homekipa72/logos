@@ -82,8 +82,8 @@ for (const action of ['setReadingFont:', 'resetFontSize:', 'hideReadTypebar:', '
 }
 
 // --- 3) 오늘의 말씀 보기 (B 확장): 전용 화면, 제1독서·화답송·복음, 출처 → 본문 ---
-assert.ok(missaSection.indexOf('← 돌아가기') < missaSection.indexOf('<h1'), '맨 위에 돌아가기가 있다');
-assert.ok(missaSection.includes('data-action="backFromMissa"'), '돌아가기는 뒤로 가기와 같은 동작');
+assert.ok(missaSection.indexOf('‹ 서재') < missaSection.indexOf('<h1'), '맨 위에 돌아가기가 있다');
+assert.ok(missaSection.includes('data-action="navBack"'), '돌아가기는 뒤로 가기와 같은 동작');
 assert.ok(missaSection.includes('오늘의 전례독서와 복음 · 매일미사'), '화면 설명은 오늘의 전례독서와 복음');
 assert.ok(missaSection.includes('id="missaRetry"'), '다시 시도 버튼을 둔다');
 assert.ok(missaSection.includes('id="missaPrev"'), '날짜 이동(이전)을 둔다');
@@ -98,13 +98,14 @@ assert.ok(missaJs.includes('function missaDateIsStale()'), '날짜가 바뀌면 
 assert.ok(missaJs.includes('applyTextStyle()'), '오늘의 말씀 본문도 읽기 화면과 같은 글꼴 설정을 쓴다');
 assert.ok(missaApi.includes('function extractMissaSource(text)'), '출처는 API 파서에서 본문 앞줄로부터 분리한다');
 assert.ok(missaApi.includes('sections.push({ title, text: parsed.body, source: parsed.source })'), '파서 계약에 source를 더한다');
-assert.ok(navigationJs.includes('history.pushState({logosView:id}'), '화면 전환을 뒤로 가기 기록에 남긴다 (v169 일반화)');
+assert.ok(navigationJs.includes('history.pushState({logosView:viewId,logosSub:sub||null,logosIndex:navIndex}'), '화면 전환을 뒤로 가기 기록에 남긴다 (v169 일반화)');
 assert.ok(navigationJs.includes("addEventListener('popstate'"), '기기 뒤로 가기도 홈으로 돌아간다');
 assert.ok(navigationJs.includes('missaDateIsStale()'), '날짜가 바뀌면 오늘의 말씀을 다시 불러온다');
 
-// --- 4) 1단계 홈과 3단계 지도는 건드리지 않는다 ---
+// --- 4) 1단계 홈은 건드리지 않는다 ---
 assert.ok(!read('js/home.js').includes('missaReadings'), 'home.js는 오늘의 말씀 보기를 만지지 않는다');
-assert.ok(!navigationJs.includes('순례 지도'), '3단계 순례 지도 문구는 이 단계에서 만들지 않는다');
+// v198: 말씀의 길·연대순 상단 메뉴와 돌아가기 라벨에 순례 지도가 들어간다(승인 설계).
+assert.ok(navigationJs.includes("stats:'순례 지도'"), '순례 지도 돌아가기 라벨 (v198)');
 
 // --- 5) 배포: 캐시 버전은 2단계용으로 올린다 (2단계b v117처럼 뒤 단계에서 또 올려도 된다) ---
 // (모듈화 3차: 버전 이름이 malssumgil-step 형식이 아닐 수도 있어 접미사는 묻지 않는다.)

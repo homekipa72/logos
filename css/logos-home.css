@@ -130,3 +130,17 @@
 @media(max-width:420px){
   .brand-oneline-en{display:none}
 }
+
+/* v198: 직접 진입·돌아가기·안내 문구 버튼·범위 고정 표시 */
+.nav-back-btn{min-height:44px;margin-bottom:12px;font-weight:700;word-break:keep-all}
+.top-guide-btn{padding:0 16px;word-break:keep-all}
+.library-select-delete{display:block;margin:10px auto 0;min-height:44px;padding:0 14px;border:0;background:transparent;color:#fff;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;word-break:keep-all}
+.plan-type-fixed{margin:6px 0 0;font-size:16px;color:var(--ink);word-break:keep-all}
+.pilgrim-top-menu{word-break:keep-all}
+.pilgrim-program-manage{margin-bottom:14px}
+.nav-back-btn:focus-visible,.library-select-delete:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px}
+@media(max-width:760px){
+  .account-tools-row .account-button{min-height:44px}
+  .top-tool-btn{min-width:44px;min-height:44px}
+  .top-guide-btn{padding:0 12px}
+}

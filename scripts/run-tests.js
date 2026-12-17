@@ -54,6 +54,7 @@ const TEST_FILES = [
   'test/logos-library-v194.test.js',
   'test/program-pause-records-v196.test.js',
   'test/library-c-home-v197.test.js',
+  'test/direct-navigation-v198.test.js',
   'test/settings-domain.test.js',
   'test/settings-workflow.test.js',
   'test/account-config.test.js',

@@ -35,13 +35,12 @@ async function main() {
 {
   // 1-1 라벨 "범위" (순서는 읽기 순서 설정이라 따로 둔다).
   const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf('</section>', html.indexOf('<section id="plan"')));
-  assert.ok(planSection.includes('<label class="block">범위\n'), '2번 항목 라벨은 "범위"이다');
+  assert.ok(planSection.includes('plan-type-fixed'), 'v198: 범위는 고정 표시이다');
   assert.ok(!planSection.includes('범위/순서'), '만들기 화면에 "범위/순서"는 없다');
-  // 1-3 선택지는 전체통독·연대순 통독 2개만, 옛 패널은 없다.
-  const selectMatch = planSection.match(/<select id="planType"[^>]*>([\s\S]*?)<\/select>/);
-  assert.ok(selectMatch, '범위 선택 상자가 있다');
-  const options = [...selectMatch[1].matchAll(/<option value="([^"]+)"[^>]*>([^<]+)<\/option>/g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(options, [['all', '전체통독'], ['chrono', '연대순 통독']], '선택지는 2개만');
+  // v198: 범위 선택 칸은 없고 고른 책으로 고정 표시한다.
+  assert.ok(!planSection.includes('<select id="planType"'), '범위 선택 상자는 없다');
+  assert.ok(planSection.includes('<input type="hidden" id="planType" value="all">'), '내부 값은 숨은 입력에 있다');
+  assert.ok(planSection.includes('id="planTypeFixedLabel">전체통독</b>'), '고정 범위 표시');
   assert.ok(!planSection.includes('id="customPeriods"'), '시대 고르기 패널은 없다 (a)');
   assert.ok(!planSection.includes('id="customBooksPanel"'), '개별 선택 패널은 없다');
   assert.ok(!planSection.includes('id="rangePreview"'), '개별 선택 미리보기는 없다');
@@ -387,7 +386,7 @@ async function main() {
 }
 
 // ---------- 캐시 버전·테스트 연결 ----------
-assert.match(sw, /CACHE_VERSION = 'v197-library-c-home'/, 'CACHE_VERSION은 v197-library-c-home');
+assert.match(sw, /CACHE_VERSION = 'v198-direct-navigation'/, 'CACHE_VERSION은 v198-direct-navigation');
 assert.ok(read('scripts/run-tests.js').includes('test/design2-all-remaining.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('design2-all-remaining tests: OK (1 plan-create, 2 local date + KST fallback, 3 install, 4 shared backup status, 6 eyebrows, 7 guide order)');
