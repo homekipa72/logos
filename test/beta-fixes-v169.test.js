@@ -38,13 +38,10 @@ assert.ok(nav.includes("history.replaceState({logosView:'home'}"), '첫 기록�
 assert.ok(nav.includes('restoringView'), 'popstate 복원 시 다시 쌓지 않음');
 assert.ok(!nav.includes("logosView:'missa'"), 'missa 전용 기록 제거');
 
-// 3. 하단 메뉴 라벨 축약 + 11px
-for (const label of ['홈', '걷기', '인증', '순례 지도', '안내', '설정']) {
-  assert.ok(html.includes('<span class="nav-label">' + label + '</span>'), '하단 라벨: ' + label);
-}
-assert.ok(!css.includes('.bottom-nav .nav-label{font-size:9px}'), '하단 라벨 9px 제거');
-assert.ok(!css.includes('.bottom-nav .nav-label{font-size:8px}'), '하단 라벨 8px 제거');
-assert.ok(css.includes('.bottom-nav .nav-label{font-size:11px}'), '하단 라벨 11px');
+// 3. v197 하단 메뉴 제거, 안내·설정은 상단으로 이동
+assert.ok(!html.includes('<nav class="bottom-nav"'), '하단 메뉴가 없다');
+assert.ok(html.includes('aria-label="안내"'), '안내는 상단에 있다');
+assert.ok(html.includes('aria-label="설정"'), '설정은 상단에 있다');
 
 // 4. .small 13px
 assert.ok(css.includes('.small{font-size:13px;'), '.small 13px');
@@ -73,6 +70,6 @@ assert.ok(preview.includes('말씀의 길 계획'), '계획 카드 한국어 라
 const dup = html.split('\n').filter((line) => /class="[^"]*"[^>]*class=/.test(line));
 assert.deepEqual(dup, [], '중복 class 속성 없음');
 
-assert.ok(sw.includes("CACHE_VERSION = 'v196-program-pause-records'"), '캐시 버전 v171');
+assert.ok(sw.includes("CACHE_VERSION = 'v197-library-c-home'"), '캐시 버전 v171');
 
 console.log('beta-fixes-v169 tests: OK (브랜드·뒤로가기·이름·터치·대화상자)');

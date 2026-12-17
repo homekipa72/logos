@@ -15,7 +15,7 @@ const homeCss = read('css/logos-home.css');
 const appJs = read('js/app.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v196-program-pause-records'/, 'CACHE_VERSION은 v196-program-pause-records');
+assert.match(sw, /CACHE_VERSION = 'v197-library-c-home'/, 'CACHE_VERSION은 v197-library-c-home');
 assert.ok(html.includes('id="logosProgramList"'), '서재 자리');
 assert.ok(html.includes('<section id="programEntry"'), '프로그램 진입 화면');
 const entrySection = html.slice(html.indexOf('<section id="programEntry"'),

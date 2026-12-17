@@ -38,7 +38,7 @@ assert.ok(!html.includes('id="homeHeroPlanBtn"'), 'v195: 진입 화면 아래 �
 assert.equal((html.match(/>순례 만들기<\/button>/g) || []).length, 1, 'index.html의 순례 만들기 문구는 사이드 메뉴 진입점 하나다');
 assert.ok(!html.includes('homePlanShortcut'), '② 카드(homePlanShortcut)는 1단계에서 제거된다');
 assert.ok(!html.includes('home-hero-title'), 'v195: 진입 화면 아래 이전 메인 제목은 없다');
-assert.match(html, /<span class="nav-label">홈<\/span>/, '하단 네비 홈 라벨 축약 (v169)');
+assert.ok(html.includes('brand-home-btn'), '로고로 홈에 돌아간다 (v197)');
 assert.match(html, /<h1 class="h1" tabindex="-1">순례 만들기<\/h1>/, '계획 화면 H1은 순례 만들기 (9단계)');
 assert.ok(!plansUi.includes('function renderHomeTodayCta()'), 'v195: 이전 메인 오늘의 순례 안내는 없다');
 assert.ok(!/>순례 만들기<\/button>/.test(plansUi), 'plans-ui.js에는 중복 순례 만들기 버튼이 없어야 한다');

@@ -19,7 +19,7 @@ const css = require('./css-all').readCss();
 const sw = read('sw.js');
 
 /* ---------- HTML: 한 줄 워드마크 ---------- */
-assert.ok(html.includes('class="brand-oneline"'), '폰 한 줄 헤더 요소가 있다');
+assert.ok(html.includes('class="brand-oneline brand-home-btn"'), '폰 한 줄 헤더 요소가 홈 버튼이다');
 assert.ok(html.includes('<img class="brand-oneline-img" src="/icons/malssumgil-wordmark-thin.webp"'),
   '워드마크는 1px 가늘게 한 캘리그라피 이미지이다');
 assert.ok(html.includes('alt="말씀의 길"'), '워드마크 대체 문구가 있다');
@@ -53,7 +53,7 @@ assert.ok(css.includes('    padding:6px 12px;\n    font-size:13px;'),
 const imgPath = path.join(root, 'icons/malssumgil-wordmark-thin.webp');
 assert.ok(fs.existsSync(imgPath), '워드마크 파일이 있다');
 assert.ok(fs.statSync(imgPath).size > 0, '워드마크 파일이 비어 있지 않다');
-assert.ok(sw.includes("CACHE_VERSION = 'v196-program-pause-records'"), '캐시 버전 v176');
+assert.ok(sw.includes("CACHE_VERSION = 'v197-library-c-home'"), '캐시 버전 v176');
 assert.ok(sw.includes("'/icons/malssumgil-wordmark-thin.webp'"), '워드마크를 서비스 워커 캐시에 넣는다');
 
 /* ---------- npm test 체인에 연결 ---------- */

@@ -353,7 +353,7 @@ async function main() {
 {
   assert.ok(html.includes('<h1 class="h1" tabindex="-1" id="guidePageTitle">말씀의 길 안내</h1>'), '화면 H1은 말씀의 길 안내이다');
   assert.ok(html.includes('<button type="button" data-v="guide">말씀의 길 안내</button>'), '사이드 네비는 말씀의 길 안내이다');
-  assert.ok(html.includes('<span class="nav-label">안내</span>'), '하단 네비는 안내로 축약한다 (v169)');
+  assert.ok(html.includes('aria-label="안내"'), '안내는 상단 버튼으로 연다 (v197)');
   assert.ok(html.includes('>말씀의 길 안내</button>'), '홈 버튼도 말씀의 길 안내이다');
   assert.ok(!html.includes('사용방법'), 'index.html에 "사용방법"은 없다');
   assert.ok(!guideJs.includes('사용방법'), 'guide.js에 "사용방법"은 없다');
@@ -387,7 +387,7 @@ async function main() {
 }
 
 // ---------- 캐시 버전·테스트 연결 ----------
-assert.match(sw, /CACHE_VERSION = 'v196-program-pause-records'/, 'CACHE_VERSION은 v196-program-pause-records');
+assert.match(sw, /CACHE_VERSION = 'v197-library-c-home'/, 'CACHE_VERSION은 v197-library-c-home');
 assert.ok(read('scripts/run-tests.js').includes('test/design2-all-remaining.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('design2-all-remaining tests: OK (1 plan-create, 2 local date + KST fallback, 3 install, 4 shared backup status, 6 eyebrows, 7 guide order)');

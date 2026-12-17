@@ -1,5 +1,5 @@
 'use strict';
-/* logos-home.js — Logos Library B안 진행 책 중심 첫 화면 (v196). */
+/* logos-home.js — Logos Library C안 책장 첫 화면 (v197). */
 function logosProgramStateLabel(state) {
   if (state === 'in_progress') return '진행 중';
   if (state === 'paused') return '중단 중';
@@ -16,14 +16,15 @@ function libraryCount(kind) {
   return 0;
 }
 const LIBRARY_PROGRAMS = {
-  malssumgil: { title: '말씀의 길', num: '01', cls: 'library-book-mal', summary: '성경 73권을 처음부터 끝까지 읽으며 말씀과 함께 순례의 길을 걷는 통독 프로그램입니다.' },
-  chrono: { title: '연대순 통독', num: '02', cls: 'library-book-chrono', summary: '성경의 사건이 일어난 시간 순서대로 읽으며 구원의 역사를 따라갑니다.' },
-  program40: { title: '성경통독 40주간', num: '03', cls: 'library-book-p40', summary: '가톨릭 성경 전체를 매일 읽고, 한 주의 끝에서 영상 강의로 마무리합니다.' },
-  program100: { title: '성경통독 100주간', num: '04', cls: 'library-book-p100', summary: '성경통독 100주간은 준비 중입니다.' },
-  today: { title: '오늘의 말씀', num: '05', cls: 'library-book-today', summary: '매일미사 독서와 복음을 읽고 묵상하는 하루의 말씀입니다.' },
-  diary: { title: '묵상 일기장', num: '06', cls: 'library-book-diary', summary: '각 프로그램에서 기록한 순례 일기와 묵상노트, 구절 묵상을 출처별로 돌아봅니다.' },
-  album: { title: '증표·인증서 앨범', num: '07', cls: 'library-book-album', summary: '말씀의 길에서 받은 증표와 인증서를 한곳에서 돌아봅니다.' }
+  malssumgil: { title: '말씀의 길', num: '01', cls: 'library-book-mal', summary: '성경 73권을 처음부터 끝까지 읽는 순례 통독입니다.', tags: ['순례 지도', '증표·인증서'] },
+  chrono: { title: '연대순 통독', num: '02', cls: 'library-book-chrono', summary: '사건의 시간 순서대로 구원의 역사를 따라 읽습니다.', tags: ['연대순 지도', '증표·인증서'] },
+  program40: { title: '성경통독 40주간', num: '03', cls: 'library-book-p40', summary: '매일 읽고, 이렛날 영상으로 한 주를 마무리합니다.', tags: ['영상 강의', '주간 증표와 퍼즐'] },
+  program100: { title: '성경통독 100주간', num: '04', cls: 'library-book-p100', summary: '성경통독 100주간은 준비 중입니다.', tags: [] },
+  today: { title: '오늘의 말씀', num: '05', cls: 'library-book-today', summary: '매일미사 독서와 복음을 읽고 묵상하는 하루의 말씀입니다.', tags: ['매일미사'] },
+  diary: { title: '묵상 일기장', num: '06', cls: 'library-book-diary', summary: '각 프로그램에서 기록한 순례 일기와 묵상노트, 구절 묵상을 출처별로 돌아봅니다.', tags: [] },
+  album: { title: '증표·인증서 앨범', num: '07', cls: 'library-book-album', summary: '말씀의 길에서 받은 증표와 인증서를 한곳에서 돌아봅니다.', tags: [] }
 };
+let librarySelectedProgram;
 function libraryProgramStates() {
   try { if (typeof readingProgramStates === 'function') return readingProgramStates(); } catch (e) {}
   return ['malssumgil', 'chrono', 'program40', 'program100'].map(function (id) {
@@ -35,18 +36,60 @@ function libraryBookHtml(id, size, extra) {
   const def = LIBRARY_PROGRAMS[id];
   const state = libraryState(id);
   const progress = state ? state.progress : null;
+  const title = extra && extra.title ? extra.title : def.title;
   const chips = extra && extra.chips ? extra.chips : (progress ? [logosProgramStateLabel(progress.state), progress.state === 'in_progress' || progress.state === 'paused' ? progress.percent + '%' : ''] : []);
-  return '<button type="button" class="library-book ' + def.cls + ' library-book-' + size + (id === 'program100' ? ' library-book-dim' : '') + '" data-action="openProgramEntry" data-arg="' + id + '" aria-label="' + libraryEsc(def.title) + '">' +
+  return '<button type="button" class="library-book ' + def.cls + ' library-book-' + size + '" data-action="openProgramEntry" data-arg="' + id + '" aria-label="' + libraryEsc(title) + '">' +
     '<span class="library-book-pages" aria-hidden="true"></span><span class="library-book-cover">' +
-    '<span class="library-book-num">' + def.num + '</span><span class="library-book-title">' + libraryEsc(def.title) + '</span>' +
-    (size === 'large' || size === 'select' ? '<span class="library-book-summary">' + libraryEsc(def.summary) + '</span>' : '') +
+    '<span class="library-book-num">' + def.num + '</span><span class="library-book-title">' + libraryEsc(title) + '</span>' +
+    (size === 'large' ? '<span class="library-book-summary">' + libraryEsc(def.summary) + '</span>' : '') +
     '<span class="library-book-chips">' + chips.filter(Boolean).map(function (c) { return '<span class="library-book-chip">' + libraryEsc(c) + '</span>'; }).join('') + '</span></span></button>';
 }
-function libraryMiniBooksHtml() {
+function libraryRecordBook(activeId) {
+  if (activeId === 'program40') return { title: '묵상노트', chips: ['성경통독 40주간 기록'] };
+  if (activeId === 'chrono') return { title: '순례일기', chips: ['연대순 통독 기록'] };
+  return { title: '순례일기', chips: ['말씀의 길 기록'] };
+}
+function libraryMiniBooksHtml(activeId) {
+  const record = libraryRecordBook(activeId);
   return '<div class="library-mini-books" aria-label="함께 여는 책">' +
     libraryBookHtml('today', 'mini', { chips: ['매일미사'] }) +
-    libraryBookHtml('diary', 'mini', { chips: [libraryCount('notes') + '개'] }) +
+    libraryBookHtml('diary', 'mini', { title: record.title, chips: record.chips }) +
     libraryBookHtml('album', 'mini', { chips: ['증표 ' + libraryCount('badges') + '개', '인증서 ' + libraryCount('certificates') + '개'] }) + '</div>';
+}
+function librarySelectionCta(progress) {
+  if (!progress) return '이 여정 시작하기';
+  if (progress.state === 'paused') return '이어서 시작하기';
+  if (progress.state === 'completed') return '다시 시작하기';
+  return '이 여정 시작하기';
+}
+function librarySelectionHtml(states, paused, completed) {
+  const selectable = states.filter(function (p) { return ['malssumgil', 'chrono', 'program40'].includes(p.id); });
+  if (librarySelectedProgram === undefined) {
+    librarySelectedProgram = paused.length ? paused[0].id : 'malssumgil';
+  }
+  const heading = paused.length ? '여정을 다시 골라 보세요' : (completed.length ? '다음 여정을 골라 보세요' : '첫 여정을 골라 보세요');
+  const guide = paused.length ? '중단한 여정은 같은 자리에서 이어서 시작할 수 있습니다.' : '책을 다시 누르면 접힙니다.';
+  return '<h2 class="library-select-heading">' + heading + '</h2><p class="library-select-guide">' + guide + '</p>' +
+    '<div class="library-select-books' + (librarySelectedProgram ? '' : ' library-select-folded') + '" aria-label="통독 프로그램 선택">' + selectable.map(function (p) {
+      const def = LIBRARY_PROGRAMS[p.id];
+      const selected = p.id === librarySelectedProgram;
+      if (!selected) {
+        return '<button type="button" class="library-select-book library-select-spine ' + def.cls + '" data-action="selectLibraryBook" data-arg="' + p.id + '" aria-label="' + libraryEsc(def.title) + ' 펼치기">' +
+          '<span class="library-spine-title">' + libraryEsc(def.title) + '</span>' +
+          (p.progress.state === 'paused' ? '<span class="library-spine-state">중단 중</span>' : '') + '</button>';
+      }
+      const intro = p.progress.state === 'paused' && p.progress.label ? p.progress.label : def.summary;
+      return '<article class="library-select-book library-select-open ' + def.cls + '" data-action="selectLibraryBook" data-arg="' + p.id + '" aria-label="' + libraryEsc(def.title) + ' 펼쳐진 책">' +
+        '<span class="library-select-num">' + def.num + '</span>' +
+        (p.progress.state === 'paused' ? '<span class="library-select-state">중단 중</span>' : '') +
+        '<div class="library-select-content"><h3>' + libraryEsc(def.title) + '</h3><p>' + libraryEsc(intro) + '</p>' +
+        '<div class="library-select-tags">' + def.tags.map(function (tag) { return '<span>' + libraryEsc(tag) + '</span>'; }).join('') + '</div>' +
+        '<button type="button" class="library-select-cta" data-action="programPrimary" data-arg="' + p.id + '">' + librarySelectionCta(p.progress) + '</button></div></article>';
+    }).join('') + '</div>';
+}
+function selectLibraryBook(id) {
+  librarySelectedProgram = librarySelectedProgram === id ? null : id;
+  renderLogosPrograms();
 }
 function renderLogosPrograms() {
   const host = $('logosProgramList');
@@ -60,20 +103,19 @@ function renderLogosPrograms() {
     if (active.length > 1) html += '<p class="library-guide">이전 기록에 진행 중인 프로그램이 여러 개 있습니다. 하나를 중단하거나 삭제하면 한 프로그램만 진행하는 책장으로 정리됩니다.</p>';
     html += active.map(function (p) {
       const pct = Math.max(0, Math.min(100, Math.round(p.progress.percent || 0)));
+      const secondary = p.id === 'program40'
+        ? '<button type="button" class="library-secondary-btn" data-action="openProgramEntry" data-arg="program40">주차 목록</button>'
+        : '<button type="button" class="library-secondary-btn" data-action="view" data-arg="stats">순례 지도</button>';
       return '<div class="library-active">' + libraryBookHtml(p.id, 'large') +
         '<p class="library-active-label">' + libraryEsc(p.progress.label) + '</p>' +
         (p.progress.detail ? '<p class="small muted library-active-detail">' + libraryEsc(p.progress.detail) + '</p>' : '') +
         (pct > 0 ? '<div class="logos-program-bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="' + libraryEsc(p.title) + ' 진행률 ' + pct + '%"><span data-pct="' + pct + '" class="progress-fill"></span></div>' : '') +
-        '<button type="button" class="library-go-btn" data-action="programPrimary" data-arg="' + p.id + '">' + libraryEsc(p.progress.actionLabel) + '</button></div>';
+        '<div class="library-active-actions"><button type="button" class="library-go-btn" data-action="programPrimary" data-arg="' + p.id + '">' + libraryEsc(p.progress.actionLabel) + '</button>' + secondary + '</div></div>';
     }).join('');
+    html += libraryMiniBooksHtml(active[0].id);
   } else {
-    const guide = paused.length ? '중단한 여정은 같은 자리에서 이어서 시작할 수 있습니다. 다른 프로그램을 새로 시작할 수도 있습니다.' :
-      (completed.length ? '다음 여정을 골라 보세요. 통독 프로그램은 한 번에 하나만 진행합니다.' :
-      '통독 프로그램은 한 번에 하나만 진행합니다. 마음에 드는 책을 골라 여정을 시작해 보세요. 진행 중인 여정은 중단해 두고 나중에 이어서 시작할 수도 있습니다.');
-    html += '<p class="library-guide">' + guide + '</p><div class="library-select-books">' +
-      states.map(function (p) { return libraryBookHtml(p.id, 'select'); }).join('') + '</div>';
+    html += librarySelectionHtml(states, paused, completed);
   }
-  html += libraryMiniBooksHtml();
   host.innerHTML = html;
   try { if (typeof applyDataStyles === 'function') applyDataStyles(host); } catch (e) {}
   try { if (typeof program40RefreshAndRerender === 'function') program40RefreshAndRerender(); } catch (e) {}
@@ -102,7 +144,7 @@ function openProgramEntry(id) {
   const body = $('programEntryBody');
   if (!info || !body) { openProgram(id); return; }
   const pct = Math.max(0, Math.min(100, Math.round(info.percent || 0)));
-  const recordLabel = id === 'program40' ? '묵상노트' : (id === 'today' ? '오늘의 말씀 기록' : '순례 일기');
+  const recordLabel = id === 'program40' ? '묵상노트' : (id === 'today' ? '오늘의 말씀 기록' : '순례일기');
   const canPause = info.state === 'in_progress';
   const canDelete = info.state === 'in_progress' || info.state === 'paused';
   body.innerHTML =

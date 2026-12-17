@@ -214,6 +214,7 @@ function applyDataStyles(root){
     // v187 Logos 홈 프로그램 카드 진입 (말씀의 길 · 성경통독 40주간)
     openProgram: function(el){ openProgram(el.dataset.arg || 'malssumgil'); },
     openProgramEntry: function(el){ openProgramEntry(el.dataset.arg || 'malssumgil'); },
+    selectLibraryBook: function(el){ selectLibraryBook(el.dataset.arg || 'malssumgil'); },
     openLibraryCase: function(el){ openLibraryCase(el.dataset.arg || 'certificates'); },
     programPrimary: function(el){ programPrimary(el.dataset.arg || 'malssumgil'); },
     pauseProgram: function(el){ pauseProgram(el.dataset.arg || 'malssumgil'); },

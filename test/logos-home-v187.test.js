@@ -188,7 +188,7 @@ function malssumgilStub(started) {
   assert.ok(at('/js/logos-home.js') > at('/js/program-catalog.js') &&
     at('/js/logos-home.js') < at('/js/app.js'),
     'logos-home은 카탈로그 뒤, app 앞에 읽힌다');
-  assert.match(sw, /CACHE_VERSION = 'v196-program-pause-records'/, 'CACHE_VERSION은 v196-program-pause-records');
+  assert.match(sw, /CACHE_VERSION = 'v197-library-c-home'/, 'CACHE_VERSION은 v197-library-c-home');
   for (const f of ['/css/logos-home.css', '/js/router.js',
     '/js/program-catalog.js', '/js/logos-home.js']) {
     assert.ok(sw.includes("'" + f + "'"), 'sw.js SHELL에 ' + f + '가 있다');

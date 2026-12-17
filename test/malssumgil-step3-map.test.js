@@ -29,8 +29,8 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
 // --- 1) 현황 화면은 "나의 순례 지도"가 되고, 네비 문구도 바뀐다 ---
 assert.match(statsSection, /<h1 class="h1" tabindex="-1">나의 순례 지도<\/h1>/, '통독 현황 화면 제목은 나의 순례 지도');
 assert.ok(html.includes('<button type="button" data-v="stats">순례 지도</button>'), '사이드 네비 문구는 순례 지도');
-assert.ok(html.includes('<span class="nav-label">순례 지도</span>'), '하단 네비 문구는 순례 지도');
-assert.ok(!html.includes('<span class="nav-label">통계</span>'), '하단 네비에 옛 통계 문구가 남지 않는다');
+assert.ok(!html.includes('<nav class="bottom-nav"'), '하단 메뉴는 없다 (v197)');
+assert.ok(!html.includes('<span class="nav-label">통계</span>'), '옛 통계 문구가 남지 않는다');
 assert.ok(html.includes('id="stats"'), '섹션 id는 stats 그대로 둔다(라우팅·테스트 유지)');
 assert.ok(guideJs.includes("title:'나의 순례 지도'"), '말씀의 길 안내 04번 주제도 순례 지도로 맞춘다');
 
@@ -84,7 +84,7 @@ assert.ok(spec.includes("['stats', '나의 순례 지도']"), 'E2E 제목 단언
 assert.ok(spec.includes('순례 지도'), 'E2E에 순례 지도 테스트가 있다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v196-program-pause-records'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v197-library-c-home'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step3-map.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 6) 동작 테스트: vm으로 함수만 실행 ---

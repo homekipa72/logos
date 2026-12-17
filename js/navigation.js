@@ -1,4 +1,4 @@
-/* navigation.js — 화면 전환(view)·문서 제목·초점·하단 네비 */
+/* navigation.js — 화면 전환(view)·문서 제목·초점·사이드 네비 */
 
 'use strict';
 
@@ -129,7 +129,7 @@ function view(id,planId,entry){
   }
   document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
   $(id).classList.remove('hidden');
-  document.querySelectorAll('.nav button, .bottom-nav button').forEach(b=>{
+  document.querySelectorAll('.nav button').forEach(b=>{
     const on=b.dataset.v===id;
     b.classList.toggle('active',on);
     if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
@@ -201,8 +201,8 @@ function enterPlanFromMenu(){
   view('plan');
 }
 
-/* 하단 네비: data-v 기반 (인라인 onclick 제거됨) */
-document.querySelectorAll('.nav button[data-v], .bottom-nav button[data-v]').forEach(function(b){
+/* 사이드 네비: data-v 기반 (인라인 onclick 제거됨) */
+document.querySelectorAll('.nav button[data-v]').forEach(function(b){
   b.addEventListener('click', function(){
     if(b.dataset.v==='read'){ enterReadFromMenu(); return; }
     if(b.dataset.v==='plan' && b.id==='planNavBtn'){ enterPlanFromMenu(); return; }

@@ -23,7 +23,7 @@ const cloudAuth = read('js/cloud-auth.js');
 const nav = read('js/navigation.js');
 const theme = read('css/theme.css');
 
-assert.ok(sw.includes("CACHE_VERSION = 'v196-program-pause-records'"), '캐시 버전 v172');
+assert.ok(sw.includes("CACHE_VERSION = 'v197-library-c-home'"), '캐시 버전 v172');
 
 /* ---------- 1. 색상 토큰 (CSS만, JS 증표·카드 색상은 그대로) ---------- */
 for (const [token, hex] of [
@@ -57,7 +57,7 @@ assert.ok(css.includes('main h3{font-size:18px}'), '제목(h3)은 18px로 명시
 assert.ok(css.includes('.read-plan-meta,'), '진도 요약 규칙이 있다');
 assert.ok(!css.includes('font-size:1.17em'), '진도 요약 1.17em(18.72px)은 H3 18px과 어긋나므로 남기지 않는다');
 assert.ok(css.includes('.missa-reading h3{color:var(--navy);margin:0 0 10px;font-size:18px}'), '미사 읽기 제목 18px');
-assert.ok(css.includes('.bottom-nav .nav-label{font-size:11px}'), '하단 라벨 11px');
+assert.ok(!html.includes('<nav class="bottom-nav"'), '하단 메뉴는 없다 (v197)');
 
 /* ---------- 4. 큰 글씨 설정 적용 범위 ---------- */
 assert.ok(settingsUi.includes("document.body.dataset.textSize = values.fontSize"), '읽기 글자 크기를 body 단계로 둔다');
@@ -115,11 +115,8 @@ assert.ok(nav.includes('function enterPlanFromMenu'), '메뉴 진입 함수가 �
 assert.ok(nav.includes("typeof getActivePlan==='function'") && nav.includes('editSavedPlan('),
   '계획이 있으면 수정 화면(editSavedPlan)으로 간다');
 assert.ok(nav.includes("view('plan')"), '계획이 없으면 만들기 화면으로 간다');
-const bottomNavStart = html.indexOf('<nav class="bottom-nav"');
-const bottomNav = html.slice(bottomNavStart, html.indexOf('<div class="modal hidden" id="cardModal"', bottomNavStart));
-const bottomNavButtons = [...bottomNav.matchAll(/<button[^>]*>/g)].map((m) => m[0]);
-assert.equal(bottomNavButtons.filter((b) => !b.includes('class="hidden"') && !b.includes(' hidden')).length, 6, '하단 메뉴는 보이는 항목 6개를 유지한다');
-assert.ok(!bottomNav.includes('data-v="plan"'), '하단 메뉴에 순례 만들기는 추가하지 않는다');
+assert.ok(!html.includes('<nav class="bottom-nav"'), '하단 메뉴는 제거됐다 (v197)');
+assert.ok(html.includes('aria-label="안내"') && html.includes('aria-label="설정"'), '안내·설정은 상단에 있다');
 
 /* ---------- 9. 버튼 type ---------- */
 for (const action of ['exportData', 'openAccount', 'syncNow', 'copySyncCode', 'applySyncCode']) {

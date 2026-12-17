@@ -52,47 +52,43 @@ test.describe('UI smoke after modularization', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' });
   });
 
-  test('v196 메인 안내: 시작 창 없이 선택 책장을 보여준다', async ({ page }) => {
+  test('v197 메인: 시작 창 없이 통독 프로그램 세 권만 보여준다', async ({ page }) => {
     await expect(page.locator('#startWindow')).toHaveCount(0);
-    await expect(page.locator('#home .library-guide')).toContainText('통독 프로그램은 한 번에 하나만 진행합니다');
-    await expect(page.locator('#logosProgramList .library-select-books .library-book')).toHaveCount(4);
-    await expect(page.locator('#logosProgramList .library-mini-books .library-book')).toHaveCount(3);
+    await expect(page.locator('#home .library-select-heading')).toHaveText('첫 여정을 골라 보세요');
+    await expect(page.locator('#logosProgramList .library-select-book')).toHaveCount(3);
+    await expect(page.locator('#logosProgramList .library-select-open')).toContainText('말씀의 길');
+    await expect(page.locator('#logosProgramList .library-mini-books')).toHaveCount(0);
+    await expect(page.locator('.bottom-nav')).toHaveCount(0);
+    await page.locator('[data-action="selectLibraryBook"][data-arg="program40"]').click();
+    await expect(page.locator('#logosProgramList .library-select-open')).toContainText('영상 강의');
+    await expect(page.locator('#logosProgramList .library-select-open')).toContainText('주간 증표와 퍼즐');
+    await expect(page.locator('#logosProgramList .library-select-cta')).toHaveText('이 여정 시작하기');
   });
 
-  test('홈이 로드되고 하단 네비로 화면이 바뀐다', async ({ page }) => {
+  test('홈이 로드되고 상단 버튼과 로고로 화면이 바뀐다', async ({ page }) => {
     await expect(page.locator('#home')).toBeVisible();
+    await expect(page.locator('.bottom-nav')).toHaveCount(0);
 
-    await page.locator('.bottom-nav button[data-v="read"]').click({ timeout: 10000 });
-    await expect(page.locator('#read')).toBeVisible();
-    await expect(page.locator('#home')).toBeHidden();
-
-    await page.locator('.bottom-nav button[data-v="settings"]').click();
+    await page.locator('.top-tool-btn[aria-label="설정"]').click();
     await expect(page.locator('#settings')).toBeVisible();
 
-    await page.locator('.bottom-nav button[data-v="stats"]').click();
+    await page.evaluate(() => view('stats'));
     await expect(page.locator('#stats')).toBeVisible();
     // 설계 2-5번: 계획이 없어도 이번 주 요약이 그려진다 (계산 중 문구가 아니다).
     await expect(page.locator('#weeklySummary')).toHaveText('저장된 말씀의 길이 없습니다.');
 
-    await page.locator('.bottom-nav button[data-v="home"]').click();
+    await page.locator('.brand-home-btn').click();
     await expect(page.locator('#home')).toBeVisible();
   });
 
-  test('v195: 계획 없으면 진입 화면 대표 버튼은 순례 만들기, 이전 메인은 없다', async ({ page }) => {
-    await page.locator('[data-action="openProgramEntry"][data-arg="malssumgil"]').click();
-    await expect(page.locator('#programEntry .library-entry-title')).toHaveText('말씀의 길');
-    await expect(page.locator('#programEntry .home-hero')).toHaveCount(0);
-    await expect(page.locator('#programEntry .library-entry-btn')).toHaveText('순례 만들기');
-    await expect(page.locator('#programEntry .library-entry-menu button')).toHaveCount(4);
-
-    // 안내 메뉴는 사용방법 화면으로 간다.
-    await page.locator('#programEntry .library-entry-menu button', { hasText: '안내' }).click();
+  test('v197: 계획 없으면 펼쳐진 책 안에서 여정을 시작한다', async ({ page }) => {
+    await expect(page.locator('#logosProgramList .library-select-open')).toContainText('말씀의 길');
+    await expect(page.locator('#logosProgramList .library-select-cta')).toHaveText('이 여정 시작하기');
+    await page.locator('.top-tool-btn[aria-label="안내"]').click();
     await expect(page.locator('#guide')).toBeVisible();
-
-    await page.locator('.bottom-nav button[data-v="home"]').click();
+    await page.locator('.brand-home-btn').click();
     await expect(page.locator('#home')).toBeVisible();
-    await page.locator('[data-action="openProgramEntry"][data-arg="malssumgil"]').click();
-    await page.locator('#programEntry .library-entry-btn').click();
+    await page.locator('#logosProgramList .library-select-cta').click();
     await expect(page.locator('#plan')).toBeVisible();
   });
 
@@ -118,8 +114,8 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#programEntry .home-hero')).toHaveCount(0);
     await expect(page.locator('#programEntry .library-entry-label')).toContainText('창세기 1–25장');
     await expect(page.locator('#programEntry .library-entry-detail')).toContainText('전체통독');
-    // v160: 걷기 메뉴로 들어가면 본문이 열린다.
-    await page.locator('.bottom-nav button[data-v="read"]').click();
+    // v197: 진행 책의 이어 읽기로 본문이 열린다.
+    await page.locator('#programEntry .library-entry-btn').click();
     await expect(page.locator('#read')).toBeVisible();
     await expect(page.locator('#chapterHeading')).toHaveText('창세기 1장');
   });
@@ -148,8 +144,8 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#programEntry .home-hero')).toHaveCount(0);
     await expect(page.locator('#programEntry .library-entry-label')).toContainText('밀린 분량');
     await expect(page.locator('#programEntry .library-entry-label')).toContainText('창세기 1–25장');
-    // v160: 걷기 메뉴로 들어가면 본문이 열린다.
-    await page.locator('.bottom-nav button[data-v="read"]').click();
+    // v197: 진행 책의 이어 읽기로 본문이 열린다.
+    await page.locator('#programEntry .library-entry-btn').click();
     await expect(page.locator('#read')).toBeVisible();
     await expect(page.locator('#chapterHeading')).toHaveText('창세기 1장');
   });
@@ -180,14 +176,15 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#programEntry .library-entry-btn')).toHaveText('이어 읽기');
     await expect(page.locator('#programEntry .home-hero')).toHaveCount(0);
     await expect(page.locator('#programEntry .library-entry-label')).toHaveText('오늘 분량 완료');
-    // 순례 지도는 하단 메뉴로 간다.
-    await page.locator('.bottom-nav button[data-v="stats"]').click();
+    // 순례 지도는 진행 책 안 버튼으로 간다.
+    await page.locator('.brand-home-btn').click();
+    await page.locator('.library-secondary-btn', { hasText: '순례 지도' }).click();
     await expect(page.locator('#stats')).toBeVisible();
     await expect(page.locator('#stats h1')).toHaveText('나의 순례 지도');
   });
 
   test('홈 3단계: 순례 지도에 책 점이 없고, 책 목록 행을 누르면 바로 읽기 화면으로 간다', async ({ page }) => {
-    await page.locator('.bottom-nav button[data-v="stats"]').click();
+    await page.evaluate(() => view('stats'));
     await expect(page.locator('#stats')).toBeVisible();
     await expect(page.locator('#stats h1')).toHaveText('나의 순례 지도');
     await expect(page.locator('#pilgrimMapMilestone')).toHaveText('다음 이정표 · 창세기에서 탈출기로');
@@ -203,7 +200,7 @@ test.describe('UI smoke after modularization', () => {
   });
 
   test('환경 설정은 테마·읽기 표시·각주 설정을 저장하고 다시 적용한다', async ({ page }) => {
-    await page.locator('.bottom-nav button[data-v="settings"]').click();
+    await page.locator('.top-tool-btn[aria-label="설정"]').click();
     await page.locator('#themePrefSelect').selectOption('dark');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.locator('#fontSize').selectOption('22');
@@ -228,7 +225,7 @@ test.describe('UI smoke after modularization', () => {
 
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-    await page.locator('.bottom-nav button[data-v="settings"]').click();
+    await page.locator('.top-tool-btn[aria-label="설정"]').click();
     await expect(page.locator('#themePrefSelect')).toHaveValue('dark');
     await expect(page.locator('#fontSize')).toHaveValue('22');
     await expect(page.locator('#fontFamily')).toHaveValue('sans-serif');
@@ -244,7 +241,7 @@ test.describe('UI smoke after modularization', () => {
   });
 
   test('매일미사 화면 진입과 data-action 버튼이 존재한다', async ({ page }) => {
-    await page.locator('[data-action="openProgramEntry"][data-arg="today"]').click();
+    await page.evaluate(() => openProgramEntry('today'));
     await page.locator('#programEntry .library-entry-btn').click();
     await expect(page.locator('#missa')).toBeVisible();
     await expect(page.locator('#missaPrev[data-action="moveMissaDate"]')).toHaveCount(1);
@@ -252,7 +249,7 @@ test.describe('UI smoke after modularization', () => {
   });
 
   test('말씀의 길 2단계: 오늘의 말씀 보기에서 돌아가기로 진입 화면에 돌아간다', async ({ page }) => {
-    await page.locator('[data-action="openProgramEntry"][data-arg="today"]').click();
+    await page.evaluate(() => openProgramEntry('today'));
     await page.locator('#programEntry .library-entry-btn').click();
     await expect(page.locator('#missa')).toBeVisible();
     await expect(page.locator('#missa [data-action="backFromMissa"]')).toHaveText('← 돌아가기');
@@ -349,7 +346,7 @@ test.describe('UI smoke after modularization', () => {
   });
 
   test('사용방법 메뉴에서 여정 단계와 FAQ로 기존 기능으로 이동한다', async ({ page }) => {
-    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await page.locator('.top-tool-btn[aria-label="안내"]').click();
     await expect(page.locator('#guide')).toBeVisible();
     await expect(page.getByRole('heading', { name: '여정 여섯 단계' })).toBeVisible();
     await expect(page.locator('#guideContent .guide-step')).toHaveCount(6);
@@ -387,12 +384,12 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#program40Root')).toContainText('열린 조각');
     await page.locator('#program40Root .program40-top-menu [data-arg="weeks"]').click();
     await expect(page.locator('#program40Root')).toContainText('41주 여정');
-    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await page.locator('.top-tool-btn[aria-label="안내"]').click();
     for (const [destination, section] of destinations) {
       await page.evaluate(() => document.querySelectorAll('#guideContent .guide-faq').forEach(d => { d.open = true; }));
       await page.locator('#guideContent [data-action="openGuideDestination"][data-arg="' + destination + '"]').first().click();
       await expect(page.locator(section)).toBeVisible();
-      await page.locator('.bottom-nav button[data-v="guide"]').click();
+      await page.locator('.top-tool-btn[aria-label="안내"]').click();
     }
   });
 
@@ -443,7 +440,7 @@ test.describe('UI smoke after modularization', () => {
 
   // ---- 설계 2-7번: 말씀의 길 안내 토픽 순서 + 설계 2-4번: 백업 상태 공유 ----
   test('화면 정리: 안내 여정 순서, 지도 짧은 백업 안내와 설정 전체 상태', async ({ page }) => {
-    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await page.locator('.top-tool-btn[aria-label="안내"]').click();
     await expect(page.locator('#guide')).toBeVisible();
     await expect(page.locator('#guidePageTitle')).toHaveText('말씀의 길 안내');
     const titles = await page.locator('#guideContent .guide-step-body b').allTextContents();
@@ -472,14 +469,14 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#onboardModal')).toHaveCount(0);
     await expect(page.locator('#home')).toBeVisible();
 
-    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await page.locator('.top-tool-btn[aria-label="안내"]').click();
     await expect(page.locator('[data-action="reopenGuideWelcome"]')).toHaveCount(0);
   });
 
   // ---- 사용방법 접근성·상태 시나리오 (명세 E2E-06~11) ----
 
   test('E2E-06 안내 한 화면: 여섯 단계와 FAQ가 한 화면에 보인다', async ({ page }) => {
-    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await page.locator('.top-tool-btn[aria-label="안내"]').click();
     await expect(page.locator('#guidePageTitle')).toHaveText('말씀의 길 안내');
     await expect(page.locator('#guideContent .guide-step')).toHaveCount(6);
     await expect(page.locator('#guideContent .guide-faq')).toHaveCount(4);
@@ -488,7 +485,7 @@ test.describe('UI smoke after modularization', () => {
   });
 
   test('E2E-07 안내에 깨진 이미지나 캡처 자리 표시가 없다', async ({ page }) => {
-    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await page.locator('.top-tool-btn[aria-label="안내"]').click();
     await expect(page.locator('#guideContent img')).toHaveCount(0);
     await expect(page.locator('.guide-capture-placeholder')).toHaveCount(0);
   });
@@ -496,15 +493,11 @@ test.describe('UI smoke after modularization', () => {
   test('E2E-08 320px 폭에서도 사용방법 화면에 가로 스크롤이 생기지 않는다', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await page.locator('.top-tool-btn[aria-label="안내"]').click();
     expect(await overflow()).toBeLessThanOrEqual(0);
     await page.locator('#guideContent .guide-faq summary').first().click();
     expect(await overflow()).toBeLessThanOrEqual(0);
-    const navOverflow = await page.evaluate(() => {
-      const nav = document.querySelector('.bottom-nav');
-      return nav.scrollWidth - nav.clientWidth;
-    });
-    expect(navOverflow).toBeLessThanOrEqual(0);
+    await expect(page.locator('.bottom-nav')).toHaveCount(0);
   });
 
   test('E2E-10 브라우저 저장소가 막혀도 앱이 뜨고 사용방법이 표시된다', async ({ page }) => {
@@ -520,17 +513,17 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#onboardModal')).toHaveCount(0);
     await expect(page.locator('#home')).toBeVisible();
     await expect(page.locator('#startWindow')).toHaveCount(0);
-    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await page.locator('.top-tool-btn[aria-label="안내"]').click();
     await expect(page.locator('#guideContent .guide-step')).toHaveCount(6);
     expect(errors).toEqual([]);
   });
 
   test('E2E-11 오프라인에서도 사용방법 본문이 표시된다', async ({ page }) => {
-    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await page.locator('.top-tool-btn[aria-label="안내"]').click();
     await page.context().setOffline(true);
     try {
-      await page.locator('.bottom-nav button[data-v="home"]').click();
-      await page.locator('.bottom-nav button[data-v="guide"]').click();
+      await page.locator('.brand-home-btn').click();
+      await page.locator('.top-tool-btn[aria-label="안내"]').click();
       await expect(page.locator('#guideContent .guide-step')).toHaveCount(6);
       await expect(page.locator('#guidePageTitle')).toHaveText('말씀의 길 안내');
     } finally {
@@ -540,7 +533,7 @@ test.describe('UI smoke after modularization', () => {
 
   test('동작 줄이기 설정에서도 안내 화면이 표시된다', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.locator('.bottom-nav button[data-v="guide"]').click();
+    await page.locator('.top-tool-btn[aria-label="안내"]').click();
     await expect(page.locator('#guideContent .guide-step')).toHaveCount(6);
   });
 
@@ -710,7 +703,7 @@ test.describe('UI smoke after modularization', () => {
       localStorage.setItem('chapterRead', JSON.stringify({}));
     }, plan);
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await page.locator('.bottom-nav button[data-v="stats"]').click();
+    await page.locator('.library-secondary-btn', { hasText: '순례 지도' }).click();
     await expect(page.locator('#stats')).toBeVisible();
     // v150: 통계 화면 계획 카드에서는 날짜 고정·자동 재배분 행을 감춘다.
     await expect(page.locator('#planItemProgress')).not.toContainText('날짜 고정');
@@ -842,7 +835,7 @@ test.describe('UI smoke after modularization', () => {
         const inStats = [...document.querySelectorAll('#stats *')]
           .filter((el) => el.getClientRects().length && el.getBoundingClientRect().right > limit)
           .map(describe);
-        const fixed = [...document.querySelectorAll('.bottom-nav, .read-dock, .copybar, .toast, .modal')]
+        const fixed = [...document.querySelectorAll('.read-dock, .copybar, .toast, .modal')]
           .filter((el) => el.getClientRects().length && el.getBoundingClientRect().right > limit)
           .map(describe);
         return {
@@ -947,14 +940,14 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#home')).toBeVisible();
     expect(chartRequests).toEqual([]);
 
-    await page.locator('.bottom-nav button[data-v="stats"]').click();
+    await page.evaluate(() => view('stats'));
     await expect(page.locator('#stats')).toBeVisible();
     await expect.poll(() => page.evaluate(() => typeof window.Chart)).toBe('function');
     expect(chartRequests).toHaveLength(1);
 
-    await page.locator('.bottom-nav button[data-v="home"]').click();
+    await page.locator('.brand-home-btn').click();
     await expect(page.locator('#home')).toBeVisible();
-    await page.locator('.bottom-nav button[data-v="stats"]').click();
+    await page.evaluate(() => view('stats'));
     await expect(page.locator('#stats')).toBeVisible();
     await expect.poll(() => page.evaluate(() => typeof window.Chart)).toBe('function');
     expect(chartRequests).toHaveLength(1);
@@ -962,7 +955,7 @@ test.describe('UI smoke after modularization', () => {
 
   test('Step 2: 오프라인에서도 통계 숫자는 보이고 차트 영역에만 안내가 뜬다', async ({ page }) => {
     await page.context().setOffline(true);
-    await page.locator('.bottom-nav button[data-v="stats"]').click();
+    await page.evaluate(() => view('stats'));
     await expect(page.locator('#stats')).toBeVisible();
     await expect(page.locator('#sDone')).toBeVisible();
     await expect(page.locator('#chartLoadError')).toBeVisible();
@@ -974,7 +967,7 @@ test.describe('UI smoke after modularization', () => {
     await page.locator('[data-action="openProgramEntry"][data-arg="malssumgil"]').click();
     await expect(page.locator('#programEntry .library-entry-btn')).toHaveText('이어 읽기');
     await expect(page.locator('#programEntry .home-hero')).toHaveCount(0);
-    await page.locator('.bottom-nav button[data-v="read"]').click();
+    await page.locator('#programEntry .library-entry-btn').click();
     await expect(page.locator('#read')).toBeVisible();
     // v170: 메뉴 진입은 오늘의 순례 분량부터 본문 우선으로 읽는다.
     await expect(page.locator('#bibleText')).toBeVisible();
@@ -999,9 +992,8 @@ test.describe('UI smoke after modularization', () => {
 
   test('Step 3: 직접 장 탐색은 책·장 선택을 처음부터 보여준다', async ({ page }) => {
     // 직접 탐색은 계획 화면의 "말씀의 길 걷기"로 들어간다. 계획이 없을 때 계획
-    // 화면으로 가는 길은 진입 화면 대표 버튼 "순례 만들기"다.
-    await page.locator('[data-action="openProgramEntry"][data-arg="malssumgil"]').click();
-    await page.locator('#programEntry .library-entry-btn').click();
+    // 화면으로 가는 길은 펼쳐진 책 안의 시작 버튼이다.
+    await page.locator('#logosProgramList .library-select-cta').click();
     await expect(page.locator('#plan')).toBeVisible();
     await page.locator('#plan button', { hasText: '말씀의 길 걷기' }).click();
     await expect(page.locator('#read')).toBeVisible();
@@ -1009,35 +1001,36 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#readSelectCard')).toBeVisible();
     await expect(page.locator('#btnChangeBook')).toBeVisible();
   });
-  test('v196 Logos Library: 선택 책장과 진입·뒤로가기', async ({ page }) => {
+  test('v197 Logos Library: 세 권 선택·진행·중단 뒤 선택', async ({ page }) => {
     await expect(page.locator('#home')).toBeVisible();
     await expect(page.locator('#home .library-title')).toHaveText('Logos Library');
-    await expect(page.locator('#logosProgramList .library-book')).toHaveCount(7);
-    await expect(page.locator('#logosProgramList .library-mini-books')).toContainText('증표·인증서 앨범');
+    await expect(page.locator('#logosProgramList .library-select-book')).toHaveCount(3);
+    await expect(page.locator('#logosProgramList')).not.toContainText('성경통독 100주간');
     await expect(page.locator('#program40HomeCard')).toHaveCount(0);
 
-    await page.locator('[data-action="openProgramEntry"][data-arg="program40"]').click();
-    await expect(page.locator('#programEntry')).toBeVisible();
-    await page.locator('#programEntryBody [data-action="programPrimary"]').click();
+    await page.locator('[data-action="selectLibraryBook"][data-arg="program40"]').click();
+    await expect(page.locator('#logosProgramList .library-select-open')).toContainText('성경통독 40주간');
+    await page.locator('#logosProgramList .library-select-cta').click();
     await expect(page.locator('#program40')).toBeVisible();
     await expect(page).toHaveURL(/\?view=program40$/);
 
     await page.goBack();
-    await page.goBack();
     await expect(page.locator('#home')).toBeVisible();
     await expect(page).not.toHaveURL(/view=/);
     await expect(page.locator('#logosProgramList .library-active')).toContainText('성경통독 40주간');
+    await expect(page.locator('#logosProgramList .library-mini-books')).toContainText('묵상노트');
     await expect(page.locator('[data-action="openProgramEntry"][data-arg="malssumgil"]')).toHaveCount(0);
 
-    await page.locator('[data-action="openProgramEntry"][data-arg="program40"]').click();
+    await page.locator('.library-book-large[data-action="openProgramEntry"][data-arg="program40"]').click();
     await page.locator('#programEntry [data-action="pauseProgram"][data-arg="program40"]').click();
     await expect(page.locator('#home')).toBeVisible();
+    await expect(page.locator('#home .library-select-heading')).toHaveText('여정을 다시 골라 보세요');
     await expect(page.locator('#logosProgramList .library-select-books')).toContainText('중단 중');
+    await expect(page.locator('#logosProgramList .library-select-cta')).toHaveText('이어서 시작하기');
 
-    await page.locator('[data-action="openProgramEntry"][data-arg="malssumgil"]').click();
-    await expect(page.locator('#programEntry')).toBeVisible();
-    await expect(page.locator('#programEntry .home-hero')).toHaveCount(0);
-    await page.locator('#programEntry .library-entry-btn').click();
+    await page.locator('[data-action="selectLibraryBook"][data-arg="malssumgil"]').click();
+    await expect(page.locator('#logosProgramList .library-select-open')).toContainText('말씀의 길');
+    await page.locator('#logosProgramList .library-select-cta').click();
     await expect(page.locator('#plan')).toBeVisible();
   });
 

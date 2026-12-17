@@ -30,7 +30,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const homeSection = html.slice(html.indexOf('<section id="home"'), html.indexOf('<section id="read"'));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v196-program-pause-records'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v197-library-c-home'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step7-buttons-guide.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 버튼 역할별 통일: main button 규칙(명시도 0,2,2)에 지던 작은 버튼 규칙을 같은 명시도로 뒤에 둔다 ---
@@ -173,9 +173,9 @@ assert.ok(!html.includes('id="btnBackHome"'), '홈으로 버튼은 삭제했다 
   assert.ok(!css.includes('.home-word-pill{'), '오늘의 말씀 알약 버튼 CSS도 삭제됐다 (v150)');
   // 매일미사 화면 자체는 없애지 않는다. 홈 버튼으로 들어간다.
   assert.ok(html.includes('id="missaContent"'), '매일미사 화면은 그대로 둔다');
-  // 사이드·하단 네비의 오늘의 말씀 항목은 숨긴다 (9단계). 버튼은 DOM에 남아 숨김 처리만 한다.
+  // 사이드 네비의 오늘의 말씀 항목은 숨긴다 (9단계).
   assert.ok(html.includes('<button type="button" class="hidden" data-v="missa">오늘의 말씀</button>'), '사이드 네비 오늘의 말씀 항목은 숨긴다');
-  assert.ok(html.includes('<button type="button" class="hidden" data-v="missa">'), '하단 네비 오늘의 말씀 항목은 숨긴다');
+  assert.ok(!html.includes('<nav class="bottom-nav"'), '하단 메뉴는 없다 (v197)');
   // 시작 팝업(환영 모달)이 없어져 온보딩의 오늘의 말씀 버튼도 함께 없어진다 (9단계 3번).
   assert.ok(!html.includes('data-action="finishOnboard"'), '시작 팝업 버튼은 없어져야 한다');
   // 히어로 하단 주 버튼은 그대로 둔다.
@@ -222,7 +222,7 @@ assert.ok(!html.includes('id="btnBackHome"'), '홈으로 버튼은 삭제했다 
   // 클래스·태그·좌표와 함께 실패 메시지에 담는다.
   const spec = read('test/ui-smoke.spec.js');
   assert.ok(spec.includes("document.querySelectorAll('#stats *')"), 'A11Y-01 진단은 #stats 안 모든 요소를 본다');
-  assert.ok(spec.includes("'.bottom-nav, .read-dock, .copybar, .toast, .modal'"), 'A11Y-01 진단은 고정 요소도 본다');
+  assert.ok(spec.includes("'.read-dock, .copybar, .toast, .modal'"), 'A11Y-01 진단은 고정 요소도 본다');
   assert.ok(spec.includes('scrollWidth=${diag.scrollWidth}'), 'A11Y-01 진단은 scrollWidth를 찍는다');
   assert.ok(spec.includes('innerWidth=${diag.innerWidth}'), 'A11Y-01 진단은 innerWidth를 찍는다');
   assert.ok(spec.includes('right=${Math.round(r.right)}'), 'A11Y-01 진단은 요소의 오른쪽 좌표를 찍는다');

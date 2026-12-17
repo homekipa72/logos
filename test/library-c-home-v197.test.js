@@ -1,0 +1,40 @@
+'use strict';
+/** v197: C안 책장 첫 화면과 하단 메뉴 제거. */
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const html = read('index.html');
+const home = read('js/logos-home.js');
+const css = read('css/logos-home.css');
+const app = read('js/app.js');
+const nav = read('js/navigation.js');
+
+assert.ok(!html.includes('<nav class="bottom-nav"'), '하단 메뉴가 없다');
+assert.ok(html.includes('aria-label="안내"'), '안내는 상단에 있다');
+assert.ok(html.includes('aria-label="설정"'), '설정은 상단에 있다');
+assert.ok(html.includes('brand-home-btn'), '로고로 홈에 돌아간다');
+assert.ok(!nav.includes('.bottom-nav'), '화면 전환은 하단 메뉴를 찾지 않는다');
+assert.ok(home.includes("['malssumgil', 'chrono', 'program40']"), '처음·중단 뒤에는 통독 프로그램 세 권만 고른다');
+assert.ok(home.includes('첫 여정을 골라 보세요'), '처음 선택 제목');
+assert.ok(home.includes('여정을 다시 골라 보세요'), '중단 뒤 선택 제목');
+assert.ok(home.includes('성경 73권을 처음부터 끝까지 읽는 순례 통독입니다.'), '말씀의 길 짧은 소개글');
+assert.ok(home.includes('사건의 시간 순서대로 구원의 역사를 따라 읽습니다.'), '연대순 짧은 소개글');
+assert.ok(home.includes('매일 읽고, 이렛날 영상으로 한 주를 마무리합니다.'), '40주간 짧은 소개글');
+assert.ok(home.includes("'영상 강의', '주간 증표와 퍼즐'"), '40주간 특징 태그');
+assert.ok(!home.includes('실제로는 41주'), '41주 태그는 쓰지 않는다');
+assert.ok(home.includes('library-select-cta'), '시작 버튼은 펼쳐진 책 안에 있다');
+assert.ok(home.includes('이어서 시작하기'), '중단 뒤 이어서 시작하기');
+assert.ok(home.includes("title: '순례일기'"), '말씀의 길·연대순 기록 책 이름');
+assert.ok(home.includes("title: '묵상노트'"), '40주간 기록 책 이름');
+assert.ok(home.includes('순례 지도'), '진행 책 안 순례 지도 버튼');
+assert.ok(home.includes('주차 목록'), '40주간 진행 책 안 주차 목록 버튼');
+assert.ok(app.includes('selectLibraryBook: function'), '책 선택 액션 연결');
+assert.ok(css.includes('writing-mode:vertical-rl'), '책등 제목은 세로로 읽힌다');
+assert.ok(css.includes('text-orientation:upright'), '책등 한글은 뒤집지 않는다');
+assert.ok(css.includes('word-break:keep-all'), '단어 중간 줄바꿈 방지');
+assert.ok(css.includes('@media(prefers-reduced-motion:reduce)'), '움직임 줄이기 존중');
+assert.ok(read('scripts/run-tests.js').includes('test/library-c-home-v197.test.js'), '테스트 실행기 등록');
+
+console.log('library-c-home-v197: ok');
