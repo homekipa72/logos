@@ -33,8 +33,8 @@ function unnamedControls(label, text) {
 let unnamed = unnamedControls('index.html', html);
 for (const [n, src] of Object.entries(jsSrc)) unnamed = unnamed.concat(unnamedControls('js/' + n, src));
 assert.deepEqual(unnamed, [], '이름 없는 폼 컨트롤:\n' + unnamed.join('\n'));
-assert.match(html, /<label for="reflection">/, '말씀과 묵상 라벨이 textarea와 연결된다');
-assert.match(html, /<label for="resolution">/, '실천 다짐 라벨이 textarea와 연결된다');
+assert.match(html, /<label for="sheetReflection">/, '말씀과 묵상 라벨이 textarea와 연결된다');
+assert.match(html, /<label for="sheetResolution">/, '실천 다짐 라벨이 textarea와 연결된다');
 
 // --- 2) 화면마다 h1 하나, main은 초점 대상 ---
 assert.match(html, /<main id="main" tabindex="-1">/, '#main은 tabindex="-1" (건너뛰기 링크 대상)');

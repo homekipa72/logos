@@ -20,11 +20,39 @@ function openVerseNote(verseNo,trigger){
   document.addEventListener('keydown',modal._keyHandler);input.focus();
 }
 
-function openSelectedVerseNote(){const nums=[...selectSel].sort((a,b)=>a-b);if(!nums.length){toast('구절을 먼저 선택해 주세요.');return}if(noteVerseTarget==='today'){const chosen=currentVerses.filter(v=>nums.includes(v.n));const ref=verseRefLabel(selectedBook,selectedChapter,nums);const body=chosen.map(v=>v.n+'. '+stripFootnotes(v.text)).join('\n');$('verse').value=ref;noteVerseText=body;if($('noteVersePreview'))$('noteVersePreview').textContent=ref+'\n'+body;noteVerseTarget='';const done=$('noteVerseDoneBtn');if(done)done.classList.add('hidden');clearSelectMode();view('notes');const hintEl=$('noteContextHint');if(hintEl){hintEl.textContent=noteContextHintText(pendingNoteContext);hintEl.classList.toggle('hidden',!pendingNoteContext);}try{saveNoteDraftFromForm();}catch(e){}toast('묵상 기록에 성경 구절을 적용했습니다.');return}noteVerseTarget='verse';openVerseNote(nums);}
+function openSelectedVerseNote(){
+  const nums=[...selectSel].sort((a,b)=>a-b);
+  if(!nums.length){toast('구절을 먼저 선택해 주세요.');return}
+  if(noteVerseTarget==='today'){
+    const chosen=currentVerses.filter(v=>nums.includes(v.n));
+    const ref=verseRefLabel(selectedBook,selectedChapter,nums);
+    const body=chosen.map(v=>v.n+'. '+stripFootnotes(v.text)).join('\n');
+    const ctx=pendingNoteContext||(typeof generalNoteContext==='function'
+      ? generalNoteContext('meditation-note')
+      : {programId:'general',recordType:'meditation-note'});
+    noteVerseTarget='';
+    const done=$('noteVerseDoneBtn'); if(done)done.classList.add('hidden');
+    clearSelectMode();
+    openNoteSheet({verse:ref,verseText:body,context:ctx,hint:noteContextHintText(ctx)});
+    return;
+  }
+  noteVerseTarget='verse';
+  openVerseNote(nums);
+}
 
 function openSelectedVerseCard(){const nums=[...selectSel].sort((a,b)=>a-b);if(!nums.length){toast('구절을 먼저 선택해 주세요.');return}copySel.clear();nums.forEach(n=>copySel.add(n));openCard({type:'verse'});}
 
-function chooseVerseForNote(){noteVerseTarget='today';pendingNoteContext=(typeof generalNoteContext==='function'?generalNoteContext('meditation-note'):{programId:'general',recordType:'meditation-note'});const h=$('noteContextHint');if(h){h.textContent='';h.classList.add('hidden');}view('read');if(typeof toggleSelectMode==='function')toggleSelectMode(true);const done=$('noteVerseDoneBtn');if(done)done.classList.remove('hidden');const bar=$('selectBar');if(bar)bar.classList.add('diary-mode');const t=$('bibleText');if(t&&typeof t.scrollIntoView==='function')t.scrollIntoView({block:'start'});toast('구절을 선택한 뒤 선택 완료를 눌러 주세요.');}
+function chooseVerseForNote(){
+  noteVerseTarget='today';
+  pendingNoteContext=(typeof generalNoteContext==='function'
+    ? generalNoteContext('meditation-note')
+    : {programId:'general',recordType:'meditation-note'});
+  view('read');
+  if(typeof toggleSelectMode==='function')toggleSelectMode(true);
+  const done=$('noteVerseDoneBtn'); if(done)done.classList.remove('hidden');
+  const t=$('bibleText'); if(t&&typeof t.scrollIntoView==='function')t.scrollIntoView({block:'start'});
+  toast('구절을 선택한 뒤 선택 완료를 눌러 주세요.');
+}
 
 let noteVerseTarget='', noteVerseText='';
 /* v190(1-A): 프로그램에서 일기 쓰기로 들어온 경우의 출처. 저장할 때
@@ -97,24 +125,11 @@ function saveVerseNote(){
   const body=($('verseNoteText')&&$('verseNoteText').textContent||'').replace(/^[“"]|[”"]$/g,'').trim();
   addNote({verse:ref, verseText:body, reflection:text, kind:'verse', context:verseNoteContext()});
   closeVerseNote();
-  if(noteVerseTarget==='today'){ $('verse').value=ref; noteVerseText=body; if($('noteVersePreview'))$('noteVersePreview').textContent=ref+'\n'+body; noteVerseTarget=''; }
+  if(noteVerseTarget==='today'){ noteVerseText=''; noteVerseTarget=''; }
   else if(noteVerseTarget==='verse'){ noteVerseTarget=''; }
   clearSelectMode();
   try{ renderNotes(); }catch(e){}
   toast('구절 묵상을 저장했습니다.');
-}
-
-function saveNote(){
-  const refl=$('reflection').value.trim(), res=$('resolution').value.trim(), grat=$('gratitude').value.trim();
-  if(!refl&&!res&&!grat){ toast('묵상 내용을 입력해 주세요.'); return; }
-  const savedCtx=pendingNoteContext||(typeof generalNoteContext==='function'?generalNoteContext('meditation-note'):{programId:'general',recordType:'meditation-note'});
-  addNote({kind:'note',date:$('ndate').value, time:$('ntime').value, verse:$('verse').value.trim(),verseText:noteVerseText||'',reflection:refl,resolution:res,gratitude:grat,context:savedCtx});
-  pendingNoteContext=null;
-  if($('noteContextHint')){ $('noteContextHint').textContent=''; $('noteContextHint').classList.add('hidden'); }
-  noteVerseText=''; if($('noteVersePreview'))$('noteVersePreview').textContent='아직 선택한 성경 구절이 없습니다.';
-  $('verse').value=$('reflection').value=$('resolution').value=$('gratitude').value=''; if($('ntime'))$('ntime').value='';
-  clearNoteDraft();
-  renderNotes(); toast(noteSaveToast(savedCtx));
 }
 
 /* v192(1-B): 읽는 자리 기록 — 하단 시트와 임시 저장.
@@ -135,13 +150,7 @@ function storeNoteDraft(d){
   }catch(e){}
 }
 function clearNoteDraft(){ try{ localStorage.removeItem(NOTE_DRAFT_KEY); }catch(e){} }
-function saveNoteDraftFromForm(){
-  storeNoteDraft({verse:$('verse')?$('verse').value:'',verseText:noteVerseText||'',
-    reflection:$('reflection')?$('reflection').value:'',
-    resolution:$('resolution')?$('resolution').value:'',
-    gratitude:$('gratitude')?$('gratitude').value:'',
-    context:pendingNoteContext||undefined});
-}
+function saveNoteDraftFromForm(){ saveNoteDraftFromSheet(); }
 function saveNoteDraftFromSheet(){
   storeNoteDraft({verse:$('sheetVerse')?$('sheetVerse').value:'',verseText:noteSheetVerseText||'',
     reflection:$('sheetReflection')?$('sheetReflection').value:'',
@@ -152,22 +161,12 @@ function saveNoteDraftFromSheet(){
   if(el) el.textContent='작성 내용이 이 기기에 임시 저장됐습니다.';
 }
 function noteDraftInput(el){
-  if(el&&el.id&&el.id.indexOf('sheet')===0) saveNoteDraftFromSheet();
-  else saveNoteDraftFromForm();
+  saveNoteDraftFromSheet();
 }
 function restoreNoteDraft(){
   const d=loadNoteDraft(); if(!d) return;
-  const has=[d.reflection,d.resolution,d.gratitude].some(function(v){return String(v||'').trim();});
-  if(!has&&!String(d.verse||'').trim()) return;
-  if($('verse')&&d.verse) $('verse').value=d.verse;
-  noteVerseText=d.verseText||'';
-  if(noteVerseText&&$('noteVersePreview')) $('noteVersePreview').textContent=(d.verse?d.verse+'\n':'')+noteVerseText;
-  if($('reflection')) $('reflection').value=d.reflection||'';
-  if($('resolution')) $('resolution').value=d.resolution||'';
-  if($('gratitude')) $('gratitude').value=d.gratitude||'';
   if(d.context&&typeof d.context==='object') pendingNoteContext=d.context;
-  const hint=$('noteDraftHint');
-  if(hint){ hint.textContent='작성 중이던 내용을 불러왔습니다. 저장하면 임시 저장은 지워집니다.'; hint.classList.remove('hidden'); }
+  noteVerseText=d.verseText||'';
 }
 function openNoteSheet(opts){
   opts=opts||{};
@@ -198,20 +197,6 @@ function openNoteSheet(opts){
   fitNoteSheetToViewport();
   const first=$('sheetReflection'); if(first) first.focus();
 }
-function openSelectedNoteSheet(){
-  const nums=[...selectSel].sort((a,b)=>a-b);
-  if(!nums.length){ toast('구절을 먼저 선택해 주세요.'); return; }
-  const chosen=currentVerses.filter(function(v){return nums.includes(v.n);});
-  const ref=verseRefLabel(selectedBook,selectedChapter,nums);
-  const body=chosen.map(function(v){return v.n+'. '+stripFootnotes(v.text);}).join('\n');
-  clearSelectMode();
-  const ctx=noteReadingContext;
-  const inRange=noteContextInRange(ctx);
-  const planCtx=(typeof currentPlanNoteContext==='function')?currentPlanNoteContext('pilgrim-diary'):null;
-  const sheetCtx=inRange?{...ctx,recordType:'meditation-note'}:
-    (planCtx||(typeof generalNoteContext==='function'?generalNoteContext('meditation-note'):{programId:'general',recordType:'meditation-note'}));
-  openNoteSheet({verse:ref,verseText:body,context:sheetCtx});
-}
 function closeNoteSheet(){
   const bd=$('noteSheetBackdrop'); if(!bd||bd.classList.contains('hidden')) return;
   saveNoteDraftFromSheet();
@@ -227,12 +212,9 @@ function saveNoteSheet(){
     reflection:refl,resolution:res,gratitude:grat,context:ctx});
   noteSheetContext=null; noteSheetVerseText='';
   clearNoteDraft();
-  ['sheetVerse','sheetReflection','sheetResolution','sheetGratitude','verse','reflection','resolution','gratitude']
+  ['sheetVerse','sheetReflection','sheetResolution','sheetGratitude']
     .forEach(function(id){ if($(id)) $(id).value=''; });
   noteVerseText=''; pendingNoteContext=null;
-  if($('noteVersePreview')) $('noteVersePreview').textContent='아직 선택한 성경 구절이 없습니다.';
-  if($('noteDraftHint')) $('noteDraftHint').classList.add('hidden');
-  if($('noteContextHint')){ $('noteContextHint').textContent=''; $('noteContextHint').classList.add('hidden'); }
   const bd=$('noteSheetBackdrop');
   if(bd){ bd.classList.add('hidden'); bd.setAttribute('aria-hidden','true'); bd.style.height=''; bd.style.top=''; bd.style.bottom=''; }
   document.body.style.overflow=noteSheetPreviousOverflow;

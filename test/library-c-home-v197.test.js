@@ -26,8 +26,8 @@ assert.ok(home.includes("'영상 강의', '주간 증표와 퍼즐'"), '40주간
 assert.ok(!home.includes('실제로는 41주'), '41주 태그는 쓰지 않는다');
 assert.ok(home.includes('library-select-cta'), '시작 버튼은 펼쳐진 책 안에 있다');
 assert.ok(home.includes('이어서 시작하기'), '중단 뒤 이어서 시작하기');
-assert.ok(home.includes("title: '순례일기'"), '말씀의 길·연대순 기록 책 이름');
-assert.ok(home.includes("title: '묵상노트'"), '40주간 기록 책 이름');
+assert.ok(home.includes("title: '순례 묵상 노트'"), 'v200: 모든 프로그램 기록 책 이름');
+assert.ok(home.includes("action: 'openNoteRecords', arg: 'all'"), 'v200: 기록 책은 전체 보관 화면으로');
 assert.ok(home.includes('순례 지도'), '진행 책 안 순례 지도 버튼');
 assert.ok(home.includes('주차 목록'), '40주간 진행 책 안 주차 목록 버튼');
 assert.ok(app.includes('selectLibraryBook: function'), '책 선택 액션 연결');

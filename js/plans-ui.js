@@ -820,8 +820,8 @@ function renderPilgrimWeekBody(id,week){
         '<span class="min-w-0"><span class="program40-day-range">'+safe(d.range)+'</span>'+
         '<span class="small muted block">날을 누르면 성경 본문이 바로 열립니다.</span></span></button>'+
         '<span class="program40-day-state"><span class="small '+(d.complete?'program40-done':'muted')+'">'+(d.complete?'완료 ✓':'미완료')+'</span>'+
-        (written?'<span class="small program40-diary-mark">순례일기 ✓</span>':'')+
-        '<button type="button" class="alt program40-day-write" data-action="writePilgrimDayDiary" data-arg="'+id+':'+week+':'+d.day+'">순례일기 작성</button></span></div>';
+        (written?'<span class="small program40-diary-mark">순례일기 ✓</span>'
+          :'<button type="button" class="alt program40-day-write" data-action="writePilgrimDayDiary" data-arg="'+id+':'+week+':'+d.day+'">순례일기 작성</button>')+'</span></div>';
     }).join('')+'</div>';
 }
 function openPilgrimWeek(id,week){

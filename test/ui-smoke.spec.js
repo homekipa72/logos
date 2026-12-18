@@ -325,6 +325,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#selectBar [data-action="selectAllVerses"]')).toBeVisible();
     await expect(page.locator('#selectBar [data-action="doCopyVerses"]')).toBeVisible();
     await expect(page.locator('#selectBar [data-action="openSelectedVerseNote"]')).toBeVisible();
+    await expect(page.locator('#selectBar')).not.toContainText('순례 일기');
     await expect(page.locator('#selectBar [data-action="clearSelectMode"]')).toBeVisible();
     await expect(page.locator('#selectBar [data-action="saveSelectedShelf"]')).toHaveCount(0);
     await expect(page.locator('#selectBar [data-action="openSelectedVerseCard"]')).toHaveCount(0);
@@ -443,7 +444,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#guide')).toBeVisible();
     await expect(page.locator('#guidePageTitle')).toHaveText('말씀의 길 안내');
     const titles = await page.locator('#guideContent .guide-step-body b').allTextContents();
-    expect(titles).toEqual(['순례 만들기', '말씀의 길 걷기', '오늘의 말씀', '순례 지도', '묵상 일기장', '증표·인증서 앨범']);
+    expect(titles).toEqual(['순례 만들기', '말씀의 길 걷기', '오늘의 말씀', '순례 지도', '순례 묵상 노트', '증표·인증서 앨범']);
     // 백업 상태: 지도에는 짧은 안내만, 환경 설정에 전체 상태가 있다.
     await page.evaluate(() => view('stats'));
     await expect(page.locator('#backupStatusCard')).toHaveCount(0);
@@ -877,7 +878,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('main#main')).toHaveAttribute('tabindex', '-1');
     const screens = [
       ['missa', '오늘의 말씀'], ['home', 'Logos Library'], ['plan', '순례 만들기'], ['read', '말씀의 길 걷기'],
-      ['notes', '묵상 일기장'], ['badges', '증표·인증서 앨범'], ['stats', '말씀의 길 순례 지도'],
+      ['notes', '순례 묵상 노트'], ['badges', '증표·인증서 앨범'], ['stats', '말씀의 길 순례 지도'],
       ['guide', '말씀의 길 안내'], ['settings', '환경 설정']
     ];
     for (const [id, title] of screens) {
@@ -1017,7 +1018,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page).toHaveURL(/\?view=program40$/);
     // v198: 안쪽 화면도 한 단계씩 쌓인다(현재 주차 → 주차 목록 → 뒤로 → 현재 주차).
     await page.locator('#program40Root .program40-top-menu [data-arg="weeks"]').click();
-    await expect(page.locator('#program40 .nav-back-btn')).toHaveText('‹ 제1주');
+    await expect(page.locator('#program40 .nav-back-btn')).toHaveText('‹ 서재');
     await page.goBack();
     await expect(page.locator('#program40')).toBeVisible();
     await expect(page.locator('#program40 .nav-back-btn')).toHaveText('‹ 서재');
@@ -1026,9 +1027,29 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#home')).toBeVisible();
     await expect(page).not.toHaveURL(/view=/);
     await expect(page.locator('#logosProgramList .library-active')).toContainText('성경통독 40주간');
-    await expect(page.locator('#logosProgramList .library-mini-books')).toContainText('묵상노트');
+    await expect(page.locator('#logosProgramList .library-mini-books')).toContainText('순례 묵상 노트');
     await expect(page.locator('[data-action="programPrimary"][data-arg="malssumgil"]')).toHaveCount(0);
     await expect(page.locator('.top-guide-btn')).toHaveText('안내');
+
+    // v200: 기록 책은 프로그램 안 목록이 아니라 전체 보관 화면으로 간다.
+    await page.locator('.library-book-diary[data-action="openNoteRecords"]').click();
+    await expect(page.locator('#notes')).toBeVisible();
+    await expect(page.locator('#notes h1')).toHaveText('순례 묵상 노트');
+    await expect(page.locator('#noteProgramChips .chip')).toHaveText(['전체', '말씀의 길', '연대순 통독', '성경통독 40주간']);
+    await expect(page.locator('#notes [data-action="saveNote"]')).toHaveCount(0);
+    await expect(page.locator('#notes .pilgrim-top-menu')).toHaveCount(0);
+    await page.locator('#notes .nav-back-btn').click();
+    await expect(page.locator('#home')).toBeVisible();
+
+    // v200: 밖의 앨범도 같은 네 가지 필터를 쓰고 프로그램 메뉴는 없다.
+    await page.evaluate(() => openAllAlbum('badges'));
+    await expect(page.locator('#badges')).toBeVisible();
+    await expect(page.locator('#albumScopeActions .chip')).toHaveText(['전체', '말씀의 길', '연대순 통독', '성경통독 40주간']);
+    await expect(page.locator('#badges .pilgrim-top-menu')).toHaveCount(0);
+    await page.locator('#albumScopeActions [data-arg="program40"]').click();
+    await expect(page.locator('#albumDesc')).toContainText('성경통독 40주간에서 받은');
+    await page.locator('#badges .nav-back-btn').click();
+    await expect(page.locator('#home')).toBeVisible();
 
     // v198: 주차 목록으로 바로 가서 중단한다. 하위 화면 뒤로가기는 한 단계씩.
     await page.locator('.library-secondary-btn', { hasText: '주차 목록' }).click();

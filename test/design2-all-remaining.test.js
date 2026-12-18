@@ -376,7 +376,7 @@ async function main() {
   vm.createContext(ctx);
   vm.runInContext(guideJs, ctx);
   const steps = ctx.window.logosGuideSteps;
-  assert.deepEqual([...steps.map((t) => t.title)], ['순례 만들기', '말씀의 길 걷기', '오늘의 말씀', '순례 지도', '묵상 일기장', '증표·인증서 앨범'], '여정 순서는 만들기 → 걷기 → 오늘의 말씀 → 지도 → 일기 → 증표·인증서이다 (v169 이름 통일)');
+  assert.deepEqual([...steps.map((t) => t.title)], ['순례 만들기', '말씀의 길 걷기', '오늘의 말씀', '순례 지도', '순례 묵상 노트', '증표·인증서 앨범'], '여정 순서는 만들기 → 걷기 → 오늘의 말씀 → 지도 → 일기 → 증표·인증서이다 (v169 이름 통일)');
   assert.equal(ctx.window.logosGuideFaqs.length, 4, '자주 묻는 것은 네 개이다');
   assert.ok(!host.innerHTML.includes('guide-heading'), '안내 제목 중복은 제거됐다 (v169)');
   assert.ok(host.innerHTML.includes('여정 여섯 단계'), '단계 섹션 제목이 있다');
@@ -386,7 +386,7 @@ async function main() {
 }
 
 // ---------- 캐시 버전·테스트 연결 ----------
-assert.match(sw, /CACHE_VERSION = 'v199-program-records-weeks'/, 'CACHE_VERSION은 v199-program-records-weeks');
+assert.match(sw, /CACHE_VERSION = 'v200-pilgrim-note-library'/, 'CACHE_VERSION은 v200-pilgrim-note-library');
 assert.ok(read('scripts/run-tests.js').includes('test/design2-all-remaining.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('design2-all-remaining tests: OK (1 plan-create, 2 local date + KST fallback, 3 install, 4 shared backup status, 6 eyebrows, 7 guide order)');

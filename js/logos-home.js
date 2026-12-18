@@ -21,7 +21,7 @@ const LIBRARY_PROGRAMS = {
   program40: { title: '성경통독 40주간', num: '03', cls: 'library-book-p40', summary: '매일 읽고, 이렛날 영상으로 한 주를 마무리합니다.', tags: ['영상 강의', '주간 증표와 퍼즐'] },
   program100: { title: '성경통독 100주간', num: '04', cls: 'library-book-p100', summary: '성경통독 100주간은 준비 중입니다.', tags: [] },
   today: { title: '오늘의 말씀', num: '05', cls: 'library-book-today', summary: '매일미사 독서와 복음을 읽고 묵상하는 하루의 말씀입니다.', tags: ['매일미사'] },
-  diary: { title: '묵상 일기장', num: '06', cls: 'library-book-diary', summary: '각 프로그램에서 기록한 순례 일기와 묵상노트, 구절 묵상을 출처별로 돌아봅니다.', tags: [] },
+  diary: { title: '순례 묵상 노트', num: '06', cls: 'library-book-diary', summary: '모든 순례일기와 묵상노트, 구절 묵상을 한곳에 보관합니다.', tags: [] },
   album: { title: '증표·인증서 앨범', num: '07', cls: 'library-book-album', summary: '말씀의 길에서 받은 증표와 인증서를 한곳에서 돌아봅니다.', tags: [] }
 };
 let librarySelectedProgram;
@@ -47,9 +47,7 @@ function libraryBookHtml(id, size, extra) {
     '<span class="library-book-chips">' + chips.filter(Boolean).map(function (c) { return '<span class="library-book-chip">' + libraryEsc(c) + '</span>'; }).join('') + '</span></span></button>';
 }
 function libraryRecordBook(activeId) {
-  if (activeId === 'program40') return { title: '묵상노트', chips: ['성경통독 40주간 기록'] };
-  if (activeId === 'chrono') return { title: '순례일기', chips: ['연대순 통독 기록'] };
-  return { title: '순례일기', chips: ['말씀의 길 기록'] };
+  return { title: '순례 묵상 노트', chips: ['전체 기록 보관'] };
 }
 function libraryMiniBooksHtml(activeId) {
   const record = libraryRecordBook(activeId);
@@ -58,7 +56,7 @@ function libraryMiniBooksHtml(activeId) {
     : { badges: libraryCount('badges'), certificates: libraryCount('certificates') };
   return '<div class="library-mini-books" aria-label="함께 여는 책">' +
     libraryBookHtml('today', 'mini', { chips: ['매일미사'] }) +
-    libraryBookHtml('diary', 'mini', { title: record.title, chips: record.chips, action: 'openProgramRecords', arg: activeId }) +
+    libraryBookHtml('diary', 'mini', { title: record.title, chips: record.chips, action: 'openNoteRecords', arg: 'all' }) +
     libraryBookHtml('album', 'mini', { chips: ['증표 ' + counts.badges + '개', '인증서 ' + counts.certificates + '개'], action: 'openProgramAlbum', arg: activeId }) + '</div>';
 }
 function librarySelectionCta(progress) {
@@ -218,8 +216,12 @@ function renderPilgrimProgramChrome() {
   try {
     document.querySelectorAll('.pilgrim-program-menu-host').forEach(function (host) {
       const current = host.dataset.menuCurrent || '';
-      if (current === 'read' && typeof readContext !== 'undefined' && readContext && readContext.programId === 'program40') {
+      if (current === 'badges' && typeof albumOutside !== 'undefined' && albumOutside) {
         host.innerHTML = '';
+        return;
+      }
+      if (current === 'read' && typeof readContext !== 'undefined' && readContext && readContext.programId === 'program40') {
+        host.innerHTML = (typeof program40TopMenuHtml === 'function') ? program40TopMenuHtml('weeks') : '';
         return;
       }
       let explicit = null;
@@ -252,7 +254,7 @@ function renderProgramRecordsBody(id, type) {
     '<p class="small muted">이 프로그램의 현재 여정에서 기록한 순례 일기와 구절 묵상만 보여줍니다. 이곳에서 바로 수정·삭제할 수 있습니다.</p>' +
     '<div class="row mt-8 gap-6">' + chip('all', '전체') + (id === 'today' ? '' : chip('pilgrim-diary', '순례 일기')) + chip('verse-meditation', '구절 묵상') + '</div>' +
     '<div class="row mt-8 gap-6">' +
-    '<button type="button" class="alt" data-action="openNoteRecords" data-arg="all">묵상 일기장 전체 보기</button></div>' +
+    '<button type="button" class="alt" data-action="openNoteRecords" data-arg="all">순례 묵상 노트 전체 보기</button></div>' +
     '<div class="mt-10">' + (list.length ? list.map(function (n) { return (typeof programRecordCardHtml === 'function') ? programRecordCardHtml(n) : ''; }).join('') : '<p class="small muted">아직 이 프로그램에서 기록한 내용이 없습니다.</p>') + '</div>';
 }
 function openProgramRecords(id, type) {
@@ -277,7 +279,7 @@ async function deleteProgram(id) {
   const ok = (typeof appConfirm === 'function') ? await appConfirm('「' + title + '」의 현재 진행 기록을 삭제할까요?\n\n묵상 기록과 증표·인증서, 읽음 표시는 남습니다. 나중에 이어서 시작하려면 삭제 대신 중단을 선택해 주세요.', '진행 기록 삭제') : true;
   if (!ok) return;
   if (typeof deleteReadingProgram === 'function') deleteReadingProgram(id);
-  try { toast(title + ' 진행 기록을 삭제했습니다. 기록은 묵상 일기장에 남아 있습니다.'); } catch (e) {}
+  try { toast(title + ' 진행 기록을 삭제했습니다. 기록은 순례 묵상 노트에 남아 있습니다.'); } catch (e) {}
   if (typeof view === 'function') view('home');
 }
 async function resumeProgram(id) {

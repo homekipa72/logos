@@ -192,21 +192,14 @@ function noteStreak(){
  * v193: 40주간 묵상 탭을 따로 두어 순례 일기와 섞이지 않게 한다. */
 let noteFilter='all', noteProgramFilter='all', noteTypeFilter='all', noteEditId=null;
 function setNoteFilters(program,type){
-  noteProgramFilter=program||'all';
-  noteTypeFilter=type||'all';
+  noteProgramFilter=['malssumgil','chrono','program40'].includes(program)?program:'all';
+  noteTypeFilter='all';
   noteFilter='all';
   document.querySelectorAll('#noteProgramChips .chip').forEach(b=>b.classList.toggle('on',b.dataset.f===noteProgramFilter));
-  document.querySelectorAll('#noteTypeChips .chip').forEach(b=>b.classList.toggle('on',b.dataset.f===noteTypeFilter));
   renderNotes();
 }
-function setNoteFilter(f){
-  if(f==='verse') setNoteFilters('all','verse-meditation');
-  else if(f==='program40') setNoteFilters('program40','all');
-  else if(f==='note') setNoteFilters('all','pilgrim-diary');
-  else setNoteFilters(f||'all','all');
-}
-function setNoteProgramFilter(f){ setNoteFilters(f||'all',noteTypeFilter); }
-function setNoteTypeFilter(f){ setNoteFilters(noteProgramFilter,f||'all'); }
+function setNoteFilter(f){ setNoteFilters(f||'all','all'); }
+function setNoteProgramFilter(f){ setNoteFilters(f||'all','all'); }
 function programRecordsList(id,type){
   let runId='';
   try{
@@ -264,8 +257,15 @@ function refreshNoteViews(){
     }
   }catch(e){}
   try{
+    if(typeof currentViewId!=='undefined'&&currentViewId==='programEntry'&&
+       typeof navCurrentSub!=='undefined'&&navCurrentSub&&navCurrentSub.kind==='week'&&
+       typeof renderPilgrimWeekBody==='function'){
+      renderPilgrimWeekBody(navCurrentSub.program,navCurrentSub.week||1);
+    }
+  }catch(e){}
+  try{
     if(typeof currentViewId!=='undefined'&&currentViewId==='program40'&&
-       typeof program40View!=='undefined'&&program40View.mode==='notes'&&
+       typeof program40View!=='undefined'&&(program40View.mode==='notes'||program40View.mode==='week')&&
        typeof renderProgram40==='function') renderProgram40();
   }catch(e){}
 }

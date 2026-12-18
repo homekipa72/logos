@@ -7,7 +7,6 @@ try{ if(typeof normalizeNotes==='function') normalizeNotes(); }catch(e){}
 try{
   if($('days')&&typeof days!=='undefined') $('days').value=days;
   if($('start')&&typeof start!=='undefined') $('start').value=start;
-  if($('ndate')) $('ndate').value=new Date().toISOString().slice(0,10);
 }catch(e){}
 
 try{ refreshReadBookSelect(); }catch(e){ $('verseBook').innerHTML=books.map((b,n)=>'<option value="'+n+'">'+b[0]+'</option>').join(''); }
@@ -80,7 +79,6 @@ function applyDataStyles(root){
     resetBadgeFilters: function(){ resetBadgeFilters(); },
     setNoteFilter: function(el){ setNoteFilter(el.dataset.arg || 'all'); },
     setNoteProgramFilter: function(el){ setNoteProgramFilter(el.dataset.arg || 'all'); },
-    setNoteTypeFilter: function(el){ setNoteTypeFilter(el.dataset.arg || 'all'); },
     setBadgeTab: function(el){ setBadgeTab(el.dataset.arg || 'range'); },
     setBadgeEra: function(el){ setBadgeEra(el.dataset.arg || 'all'); },
     // 증표함·인증서함 검색은 삭제됐다 (2026-12-04 직전 패키지의 되돌림). renderCertificateVault는 그대로 둔다.
@@ -100,10 +98,7 @@ function applyDataStyles(root){
     onAutoModeChange: function(){ onAutoModeChange(); },
     savePlan: function(){ savePlan(); },
     exportPlanIcs: function(){ exportPlanIcs(); },
-    chooseVerseForNote: function(){ chooseVerseForNote(); },
-    saveNote: function(){ saveNote(); },
     writeTodayNote: function(){ writeTodayNote(); },
-    openSelectedNoteSheet: function(){ openSelectedNoteSheet(); },
     closeNoteSheet: function(){ closeNoteSheet(); },
     saveNoteSheet: function(){ saveNoteSheet(); },
     noteDraftInput: function(el){ noteDraftInput(el); },
@@ -181,7 +176,7 @@ function applyDataStyles(root){
     saveAccountPassword: function(){ if(window.cloudAccount) cloudAccount.saveAccountPassword(); },
     renderAdmin: function(){ if(window.cloudAccount) cloudAccount.renderAdmin(true); },
     closeAccountAndAdmin: function(){ if(window.cloudAccount) cloudAccount.closeAccount(); view('admin'); },
-    viewAndCloseBadge: function(){ view('badges'); closeBadgeModal(); },
+    viewAndCloseBadge: function(){ openAllAlbum('badges'); closeBadgeModal(); },
     issueCertificateFromBadge: function(){ issueCertificateFromBadge(); },
     issueCertificateFromRead: function(el){ issueCertificateFromRead(el.dataset.arg || ''); },
     updateVaultCertificateIdentity: function(){ updateVaultCertificateIdentity(); },
@@ -211,7 +206,7 @@ function applyDataStyles(root){
     setCertAdminSearch: function(el){ setCertAdminSearch(el.value || ''); },
     setCertAdminStatusFilter: function(el){ setCertAdminStatusFilter(el.value || 'all'); },
     setCertAdminCategoryFilter: function(el){ setCertAdminCategoryFilter(el.value || 'all'); },
-    viewCertificateVault: function(el){ view('badges'); const arg=(el&&el.dataset&&el.dataset.arg)||'certificates'; const era=(el&&el.dataset&&el.dataset.era)||null; if(era) setCertEra(era); else if(arg==='book'||arg==='certificates-book') setCertEra('all'); setRecognitionTab('certificates'); try{closeBadgeModal()}catch(e){} },
+    viewCertificateVault: function(el){ setAlbumProgramScope('all',true); view('badges'); const arg=(el&&el.dataset&&el.dataset.arg)||'certificates'; const era=(el&&el.dataset&&el.dataset.era)||null; if(era) setCertEra(era); else if(arg==='book'||arg==='certificates-book') setCertEra('all'); setRecognitionTab('certificates'); try{closeBadgeModal()}catch(e){} },
     // dynamic plan/read
     openPlanReading: function(el){ openPlanReading(el.dataset.planId || el.dataset.arg, el.dataset.mode || 'today'); },
     // 말씀의 길 2단계b 홈 버튼 단일화 + 설계 3 단계 1 상태별 대표 버튼: 히어로 하단
@@ -230,6 +225,7 @@ function applyDataStyles(root){
     openProgramRecords: function(el){ openProgramRecords(el.dataset.arg || 'malssumgil'); },
     openProgramAlbum: function(el){ openProgramAlbum(el.dataset.arg || 'malssumgil'); },
     openAllAlbum: function(el){ openAllAlbum(el.dataset.arg || 'badges'); },
+    setAlbumFilter: function(el){ setAlbumFilter(el.dataset.arg || 'all'); },
     openPilgrimMap: function(el){ openPilgrimMap(el.dataset.arg || 'malssumgil'); },
     openPilgrimWeeks: function(el){ openPilgrimWeeks(el.dataset.arg || 'malssumgil'); },
     openPilgrimWeek: function(el){ const p=(el.dataset.arg||'').split(':'); openPilgrimWeek(p[0]||'malssumgil',Number(p[1]||1)); },

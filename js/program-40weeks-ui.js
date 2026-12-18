@@ -246,7 +246,7 @@ function program40WeekHtml(week) {
       '<span class="small muted block">' + sub + '</span></span></button>' +
       '<span class="program40-day-state"><span class="small ' + (d.complete ? 'program40-done' : 'muted') + '">' + (d.complete ? '완료 ✓' : '미완료') + '</span>' +
       (written ? '<span class="small program40-diary-mark">묵상 ✓</span>' : '') +
-      (d.kind === 1 ? '' : '<button type="button" class="alt program40-day-write" data-action="program40" data-arg="diary:' + week + ':' + d.day + '">묵상 작성</button>') +
+      (d.kind === 1 || written ? '' : '<button type="button" class="alt program40-day-write" data-action="program40" data-arg="diary:' + week + ':' + d.day + '">묵상 작성</button>') +
       '</span></div>';
   }).join('');
   const firstOpen = ws.days.find(function (d) { return d.kind === 0 && !d.complete; });
@@ -284,11 +284,11 @@ function program40DayHtml(week, day) {
       '<div class="row mt-8 gap-6"><button type="button" data-action="program40" data-arg="read:' + week + ':' + day + '">읽기</button>' +
       '<button type="button" class="alt" data-action="program40" data-arg="verse:' + week + ':' + day + '">오늘의 말씀 선택</button>' +
       '<button type="button" class="alt" data-action="program40" data-arg="diary:' + week + ':' + day + '">묵상 쓰기</button></div>' +
-      '<p class="small muted mt-8">오늘의 말씀은 그날 범위 안에서 마음에 와닿은 구절을 고릅니다. 묵상은 순례 일기와 같은 양식(오늘의 말씀 · 이유와 느낌 · 말씀 살기 · 오늘의 감사)으로 쓰고, 묵상 일기장의 성경통독 40주간 기록에 따로 모입니다.</p>' +
+      '<p class="small muted mt-8">오늘의 말씀은 그날 범위 안에서 마음에 와닿은 구절을 고릅니다. 묵상은 순례 일기와 같은 양식(오늘의 말씀 · 이유와 느낌 · 말씀 살기 · 오늘의 감사)으로 쓰고, 순례 묵상 노트의 성경통독 40주간 기록에 따로 모입니다.</p>' +
       (!complete && state.status === 'in_progress'
         ? '<div class="row mt-8"><button type="button" class="alt" data-action="program40" data-arg="complete-day:' + week + ':' + day + '">이 분량을 읽었습니다</button></div>' : '');
   }
-  return '<div class="card"><div class="row-between-start"><div><b>제' + week + '주 ' + dayName + '</b> <span class="small muted">' + safe(range) + '</span></div>' +
+  return program40TopMenuHtml('weeks') + '<div class="card"><div class="row-between-start"><div><b>제' + week + '주 ' + dayName + '</b> <span class="small muted">' + safe(range) + '</span></div>' +
     '<span class="small ' + (complete ? 'program40-done' : 'muted') + '">' + (complete ? '완료 ✓' : '미완료') + '</span></div>' + body + '</div>' +
     '<div class="row mt-10 gap-6"><button type="button" class="alt" data-action="program40" data-arg="week:' + week + '">제' + week + '주로</button></div>';
 }
@@ -300,7 +300,7 @@ function program40VideoHtml(week) {
   const v = state.video[week] || {};
   const pct = Math.round((v.progress || 0) * 100);
   const watchUrl = video ? ('https://www.youtube.com/watch?v=' + video[0]) : '';
-  return '<div class="card"><b>제' + week + '주 동영상강의</b>' +
+  return program40TopMenuHtml('weeks') + '<div class="card"><b>제' + week + '주 동영상강의</b>' +
     '<div class="small muted mt-4">천주교대구대교구 온라인 성경통독 40주간 강의입니다. 90% 이상 시청하면 완료됩니다.' +
     (video && video[1] ? ' (약 ' + Math.round(video[1] / 60) + '분)' : '') + '</div>' +
     '<div class="program40-video-wrap mt-10"><div id="program40Player"></div></div>' +
@@ -463,7 +463,7 @@ function program40NotesHtml() {
     '<button type="button" class="alt chip' + (program40NoteTypeFilter === 'all' ? ' on' : '') + '" data-action="program40" data-arg="notes-type:all">전체</button>' +
     '<button type="button" class="alt chip' + (program40NoteTypeFilter === 'meditation-note' ? ' on' : '') + '" data-action="program40" data-arg="notes-type:meditation-note">묵상노트</button>' +
     '<button type="button" class="alt chip' + (program40NoteTypeFilter === 'verse-meditation' ? ' on' : '') + '" data-action="program40" data-arg="notes-type:verse-meditation">구절 묵상</button></div>' +
-    '<div class="row mt-8"><button type="button" class="alt" data-action="openNoteRecords" data-arg="all">묵상 일기장 전체 보기</button></div></div>' +
+    '<div class="row mt-8"><button type="button" class="alt" data-action="openNoteRecords" data-arg="all">순례 묵상 노트 전체 보기</button></div></div>' +
     '<div class="mt-10">' + body + '</div>';
 }
 

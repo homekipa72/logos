@@ -11,6 +11,7 @@ let badgeCompleteSnap={};
 let certificateRecords={};
 let recognitionTab='badges';
 let albumProgramScope='all';
+let albumOutside=true;
 let currentBadgeShare=null;
 let badgesStateReady=false;
 
@@ -151,7 +152,8 @@ function badgeOriginProgramId(def, explicit){
 }
 function originVisibleInScope(record, scope){
   if(!scope||scope==='all') return true;
-  if(!record) return false;
+  if(scope==='program40') return !!(record&&record.program40);
+  if(!record||record.program40) return false;
   if(record.legacyCommon) return true;
   const programs=Array.isArray(record.programs)?record.programs:[];
   if(!programs.length) return true; /* v199 이전 기록은 공통 기록(B안) */
@@ -159,14 +161,40 @@ function originVisibleInScope(record, scope){
 }
 function badgeAwardVisible(def, scope){
   if(!scope||scope==='all') return true;
+  if(scope==='program40') return !!(def&&def.program40);
   if(!def||def.program40) return false;
   const award=badgeAwards[def.id];
   return !!(award&&award.count>0&&originVisibleInScope(award,scope));
 }
 function certificateVisibleInScope(record, scope){
   if(!scope||scope==='all') return true;
-  if(!record||record.program40) return false;
   return originVisibleInScope(record,scope);
+}
+function albumScopeLabel(scope){
+  return {malssumgil:'말씀의 길',chrono:'연대순 통독',program40:'성경통독 40주간'}[scope]||'';
+}
+function renderAlbumScopeActions(tab){
+  const host=(typeof $==='function')?$('albumScopeActions'):null;
+  if(!host) return;
+  if(albumOutside){
+    const chip=function(scope,label){
+      return '<button type="button" class="alt chip'+(albumProgramScope===scope?' on':'')+
+        '" data-action="setAlbumFilter" data-arg="'+scope+'">'+label+'</button>';
+    };
+    host.innerHTML=chip('all','전체')+chip('malssumgil','말씀의 길')+
+      chip('chrono','연대순 통독')+chip('program40','성경통독 40주간');
+    return;
+  }
+  host.innerHTML=albumScopeLabel(albumProgramScope)
+    ? '<button type="button" class="alt" data-action="openAllAlbum" data-arg="'+(tab==='certificates'?'certificates':'badges')+'">증표·인증서 앨범 전체 보기</button>'
+    : '';
+}
+function setAlbumFilter(scope){
+  if(!albumOutside) return;
+  albumProgramScope=['malssumgil','chrono','program40'].includes(scope)?scope:'all';
+  try{ renderPilgrimProgramChrome(); }catch(e){}
+  try{ renderBadges(); }catch(e){}
+  try{ if(recognitionTab==='certificates') renderCertificateVault(); }catch(e){}
 }
 function albumCountsForProgram(id){
   ensureBadgeState();
@@ -183,9 +211,10 @@ function albumCountsForProgram(id){
   const certs=Object.values(certificateRecords).filter(r=>certificateVisibleInScope(r,id)).length;
   return {badges:badges,certificates:certs};
 }
-function setAlbumProgramScope(scope){
-  albumProgramScope=(scope==='malssumgil'||scope==='chrono')?scope:'all';
-  if(albumProgramScope!=='all'){
+function setAlbumProgramScope(scope,outside){
+  albumProgramScope=['malssumgil','chrono','program40'].includes(scope)?scope:'all';
+  albumOutside=outside!==false;
+  if(!albumOutside&&(albumProgramScope==='malssumgil'||albumProgramScope==='chrono')){
     try{ pilgrimMenuProgramId=albumProgramScope; }catch(e){}
   }
   try{ renderPilgrimProgramChrome(); }catch(e){}
@@ -195,13 +224,13 @@ function openProgramAlbum(id){
     if(typeof openProgram40Certs==='function') openProgram40Certs();
     return;
   }
-  setAlbumProgramScope(id);
+  setAlbumProgramScope(id,false);
   if(typeof view==='function') view('badges');
   try{ renderBadges(); }catch(e){}
   try{ if(recognitionTab==='certificates') renderCertificateVault(); }catch(e){}
 }
 function openAllAlbum(tab){
-  setAlbumProgramScope('all');
+  setAlbumProgramScope('all',true);
   if(typeof view==='function') view('badges');
   try{ setRecognitionTab(tab==='certificates'?'certificates':'badges'); }catch(e){}
   try{ renderBadges(); }catch(e){}

@@ -142,8 +142,8 @@ assert.ok(html.includes('data-v="program40"'), '메뉴에 성경통독 40주간�
 assert.ok(html.includes('<script src="/js/program-40weeks-data.js" defer></script>'), '데이터 스크립트가 있다');
 assert.ok(html.includes('<script src="/js/program-40weeks.js" defer></script>'), '도메인 스크립트가 있다');
 assert.ok(html.includes('<script src="/js/program-40weeks-ui.js" defer></script>'), '화면 스크립트가 있다');
-assert.ok(html.includes('id="gratitude"'), '일기에 오늘의 감사 칸이 있다');
-assert.ok(html.includes('id="ntime"'), '일기에 시간 칸이 있다');
+assert.ok(html.includes('id="sheetGratitude"'), '작성 시트에 오늘의 감사 칸이 있다');
+assert.ok(html.includes('id="sheetVerse"'), '작성 시트에 오늘의 말씀 칸이 있다');
 assert.ok(html.includes('오늘의 말씀'), '일기 양식이 오늘의 말씀이다');
 assert.ok(html.includes('이유와 느낌'), '일기 양식이 이유와 느낌이다');
 assert.ok(html.includes('말씀 살기'), '일기 양식이 말씀 살기이다');
@@ -153,7 +153,7 @@ assert.ok(read('js/program-40weeks-ui.js').includes('youtube.com/iframe_api'), '
 assert.ok(read('js/program-40weeks-ui.js').includes('recordVideoProgress'), '영상 진행률을 저장한다');
 
 /* ---------- 캐시·버전 ---------- */
-assert.ok(sw.includes("CACHE_VERSION = 'v199-program-records-weeks'"), 'CACHE_VERSION v177');
+assert.ok(sw.includes("CACHE_VERSION = 'v200-pilgrim-note-library'"), 'CACHE_VERSION v177');
 for (const f of ['/js/program-40weeks-data.js', '/js/program-40weeks.js', '/js/program-40weeks-ui.js',
   '/css/program-40weeks.css', '/icons/program-40weeks-puzzle.webp']) {
   assert.ok(sw.includes("'" + f + "'"), 'SHELL에 ' + f + '가 있다');

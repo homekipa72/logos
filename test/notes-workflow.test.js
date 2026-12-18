@@ -13,7 +13,7 @@ const appSource = app;
 // The notes screen has the requested three-part order.
 // 6단계: 구절 보관함(책갈피·밑줄·메모) 화면을 정리한다. 구절 묵상은 남는다.
 const notesSection = html.slice(html.indexOf('<section id="notes"'), html.indexOf('</section>', html.indexOf('<section id="notes"')));
-const order = ['묵상 일기장', '묵상 기록하기', '기록 확인'];
+const order = ['순례 묵상 노트', '보관 기록', 'noteList'];
 let previous = -1;
 for (const label of order) {
   const index = notesSection.indexOf(label);
@@ -27,11 +27,11 @@ assert.ok(!notesSection.includes('구절 보관함'), '구절 보관함 섹션�
 const barMatch = html.match(/<div id="selectBar"[^>]*>([\s\S]*?)<\/div>/);
 assert.ok(barMatch, 'verse selection toolbar exists');
 const actions = [...barMatch[1].matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map(m => m[1].trim());
-assert.deepEqual(actions, ['전체', '공유', '구절 묵상', '순례 일기', '선택 완료', '닫기']); // v192 읽는 자리 기록, v193 순례 일기로 이름 구분
+assert.deepEqual(actions, ['전체', '공유', '구절 묵상', '선택 완료', '닫기']); // v200: 모든 프로그램에서 순례 일기 버튼 삭제
 assert.ok(!html.includes('id="copyBar"'), 'separate copy toolbar removed');
 assert.ok(!html.includes('id="copyHint"'), 'separate copy mode hint removed');
-assert.ok(notesSection.includes('묵상 기록하기'), 'v196: 묵상 일기장 기록 입구');
-assert.ok(html.includes('id="noteVersePreview"'), 'today meditation has selected scripture preview');
+assert.ok(!notesSection.includes('묵상 기록하기') && !notesSection.includes('data-action="saveNote"'), 'v200: 순례 묵상 노트에는 작성 공간이 없다');
+assert.ok(html.includes('id="sheetVersePreview"'), '선택 구절은 하단 시트에서 확인한다');
 assert.ok(!html.includes('id="verseMeditationList"'), '구절 묵상 별도 카드는 기록 확인 탭으로 합쳤다 (v163)');
 // 6단계: 보관함 화면은 없애지만, 이미 저장된 보관 기록 데이터는 건드리지 않는다.
 // verse-shelf.js 저장 함수와 verseShelf_v1 키 읽기는 그대로 둔다.
@@ -73,7 +73,7 @@ for (const text of ['창세기 1,1', '성경 본문', '한처음에 하느님께
 // v190(1-A): 프로그램 출처 메타정보는 기존 기록을 건드리지 않고 새 기록에만 더한다.
 assert.ok(appSource.includes('n.context=o.context'), 'addNote stores program context when given');
 assert.ok(appSource.includes('pendingNoteContext'), 'diary save consumes pending program context');
-assert.ok(html.includes('id="noteContextHint"'), 'notes screen shows which program the diary belongs to');
+assert.ok(html.includes('id="noteSheetHint"'), 'writing sheet shows which program the record belongs to');
 const withContext = noteViewHtml({
   id: 'test2', kind: 'note', verse: '마르코 4,14', reflection: '씨 뿌리는 사람',
   context: { programId: 'program40', week: 6, day: 6, range: '마르코 4,14-20' }

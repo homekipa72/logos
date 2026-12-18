@@ -107,14 +107,12 @@ function navRouteLabel(entry){
   }
   if(entry.view==='read'&&sub.context&&sub.context.title) return sub.context.title;
   return {home:'서재',missa:'오늘의 말씀',read:'말씀의 길 걷기',plan:'순례 만들기',
-    notes:'묵상 일기장',badges:'증표·인증서',stats:'순례 지도',guide:'안내',
+    notes:'순례 묵상 노트',badges:'증표·인증서',stats:'순례 지도',guide:'안내',
     settings:'설정',admin:'관리자 화면',certAdmin:'인증번호 관리'}[entry.view]||'서재';
 }
 function updateBackButtons(){
   try{
-    const prev=navIndex>0?navStack[navIndex-1]:null;
-    const label='‹ '+navRouteLabel(prev);
-    document.querySelectorAll('.nav-back-btn').forEach(function(b){ b.textContent=label; });
+    document.querySelectorAll('.nav-back-btn').forEach(function(b){ b.textContent='‹ 서재'; });
   }catch(e){}
 }
 /* 같은 화면 안의 거르기 전환처럼 새 단계를 만들지 않고 현재 기록만 바꾼다. */
@@ -127,10 +125,9 @@ function navReplaceSub(viewId,sub){
   }catch(e){}
   updateBackButtons();
 }
-/* 화면의 돌아가기 버튼: 기록이 있으면 기기 뒤로가기와 같은 경로,
- * 딥링크로 바로 들어와 기록이 없으면 서재로 간다. */
+/* v200: 화면의 이동 버튼은 목적지와 관계없이 ‹ 서재 하나로 고정한다.
+ * 기기·브라우저 뒤로가기는 기존 history 복원을 그대로 쓴다. */
 function navBack(){
-  if(navIndex>0){ history.back(); return; }
   if(currentViewId!=='home') view('home');
 }
 /* 같은 큰 화면 안의 하위 화면 전환을 기록에 쌓는다(40주간·순례일기). */
@@ -168,13 +165,10 @@ function applyReadEntry(entry){
   const changeBtn = $('btnChangeBook');
   const headerActions = $('readHeaderActions');
   const title = $('readTitle');
-  const selectDiaryBtn = $('selectDiaryBtn');
   if(planBar) planBar.classList.toggle('hidden', !showPicker);
   if(selectCard) selectCard.classList.toggle('hidden', !showPicker);
   if(headerActions) headerActions.classList.toggle('hidden', textOnly);
   if(title) title.textContent = textOnly && readContext && readContext.title ? readContext.title : '말씀의 길 걷기';
-  if(selectDiaryBtn) selectDiaryBtn.classList.toggle('hidden',
-    !!(textOnly && readContext && readContext.programId === 'program40'));
   // v151: '계획 보기'는 항상 보여, 계획 카드를 닫은 뒤에도 다시 열 수 있게 한다.
   if(changeBtn) changeBtn.classList.toggle('hidden', textOnly);
   updatePlanToggleLabel();
