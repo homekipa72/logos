@@ -151,6 +151,15 @@ function applyDataStyles(root){
         el.scrollIntoView({behavior,block:'start'});
       },40);
     },
+    gotoSettingsSync: function(){
+      view('settings');
+      setTimeout(()=>{
+        const el=$('settingsSync'); if(!el) return;
+        let behavior='smooth';
+        try{ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) behavior='auto'; }catch(e){}
+        el.scrollIntoView({behavior,block:'start'});
+      },40);
+    },
     copySyncCode: function(){ copySyncCode(); },
     applySyncCode: function(){ applySyncCode(); },
     downloadRecovery: function(){
@@ -219,6 +228,13 @@ function applyDataStyles(root){
     deleteProgram: function(el){ deleteProgram(el.dataset.arg || 'malssumgil'); },
     restartProgram: function(el){ restartProgram(el.dataset.arg || 'program40'); },
     openProgramRecords: function(el){ openProgramRecords(el.dataset.arg || 'malssumgil'); },
+    openProgramAlbum: function(el){ openProgramAlbum(el.dataset.arg || 'malssumgil'); },
+    openAllAlbum: function(el){ openAllAlbum(el.dataset.arg || 'badges'); },
+    openPilgrimMap: function(el){ openPilgrimMap(el.dataset.arg || 'malssumgil'); },
+    openPilgrimWeeks: function(el){ openPilgrimWeeks(el.dataset.arg || 'malssumgil'); },
+    openPilgrimWeek: function(el){ const p=(el.dataset.arg||'').split(':'); openPilgrimWeek(p[0]||'malssumgil',Number(p[1]||1)); },
+    openPilgrimDayReading: function(el){ const p=(el.dataset.arg||'').split(':'); openPilgrimDayReading(p[0]||'malssumgil',Number(p[1]||1),Number(p[2]||1)); },
+    writePilgrimDayDiary: function(el){ const p=(el.dataset.arg||'').split(':'); writePilgrimDayDiary(p[0]||'malssumgil',Number(p[1]||1),Number(p[2]||1)); },
     programRecordType: function(el){ const p=(el.dataset.arg||'').split(':'); openProgramRecords(p[0]||'malssumgil',p[1]||'all'); },
     homeHeroSub: function(){ goHomeHeroSub(); },
     // v150: 순례 지도 스티키 목차에서 해당 섹션으로 이동한다.

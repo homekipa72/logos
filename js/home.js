@@ -29,8 +29,8 @@ function dashboard(){
   try{renderCompletedPlans()}catch(e){}
 }
 
-function resumeLastRead(){
-  const p=getActivePlan();
+function resumeLastRead(programId){
+  const p=getActivePlan(programId);
   if(!p){ view('read'); return; }
   openPlanReading(p.id,'last');
 }

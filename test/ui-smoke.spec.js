@@ -75,7 +75,7 @@ test.describe('UI smoke after modularization', () => {
     await page.evaluate(() => view('stats'));
     await expect(page.locator('#stats')).toBeVisible();
     // 설계 2-5번: 계획이 없어도 이번 주 요약이 그려진다 (계산 중 문구가 아니다).
-    await expect(page.locator('#weeklySummary')).toHaveText('저장된 말씀의 길이 없습니다.');
+    await expect(page.locator('#weeklySummary')).toHaveText('저장된 계획이 없습니다.');
 
     await page.locator('.brand-home-btn').click();
     await expect(page.locator('#home')).toBeVisible();
@@ -173,7 +173,7 @@ test.describe('UI smoke after modularization', () => {
     // 순례 지도는 진행 책 안 버튼으로 간다.
     await page.locator('.library-secondary-btn', { hasText: '순례 지도' }).click();
     await expect(page.locator('#stats')).toBeVisible();
-    await expect(page.locator('#stats h1')).toHaveText('나의 순례 지도');
+    await expect(page.locator('#stats h1')).toHaveText('말씀의 길 순례 지도');
     // v198: 말씀의 길 상단 메뉴와 중단·삭제 관리 영역, 돌아가기 버튼.
     await expect(page.locator('#stats .pilgrim-top-menu')).toContainText('순례일기');
     await expect(page.locator('#stats .pilgrim-top-menu [aria-current="page"]')).toHaveText('순례 지도');
@@ -184,7 +184,7 @@ test.describe('UI smoke after modularization', () => {
   test('홈 3단계: 순례 지도에 책 점이 없고, 책 목록 행을 누르면 바로 읽기 화면으로 간다', async ({ page }) => {
     await page.evaluate(() => view('stats'));
     await expect(page.locator('#stats')).toBeVisible();
-    await expect(page.locator('#stats h1')).toHaveText('나의 순례 지도');
+    await expect(page.locator('#stats h1')).toHaveText('말씀의 길 순례 지도');
     await expect(page.locator('#pilgrimMapMilestone')).toHaveText('다음 이정표 · 창세기에서 탈출기로');
     await expect(page.locator('#pilgrimMap .pilgrim-dot')).toHaveCount(0);
     await expect(page.locator('#pilgrimMapDetail')).toHaveCount(0);
@@ -233,6 +233,7 @@ test.describe('UI smoke after modularization', () => {
 
   test('데스크톱 사이드 메뉴에서도 사용방법 화면을 연다', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
+    await expect(page.locator('.top-tools')).toBeHidden();
     await page.locator('.nav button[data-v="guide"]').click();
     await expect(page.locator('#guide')).toBeVisible();
     await expect(page.locator('#guideContent .guide-step')).toHaveCount(6);
@@ -442,7 +443,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#guide')).toBeVisible();
     await expect(page.locator('#guidePageTitle')).toHaveText('말씀의 길 안내');
     const titles = await page.locator('#guideContent .guide-step-body b').allTextContents();
-    expect(titles).toEqual(['순례 만들기', '말씀의 길 걷기', '오늘의 말씀', '나의 순례 지도', '묵상 일기장', '증표·인증서']);
+    expect(titles).toEqual(['순례 만들기', '말씀의 길 걷기', '오늘의 말씀', '순례 지도', '묵상 일기장', '증표·인증서 앨범']);
     // 백업 상태: 지도에는 짧은 안내만, 환경 설정에 전체 상태가 있다.
     await page.evaluate(() => view('stats'));
     await expect(page.locator('#backupStatusCard')).toHaveCount(0);
@@ -455,8 +456,9 @@ test.describe('UI smoke after modularization', () => {
     expect(settingsText).toContain('백업');
     const syncText = await page.locator('#settingsSyncStatus').textContent();
     expect(syncText).toContain('동기화');
-    await expect(page.locator('#settingsBackup h3')).toHaveText('5. 백업');
-    await expect(page.locator('#settingsSync h3')).toHaveText('6. 동기화');
+    await expect(page.locator('#settingsOverall h3').first()).toHaveText('5. 전체 누적 기록');
+    await expect(page.locator('#settingsBackup h3')).toHaveText('6. 백업');
+    await expect(page.locator('#settingsSync h3')).toHaveText('7. 동기화');
   });
 
   // ---- 9단계: 시작 팝업(환영 모달)을 없앤다 ----
@@ -649,10 +651,12 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#planItemProgress')).toContainText('신약');
     await expect(page.locator('#planItemProgress')).not.toContainText('밀림');
     await expect(page.locator('#planItemProgress')).not.toContainText('지도에서 보기');
-    // 스티키 목차 네 항목이 순서대로 보인다 (v150).
-    await expect(page.locator('#stats .stats-toc button')).toHaveCount(4);
-    await expect(page.locator('#stats .stats-toc')).toContainText('1. 나의 순례 지도');
-    await expect(page.locator('#stats .stats-toc')).toContainText('4. 전체 누적 말씀의 길 통계');
+    // v199: 순례 지도 목차는 세 항목이고 전체 누적은 환경 설정으로 옮겼다.
+    await expect(page.locator('#stats .stats-toc button')).toHaveCount(3);
+    await expect(page.locator('#stats .stats-toc')).toContainText('1. 말씀의 길 순례 지도');
+    await expect(page.locator('#stats .stats-toc')).toContainText('2. 이번 주 말씀의 길 요약');
+    await expect(page.locator('#stats .stats-toc')).toContainText('3. 진행 중인 말씀의 길');
+    await expect(page.locator('#stats')).not.toContainText('전체 누적');
   });
 
   test('밀린 분량 항상 표시 + 재분배 모드 토글 (통합 4단계)', async ({ page }) => {
@@ -873,7 +877,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('main#main')).toHaveAttribute('tabindex', '-1');
     const screens = [
       ['missa', '오늘의 말씀'], ['home', 'Logos Library'], ['plan', '순례 만들기'], ['read', '말씀의 길 걷기'],
-      ['notes', '묵상 일기장'], ['badges', '증표·인증서'], ['stats', '나의 순례 지도'],
+      ['notes', '묵상 일기장'], ['badges', '증표·인증서 앨범'], ['stats', '말씀의 길 순례 지도'],
       ['guide', '말씀의 길 안내'], ['settings', '환경 설정']
     ];
     for (const [id, title] of screens) {
@@ -929,7 +933,7 @@ test.describe('UI smoke after modularization', () => {
     expect(noNums).not.toContain('\n2 땅은');
   });
 
-  test('Step 2: 홈 초기 로드에는 Chart.js 요청이 없고, 통계 첫 진입에만 1회 온다', async ({ page }) => {
+  test('Step 2: 홈 초기 로드에는 Chart.js 요청이 없고, 전체 누적 기록 첫 진입에만 1회 온다', async ({ page }) => {
     const chartRequests = [];
     page.on('request', (req) => {
       if (req.url().includes('chart.umd.min.js')) chartRequests.push(req.url());
@@ -938,23 +942,26 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#home')).toBeVisible();
     expect(chartRequests).toEqual([]);
 
-    await page.evaluate(() => view('stats'));
-    await expect(page.locator('#stats')).toBeVisible();
+    await page.evaluate(() => view('settings'));
+    await expect(page.locator('#settings')).toBeVisible();
+    await expect(page.locator('#settingsOverall')).toBeVisible();
     await expect.poll(() => page.evaluate(() => typeof window.Chart)).toBe('function');
     expect(chartRequests).toHaveLength(1);
 
     await page.locator('.brand-home-btn').click();
     await expect(page.locator('#home')).toBeVisible();
-    await page.evaluate(() => view('stats'));
-    await expect(page.locator('#stats')).toBeVisible();
+    await page.evaluate(() => view('settings'));
+    await expect(page.locator('#settings')).toBeVisible();
+    await expect(page.locator('#settingsOverall')).toBeVisible();
     await expect.poll(() => page.evaluate(() => typeof window.Chart)).toBe('function');
     expect(chartRequests).toHaveLength(1);
   });
 
-  test('Step 2: 오프라인에서도 통계 숫자는 보이고 차트 영역에만 안내가 뜬다', async ({ page }) => {
+  test('Step 2: 오프라인에서도 전체 누적 숫자는 보이고 차트 영역에만 안내가 뜬다', async ({ page }) => {
     await page.context().setOffline(true);
-    await page.evaluate(() => view('stats'));
-    await expect(page.locator('#stats')).toBeVisible();
+    await page.evaluate(() => view('settings'));
+    await expect(page.locator('#settings')).toBeVisible();
+    await expect(page.locator('#settingsOverall')).toBeVisible();
     await expect(page.locator('#sDone')).toBeVisible();
     await expect(page.locator('#chartLoadError')).toBeVisible();
     await expect(page.locator('#chartLoadError')).toContainText('오프라인입니다');

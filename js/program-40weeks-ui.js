@@ -235,14 +235,19 @@ function program40WeekHtml(week) {
     const sub = d.kind === 1
       ? (video.done ? '시청 완료 (90% 이상)' : (videoPct > 0 ? '시청 ' + videoPct + '%' : '아직 시청하지 않았습니다'))
       : (d.kind === 2 ? '그 주 첫날부터 닷샛날까지 읽기를 마치면 자동으로 채워집니다' : '절 단위로 읽음 표시와 연동됩니다');
-    const action = d.kind === 1 ? 'video:' + week : 'day:' + week + ':' + d.day;
-    return '<button type="button" class="program40-day-row' + (d.complete ? ' done' : '') + '" data-action="program40" data-arg="' + action + '">' +
+    const action = d.kind === 1 ? 'video:' + week : (d.kind === 2 ? 'day:' + week + ':' + d.day : 'read:' + week + ':' + d.day);
+    const written = program40DiaryWritten(week, d.day);
+    return '<div class="program40-day-row' + (d.complete ? ' done' : '') + '">' +
+      '<button type="button" class="program40-day-main" data-action="program40" data-arg="' + action + '" aria-label="' +
+      safe('제' + week + '주 ' + Program40.dayNameOf(d.day) + ' ' + label) + '">' +
       '<span class="program40-day-no"><span>' + Program40.dayNameOf(d.day) + '</span>' +
       (state.showWeekday ? '<span class="small muted">' + Program40.weekdayOf(d.day, state.startWeekday) + '</span>' : '') + '</span>' +
       '<span class="min-w-0"><span class="program40-day-range">' + label + '</span>' +
-      '<span class="small muted block">' + sub + '</span></span>' +
+      '<span class="small muted block">' + sub + '</span></span></button>' +
       '<span class="program40-day-state"><span class="small ' + (d.complete ? 'program40-done' : 'muted') + '">' + (d.complete ? '완료 ✓' : '미완료') + '</span>' +
-      (program40DiaryWritten(week, d.day) ? '<span class="small program40-diary-mark">묵상 ✓</span>' : '') + '</span></button>';
+      (written ? '<span class="small program40-diary-mark">묵상 ✓</span>' : '') +
+      (d.kind === 1 ? '' : '<button type="button" class="alt program40-day-write" data-action="program40" data-arg="diary:' + week + ':' + d.day + '">묵상 작성</button>') +
+      '</span></div>';
   }).join('');
   const firstOpen = ws.days.find(function (d) { return d.kind === 0 && !d.complete; });
   return program40TopMenuHtml('weeks') +
@@ -397,9 +402,8 @@ function stopProgram40Video() {
 }
 
 /* ---------- 퍼즐 ---------- */
-/* v193: 묵상노트 섹션 — 40주간에서 쓴 묵상을 증표·인증서처럼
- * 프로그램 안에서 주차별로 모아 본다. 수정·삭제는 기록 확인의
- * 40주간 묵상 탭에서 한다(같은 기록을 두 곳에서 편집하지 않는다). */
+/* v193·v199: 묵상노트 섹션 — 40주간에서 쓴 묵상을 프로그램 안에서
+ * 주차별로 모아 보고, 같은 기록을 그 자리에서 수정·삭제한다. */
 function setProgram40NoteTypeFilter(type) {
   program40NoteTypeFilter = type || 'all';
   renderProgram40();
@@ -420,6 +424,7 @@ function program40NotesList() {
   });
 }
 function program40NoteCardHtml(n) {
+  if (typeof noteIsEditing === 'function' && noteIsEditing(n.id) && typeof noteEditHtml === 'function') return noteEditHtml(n);
   const c = n.context || {};
   const dayName = Program40.dayNameOf ? Program40.dayNameOf(c.day) : '';
   const typeLabel = (c.recordType === 'verse-meditation' || n.kind === 'verse' || n.kind === 'line') ? '구절 묵상' : '묵상노트';
@@ -430,13 +435,16 @@ function program40NoteCardHtml(n) {
     '<p class="pre-wrap-m-4-6">' + safe(n.reflection) + '</p>' +
     (n.resolution ? '<div class="small pre-wrap-muted"><b>말씀 살기</b><div class="mt-3">' + safe(n.resolution) + '</div></div>' : '') +
     (n.gratitude ? '<div class="small pre-wrap-muted"><b>오늘의 감사</b><div class="mt-3">' + safe(n.gratitude) + '</div></div>' : '') +
+    '<div class="row mt-8 gap-6"><button type="button" class="alt note-btn" data-action="startEditNote" data-arg="' + n.id + '">수정</button>' +
+    '<button type="button" class="alt note-btn" data-action="openCard" data-card-type="note" data-arg="' + n.id + '">카드</button>' +
+    '<button type="button" class="alt note-btn note-btn-danger" data-action="deleteNote" data-arg="' + n.id + '">삭제</button></div>' +
     '</div>';
 }
 function program40NotesHtml() {
   const list = program40NotesList();
   let body = '';
   if (!list.length) {
-    body = '<p class="small muted mt-10">아직 쓴 묵상이 없습니다. 주차 상세에서 그날의 묵상 쓰기를 누르면 이곳에 주차별로 모입니다.</p>';
+    body = '<p class="small muted mt-10">아직 쓴 묵상이 없습니다. 주차 상세에서 그날의 묵상 작성을 누르면 이곳에 주차별로 모입니다.</p>';
   } else {
     let lastWeek = null;
     list.forEach(function (n) {
@@ -450,12 +458,12 @@ function program40NotesHtml() {
   }
   return program40TopMenuHtml('notes') +
     '<div class="card"><b>묵상노트</b> <span class="small muted">· ' + list.length + '개</span>' +
-    '<div class="small muted mt-4">현재 여정에서 쓴 묵상노트와 구절 묵상만 주차별로 모입니다.</div>' +
+    '<div class="small muted mt-4">현재 여정에서 쓴 묵상노트와 구절 묵상만 주차별로 모입니다. 이곳에서 바로 수정·삭제할 수 있습니다.</div>' +
     '<div class="row mt-8 gap-6">' +
     '<button type="button" class="alt chip' + (program40NoteTypeFilter === 'all' ? ' on' : '') + '" data-action="program40" data-arg="notes-type:all">전체</button>' +
     '<button type="button" class="alt chip' + (program40NoteTypeFilter === 'meditation-note' ? ' on' : '') + '" data-action="program40" data-arg="notes-type:meditation-note">묵상노트</button>' +
     '<button type="button" class="alt chip' + (program40NoteTypeFilter === 'verse-meditation' ? ' on' : '') + '" data-action="program40" data-arg="notes-type:verse-meditation">구절 묵상</button></div>' +
-    '<div class="row mt-8"><button type="button" class="alt" data-action="openNoteRecords" data-arg="program40">묵상 일기장에서 수정·삭제</button></div></div>' +
+    '<div class="row mt-8"><button type="button" class="alt" data-action="openNoteRecords" data-arg="all">묵상 일기장 전체 보기</button></div></div>' +
     '<div class="mt-10">' + body + '</div>';
 }
 
@@ -524,10 +532,13 @@ function openProgram40DayReading(week, day) {
   if (!entry || !entry[4].length) { try { toast('이 날은 읽을 분량이 없습니다.'); } catch (e) {} return; }
   const s = entry[4][0];
   /* v193: 읽다가 구절을 골라 써도 40주간 묵상으로 저장되게 출처를 기억한다. */
-  if (typeof setNoteReadingContext === 'function') {
-    setNoteReadingContext(program40NoteContext(week, day, entry));
-  }
-  view('read', '', 'direct');
+  const context = program40NoteContext(week, day, entry);
+  if (typeof setNoteReadingContext === 'function') setNoteReadingContext(context);
+  const title = '성경통독 40주간 제' + week + '주 ' + Program40.dayNameOf(day);
+  view('read', '', 'text-only', { sub: { kind: 'read', context: {
+    programId: 'program40', week: week, day: day, title: title,
+    range: context.range, passage: context.passage
+  } } });
   selectBook(s[0]);
   selectChapter(s[1]);
 }
@@ -537,8 +548,13 @@ function chooseVerseForProgram40Day(week, day) {
   const s = entry[4][0];
   /* v193: 오늘의 말씀을 골라 써도 순례 일기가 아니라 40주간 묵상으로 저장한다. */
   pendingNoteContext = program40NoteContext(week, day, entry);
+  if (typeof setNoteReadingContext === 'function') setNoteReadingContext(pendingNoteContext);
   noteVerseTarget = 'today';
-  view('read', '', 'direct');
+  view('read', '', 'text-only', { sub: { kind: 'read', context: {
+    programId: 'program40', week: week, day: day,
+    title: '성경통독 40주간 제' + week + '주 ' + Program40.dayNameOf(day),
+    range: pendingNoteContext.range, passage: pendingNoteContext.passage
+  } } });
   selectBook(s[0]);
   selectChapter(s[1]);
   if (typeof toggleSelectMode === 'function') toggleSelectMode(true);

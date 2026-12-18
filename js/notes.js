@@ -100,6 +100,9 @@ function noteContextLabel(n){
     const dayName=(typeof Program40!=='undefined'&&Program40.dayNameOf)?Program40.dayNameOf(c.day):'';
     parts.push('제'+c.week+'주 '+(dayName||(c.day+'일차')));
     if(c.range) parts.push(c.range);
+  }else if(c&&c.week&&c.day){
+    parts.push('제'+c.week+'주 '+(c.dayName||(c.day+'일차')));
+    if(c.range) parts.push(c.range);
   }else if(c&&c.range){
     parts.push(c.range);
   }
@@ -137,7 +140,7 @@ function assignNoteSource(id,programId){
   const context={programId:programId,recordType:type};
   try{
     if(programId==='malssumgil'||programId==='chrono'){
-      const plan=(typeof getSavedPlan==='function')?getSavedPlan():null;
+      const plan=(typeof getSavedPlan==='function')?getSavedPlan(programId):null;
       if(plan&&(typeof planProgramId!=='function'||planProgramId(plan)===programId)){
         context.planId=plan.id; context.runId=plan.id;
       }
@@ -208,7 +211,7 @@ function programRecordsList(id,type){
   let runId='';
   try{
     if(id==='malssumgil'||id==='chrono'){
-      const plan=(typeof getSavedPlan==='function')?getSavedPlan():null;
+      const plan=(typeof getSavedPlan==='function')?getSavedPlan(id):null;
       if(plan&&(typeof planProgramId!=='function'||planProgramId(plan)===id)) runId=plan.id;
       else{
         const done=(typeof completedPlans!=='undefined'&&Array.isArray(completedPlans))
@@ -222,7 +225,8 @@ function programRecordsList(id,type){
   }catch(e){}
   return notesDomain.filterAndSortNotes(notes,{program:id,type:type||'all',runId:runId,sort:'new'});
 }
-function programRecordCardHtml(n){ return noteViewHtml(n,false); }
+function noteIsEditing(id){ return noteEditId===id; }
+function programRecordCardHtml(n){ return noteIsEditing(n.id)?noteEditHtml(n):noteViewHtml(n,true); }
 function noteViewHtml(n,showActions){
   return '<div class="card mb-8"><div class="row-between-start"><div class="min-w-0">'+
     (n.verse?'<b>'+safe(n.verse)+'</b>':'<span class="muted small">구절 없음</span>')+
@@ -249,6 +253,22 @@ function noteEditHtml(n){
     '<textarea id="ne_grat" aria-label="오늘의 감사" placeholder="오늘의 감사" class="mt-8">'+safe(n.gratitude||'')+'</textarea>'+
     '<div class="row mt-8"><button type="button" data-action="saveEditNote" data-arg="'+n.id+'">저장</button><button type="button" class="alt" data-action="cancelEditNote">취소</button></div></div>';
 }
+function refreshNoteViews(){
+  try{ renderNotes(); }catch(e){}
+  try{
+    if(typeof currentViewId!=='undefined'&&currentViewId==='programEntry'&&
+       typeof currentProgramRecordsId!=='undefined'&&currentProgramRecordsId&&
+       typeof renderProgramRecordsBody==='function'){
+      renderProgramRecordsBody(currentProgramRecordsId,
+        (typeof programRecordTypeFilter!=='undefined'?programRecordTypeFilter:'all'));
+    }
+  }catch(e){}
+  try{
+    if(typeof currentViewId!=='undefined'&&currentViewId==='program40'&&
+       typeof program40View!=='undefined'&&program40View.mode==='notes'&&
+       typeof renderProgram40==='function') renderProgram40();
+  }catch(e){}
+}
 function renderNotes(){
   const host=$('noteList'); if(!host) return;
   const q=(($('noteSearch')&&$('noteSearch').value)||'').trim().toLowerCase();
@@ -264,15 +284,15 @@ function renderNotes(){
   }
   host.innerHTML=html;
 }
-function startEditNote(id){ noteEditId=id; renderNotes(); }
-function cancelEditNote(){ noteEditId=null; renderNotes(); }
+function startEditNote(id){ noteEditId=id; refreshNoteViews(); }
+function cancelEditNote(){ noteEditId=null; refreshNoteViews(); }
 function saveEditNote(id){
   const n=notes.find(x=>x.id===id); if(!n) return;
   const refl=$('ne_ref').value.trim(), res=$('ne_res').value.trim(), grat=$('ne_grat').value.trim();
   if(!refl&&!res&&!grat){ toast('내용을 입력해 주세요.'); return; }
   n.date=$('ne_date').value||n.date; n.time=$('ne_time').value||''; n.verse=$('ne_verse').value.trim();
   n.reflection=refl; n.resolution=res; n.gratitude=grat; n.updated=new Date().toISOString();
-  noteEditId=null; persistNotes(); renderNotes();
+  noteEditId=null; persistNotes(); refreshNoteViews();
   toast('수정했습니다.');
 }
 async function deleteNote(id){
@@ -281,6 +301,7 @@ async function deleteNote(id){
   const n=notes[i];
   if(!(await appConfirm((n.date||'')+' 묵상을 삭제할까요?','묵상 삭제'))) return;
   notes.splice(i,1);
-  persistNotes(); renderNotes();
+  if(noteEditId===id) noteEditId=null;
+  persistNotes(); refreshNoteViews();
   if(typeof stats==='function') try{stats()}catch(e){}
 }

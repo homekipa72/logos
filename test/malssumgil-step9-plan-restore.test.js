@@ -28,7 +28,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 {
   assert.match(html, /<h1 class="h1" tabindex="-1">순례 만들기<\/h1>/, '계획 화면 제목은 순례 만들기');
   assert.ok(!planSection.includes('나만의 말씀의 길'), '계획 화면에 옛 제목 나만의 말씀의 길이 없어야 한다');
-  assert.ok(planSection.includes('① 말씀의 길 이름 설정 → ② 통독 범위 → ③ 말씀의 길 시작일 → ④ 말씀의 길 설정 순서로 진행한 뒤 계획을 저장합니다. 계획은 1개만 저장할 수 있습니다.'), '위쪽 안내 문구는 새 이름·1개 제한에 맞는다');
+  assert.ok(planSection.includes('① 말씀의 길 이름 설정 → ② 통독 범위 → ③ 말씀의 길 시작일 → ④ 말씀의 길 설정 순서로 진행한 뒤 계획을 저장합니다. 말씀의 길과 연대순 통독은 각각 계획 1개씩 저장할 수 있습니다.'), '위쪽 안내 문구는 프로그램별 계획에 맞는다');
   assert.ok(planSection.includes('1. 말씀의 길 이름 설정'), '1번은 말씀의 길 이름 설정');
   assert.ok(planSection.includes('3. 말씀의 길 시작일'), '3번은 말씀의 길 시작일');
   assert.ok(planSection.includes('4. 말씀의 길 설정 (자동배분 및 직접 입력 가능)'), '4번은 말씀의 길 설정');
@@ -37,12 +37,12 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
   assert.ok(!planSection.includes('통독 기간 설정'), '옛 문구 통독 기간 설정이 없어야 한다');
   assert.ok(!planSection.includes('최대 4개'), '옛 문구 최대 4개가 없어야 한다');
 assert.ok(!planSection.includes('저장된 말씀의 길'), '저장된 목록은 삭제했다 (v164)');
-  assert.match(plansUi, /if\(!existing&&savedPlans\.length>=1\)\{/, '새 계획은 이미 1개 있으면 막는다');
-  assert.ok(plansUi.includes('말씀의 길은 1개만 저장할 수 있습니다. 기존 계획을 편집하거나 삭제한 뒤 다시 저장해 주세요.'), '1개 제한 안내 문구');
+  assert.match(plansUi, /const sameProgramPlan=savedPlans\.find\(x=>planProgramId\(x\)===targetProgramId/, '새 계획은 같은 프로그램 계획이 있으면 막는다');
+  assert.ok(plansUi.includes("targetTitle+' 계획은 1개만 저장할 수 있습니다. 기존 계획을 편집하거나 삭제한 뒤 다시 저장해 주세요.'"), '프로그램별 1개 제한 안내 문구');
   assert.ok(!plansUi.includes('savedPlansList'), '저장된 목록 렌더는 삭제했다 (v164)');
-  assert.ok(plansUi.includes("message:'「'+name+'」 계획을 저장했습니다. ('+savedPlans.length+'/1)'"), '저장 알림도 /1 (v169 대화상자)');
+  assert.ok(plansUi.includes("message:'「'+name+'」 계획을 저장했습니다.'"), '저장 알림은 프로그램별 계획 기준으로 표시한다');
   assert.ok(!plansUi.includes('최대 4개'), 'plans-ui.js에 최대 4개 문구가 없어야 한다');
-  assert.ok(guideJs.includes('저장된 계획은 1개만 관리할 수 있습니다.'), '사용방법 안내도 1개 제한에 맞는다');
+  assert.ok(guideJs.includes('말씀의 길과 연대순 통독은 각각 계획 1개씩 보관할 수 있고'), '사용방법 안내도 프로그램별 계획에 맞는다');
   assert.ok(!guideJs.includes('최대 4개'), '사용방법 안내에 최대 4개 문구가 없어야 한다');
   // 저장 키는 바꾸지 않는다 (plans-storage.js의 savedPlans 키 그대로).
   assert.ok(read('js/plans-storage.js').includes("store.savedPlans"), '저장 키 savedPlans는 그대로 둔다');
@@ -87,7 +87,7 @@ assert.ok(!planSection.includes('저장된 말씀의 길'), '저장된 목록은
 
 // --- 4) 읽기 화면 계획 카드 + 수정 버튼 + 제목 ---
 {
-  assert.match(readSection, /<h1 class="h1 mb-6" tabindex="-1">말씀의 길 걷기<\/h1>/, '읽기 화면 제목은 말씀의 길 걷기');
+  assert.match(readSection, /<h1 class="h1 mb-6" tabindex="-1" id="readTitle">말씀의 길 걷기<\/h1>/, '읽기 화면 제목은 말씀의 길 걷기');
   assert.ok(preview.includes("btnEditPlan"), '수정 버튼은 계획 카드 오른쪽 위로 옮겼다 (v151)');
   assert.ok(preview.includes("planSummaryHtml(p,'compact')"), '읽기 화면 계획 카드는 축소형 공용 부품을 쓴다 (통합 3단계)');
   assert.ok(plansUi.includes("safe(p.start)+' 시작"), '축소형 공용 부품에 시작일을 보인다');
@@ -98,7 +98,7 @@ assert.ok(!planSection.includes('저장된 말씀의 길'), '저장된 목록은
 
 // --- 5) 홈 문구 + 오늘의 말씀 자리 ---
 {
-  assert.match(plansUi, /function homeHeroState\(\)\{/, '홈 대표 버튼 상태는 homeHeroState() 한곳에서 정한다 (설계 3 단계 1)');
+  assert.match(plansUi, /function homeHeroState\(programId\)\{/, '홈 대표 버튼 상태는 homeHeroState(programId) 한곳에서 정한다 (설계 3 단계 1)');
   assert.ok(read('js/program-catalog.js').includes("'이어 읽기'"), 'v196: 진행 중 대표 버튼은 이어 읽기다');
   assert.ok(!plansUi.includes('function renderHomeHeroPlanBtn()'), 'v195: 이전 메인 대표 버튼 렌더는 없다');
   // v150: 알약 버튼 삭제. 진입은 대표·보조 버튼이 맡는다.
@@ -133,7 +133,7 @@ assert.ok(!planSection.includes('저장된 말씀의 길'), '저장된 목록은
   // 인증서함: 미발급 범위 인증서 자리가 있다.
   assert.ok(vaultJs.includes('function rangeCertificatePlaceholders(){'), '미발급 범위 인증서 자리 함수가 있다');
   assert.ok(vaultJs.includes('function rangeCertificatePlaceholderHtml(def){'), '미발급 범위 인증서 카드 함수가 있다');
-  assert.ok(vaultJs.includes('allBadgeDefs().filter(d=>d.bookIndex==null && !d.program40'), '미발급 자리는 범위 인증서만 둔다 (8개 범위 + 구약·신약·연대기 + 전체 통독·말씀의 길 완료 = 13종, v177: 성경통독 40주간 증서 제외)');
+  assert.ok(vaultJs.includes('allBadgeDefs().filter(d=>d.bookIndex==null && !d.program40 && !issuedIds.has(d.id)'), '미발급 자리는 범위 인증서만 둔다 (8개 범위 + 구약·신약·연대기 + 전체 통독·말씀의 길 완료 = 13종, v177: 성경통독 40주간 증서 제외)');
   assert.ok(vaultJs.includes('cert-placeholder-note'), '미발급 자리 안내 문구가 있다');
   assert.ok(css.includes('.cert-placeholder-note{grid-column:1/-1'), '미발급 자리 안내 문구 CSS가 있다');
   // 발급 조건·로직은 건드리지 않는다.
@@ -141,7 +141,7 @@ assert.ok(!planSection.includes('저장된 말씀의 길'), '저장된 목록은
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v198-direct-navigation'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v199-program-records-weeks'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step9-plan-restore.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---
@@ -175,6 +175,7 @@ function extractFn(src, name) {
       appDialog: (o) => { alerts.push(String(o.message)); return Promise.resolve(false); }, view: () => {},
       dashboard: () => {}, preview: () => {}, persistPlans: () => {},
       setActivePlan: () => {},
+      planProgramId: (p) => (p.planType === 'chrono' || p.planType === 'custom' ? 'chrono' : 'malssumgil'),
     };
     vm.createContext(ctx);
     vm.runInContext(extractFn(plansUi, 'savePlan'), ctx);
@@ -188,7 +189,7 @@ function extractFn(src, name) {
   // 계획이 없으면 저장한다.
   r = runSave({ plans: [], editingId: '' });
   assert.equal(r.savedPlans.length, 1, '계획이 없으면 저장한다');
-  assert.ok(r.alerts.some((m) => m.includes('(1/1)')), '저장 알림은 (1/1)');
+  assert.ok(r.alerts.some((m) => m.includes('계획을 저장했습니다.')), '저장 알림을 보인다');
   // 편집 중인 기존 계획은 다시 저장할 수 있다.
   r = runSave({ plans: [{ id: 'p1', name: '전체통독' }], editingId: 'p1' });
   assert.equal(r.savedPlans.length, 1, '편집 저장은 개수를 늘리지 않는다');

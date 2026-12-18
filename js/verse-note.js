@@ -42,7 +42,8 @@ function noteContextHintText(ctx){
   }
   const program=(typeof notesDomain!=='undefined'&&notesDomain.PROGRAM_LABELS[ctx.programId])||'일반 기록';
   const type=(typeof notesDomain!=='undefined'&&notesDomain.TYPE_LABELS[ctx.recordType])||'묵상노트';
-  return program+' · '+type+'로 저장됩니다.';
+  const place=(ctx.week&&ctx.day)?(' 제'+ctx.week+'주 '+(ctx.dayName||(ctx.day+'일차'))+(ctx.range?' · '+ctx.range:'')):'';
+  return program+place+' · '+type+'로 저장됩니다.';
 }
 function noteContextInRange(ctx){
   return !!(ctx&&Array.isArray(ctx.passage)&&ctx.passage.some(function(seg){
@@ -235,10 +236,18 @@ function saveNoteSheet(){
   const bd=$('noteSheetBackdrop');
   if(bd){ bd.classList.add('hidden'); bd.setAttribute('aria-hidden','true'); bd.style.height=''; bd.style.top=''; bd.style.bottom=''; }
   document.body.style.overflow=noteSheetPreviousOverflow;
-  try{ renderNotes(); }catch(e){}
+  try{ if(typeof refreshNoteViews==='function') refreshNoteViews(); else renderNotes(); }catch(e){}
   if(ctx&&ctx.programId==='program40'&&typeof renderProgram40==='function'){
     try{ renderProgram40(); }catch(e){}
   }
+  try{
+    if(ctx&&(ctx.programId==='malssumgil'||ctx.programId==='chrono')&&
+       typeof currentViewId!=='undefined'&&currentViewId==='programEntry'&&
+       typeof navCurrentSub!=='undefined'&&navCurrentSub&&navCurrentSub.kind==='week'&&
+       typeof renderPilgrimWeekBody==='function'){
+      renderPilgrimWeekBody(navCurrentSub.program,navCurrentSub.week||1);
+    }
+  }catch(e){}
   toast(noteSaveToast(ctx));
 }
 /* v193: 키보드가 올라오면 보이는 화면(visualViewport)에 맞춰

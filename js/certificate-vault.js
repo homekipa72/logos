@@ -263,6 +263,8 @@ function reissueCertificateRecord(no){
     versesTotal:stats.versesTotal,
     planName:old.planName||extra.planName||'',
     periodStart:old.periodStart||extra.periodStart||'',
+    programs:Array.isArray(old.programs)?old.programs.slice():[],
+    legacyCommon:!!old.legacyCommon,
     immutable:true,
     status:'valid',
     reissuedFrom:no
@@ -352,8 +354,9 @@ function renderBadges(){ ensureBadgeState();
   const viewList=badgeView==='range'?fullList.filter(d=>d.bookIndex==null && !d.program40)
     :badgeView==='book'?fullList.filter(d=>d.bookIndex!=null)
     :fullList;
-  const rangeList=viewList.filter(d=>d.bookIndex==null);
-  const bookFull=viewList.filter(d=>d.bookIndex!=null);
+  const scopedList=albumProgramScope==='all'?viewList:viewList.filter(d=>badgeAwardVisible(d,albumProgramScope));
+  const rangeList=scopedList.filter(d=>d.bookIndex==null);
+  const bookFull=scopedList.filter(d=>d.bookIndex!=null);
   const bookList=bookFull;
   const list=rangeList.concat(bookList);
   const hasProgram40Bundle=list.some(d=>d.program40Weekly)&&list.some(d=>d.program40Complete);
@@ -409,9 +412,20 @@ function renderBadges(){ ensureBadgeState();
       '<span class="small muted">'+prog.pct+'%</span>'+
       '</button>';
   }).join('');
-  grid.innerHTML=(html||'<p class="muted small">표시할 증표가 없습니다.</p>');
+  grid.innerHTML=(html||'<p class="muted small">'+(albumProgramScope==='all'?'표시할 증표가 없습니다.':'이 프로그램에서 받은 증표가 아직 없습니다.')+'</p>');
+  const scopeTitle=albumProgramScope==='chrono'?'연대순 통독':albumProgramScope==='malssumgil'?'말씀의 길':'';
+  if($('albumTitle')) $('albumTitle').textContent=scopeTitle?scopeTitle+' 증표·인증서 앨범':'증표·인증서 앨범';
+  if($('albumDesc')) $('albumDesc').textContent=scopeTitle
+    ? scopeTitle+'에서 받은 증표와 인증서, 출처가 없는 기존 공통 기록만 보여줍니다.'
+    : '모든 프로그램에서 받은 증표와 인증서를 한곳에서 돌아봅니다.';
+  if($('albumScopeActions')) $('albumScopeActions').innerHTML=scopeTitle
+    ? '<button type="button" class="alt" data-action="openAllAlbum" data-arg="badges">증표·인증서 앨범 전체 보기</button>'
+    : '';
+  if($('myBadgesTitle')) $('myBadgesTitle').textContent=scopeTitle?scopeTitle+' 증표함':'나의 증표함';
   if($('badgeSummary')){
-    $('badgeSummary').textContent='획득 '+unlocked+' · 전체 '+total+' ('+eraLabel+viewLabel+')';
+    $('badgeSummary').textContent=albumProgramScope==='all'
+      ? '획득 '+unlocked+' · 전체 '+total+' ('+eraLabel+viewLabel+')'
+      : '획득 '+unlocked+'개 ('+eraLabel+viewLabel+')';
   }
   const nearBox=$('badgeNear');
   if(nearBox){
@@ -518,9 +532,11 @@ function openCertificateVaultForDef(def){
  * 권별 인증서는 지금까지처럼 발급된 것만 보인다. */
 function rangeCertificatePlaceholders(){
   ensureBadgeState();
-  const issuedIds=new Set(Object.values(certificateRecords).map(r=>r&&r.defId));
+  const issuedIds=new Set(Object.values(certificateRecords)
+    .filter(r=>certificateVisibleInScope(r,albumProgramScope)).map(r=>r&&r.defId));
   // v177: 성경통독 40주간 증서는 자동 발급이라 사용자가 눌러 발급하는 자리에는 넣지 않는다.
-  return allBadgeDefs().filter(d=>d.bookIndex==null && !d.program40 && !issuedIds.has(d.id));
+  return allBadgeDefs().filter(d=>d.bookIndex==null && !d.program40 && !issuedIds.has(d.id) &&
+    (albumProgramScope==='all'||badgeAwardVisible(d,albumProgramScope)));
 }
 /* 10단계: 미발급 범위 인증서 자리는 증표 카드가 아니라 인증서 형태로 보인다.
  * 증표 아이콘·증표 카드 모양을 쓰지 않고, 발급된 인증서 카드와 같은 틀에
@@ -546,15 +562,23 @@ function renderCertificateVault(){
   ensureBadgeState();
   const grid=$('certificateVaultGrid'); if(!grid) return;
   const eraLabel=(CERT_ERAS.find(e=>e.id===certEra)||{}).label||'전체';
-  if($('certificateVaultTitle')) $('certificateVaultTitle').textContent='나의 인증서함'+(certEra==='all'?'':' · '+eraLabel);
+  const scopeTitle=albumProgramScope==='chrono'?'연대순 통독':albumProgramScope==='malssumgil'?'말씀의 길':'';
+  if($('albumTitle')) $('albumTitle').textContent=scopeTitle?scopeTitle+' 증표·인증서 앨범':'증표·인증서 앨범';
+  if($('albumDesc')) $('albumDesc').textContent=scopeTitle
+    ? scopeTitle+'에서 받은 증표와 인증서, 출처가 없는 기존 공통 기록만 보여줍니다.'
+    : '모든 프로그램에서 받은 증표와 인증서를 한곳에서 돌아봅니다.';
+  if($('albumScopeActions')) $('albumScopeActions').innerHTML=scopeTitle
+    ? '<button type="button" class="alt" data-action="openAllAlbum" data-arg="certificates">증표·인증서 앨범 전체 보기</button>'
+    : '';
+  if($('certificateVaultTitle')) $('certificateVaultTitle').textContent=(scopeTitle?scopeTitle+' 인증서함':'나의 인증서함')+(certEra==='all'?'':' · '+eraLabel);
   if($('certificateVaultDesc')) $('certificateVaultDesc').textContent=certEra==='all'
-    ? '발급된 말씀의 길 인증서를 모아보고 저장·공유할 수 있습니다.'
+    ? (scopeTitle?scopeTitle+'에서 발급된 인증서와 기존 공통 기록을 모아보고 저장·공유할 수 있습니다.':'발급된 인증서를 모아보고 저장·공유할 수 있습니다.')
     : eraLabel+' 범위의 인증서를 모아보고 저장·공유할 수 있습니다.';
   // 시대 탭 UI 상태
   document.querySelectorAll('[data-cert-era]').forEach(b=>{
     b.classList.toggle('on', b.getAttribute('data-cert-era')===certEra);
   });
-  let rows=Object.values(certificateRecords).sort((a,b)=>new Date(b.issuedAt)-new Date(a.issuedAt));
+  let rows=Object.values(certificateRecords).filter(r=>certificateVisibleInScope(r,albumProgramScope)).sort((a,b)=>new Date(b.issuedAt)-new Date(a.issuedAt));
   // 시대 필터: 해당 시대의 증표로 발급한 인증서만 보인다. 전체 탭은 전부 보인다.
   if(certEra!=='all'){
     rows=rows.filter(r=>{

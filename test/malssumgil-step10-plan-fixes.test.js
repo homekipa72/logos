@@ -107,7 +107,7 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v198-direct-navigation'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v199-program-records-weeks'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step10-plan-fixes.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---
@@ -251,7 +251,7 @@ function extractFn(src, name) {
   const consts = statsJs.slice(statsJs.indexOf('const PILGRIM_MAP_ROWS'), statsJs.indexOf('let pilgrimSelectedBook = null;'))
     + 'let pilgrimSelectedBook = null;\n';
   vm.runInContext(consts, ctx);
-  for (const n of ['pilgrimEraForBook', 'pilgrimBookDone', 'pilgrimCurrentBook', 'pilgrimBookState', 'planBookMap', 'getBookProgress', 'pilgrimBookRowHtml']) {
+  for (const n of ['pilgrimEraForBook', 'pilgrimBookDone', 'pilgrimCurrentPlan', 'pilgrimCurrentBook', 'pilgrimBookState', 'planBookMap', 'getBookProgress', 'pilgrimBookRowHtml']) {
     vm.runInContext(extractFn(statsJs, n), ctx);
   }
   const m0 = vm.runInContext('getBookProgress(0)', ctx);

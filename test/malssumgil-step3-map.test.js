@@ -27,20 +27,24 @@ const spec = read('test/ui-smoke.spec.js');
 const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexOf('</section>', html.indexOf('<section id="stats"')));
 
 // --- 1) 현황 화면은 "나의 순례 지도"가 되고, 네비 문구도 바뀐다 ---
-assert.match(statsSection, /<h1 class="h1" tabindex="-1">나의 순례 지도<\/h1>/, '통독 현황 화면 제목은 나의 순례 지도');
+assert.match(statsSection, /<h1 class="h1" tabindex="-1" id="statsTitle">말씀의 길 순례 지도<\/h1>/, '통독 현황 화면 제목은 프로그램별 순례 지도');
 assert.ok(html.includes('<button type="button" data-v="stats">순례 지도</button>'), '사이드 네비 문구는 순례 지도');
 assert.ok(!html.includes('<nav class="bottom-nav"'), '하단 메뉴는 없다 (v197)');
 assert.ok(!html.includes('<span class="nav-label">통계</span>'), '옛 통계 문구가 남지 않는다');
 assert.ok(html.includes('id="stats"'), '섹션 id는 stats 그대로 둔다(라우팅·테스트 유지)');
-assert.ok(guideJs.includes("title:'나의 순례 지도'"), '말씀의 길 안내 04번 주제도 순례 지도로 맞춘다');
+assert.ok(guideJs.includes("title:'순례 지도'"), '말씀의 길 안내 04번 주제도 순례 지도로 맞춘다');
 
 // --- 2) 지도 뼈대가 있고, 기존 통계 내용은 아래에 그대로 둔다 ---
 assert.ok(statsSection.includes('id="pilgrimMapMilestone"'), '이정표 문구 자리가 있다');
 assert.ok(statsSection.includes('id="pilgrimMap"'), '지도 자리가 있다');
 assert.ok(!statsSection.includes('id="pilgrimMapDetail"'), '상세 카드 자리는 없어야 한다');
 assert.ok(statsSection.includes('73권 · 여덟 범위'), '지도에 73권·여덟 범위 안내가 있다');
-for (const id of ['planItemProgress', 'weeklySummary', 'backupReminder', 'overallRing', 'testamentProgress', 'verseHistory']) {
-  assert.ok(statsSection.includes('id="' + id + '"'), '기존 통계 내용(' + id + ')은 그대로 둔다');
+for (const id of ['planItemProgress', 'weeklySummary', 'backupReminder']) {
+  assert.ok(statsSection.includes('id="' + id + '"'), '순례 지도 내용(' + id + ')은 그대로 둔다');
+}
+for (const id of ['overallRing', 'testamentProgress', 'verseHistory']) {
+  assert.ok(!statsSection.includes('id="' + id + '"'), '전체 누적 내용(' + id + ')은 순례 지도에서 뺀다');
+  assert.ok(html.includes('id="' + id + '"'), '전체 누적 내용(' + id + ')은 환경 설정에 둔다');
 }
 /* 6단계: 범위 카드마다 얇은 진행 막대가 있다. 뱀 지도의 "지도 카드 안에 굵은
  * 진행 바를 두지 않는다"는 옛 단언은 범위별 지도에서는 맞지 않아 뺀다. */
@@ -80,11 +84,11 @@ assert.ok(!/store\.|localStorage/.test(statsJs.slice(statsJs.indexOf('/* ── 
 assert.ok(!statsJs.includes('const books='), '새 코드가 books를 재정의하지 않는다');
 assert.ok(!appJs.includes('selectPilgrimBook:'), 'data-action selectPilgrimBook 연결은 없어야 한다');
 assert.match(appJs, /openPilgrimBook: function\(el\)\{ openPilgrimBook\(Number\(el\.dataset\.book\)\); \}/, 'data-action openPilgrimBook이 연결된다');
-assert.ok(spec.includes("['stats', '나의 순례 지도']"), 'E2E 제목 단언도 새 제목으로 맞춘다');
+assert.ok(spec.includes("['stats', '말씀의 길 순례 지도']"), 'E2E 제목 단언도 새 제목으로 맞춘다');
 assert.ok(spec.includes('순례 지도'), 'E2E에 순례 지도 테스트가 있다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v198-direct-navigation'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v199-program-records-weeks'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step3-map.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 6) 동작 테스트: vm으로 함수만 실행 ---
@@ -149,7 +153,7 @@ function baseCtx(extra) {
 }
 const ALL_MAP_FNS = [
   'pilgrimEraForBook', 'pilgrimBookDone',
-  'pilgrimCurrentBook', 'pilgrimBookState', 'planBookMap', 'getBookProgress', 'pilgrimEulo', 'pilgrimMilestone',
+  'pilgrimCurrentPlan', 'pilgrimCurrentBook', 'pilgrimBookState', 'planBookMap', 'getBookProgress', 'pilgrimEulo', 'pilgrimMilestone',
   'pilgrimFirstUnreadChapter', 'pilgrimBookRowHtml',
   'pilgrimRangeProgress', 'pilgrimRangeCardHtml', 'pilgrimRangeMapInnerHtml',
   'pilgrimMapMode', 'pilgrimChronoPeriodProgress', 'pilgrimChronoPeriodLabel',

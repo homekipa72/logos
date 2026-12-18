@@ -38,7 +38,7 @@ assert.ok(!css.includes('.home-plan-create-btn'), '쓰지 않는 순례 만들�
 assert.ok(!homeSection.includes('data-action="view" data-arg="plan"'), '히어로 하단 버튼은 view/plan이 아니라 homeHeroPlan 액션을 쓴다');
 
 // --- 2) 분량 고르기는 한곳에 — 홈에 보이는 분량과 걷기 버튼이 같은 기준을 쓴다 ---
-assert.match(plansUi, /function todayPortionPick\(\)\{/, '오늘의 순례 분량 고르기(todayPortionPick)가 한곳에 있다');
+assert.match(plansUi, /function todayPortionPick\(programId\)\{/, '오늘의 순례 분량 고르기(todayPortionPick)가 한곳에 있다');
 assert.ok(!plansUi.includes('function renderHomeTodayCta()'), 'v195: 이전 메인 오늘의 순례 렌더는 없다');
 
 // --- 3) 걷기는 오늘 분량으로, 오늘 분량이 없으면 이어읽기로 ---
@@ -49,29 +49,29 @@ const portionEnd = plansUi.indexOf('\n  } else {', portionStart);
 const portionBody = plansUi.slice(portionStart, portionEnd);
 assert.ok(portionBody.includes('lastReadByPlan[planId]'), '오늘 분량이 없으면 마지막 읽은 곳으로 간다');
 assert.ok(portionBody.includes('startItemsForPlan(p)'), '마지막 읽은 곳도 없으면 시작 분량으로 간다');
-const todayPortionStart = plansUi.indexOf('function openTodayPortion(){');
+const todayPortionStart = plansUi.indexOf('function openTodayPortion(programId){');
 const todayPortionEnd = plansUi.indexOf('\nfunction ', todayPortionStart + 1);
 const todayPortionBody = plansUi.slice(todayPortionStart, todayPortionEnd);
-assert.ok(todayPortionBody.includes('todayPortionPick()'), 'openTodayPortion이 todayPortionPick를 쓴다');
-assert.ok(todayPortionBody.includes('resumeLastRead()'), '오늘 분량이 없으면 이어읽기(resumeLastRead)로 간다');
+assert.ok(todayPortionBody.includes('todayPortionPick(programId)'), 'openTodayPortion이 todayPortionPick를 쓴다');
+assert.ok(todayPortionBody.includes('resumeLastRead(programId)'), '오늘 분량이 없으면 이어읽기(resumeLastRead)로 간다');
 assert.ok(!todayPortionBody.includes("openPlanReading(p.id,'today')"), '걷기는 밀린 분량부터 가는 today 모드를 쓰지 않는다');
 
 // --- 4) 버튼 문구 전환과 액션 연결 (설계 3 단계 1: 네 상태) ---
-assert.match(plansUi, /function homeHeroState\(\)\{/, '대표 버튼 상태는 homeHeroState() 한곳에서 정한다');
+assert.match(plansUi, /function homeHeroState\(programId\)\{/, '대표 버튼 상태는 homeHeroState(programId) 한곳에서 정한다');
 assert.ok(!plansUi.includes('function renderHomeHeroPlanBtn()'), 'v195: 이전 메인 버튼 렌더는 없다');
 assert.match(plansUi, /function goHomeHeroPlan\(\)\{/, '히어로 버튼 동작(goHomeHeroPlan)이 있다');
 assert.match(plansUi, /function goHomeHeroSub\(\)\{/, '보조 버튼 동작(goHomeHeroSub)이 있다');
 assert.match(appJs, /homeHeroPlan: function\(\)\{ goHomeHeroPlan\(\); \}/, 'data-action homeHeroPlan이 goHomeHeroPlan으로 연결된다');
 assert.match(appJs, /homeHeroSub: function\(\)\{ goHomeHeroSub\(\); \}/, 'data-action homeHeroSub이 goHomeHeroSub으로 연결된다');
 assert.ok(!homeJs.includes('renderHomeHeroPlanBtn()'), 'v195: dashboard()는 이전 메인 버튼을 그리지 않는다');
-const newCodeStart = plansUi.indexOf('function todayPortionPick(){');
+const newCodeStart = plansUi.indexOf('function todayPortionPick(programId){');
 const goEnd = plansUi.indexOf('\nfunction ', plansUi.indexOf('function goHomeHeroSub(){') + 1);
 const newCode = plansUi.slice(newCodeStart, goEnd === -1 ? undefined : goEnd);
 assert.ok(!newCode.includes('store.'), '새 코드는 저장소를 만지지 않는다(새 저장 키 없음)');
 assert.ok(!newCode.includes('localStorage'), '새 코드는 localStorage를 직접 만지지 않는다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v198-direct-navigation'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v199-program-records-weeks'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step2b-home-button.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 6) 동작 테스트: todayPortionPick (vm으로 함수만 실행) ---

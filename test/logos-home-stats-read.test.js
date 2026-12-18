@@ -87,7 +87,7 @@ function elStub() {
     'js/home.js에 applyHomeHeroAction 병렬 구현이 없다');
   assert.ok(!plansUi.includes('function renderHomeHeroPlanBtn()'),
     'v195: 이전 메인 버튼 렌더는 없다');
-  assert.match(plansUi, /function homeHeroState\(\)\{/,
+  assert.match(plansUi, /function homeHeroState\(programId\)\{/,
     '대표 버튼 상태는 homeHeroState() 한곳에서 정한다');
   assert.match(plansUi,
     /const st=homeHeroState\(\);\n  if\(st\.state==='noPlan'\)\{ view\('missa'\); return; \}/,
@@ -96,7 +96,7 @@ function elStub() {
     '밀린 분량 상태는 readBacklog로 간다(밀린 분량 첫 장)');
   assert.ok(plansUi.includes("if(st.state==='done'){ view('stats'); return; }"),
     '오늘 모두 끝남 상태의 보조 버튼은 순례 지도로 간다');
-  assert.ok(!plansUi.slice(plansUi.indexOf('function homeHeroState(){'),
+  assert.ok(!plansUi.slice(plansUi.indexOf('function homeHeroState(programId){'),
     plansUi.indexOf('function openPlanReading')).includes('planProgress('),
     '상태 판정은 진도를 다시 계산하지 않는다');
 
@@ -411,15 +411,16 @@ function elStub() {
   // 4) stats()는 숫자 요약을 먼저 그리고 차트를 나중에 부른다.
   // 오프라인이면 차트 요청을 하지 않고 안내만 띄운다.
   {
-    const statsFn = extractFn(statsJs, 'stats');
+    const statsFn = extractFn(statsJs, 'renderOverallRecords');
     assert.ok(statsFn.indexOf('renderStatsNumbers();') < statsFn.indexOf('loadChartJs()'),
-      'stats()는 숫자 요약을 먼저 그리고 차트 로더를 나중에 부른다');
+      '전체 누적은 숫자 요약을 먼저 그리고 차트 로더를 나중에 부른다');
     assert.ok(statsFn.includes('navigator.onLine === false'),
-      'stats()는 오프라인이면 차트 요청을 하지 않는다');
+      '전체 누적은 오프라인이면 차트 요청을 하지 않는다');
     assert.ok(statsFn.includes('오프라인입니다'), '오프라인 안내 문구가 있다');
     assert.ok(!statsFn.includes('updateCharts();') || statsFn.indexOf('renderStatsNumbers();') < statsFn.indexOf('updateCharts();'),
       '차트 갱신은 숫자 요약 뒤에 온다');
-    assert.ok(statsFn.includes('renderPlanItemProgress();') && statsFn.indexOf('renderPlanItemProgress();') < statsFn.indexOf('renderWeeklySummary();'),
+    const mapFn = extractFn(statsJs, 'stats');
+    assert.ok(mapFn.includes('renderPlanItemProgress();') && mapFn.indexOf('renderPlanItemProgress();') < mapFn.indexOf('renderWeeklySummary();'),
       '계획 진도 → 주간 요약 순서는 그대로 둔다');
   }
 

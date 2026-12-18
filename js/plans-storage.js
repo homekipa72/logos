@@ -9,7 +9,7 @@ let planType=store.planType||'all';
 let customPeriodSet=jget('customPeriods',[1,2,3,4,5,6,7,8,9,10,11,12],Array.isArray);
 let customBookSet=jget('customBooks',null);
 if(!Array.isArray(customBookSet)) customBookSet=[...Array(books.length).keys()];
-// 저장된 말씀의 길 — 새로 만들기는 1개까지(9단계). 이미 저장된 계획은 그대로 둔다.
+// 저장된 말씀의 길·연대순 통독 — 프로그램마다 현재 계획 1개씩 보관한다(v199).
 let savedPlans=[];
 try{ savedPlans=JSON.parse(store.savedPlans||'[]'); if(!Array.isArray(savedPlans)) savedPlans=[]; }catch(e){ savedPlans=[]; }
 // 구버전 단일 계획 마이그레이션
@@ -53,7 +53,7 @@ let planSeq=[];
 
 function persistPlans(){ store.savedPlans=JSON.stringify(savedPlans); }
 function persistCompletedPlans(){store.completedPlans_v1=JSON.stringify(completedPlans)}
-function archiveIfComplete(id){const p=savedPlans.find(x=>x.id===id);if(!p)return;const pr=planProgress(p);if(pr.total&&pr.done===pr.total){if(!completedPlans.some(x=>x.id===id)){completedPlans.push({...p,status:'completed',completedAt:new Date().toISOString()});persistCompletedPlans()}savedPlans=savedPlans.filter(x=>x.id!==id);persistPlans();if(activePlanId===id)setActivePlan(savedPlans[0]?.id||'')}}
+function archiveIfComplete(id){const p=savedPlans.find(x=>x.id===id);if(!p)return;const pr=planProgress(p);if(pr.total&&pr.done===pr.total){if(!completedPlans.some(x=>x.id===id)){completedPlans.push({...p,status:'completed',completedAt:new Date().toISOString()});persistCompletedPlans()}savedPlans=savedPlans.filter(x=>x.id!==id);persistPlans();if(activePlanId===id)setActivePlan((savedPlans.find(x=>planStatus(x)==='in_progress')||{}).id||'')}}
 function recoverCompletedPlans(){savedPlans.slice().forEach(p=>archiveIfComplete(p.id))}
 function persistLastRead(){ store.lastReadByPlan=JSON.stringify(lastReadByPlan); }
 function savePlanReadingState(){store.planReadingState_v1=JSON.stringify(planReadingState)}
@@ -82,14 +82,18 @@ function planProgramId(plan){
 function planStatus(plan){
   return plan&&plan.status==='paused'?'paused':'in_progress';
 }
-function getSavedPlan(){
+function getSavedPlan(programId){
   if(!savedPlans.length) return null;
-  return savedPlans.find(x=>x.id===activePlanId)||savedPlans[0]||null;
+  if(programId) return savedPlans.find(x=>planProgramId(x)===programId)||null;
+  return savedPlans.find(x=>x.id===activePlanId)||
+    savedPlans.find(x=>planStatus(x)==='in_progress')||savedPlans[0]||null;
 }
-function getActivePlan(){
+function getActivePlan(programId){
   if(!savedPlans.length) return null;
-  let p=savedPlans.find(x=>x.id===activePlanId&&planStatus(x)==='in_progress');
-  if(!p) p=savedPlans.find(x=>planStatus(x)==='in_progress');
+  let p=savedPlans.find(x=>x.id===activePlanId&&planStatus(x)==='in_progress'&&
+    (!programId||planProgramId(x)===programId));
+  if(!p) p=savedPlans.find(x=>planStatus(x)==='in_progress'&&
+    (!programId||planProgramId(x)===programId));
   return p||null;
 }
 function rememberLastRead(bi, ch, planId){

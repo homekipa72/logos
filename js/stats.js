@@ -264,9 +264,28 @@ function pilgrimBookDone(bi){
  * 없으면 누적 기록에서 첫 미완독 책. 73권을 다 읽었으면 null이다.
  * 홈의 "오늘의 순례"와 같은 기록에서 나오므로, 계획이 있을 때 두 화면의
  * 현재 위치는 같은 책을 가리킨다(설계도 5쪽 홈과 연결). */
+function pilgrimCurrentPlan(){
+  try{
+    const id=(typeof pilgrimCurrentProgramId==='function')?pilgrimCurrentProgramId():null;
+    if(id&&typeof getSavedPlan==='function') return getSavedPlan(id);
+    return (typeof getActivePlan==='function')?getActivePlan():null;
+  }catch(e){ return null; }
+}
+function renderStatsTitles(){
+  const id=(typeof pilgrimCurrentProgramId==='function')?pilgrimCurrentProgramId():null;
+  const title=id==='chrono'?'연대순 통독':'말씀의 길';
+  const set=function(elId,text){ const el=$(elId); if(el) el.textContent=text; };
+  set('statsTitle',title+' 순례 지도');
+  set('statsTocMap','1. '+title+' 순례 지도');
+  set('statsTocWeekly','2. 이번 주 '+title+' 요약');
+  set('statsTocPlans','3. 진행 중인 '+title);
+  set('statsMapTitle','1. '+title+' 순례 지도');
+  set('statsWeeklyTitle','2. 이번 주 '+title+' 요약');
+  set('statsPlansTitle','3. 진행 중인 '+title);
+}
 function pilgrimCurrentBook(){
   try{
-    const p=typeof getActivePlan==='function'?getActivePlan():null;
+    const p=(typeof pilgrimCurrentPlan==='function')?pilgrimCurrentPlan():((typeof getActivePlan==='function')?getActivePlan():null);
     if(p){
       const seq=buildSeqForPlan(p);
       for(const it of seq){ if(!planChapterDone(p.id,verseKey(it.book,it.chapter))) return +it.book; }
@@ -313,7 +332,7 @@ function getBookProgress(bi, planMap, cur){
   let inPlan=false, planDone=0, planTotal=0;
   if(planMap===undefined){
     try{
-      const p=typeof getActivePlan==='function'?getActivePlan():null;
+      const p=(typeof pilgrimCurrentPlan==='function')?pilgrimCurrentPlan():((typeof getActivePlan==='function')?getActivePlan():null);
       if(p) planMap=planBookMap(p);
     }catch(e){ planMap=null; }
   }
@@ -357,7 +376,7 @@ function pilgrimRangeProgress(era){
   try{ cur=pilgrimCurrentBook(); }catch(e){ cur=null; }
   let map=null;
   try{
-    const p=typeof getActivePlan==='function'?getActivePlan():null;
+    const p=(typeof pilgrimCurrentPlan==='function')?pilgrimCurrentPlan():((typeof getActivePlan==='function')?getActivePlan():null);
     map=planBookMap(p);
   }catch(e){ map=new Map(); }
   let doneBooks=0;
@@ -396,7 +415,7 @@ function pilgrimBookRowHtml(m, selected){
  * 넘긴다(범위 진도와 같은 이유). 안 넘기면 여기서 한 번 만든다. */
 function pilgrimRangeBookListHtml(era, current, selected, planMap){
   if(planMap===undefined){
-    try{ const p=typeof getActivePlan==='function'?getActivePlan():null; planMap=planBookMap(p); }catch(e){ planMap=new Map(); }
+    try{ planMap=planBookMap(pilgrimCurrentPlan()); }catch(e){ planMap=new Map(); }
   }
   let rows='';
   for(let bi=era.range[0];bi<=era.range[1];bi++){
@@ -484,7 +503,10 @@ function pilgrimRangeMapInnerHtml(current,selected,planMap){
  * 연대순 지도, 그 외(전체통독·구약·신약·없음)는 범위별 지도가 기본이다. */
 function pilgrimMapMode(){
   try{
-    const p=typeof getActivePlan==='function'?getActivePlan():null;
+    const id=(typeof pilgrimCurrentProgramId==='function')?pilgrimCurrentProgramId():null;
+    if(id==='chrono') return 'chrono';
+    if(id==='malssumgil') return 'range';
+    const p=(typeof pilgrimCurrentPlan==='function')?pilgrimCurrentPlan():((typeof getActivePlan==='function')?getActivePlan():null);
     if(p&&(p.planType==='chrono'||p.planType==='custom')) return 'chrono';
   }catch(e){}
   return 'range';
@@ -578,7 +600,9 @@ function openPilgrimBook(bi){
   const ch=pilgrimFirstUnreadChapter(bi);
   let planId='';
   try{
-    for(const p of (savedPlans||[])){
+    const current=pilgrimCurrentPlan();
+    const ordered=current?[current].concat((savedPlans||[]).filter(p=>p.id!==current.id)):(savedPlans||[]);
+    for(const p of ordered){
       const seq=buildSeqForPlan(p);
       if(seq.some(function(it){ return +it.book===bi; })){ planId=p.id; break; }
     }
@@ -590,14 +614,15 @@ function openPilgrimBook(bi){
 }
 
 function stats(){
+  renderStatsTitles();
   renderPilgrimMap();
   renderBackupStatus();
-  if($('chartDetails')) $('chartDetails').open = window.innerWidth >= 760;
   renderPlanItemProgress();
   renderWeeklySummary();
-  /* Logos 설계 Step 2: 숫자 요약은 차트 없이 먼저 그린다. 차트는 통계
-   * 화면에 들어온 뒤에야 지연 로딩한다. 오프라인이면 차트 요청을 하지 않고
-   * 안내만 띄운다(숫자 요약은 그대로 보인다). */
+}
+/* v199: 전체 누적은 순례 지도에서 빼고 환경 설정에서 관리한다. */
+function renderOverallRecords(){
+  if($('chartDetails')) $('chartDetails').open = window.innerWidth >= 760;
   renderStatsNumbers();
   bindChartRetry();
   if(typeof navigator !== 'undefined' && navigator.onLine === false && typeof Chart === 'undefined'){

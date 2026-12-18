@@ -10,6 +10,7 @@ let badgeAwards={};
 let badgeCompleteSnap={};
 let certificateRecords={};
 let recognitionTab='badges';
+let albumProgramScope='all';
 let currentBadgeShare=null;
 let badgesStateReady=false;
 
@@ -139,12 +140,95 @@ function saveBadgeState(){ ensureBadgeState();
   store.pathCertificates_v1=JSON.stringify(certificateRecords);
 }
 
-function awardBadge(def){ ensureBadgeState();
+function badgeOriginProgramId(def, explicit){
+  if(explicit==='malssumgil'||explicit==='chrono') return explicit;
+  if(def&&def.chrono) return 'chrono';
+  try{
+    const plan=(typeof getActivePlan==='function')?getActivePlan():null;
+    if(plan) return (typeof planProgramId==='function')?planProgramId(plan):'malssumgil';
+  }catch(e){}
+  return 'malssumgil';
+}
+function originVisibleInScope(record, scope){
+  if(!scope||scope==='all') return true;
+  if(!record) return false;
+  if(record.legacyCommon) return true;
+  const programs=Array.isArray(record.programs)?record.programs:[];
+  if(!programs.length) return true; /* v199 이전 기록은 공통 기록(B안) */
+  return programs.includes(scope);
+}
+function badgeAwardVisible(def, scope){
+  if(!scope||scope==='all') return true;
+  if(!def||def.program40) return false;
+  const award=badgeAwards[def.id];
+  return !!(award&&award.count>0&&originVisibleInScope(award,scope));
+}
+function certificateVisibleInScope(record, scope){
+  if(!scope||scope==='all') return true;
+  if(!record||record.program40) return false;
+  return originVisibleInScope(record,scope);
+}
+function albumCountsForProgram(id){
+  ensureBadgeState();
+  if(id==='program40'){
+    let runId='legacy-program40';
+    try{ runId=program40State().runId||runId; }catch(e){}
+    const certs=Object.values(certificateRecords).filter(r=>r&&r.program40&&((r.runId||'legacy-program40')===runId)).length;
+    return {badges:program40IssuedWeeks().length,certificates:certs};
+  }
+  const badges=Object.entries(badgeAwards).filter(function(entry){
+    const def=(typeof allBadgeDefs==='function')?allBadgeDefs().find(d=>d.id===entry[0]):null;
+    return def&&badgeAwardVisible(def,id);
+  }).length;
+  const certs=Object.values(certificateRecords).filter(r=>certificateVisibleInScope(r,id)).length;
+  return {badges:badges,certificates:certs};
+}
+function setAlbumProgramScope(scope){
+  albumProgramScope=(scope==='malssumgil'||scope==='chrono')?scope:'all';
+  if(albumProgramScope!=='all'){
+    try{ pilgrimMenuProgramId=albumProgramScope; }catch(e){}
+  }
+  try{ renderPilgrimProgramChrome(); }catch(e){}
+}
+function openProgramAlbum(id){
+  if(id==='program40'){
+    if(typeof openProgram40Certs==='function') openProgram40Certs();
+    return;
+  }
+  setAlbumProgramScope(id);
+  if(typeof view==='function') view('badges');
+  try{ renderBadges(); }catch(e){}
+  try{ if(recognitionTab==='certificates') renderCertificateVault(); }catch(e){}
+}
+function openAllAlbum(tab){
+  setAlbumProgramScope('all');
+  if(typeof view==='function') view('badges');
+  try{ setRecognitionTab(tab==='certificates'?'certificates':'badges'); }catch(e){}
+  try{ renderBadges(); }catch(e){}
+  try{ if(recognitionTab==='certificates') renderCertificateVault(); }catch(e){}
+}
+function linkCertificateOrigin(defId, programId){
+  Object.values(certificateRecords).forEach(function(r){
+    if(!r||r.defId!==defId||r.program40) return;
+    const programs=Array.isArray(r.programs)?r.programs.slice():[];
+    if(!programs.length&&!r.legacyCommon) r.legacyCommon=true;
+    if(programId&&!programs.includes(programId)) programs.push(programId);
+    r.programs=programs;
+  });
+}
+function awardBadge(def, programId){ ensureBadgeState();
   const prev=badgeAwards[def.id]||{count:0};
   const count=(prev.count||0)+1;
   const now=new Date().toISOString();
+  const origin=badgeOriginProgramId(def,programId);
+  const programs=Array.isArray(prev.programs)?prev.programs.slice():[];
+  if(origin&&!programs.includes(origin)) programs.push(origin);
   // 완독 시 증표만 자동 발급. 인증서는 사용자가 「인증서 발급」을 누를 때 생성한다.
-  badgeAwards[def.id]={count, lastAt:now, firstAt:prev.firstAt||now};
+  badgeAwards[def.id]=Object.assign({},prev,{
+    count:count,lastAt:now,firstAt:prev.firstAt||now,programs:programs,
+    legacyCommon:!!(prev.legacyCommon||((prev.count||0)>0&&!Array.isArray(prev.programs)))
+  });
+  linkCertificateOrigin(def.id,origin);
   saveBadgeState();
   showBadgeModal(def,count,{fresh:true, mode:'badge'});
 }
@@ -163,7 +247,7 @@ function checkBadgeAwards(){
         if(complete&&!was){
           badgeCompleteSnap[key]=true;
           const def=BADGE_DEFS.find(b=>b.id==='plans');
-          if(def){ awardBadge(def); try{ badgeAwards.plans.lastPlan={id:p.id,name:p.name||'',start:p.start||''}; }catch(e){} newly.push('plans'); }
+          if(def){ awardBadge(def,(typeof planProgramId==='function')?planProgramId(p):'malssumgil'); try{ badgeAwards.plans.lastPlan={id:p.id,name:p.name||'',start:p.start||''}; }catch(e){} newly.push('plans'); }
         } else if(!complete){
           badgeCompleteSnap[key]=false;
         }

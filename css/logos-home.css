@@ -144,3 +144,11 @@
   .top-tool-btn{min-width:44px;min-height:44px}
   .top-guide-btn{padding:0 12px}
 }
+
+/* v199: 웹에서는 왼쪽 메뉴와 중복되는 안내·설정 버튼을 숨기고, 폰에서는 유지한다. */
+@media(min-width:761px){
+  .top-tools{display:none}
+}
+.program40-day-main{flex:1 1 auto;min-width:0;display:flex;align-items:flex-start;gap:10px;border:0;background:transparent;color:inherit;text-align:left;padding:0;cursor:pointer;font:inherit}
+.program40-day-write{min-height:36px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:800;white-space:nowrap}
+.pilgrim-week-row{width:100%;text-align:left}

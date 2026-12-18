@@ -53,10 +53,11 @@ function todayPortionLabel(items){
  * 활성 계획에 아직 안 읽은 오늘 분량이 없으면 다른 진행 중 계획을 본다.
  * 아직 안 읽은 오늘 분량이 하나도 없으면 null을 돌려준다(호출하는 쪽이 이어읽기로 간다).
  * 완료된 계획은 archiveIfComplete가 savedPlans에서 빼므로 여기에 들어오지 않는다. */
-function todayPortionPick(){
-  const activePlans=savedPlans.filter(p=>typeof planStatus!=='function'||planStatus(p)==='in_progress');
+function todayPortionPick(programId){
+  const activePlans=savedPlans.filter(p=>(typeof planStatus!=='function'||planStatus(p)==='in_progress')&&
+    (!programId||planProgramId(p)===programId));
   if(!activePlans.length) return null;
-  const active=(typeof getActivePlan==='function'?getActivePlan():null);
+  const active=(typeof getActivePlan==='function'?getActivePlan(programId):null);
   const order=active?[active,...activePlans.filter(p=>p.id!==active.id)]:activePlans.slice();
   for(const p of order){
     const items=todayItemsForPlan(p).filter(x=>!x.done);
@@ -71,12 +72,13 @@ function todayPortionPick(){
  * - continue: 안 읽은 오늘 분량 있음 → 말씀의 길 이어 읽기 (오늘 분량 첫 장으로)
  * - backlog: 오늘 분량 완료(또는 오늘 배정 없음) + 밀린 분량 있음 → 남은 분량 이어 읽기
  * - done: 오늘 읽을 분량 모두 끝남(밀린 분량 없음) → 오늘의 말씀 보기 (순례 지도는 보조 버튼) */
-function homeHeroState(){
-  const activePlans=savedPlans.filter(p=>typeof planStatus!=='function'||planStatus(p)==='in_progress');
+function homeHeroState(programId){
+  const activePlans=savedPlans.filter(p=>(typeof planStatus!=='function'||planStatus(p)==='in_progress')&&
+    (!programId||planProgramId(p)===programId));
   if(!activePlans.length) return {state:'noPlan'};
-  const found=todayPortionPick();
+  const found=todayPortionPick(programId);
   if(found) return {state:'continue', plan:found.plan, items:found.items};
-  const active=(typeof getActivePlan==='function'?getActivePlan():null);
+  const active=(typeof getActivePlan==='function'?getActivePlan(programId):null);
   const order=active?[active,...activePlans.filter(p=>p.id!==active.id)]:activePlans.slice();
   for(const p of order){
     const backlog=backlogForPlan(p);
@@ -137,13 +139,13 @@ function openPlanReading(planId, mode){
   loadChapter(false);
   renderReadPlanPreview();
 }
-function openTodayPortion(){
+function openTodayPortion(programId){
   // 홈에 보이는 오늘의 순례 분량과 같은 계획·분량으로 간다.
-  const found=todayPortionPick();
+  const found=todayPortionPick(programId);
   if(found){ openPlanReading(found.plan.id,'todayPortion'); return; }
   // 오늘 분량이 없으면(오늘 분량을 다 읽었거나 오늘 배정이 없으면) 이어읽기로 간다.
-  if(!getActivePlan()){ view('plan'); return; }
-  resumeLastRead();
+  if(!getActivePlan(programId)){ view('plan'); return; }
+  resumeLastRead(programId);
 }
 function goHomeHeroPlan(){
   const st=homeHeroState();
@@ -351,7 +353,7 @@ async function deleteSavedPlan(idx){
   savedPlans.splice(idx,1);
   delete planReadingState[removed];savePlanReadingState();
   delete lastReadByPlan[removed];persistLastRead();
-  if(activePlanId===removed) setActivePlan(savedPlans[0]?savedPlans[0].id:'');
+  if(activePlanId===removed) setActivePlan((savedPlans.find(x=>planStatus(x)==='in_progress')||{}).id||'');
   if(activeReadPlanId===removed)activeReadPlanId='';
   persistPlans();
   renderSavedPlans();
@@ -477,18 +479,20 @@ function savePlan(){
     return;
   }
   const existing=editingPlanId?savedPlans.find(x=>x.id===editingPlanId):null;
-  if(!existing&&typeof activeReadingPrograms==='function'){
-    const other=activeReadingPrograms().find(function(x){return x.id==='program40';});
+  const targetProgramId=(planType==='chrono'||planType==='custom')?'chrono':'malssumgil';
+  const targetTitle=targetProgramId==='chrono'?'연대순 통독':'말씀의 길';
+  const sameProgramPlan=savedPlans.find(x=>planProgramId(x)===targetProgramId&&(!existing||x.id!==existing.id));
+  if(sameProgramPlan){
+    appAlert(targetTitle+' 계획은 1개만 저장할 수 있습니다. 기존 계획을 편집하거나 삭제한 뒤 다시 저장해 주세요.');
+    renderSavedPlans();return;
+  }
+  const willBeActive=!existing||existing.status!=='paused';
+  if(willBeActive&&typeof activeReadingPrograms==='function'){
+    const other=activeReadingPrograms().find(function(x){return x.id!==targetProgramId;});
     if(other){
-      appAlert('현재 성경통독 40주간이 진행 중입니다. 먼저 중단하거나 삭제한 뒤 새 순례를 시작해 주세요.');
+      appAlert('현재 '+other.title+'이 진행 중입니다. 먼저 중단하거나 삭제한 뒤 새 순례를 시작해 주세요.');
       return;
     }
-  }
-  // 9단계: 계획은 1개만 만든다. 이미 저장된 계획은 그대로 보이고 읽힌다.
-  // 편집 중인 계획을 다시 저장하는 경우는 개수 제한에 걸리지 않는다.
-  if(!existing&&savedPlans.length>=1){
-    appAlert('말씀의 길은 1개만 저장할 수 있습니다. 기존 계획을 편집하거나 삭제한 뒤 다시 저장해 주세요.');
-    renderSavedPlans();return;
   }
   const enteredName=$('planName')?$('planName').value.trim():'';
   const name=enteredName||planTypeLabel(planType);
@@ -522,13 +526,13 @@ function savePlan(){
   dashboard();
   preview();
   /* v169: 저장 후 다음 행동을 연결한다 — 확인하면 걷기 화면으로 이동. */
-  appDialog({title:'계획 저장',message:'「'+name+'」 계획을 저장했습니다. ('+savedPlans.length+'/1)',confirmLabel:'오늘 분량 읽기',cancelLabel:'여기 머물기'}).then(function(go){
+  appDialog({title:'계획 저장',message:'「'+name+'」 계획을 저장했습니다.',confirmLabel:'오늘 분량 읽기',cancelLabel:'여기 머물기'}).then(function(go){
     if(go&&typeof view==='function') view('read',plan.id,'continue');
   });
 }
 function completeToday(){
-  const p=getActivePlan()||savedPlans[0];
-  if(!p){ appAlert('저장된 말씀의 길이 없습니다.'); return; }
+  const p=getActivePlan();
+  if(!p){ appAlert('진행 중인 계획이 없습니다.'); return; }
   completePlanToday(p.id);
 }
 /* 통합 3단계: 계획 요약 공용 부품. 순례 지도 진행 중 카드와 읽기 화면
@@ -583,24 +587,29 @@ function planSummaryHtml(p, mode){
   '</div>'+
   '';
 }
+function currentPilgrimPlan(){
+  const id=(typeof pilgrimCurrentProgramId==='function')?pilgrimCurrentProgramId():null;
+  if(id&&typeof getSavedPlan==='function') return getSavedPlan(id);
+  return (typeof getActivePlan==='function')?getActivePlan():null;
+}
 function renderPlanItemProgress(){
   const box=$('planItemProgress');
   const label=$('planProgressLabel');
   if(!box) return;
-  if(label) label.textContent='진행 중인 계획별 통계와, 지금까지의 전체 누적 말씀의 길 통계를 확인합니다.';
-
-  if(!savedPlans.length){
+  const id=(typeof pilgrimCurrentProgramId==='function')?pilgrimCurrentProgramId():null;
+  const title=id==='chrono'?'연대순 통독':'말씀의 길';
+  if(label) label.textContent=title+' 순례 지도에서 지금 어디까지 왔는지 확인합니다.';
+  const p=(typeof currentPilgrimPlan==='function')?currentPilgrimPlan():(savedPlans[0]||null);
+  if(!p){
     box.innerHTML=
       '<div class="stats-empty">'+
-        '<p class="muted m-0-0-8">저장된 말씀의 길이 없습니다.</p>'+
-        '<p class="small muted m-0-0-12">말씀의 길에서 계획을 만들면 여기에 계획별 진도가 표시됩니다.</p>'+
-        '<button type="button" data-action="view" data-arg="home">말씀의 길으로</button>'+
+        '<p class="muted m-0-0-8">저장된 '+title+' 계획이 없습니다.</p>'+
+        '<p class="small muted m-0-0-12">서재에서 '+title+' 책을 골라 계획을 만들면 여기에 진도가 표시됩니다.</p>'+
+        '<button type="button" data-action="view" data-arg="home">서재로</button>'+
       '</div>';
     return;
   }
-
-  // v150: 진행 중 카드에서는 성경 읽기·지도에서 보기 버튼과 오늘 목록을 감춘다.
-  box.innerHTML=savedPlans.map(p=>'<article class="stats-plan-card">'+planSummaryHtml(p)+'</article>').join('');
+  box.innerHTML='<article class="stats-plan-card">'+planSummaryHtml(p)+'</article>';
 }
 /* 통합 2단계: 진행 중 카드의 "지도에서 보기" — 순례 지도로 이동해
  * 해당 계획의 첫 미완독 책을 선택 상태로 표시한다. 책별 진도를 보는
@@ -621,9 +630,9 @@ function viewPilgrimMapForPlan(planId){
 }
 function renderWeeklySummary(){
   const el=$('weeklySummary');if(!el)return;
-  if(!savedPlans.length){el.textContent='저장된 말씀의 길이 없습니다.';return;}
-  const selected=store.weeklyPlanId||activePlanId||savedPlans[0].id;
-  const p=savedPlans.find(x=>x.id===selected)||savedPlans[0];store.weeklyPlanId=p.id;
+  const p=(typeof currentPilgrimPlan==='function')?currentPilgrimPlan():(savedPlans[0]||null);
+  if(!p){el.textContent='저장된 계획이 없습니다.';return;}
+  store.weeklyPlanId=p.id;
   const map=new Map(planSchedule(p).map(row=>[row.date,row.items]));
   const today=new Date();today.setHours(0,0,0,0);const monday=new Date(today);monday.setDate(monday.getDate()-(monday.getDay()+6)%7);const sunday=new Date(monday);sunday.setDate(sunday.getDate()+6);
   let weekTotal=0,weekDone=0;for(let d=new Date(monday);d<=sunday;d.setDate(d.getDate()+1)){const items=map.get(ymdLocal(d))||[];weekTotal+=items.length;weekDone+=items.filter(it=>planChapterDone(p.id,verseKey(it.book,it.chapter))).length;}
@@ -665,3 +674,202 @@ function setCatchUp(planId,mode){
 
 rebuildPlanSeq();
 
+
+/* v199: 말씀의 길·연대순 통독 주차·일별 목록.
+ * 기존 계획 일정(planSchedule)을 7일 단위 주차로 묶어 보여준다.
+ * 계획을 새로 만들거나 저장 형식을 바꾸지 않는다. */
+const PILGRIM_DAY_NAMES=['첫날','이튿날','사흗날','나흗날','닷샛날','엿샛날','이렛날'];
+function pilgrimDayName(day){ return PILGRIM_DAY_NAMES[day-1]||(day+'일차'); }
+function pilgrimItemsRangeLabel(items){
+  if(!items||!items.length) return '';
+  const first=items[0], last=items[items.length-1];
+  if(items.length===1) return chLabel(first.book,first.chapter);
+  if(first.book===last.book) return books[first.book][0]+' '+first.chapter+'–'+last.chapter+unit(first.book);
+  return chLabel(first.book,first.chapter)+' – '+chLabel(last.book,last.chapter);
+}
+function pilgrimItemsPassage(items){
+  const out=[];
+  (items||[]).forEach(function(it){
+    const last=out[out.length-1];
+    if(last&&last[0]===it.book&&last[3]===it.book&&last[4]===it.chapter-1) last[4]=it.chapter;
+    else out.push([it.book,it.chapter,0,it.book,it.chapter,0]);
+  });
+  return out;
+}
+function pilgrimPlanWeeks(plan){
+  if(!plan||typeof planSchedule!=='function') return [];
+  const schedule=planSchedule(plan);
+  if(!schedule.length) return [];
+  const byDate=new Map(schedule.map(function(row){ return [row.date,row]; }));
+  const startDate=new Date(schedule[0].date+'T00:00:00');
+  const endDate=new Date(schedule[schedule.length-1].date+'T00:00:00');
+  const weeks=[];
+  for(let cursor=new Date(startDate), week=1; cursor<=endDate; week++){
+    const days=[];
+    for(let offset=0; offset<7; offset++){
+      const date=new Date(cursor); date.setDate(date.getDate()+offset);
+      if(date>endDate && offset>0) break;
+      const dateStr=ymdLocal(date);
+      const row=byDate.get(dateStr)||null;
+      const items=row?row.items:[];
+      days.push({
+        week:week, day:offset+1, date:dateStr, weekday:date.getDay(),
+        readingDay:row?row.day:null, items:items,
+        range:pilgrimItemsRangeLabel(items),
+        rest:!row,
+        complete:!!(row&&items.length&&items.every(function(it){
+          return planChapterDone(plan.id,verseKey(it.book,it.chapter));
+        }))
+      });
+    }
+    const readingDays=days.filter(function(d){ return !d.rest; });
+    weeks.push({
+      week:week, days:days,
+      start:days[0]?days[0].date:'', end:days[days.length-1]?days[days.length-1].date:'',
+      range:pilgrimItemsRangeLabel(readingDays.flatMap(function(d){ return d.items; })),
+      doneDays:readingDays.filter(function(d){ return d.complete; }).length,
+      totalDays:readingDays.length
+    });
+    cursor.setDate(cursor.getDate()+7);
+  }
+  return weeks;
+}
+function pilgrimDiaryWritten(plan,week,day){
+  try{
+    return (typeof notes!=='undefined'?notes:[]).some(function(n){
+      const c=n&&n.context;
+      return !!(c&&c.planId===plan.id&&c.week===week&&c.day===day);
+    });
+  }catch(e){ return false; }
+}
+function pilgrimWeekDateLabel(dateStr){
+  const d=new Date((dateStr||'')+'T00:00:00');
+  if(isNaN(d.getTime())) return dateStr||'';
+  return (d.getMonth()+1)+'월 '+d.getDate()+'일 ('+'일월화수목금토'[d.getDay()]+')';
+}
+function pilgrimWeeksPlan(id){
+  return (typeof getSavedPlan==='function')?getSavedPlan(id):null;
+}
+function renderPilgrimWeeksBody(id){
+  if(id==='malssumgil'||id==='chrono') pilgrimMenuProgramId=id;
+  const body=$('programEntryBody'); if(!body) return;
+  const title=id==='chrono'?'연대순 통독':'말씀의 길';
+  const plan=pilgrimWeeksPlan(id);
+  if(!plan){
+    body.innerHTML=pilgrimProgramMenuHtml('weeks',id)+
+      '<h1 class="library-entry-title" tabindex="-1">'+title+' 주차 목록</h1>'+
+      '<p class="small muted">아직 저장된 '+title+' 계획이 없습니다. 서재에서 책을 골라 계획을 만들면 주차별로 볼 수 있습니다.</p>';
+    return;
+  }
+  const weeks=pilgrimPlanWeeks(plan);
+  const today=ymdLocal(new Date());
+  const current=weeks.find(function(w){ return today>=w.start&&today<=w.end; })||
+    weeks.find(function(w){ return today<w.start; })||weeks[weeks.length-1];
+  body.innerHTML=pilgrimProgramMenuHtml('weeks',id)+
+    '<h1 class="library-entry-title" tabindex="-1">'+title+' 주차 목록</h1>'+
+    '<p class="small muted">'+safe(plan.name||title)+' · 전체 '+weeks.length+'주'+
+    ((plan.catchUp==='follow'||plan.paceMode==='flexible')?' · 자동 재배분 중이라 앞으로의 분량은 바뀔 수 있습니다.':'')+'</p>'+
+    '<div class="program40-day-list mt-10">'+weeks.map(function(w){
+      const isCurrent=current&&w.week===current.week;
+      return '<button type="button" class="program40-day-row pilgrim-week-row'+(w.doneDays===w.totalDays&&w.totalDays?' done':'')+'" data-action="openPilgrimWeek" data-arg="'+id+':'+w.week+'">'+
+        '<span class="program40-day-no"><span>제'+w.week+'주</span>'+(isCurrent?'<span class="small muted">이번 주</span>':'')+'</span>'+
+        '<span class="min-w-0"><span class="program40-day-range">'+safe(w.range)+'</span>'+
+        '<span class="small muted block">'+pilgrimWeekDateLabel(w.start)+' – '+pilgrimWeekDateLabel(w.end)+'</span></span>'+
+        '<span class="program40-day-state"><span class="small '+(w.doneDays===w.totalDays&&w.totalDays?'program40-done':'muted')+'">'+w.doneDays+'/'+w.totalDays+'일</span></span></button>';
+    }).join('')+'</div>';
+}
+function openPilgrimWeeks(id){
+  renderPilgrimWeeksBody(id);
+  const sub={kind:'weeks',program:id};
+  if(typeof currentViewId!=='undefined'&&currentViewId==='programEntry'){
+    if(typeof navPushSub==='function') navPushSub('programEntry',sub);
+    if(typeof updateBackButtons==='function') updateBackButtons();
+    window.scrollTo(0,0);
+    return;
+  }
+  if(typeof view==='function') view('programEntry',undefined,undefined,{sub:sub});
+}
+function renderPilgrimWeekBody(id,week){
+  if(id==='malssumgil'||id==='chrono') pilgrimMenuProgramId=id;
+  const body=$('programEntryBody'); if(!body) return;
+  const title=id==='chrono'?'연대순 통독':'말씀의 길';
+  const plan=pilgrimWeeksPlan(id);
+  const weeks=plan?pilgrimPlanWeeks(plan):[];
+  const w=weeks.find(function(x){ return x.week===week; });
+  if(!plan||!w){
+    body.innerHTML=pilgrimProgramMenuHtml('weeks',id)+
+      '<h1 class="library-entry-title" tabindex="-1">'+title+' 주차 목록</h1>'+
+      '<p class="small muted">해당 주차를 찾을 수 없습니다.</p>';
+    return;
+  }
+  body.innerHTML=pilgrimProgramMenuHtml('weeks',id)+
+    '<h1 class="library-entry-title" tabindex="-1">'+title+' 제'+week+'주</h1>'+
+    '<p class="small muted">'+safe(w.range)+' · '+pilgrimWeekDateLabel(w.start)+' – '+pilgrimWeekDateLabel(w.end)+' · '+w.doneDays+'/'+w.totalDays+'일 완료</p>'+
+    '<div class="program40-day-list mt-10">'+w.days.map(function(d){
+      if(d.rest){
+        return '<div class="program40-day-row"><span class="program40-day-no"><span>'+pilgrimDayName(d.day)+'</span>'+
+          '<span class="small muted">'+pilgrimWeekDateLabel(d.date)+'</span></span>'+
+          '<span class="min-w-0"><span class="program40-day-range">쉼</span>'+
+          '<span class="small muted block">주일에는 분량이 없습니다.</span></span></div>';
+      }
+      const written=pilgrimDiaryWritten(plan,week,d.day);
+      return '<div class="program40-day-row'+(d.complete?' done':'')+'">'+
+        '<button type="button" class="program40-day-main" data-action="openPilgrimDayReading" data-arg="'+id+':'+week+':'+d.day+'" aria-label="'+safe(title+' 제'+week+'주 '+pilgrimDayName(d.day)+' '+d.range)+'">'+
+        '<span class="program40-day-no"><span>'+pilgrimDayName(d.day)+'</span>'+
+        '<span class="small muted">'+pilgrimWeekDateLabel(d.date)+'</span></span>'+
+        '<span class="min-w-0"><span class="program40-day-range">'+safe(d.range)+'</span>'+
+        '<span class="small muted block">날을 누르면 성경 본문이 바로 열립니다.</span></span></button>'+
+        '<span class="program40-day-state"><span class="small '+(d.complete?'program40-done':'muted')+'">'+(d.complete?'완료 ✓':'미완료')+'</span>'+
+        (written?'<span class="small program40-diary-mark">순례일기 ✓</span>':'')+
+        '<button type="button" class="alt program40-day-write" data-action="writePilgrimDayDiary" data-arg="'+id+':'+week+':'+d.day+'">순례일기 작성</button></span></div>';
+    }).join('')+'</div>';
+}
+function openPilgrimWeek(id,week){
+  renderPilgrimWeekBody(id,week);
+  const sub={kind:'week',program:id,week:week};
+  if(typeof currentViewId!=='undefined'&&currentViewId==='programEntry'){
+    if(typeof navPushSub==='function') navPushSub('programEntry',sub);
+    if(typeof updateBackButtons==='function') updateBackButtons();
+    window.scrollTo(0,0);
+    return;
+  }
+  if(typeof view==='function') view('programEntry',undefined,undefined,{sub:sub});
+}
+function pilgrimDayContext(id,week,day){
+  const plan=pilgrimWeeksPlan(id);
+  if(!plan) return null;
+  const w=pilgrimPlanWeeks(plan).find(function(x){ return x.week===week; });
+  const d=w?w.days.find(function(x){ return x.day===day; }):null;
+  if(!d||d.rest) return null;
+  const base=(typeof planNoteContext==='function')?planNoteContext(plan,'pilgrim-diary'):{programId:id,recordType:'pilgrim-diary',planId:plan.id,runId:plan.id};
+  return Object.assign({},base,{
+    week:week,day:day,dayName:pilgrimDayName(day),date:d.date,
+    range:d.range,passage:pilgrimItemsPassage(d.items),items:d.items,plan:plan
+  });
+}
+function openPilgrimDayReading(id,week,day){
+  const ctx=pilgrimDayContext(id,week,day);
+  if(!ctx||!ctx.items.length){ try{ toast('이 날은 읽을 분량이 없습니다.'); }catch(e){} return; }
+  const title=(id==='chrono'?'연대순 통독':'말씀의 길')+' 제'+week+'주 '+pilgrimDayName(day);
+  const noteCtx=Object.assign({},ctx); delete noteCtx.items; delete noteCtx.plan;
+  if(typeof setNoteReadingContext==='function') setNoteReadingContext(noteCtx);
+  if(typeof planStatus==='function'&&planStatus(ctx.plan)==='in_progress') setActivePlan(ctx.plan.id);
+  view('read',ctx.plan.id,'text-only',{sub:{kind:'read',context:{
+    programId:id,planId:ctx.plan.id,week:week,day:day,title:title,
+    range:ctx.range,passage:ctx.passage
+  }}});
+  selectBook(ctx.items[0].book);
+  selectChapter(ctx.items[0].chapter);
+}
+function writePilgrimDayDiary(id,week,day){
+  const ctx=pilgrimDayContext(id,week,day);
+  if(!ctx){ try{ toast('이 날은 순례일기를 쓸 분량이 없습니다.'); }catch(e){} return; }
+  const noteCtx=Object.assign({},ctx); delete noteCtx.items; delete noteCtx.plan;
+  pendingNoteContext=noteCtx;
+  openNoteSheet({
+    verse:ctx.range,
+    context:noteCtx,
+    hint:(id==='chrono'?'연대순 통독':'말씀의 길')+' 제'+week+'주 '+pilgrimDayName(day)+
+      (ctx.range?' · '+ctx.range:'')+' 순례 일기로 저장됩니다.'
+  });
+}

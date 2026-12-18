@@ -77,7 +77,7 @@ for (const faq of faqs) {
   assert.ok(faq.destination && faq.destinationLabel, 'faq destination');
 }
 // 핵심 안내 문구 유지: 1개 제한, 날짜 기준, 백업 위치.
-assert.ok(src.includes('저장된 계획은 1개만 관리할 수 있습니다.'), '1개 제한 안내');
+assert.ok(src.includes('말씀의 길과 연대순 통독은 각각 계획 1개씩 보관할 수 있고'), '프로그램별 계획 안내');
 assert.ok(src.includes('날짜는 기기 날짜 기준'), '오늘의 말씀 날짜 기준 안내');
 assert.ok(!src.includes('백업 상태 카드'), '옛 백업 카드 언급 없음');
 assert.ok(!/Logos의 화면/.test(src), '앱 명칭은 말씀의 길');

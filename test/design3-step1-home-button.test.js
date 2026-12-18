@@ -35,13 +35,13 @@ assert.ok(!homeSection.includes('id="homeHeroPlanBtn"'), 'v195: 진입 화면 �
 assert.ok(!homeSection.includes('id="homeHeroSubBtn"'), 'v195: 진입 화면 아래 이전 메인 보조 버튼은 없다');
 assert.ok(css.includes('.home-hero-sub-btn{'), '보조 버튼 CSS가 있다');
 assert.match(appJs, /homeHeroSub: function\(\)\{ goHomeHeroSub\(\); \}/, 'data-action homeHeroSub이 goHomeHeroSub으로 연결된다');
-assert.match(plansUi, /function homeHeroState\(\)\{/, 'homeHeroState()가 있다');
+assert.match(plansUi, /function homeHeroState\(programId\)\{/, 'homeHeroState(programId)가 있다');
 assert.match(plansUi, /function goHomeHeroSub\(\)\{/, 'goHomeHeroSub()가 있다');
 assert.ok(!homeJs.includes('renderHomeHeroPlanBtn()'), 'v195: dashboard()는 이전 메인 버튼을 그리지 않는다');
 
 // --- 2) 상태 판정과 이동은 같은 계산을 쓴다 ---
 assert.match(plansUi, /const st=homeHeroState\(\);\n  if\(st\.state==='noPlan'\)\{ view\('missa'\); return; \}/, 'goHomeHeroPlan은 homeHeroState()로 분기한다');
-assert.ok(!plansUi.slice(plansUi.indexOf('function homeHeroState(){'), plansUi.indexOf('function openPlanReading')).includes('planProgress('), '상태 판정은 진도를 다시 계산하지 않는다(todayPortionPick·backlogForPlan만 쓴다)');
+assert.ok(!plansUi.slice(plansUi.indexOf('function homeHeroState(programId){'), plansUi.indexOf('function openPlanReading')).includes('planProgress('), '상태 판정은 진도를 다시 계산하지 않는다(todayPortionPick·backlogForPlan만 쓴다)');
 assert.ok(plansUi.includes("if(st.state==='backlog'){ readBacklog(st.plan.id); return; }"), '밀린 분량 상태는 readBacklog로 간다(밀린 분량 첫 장)');
 assert.ok(plansUi.includes("if(st.state==='done'){ view('stats'); return; }"), '오늘 모두 끝남 상태의 보조 버튼은 순례 지도로 간다');
 
@@ -49,7 +49,7 @@ assert.ok(plansUi.includes("if(st.state==='done'){ view('stats'); return; }"), '
 assert.ok(!plansUi.includes('function renderHomeTodayCta()'), '이전 메인 오늘의 순례 렌더는 없다');
 
 // --- 4) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v198-direct-navigation'/, 'CACHE_VERSION은 v198-direct-navigation');
+assert.match(sw, /CACHE_VERSION = 'v199-program-records-weeks'/, 'CACHE_VERSION은 v199-program-records-weeks');
 assert.ok(read('scripts/run-tests.js').includes('test/design3-step1-home-button.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 5) 동작 테스트: 네 상태 (vm으로 함수만 실행) ---

@@ -31,8 +31,9 @@ function hasSavedPlan(){
  *        메뉴에서 걷기로 들어갈 때 계획표 요약이 아니라 본문이 바로 보인다.
  * 명시적으로 entry를 넘긴 호출은 그 값을 쓴다. 새 URL 체계나 전역 플래그는
  * 만들지 않는다. */
+let readContext=null;
 function readEntryMode(planId, entry, hasPlan){
-  if(entry === 'continue' || entry === 'direct') return entry;
+  if(entry === 'continue' || entry === 'direct' || entry === 'text-only') return entry;
   if(planId) return 'continue';
   /* hasPlan은 호출자(view)가 hasSavedPlan()으로 넘긴다. 단독 로드
    * 테스트에서는 생략하면 계획 없음(direct)으로 본다. */
@@ -99,7 +100,12 @@ function navRouteLabel(entry){
     if(sub.mode==='certs') return '증표·인증서';
     return '성경통독 40주간';
   }
-  if(entry.view==='programEntry') return '순례일기';
+  if(entry.view==='programEntry'){
+    if(sub.kind==='weeks') return '주차 목록';
+    if(sub.kind==='week') return '제'+(sub.week||1)+'주';
+    return '순례일기';
+  }
+  if(entry.view==='read'&&sub.context&&sub.context.title) return sub.context.title;
   return {home:'서재',missa:'오늘의 말씀',read:'말씀의 길 걷기',plan:'순례 만들기',
     notes:'묵상 일기장',badges:'증표·인증서',stats:'순례 지도',guide:'안내',
     settings:'설정',admin:'관리자 화면',certAdmin:'인증번호 관리'}[entry.view]||'서재';
@@ -155,15 +161,24 @@ try{
 }catch(e){}
 
 function applyReadEntry(entry){
-  const showPicker = entry !== 'continue';
+  const textOnly = entry === 'text-only';
+  const showPicker = entry !== 'continue' && !textOnly;
   const planBar = $('readPlanBar');
   const selectCard = $('readSelectCard');
   const changeBtn = $('btnChangeBook');
+  const headerActions = $('readHeaderActions');
+  const title = $('readTitle');
+  const selectDiaryBtn = $('selectDiaryBtn');
   if(planBar) planBar.classList.toggle('hidden', !showPicker);
   if(selectCard) selectCard.classList.toggle('hidden', !showPicker);
+  if(headerActions) headerActions.classList.toggle('hidden', textOnly);
+  if(title) title.textContent = textOnly && readContext && readContext.title ? readContext.title : '말씀의 길 걷기';
+  if(selectDiaryBtn) selectDiaryBtn.classList.toggle('hidden',
+    !!(textOnly && readContext && readContext.programId === 'program40'));
   // v151: '계획 보기'는 항상 보여, 계획 카드를 닫은 뒤에도 다시 열 수 있게 한다.
-  if(changeBtn) changeBtn.classList.remove('hidden');
+  if(changeBtn) changeBtn.classList.toggle('hidden', textOnly);
   updatePlanToggleLabel();
+  try{ if(typeof renderPilgrimProgramChrome==='function') renderPilgrimProgramChrome(); }catch(e){}
 }
 
 function view(id,planId,entry,opts){
@@ -171,6 +186,10 @@ function view(id,planId,entry,opts){
   if(id==='certAdmin'&&!(window.cloudAccount&&window.cloudAccount.isAdmin)){ try{toast('관리자 화면 권한이 필요합니다.')}catch(e){} id='home'; }
   if(id==='verseShelf') id='notes';
   const nextSub=(opts&&Object.prototype.hasOwnProperty.call(opts,'sub'))?opts.sub:(id===currentViewId?navCurrentSub:null);
+  if(id==='read'){
+    if(nextSub&&nextSub.context) readContext=nextSub.context;
+    else if(entry!=='text-only') readContext=null;
+  }
   /* v198: 화면·하위 화면 전환을 기록에 쌓는다(navPushSub가 같은 화면·같은
    * 하위 화면이면 쌓지 않고, 주소 동기화도 함께 한다). */
   if(!restoringView) navPushSub(id,nextSub);
@@ -224,7 +243,7 @@ function renderViewHooks(id,planId,entry){
   if(id==='admin'&&window.cloudAccount)window.cloudAccount.renderAdmin(false);
   if(id==='certAdmin'&&window.renderCertAdmin)window.renderCertAdmin();
   if(id==='badges'){checkBadgeAwards();renderBadges();}
-  if(id==='settings'){ try{ applyTextStyle(); }catch(e){} if(window.syncSettingsIdentity) window.syncSettingsIdentity(); try{ if(typeof renderBackupStatus==='function') renderBackupStatus(); }catch(e){} }
+  if(id==='settings'){ try{ applyTextStyle(); }catch(e){} if(window.syncSettingsIdentity) window.syncSettingsIdentity(); try{ if(typeof renderBackupStatus==='function') renderBackupStatus(); }catch(e){} try{ if(typeof renderOverallRecords==='function') renderOverallRecords(); }catch(e){} }
   if(id==='guide'&&window.renderGuide) window.renderGuide();
   if(id==='read'){refreshReadBookSelect(true);refreshReadChapterSelect(selectedChapter);loadChapter(false);renderReadPlanPreview();updateMarkButtons();try{ showReadTypebar(); }catch(e){} applyReadEntry(readEntryMode(planId, entry, hasSavedPlan()));}
 }
@@ -249,6 +268,12 @@ window.addEventListener('popstate', function(e){
       }
       if(target==='programEntry'&&sub&&sub.kind==='records'&&typeof renderProgramRecordsBody==='function'){
         renderProgramRecordsBody(sub.program,sub.type||'all');
+      }
+      if(target==='programEntry'&&sub&&sub.kind==='weeks'&&typeof renderPilgrimWeeksBody==='function'){
+        renderPilgrimWeeksBody(sub.program);
+      }
+      if(target==='programEntry'&&sub&&sub.kind==='week'&&typeof renderPilgrimWeekBody==='function'){
+        renderPilgrimWeekBody(sub.program,sub.week||1);
       }
     }catch(err2){}
     restoringView=true;
@@ -295,6 +320,7 @@ document.querySelectorAll('.nav button[data-v]').forEach(function(b){
   b.addEventListener('click', function(){
     if(b.dataset.v==='read'){ enterReadFromMenu(); return; }
     if(b.dataset.v==='plan' && b.id==='planNavBtn'){ enterPlanFromMenu(); return; }
+    if(b.dataset.v==='badges' && typeof openAllAlbum==='function'){ openAllAlbum('badges'); return; }
     view(b.dataset.v);
   });
 });

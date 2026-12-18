@@ -28,7 +28,7 @@ assert.ok(!p40.includes('일기 쓰기') && !p40.includes('일기 ✓'),
 assert.ok(p40.includes('function program40NoteContext'), '출처 생성은 한 곳에서 한다');
 assert.ok(p40.includes('pendingNoteContext = program40NoteContext(week, day, entry);'),
   '오늘의 말씀 선택 경로도 40주간 출처를 남긴다');
-assert.ok(p40.includes('setNoteReadingContext(program40NoteContext(week, day, entry))'),
+assert.ok(p40.includes('setNoteReadingContext(context)'),
   '40주간 읽기 진입이 출처를 기억한다');
 
 assert.ok(vn.includes('function setNoteReadingContext'), '읽기 출처 기억 함수가 있어야 한다');
@@ -43,7 +43,8 @@ assert.ok(notes.includes('PROGRAM_LABELS[pid]') && notes.includes('TYPE_LABELS[t
 assert.ok(p40.includes("item('notes', '묵상노트'"), '상단 메뉴에 묵상노트 항목이 있다');
 assert.ok(p40.includes('function program40NotesHtml'), '묵상노트 섹션 화면이 있다');
 assert.ok(p40.includes("program40View.mode === 'notes'"), '묵상노트 모드를 그린다');
-assert.ok(p40.includes('묵상 일기장에서 수정·삭제'), '수정·삭제는 묵상 일기장으로 잇는다');
+assert.ok(p40.includes('묵상 일기장 전체 보기'), '전체 기록은 묵상 일기장으로 잇는다');
+assert.ok(p40.includes('data-action="startEditNote"') && p40.includes('data-action="deleteNote"'), '40주간 안에서 수정·삭제한다');
 const app = read('js/app.js');
 assert.ok(app.includes("kind==='notes') openProgram40Notes()"), '묵상노트 메뉴 동작이 연결된다');
 assert.ok(app.includes('openNoteRecords: function'), '기록 확인 이동 동작이 있다');

@@ -117,16 +117,16 @@
 <div class="pilgrim-program-menu-host" data-menu-current="read"></div>
 <div class="read-header">
   <div>
-    <h1 class="h1 mb-6" tabindex="-1">말씀의 길 걷기</h1>
+    <h1 class="h1 mb-6" tabindex="-1" id="readTitle">말씀의 길 걷기</h1>
   </div>
-  <div class="read-header-actions">
+  <div class="read-header-actions" id="readHeaderActions">
     <!-- v151: '책·장 변경'을 '계획 보기'로 바꾸고 홈으로 다음에 둔다.
          v170: 계획 보기/계획 닫기 토글 버튼. 펼치면 '계획 닫기'가 되고,
          누르면 계획표 안 닫기와 같은 효과(접힌 요약으로 복귀)다.
          이어 읽기 진입에서는 본문을 먼저 보여주고, 이 버튼으로 계획 카드와
          책·장 선택을 연다. -->
     <button type="button" class="alt" id="btnChangeBook" aria-label="계획 보기 — 계획 카드와 성경 본문 선택 열기">계획 보기</button>
-    <button type="button" class="alt" data-action="view" data-arg="notes">순례 일기</button>
+    <button type="button" class="alt" id="readDiaryBtn" data-action="view" data-arg="notes">순례 일기</button>
   </div>
 </div>
 
@@ -187,7 +187,7 @@
   <button type="button" class="alt typebar-btn typebar-font" id="readingFontSansBtn" data-action="setReadingFont" data-arg="sans" aria-label="글꼴 고딕">고딕</button>
   <button type="button" class="alt typebar-btn typebar-action" data-action="hideReadTypebar" aria-label="글꼴 바 숨기기">숨기기</button>
 </div>
-<div class="card"><div class="row row-between-center" ><h3 id="chapterHeading" class="m-0">성경 본문</h3></div><div id="selectHint" class="notice hidden m-10-0" >본문의 구절을 눌러 선택한 뒤 전체 선택, 공유 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><label class="copy-nums small sel-extra"><input type="checkbox" id="copyNums" checked> 절 번호</label><button type="button" class="alt sel-extra" data-action="selectAllVerses">전체</button><button type="button" class="sel-extra" data-action="doCopyVerses">공유</button><button type="button" class="alt sel-extra" data-action="openSelectedVerseNote">구절 묵상</button><button type="button" class="alt sel-extra" data-action="openSelectedNoteSheet">순례 일기</button><button type="button" id="noteVerseDoneBtn" class="hidden" data-action="completeNoteVerseSelection">선택 완료</button><button type="button" class="alt" data-action="clearSelectMode">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
+<div class="card"><div class="row row-between-center" ><h3 id="chapterHeading" class="m-0">성경 본문</h3></div><div id="selectHint" class="notice hidden m-10-0" >본문의 구절을 눌러 선택한 뒤 전체 선택, 공유 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><label class="copy-nums small sel-extra"><input type="checkbox" id="copyNums" checked> 절 번호</label><button type="button" class="alt sel-extra" data-action="selectAllVerses">전체</button><button type="button" class="sel-extra" data-action="doCopyVerses">공유</button><button type="button" class="alt sel-extra" data-action="openSelectedVerseNote">구절 묵상</button><button type="button" class="alt sel-extra" id="selectDiaryBtn" data-action="openSelectedNoteSheet">순례 일기</button><button type="button" id="noteVerseDoneBtn" class="hidden" data-action="completeNoteVerseSelection">선택 완료</button><button type="button" class="alt" data-action="clearSelectMode">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
 <div id="bibleText" class="bible-text bible-verses"><p class="muted">성경의 책과 장을 선택하면 본문이 표시됩니다.</p></div></div>
 <!-- 8단계: 장 이동 버튼은 화면 하단 중앙에 떠 있는 막대 — 스크롤해도 계속 보인다.
      7단계의 본문 아래 배치를 되돌린다. DOM 순서는 본문 뒤 그대로 두고 CSS(.read-nav-bottom)만 고정한다.
@@ -212,7 +212,7 @@
 <h1 class="h1" tabindex="-1">순례 만들기</h1>
 
 <div class="card">
-<p class="muted">① 말씀의 길 이름 설정 → ② 통독 범위 → ③ 말씀의 길 시작일 → ④ 말씀의 길 설정 순서로 진행한 뒤 계획을 저장합니다. 계획은 1개만 저장할 수 있습니다.</p>
+<p class="muted">① 말씀의 길 이름 설정 → ② 통독 범위 → ③ 말씀의 길 시작일 → ④ 말씀의 길 설정 순서로 진행한 뒤 계획을 저장합니다. 말씀의 길과 연대순 통독은 각각 계획 1개씩 저장할 수 있습니다.</p>
 
 <div class="mt-14">
 <div class="small label-strong" >1. 말씀의 길 이름 설정</div>
@@ -391,15 +391,16 @@
 <section id="badges" class="hidden">
 <button type="button" class="alt nav-back-btn" data-action="navBack">‹ 서재</button>
 <div class="pilgrim-program-menu-host" data-menu-current="badges"></div>
-  <h1 class="h1" tabindex="-1">증표·인증서</h1>
-  <p class="muted">각 범위를 모두 읽으면 <b>말씀의 흔적</b>이 남습니다. 증표와 인증서로 여정을 간직하고 나눕니다.</p>
+  <h1 class="h1" tabindex="-1" id="albumTitle">증표·인증서 앨범</h1>
+  <p class="muted" id="albumDesc">모든 프로그램에서 받은 증표와 인증서를 한곳에서 돌아봅니다.</p>
+  <div class="row mt-8 gap-6" id="albumScopeActions"></div>
   <div class="row recognition-tabs" id="recognitionTabs" role="group" aria-label="인증 보기 선택">
     <button type="button" class="alt chip on" data-recognition-tab="badges" data-action="setRecognitionTab" data-arg="badges">나의 증표함</button>
     <button type="button" class="alt chip" data-recognition-tab="certificates" data-action="setRecognitionTab" data-arg="certificates">나의 인증서함</button>
   </div>
   <div id="myBadgesPanel" class="card parchment-card">
     <div class="row row-between-base">
-      <h3 class="m-0">나의 증표함</h3>
+      <h3 class="m-0" id="myBadgesTitle">나의 증표함</h3>
       <span class="small muted" id="badgeSummary">획득 0 · 전체 13</span>
     </div>
     <!-- 10단계: 보기 탭(범위/전체/권별)과 시대 칩을 한 줄로 합친다.
@@ -446,100 +447,34 @@
 
 <section id="stats" class="hidden"><button type="button" class="alt nav-back-btn" data-action="navBack">‹ 서재</button>
 <div class="pilgrim-program-menu-host" data-menu-current="stats"></div>
-<h1 class="h1" tabindex="-1">나의 순례 지도</h1>
+<h1 class="h1" tabindex="-1" id="statsTitle">말씀의 길 순례 지도</h1>
 <p class="small muted" id="backupReminder" role="status"></p>
-<p class="muted" id="planProgressLabel">73권의 순례 길 위에서 지금 어디까지 왔는지 확인합니다. 계획별 진도와 전체 누적 통계는 아래에서 이어서 볼 수 있습니다.</p>
+<p class="muted" id="planProgressLabel">말씀의 길 순례 지도에서 지금 어디까지 왔는지 확인합니다.</p>
 <nav class="stats-toc" aria-label="순례 지도 목차">
-  <button type="button" class="alt" data-action="gotoStatsSection" data-arg="statsMap">1. 나의 순례 지도</button>
-  <button type="button" class="alt" data-action="gotoStatsSection" data-arg="statsPlans">2. 진행 중인 말씀의 길</button>
-  <button type="button" class="alt" data-action="gotoStatsSection" data-arg="statsWeekly">3. 이번 주 말씀의 길 요약</button>
-  <button type="button" class="alt" data-action="gotoStatsSection" data-arg="statsOverall">4. 전체 누적 말씀의 길 통계</button>
+  <button type="button" class="alt" id="statsTocMap" data-action="gotoStatsSection" data-arg="statsMap">1. 말씀의 길 순례 지도</button>
+  <button type="button" class="alt" id="statsTocWeekly" data-action="gotoStatsSection" data-arg="statsWeekly">2. 이번 주 말씀의 길 요약</button>
+  <button type="button" class="alt" id="statsTocPlans" data-action="gotoStatsSection" data-arg="statsPlans">3. 진행 중인 말씀의 길</button>
 </nav>
 <div id="pilgrimProgramManage"></div>
 
 <div class="card pilgrim-map-card stats-anchor" id="statsMap">
   <div class="row row-between-base">
-    <h3 class="m-0">1. 나의 순례 지도</h3>
+    <h3 class="m-0" id="statsMapTitle">1. 말씀의 길 순례 지도</h3>
     <span class="small muted" id="pilgrimMapSubtitle">73권 · 여덟 범위</span>
   </div>
   <p class="pilgrim-milestone" id="pilgrimMapMilestone" aria-live="polite"></p>
   <div class="pilgrim-map" id="pilgrimMap" role="group" aria-label="73권 순례 지도"></div>
 </div>
 
+<div class="card stats-section stats-anchor" id="statsWeekly">
+  <h3 class="m-0-0-8" id="statsWeeklyTitle">2. 이번 주 말씀의 길 요약</h3><div id="weeklySummary" class="small muted">기록을 계산하는 중입니다.</div>
+</div>
+
 <div class="card stats-section stats-anchor" id="statsPlans">
-  <h3 class="m-0">2. 진행 중인 말씀의 길</h3>
+  <h3 class="m-0" id="statsPlansTitle">3. 진행 중인 말씀의 길</h3>
   <div id="planItemProgress" class="stats-plan-list mt-12" ></div>
 </div>
 
-<div class="card stats-section stats-anchor" id="statsWeekly">
-  <h3 class="m-0-0-8">3. 이번 주 말씀의 길 요약</h3><div id="weeklySummary" class="small muted">기록을 계산하는 중입니다.</div>
-</div>
-<div class="card stats-section stats-anchor" id="statsOverall">
-  <div class="row row-between-base">
-    <h3 class="m-0">4. 전체 누적 말씀의 길 통계</h3>
-    <span class="small muted">계획 삭제 후에도 유지 · 백업 포함</span>
-  </div>
-
-  <div class="stats-overview mt-14" >
-    <div class="stats-ring-wrap">
-      <div class="stats-ring progress-fill" id="overallRing" aria-hidden="true">
-        <div class="stats-ring-inner">
-          <div class="metric" id="sPct">0%</div>
-          <div class="small muted">전체 장 기준</div>
-        </div>
-      </div>
-      <p class="small muted m-8-0-0 text-center-mb-6" id="overallRingCaption">0 / 0장</p>
-    </div>
-    <div class="grid stats-metrics">
-      <div class="card soft-card">완료 장<div class="metric" id="sDone">0</div><div class="small muted">장 단위 완료</div></div>
-      <div class="card soft-card">읽은 절<div class="metric" id="sVerses">0</div><div class="small muted">절 표시 합계</div></div>
-      <div class="card soft-card">기록한 책<div class="metric" id="sBooks">0</div><div class="small muted">절·장 기록이 있는 책</div></div>
-      <div class="card soft-card">묵상·한 줄<div class="metric" id="sNotes">0</div><div class="small muted">순례 일기 전체</div></div>
-      <div class="card soft-card">누적 계획-장<div class="metric" id="sCumPlanCh">0</div><div class="small muted">계획별 완료 합</div></div>
-      <div class="card soft-card">고유 완료 장<div class="metric" id="sCumUnique">0</div><div class="small muted">중복 제거</div></div>
-    </div>
-  </div>
-
-  <div class="stats-otnt mt-18" >
-    <h3 class="stats-subh">구약 · 신약 진도</h3>
-    <!-- Logos 설계 Step 2: Chart.js 지연 로딩 실패·오프라인 안내.
-         숫자 요약은 위에 그대로 보이고, 이 영역에만 안내와 재시도가 뜬다. -->
-    <div id="chartLoadError" class="notice hidden mt-8" role="alert">
-      <span id="chartLoadErrorText">차트를 불러오지 못했습니다.</span>
-      <button type="button" class="alt" id="chartRetryBtn">차트 다시 불러오기</button>
-    </div>
-    <div id="testamentProgress" class="stats-otnt-bars"></div>
-    <div class="stats-otnt-charts">
-      <div class="stats-otnt-chart">
-        <div class="small muted text-center-mb-6" >구약</div>
-        <div class="chart-box"><canvas id="otChart" aria-label="구약 진도 차트"></canvas></div>
-      </div>
-      <div class="stats-otnt-chart">
-        <div class="small muted text-center-mb-6" >신약</div>
-        <div class="chart-box"><canvas id="ntChart" aria-label="신약 진도 차트"></canvas></div>
-      </div>
-    </div>
-  </div>
-  <div class="hidden"><span id="sChapters">0</span></div>
-
-  <details id="chartDetails" class="mt-16">
-    <summary class="cursor-strong-navy row-between-center">
-      <span>시대 · 책별 차트</span><span class="small muted">접기/펼치기</span>
-    </summary>
-    <div class="mt-14">
-      <h3 class="m-0-0-8">12시대 진도</h3>
-      <div class="chart-box chart-box-260"><canvas id="periodChart" aria-label="12시대 진도 차트"></canvas></div>
-      <div id="periodProgress" class="small mt-8" ></div>
-      <h3 class="mt-18 mb-8">책별 완료 상위</h3>
-      <div class="chart-box-220"><canvas id="bookChart" aria-label="책별 완료율 차트"></canvas></div>
-    </div>
-  </details>
-
-  <details class="mt-14">
-    <summary class="cursor-strong-navy">책별 장·절 상세</summary>
-    <div id="verseHistory" class="small mt-10" ></div>
-  </details>
-</div>
 
 </section>
 
@@ -555,7 +490,7 @@
 <section id="settings" class="hidden">
 <button type="button" class="alt nav-back-btn" data-action="navBack">‹ 서재</button>
   <h1 class="h1" tabindex="-1">환경 설정</h1>
-  <p class="muted">성경 본문 표시, 나의 정보, 데이터 백업·기기 동기화를 한곳에서 관리합니다.</p>
+  <p class="muted">성경 본문 표시, 나의 정보, 전체 누적 기록, 데이터 백업·기기 동기화를 한곳에서 관리합니다.</p>
 
   <div class="card" id="settingsMember">
     <h3 class="mt-0">1. 나의 정보</h3>
@@ -571,7 +506,7 @@
 
   <div class="card" id="settingsAppInstall">
     <h3 class="mt-0">2. 앱(App) 설치</h3>
-    <p class="small muted">홈 화면에 추가하면 전체 화면으로 더 편하게 사용할 수 있습니다. 설치는 여러 번 할 수 있으며, 자동 설치 창이 뜨지 않을 때는 아래 방법으로 직접 설치해 주세요. 앱을 지운 뒤 다시 설치하려면 먼저 5. 백업에서 백업해 주세요.</p>
+    <p class="small muted">홈 화면에 추가하면 전체 화면으로 더 편하게 사용할 수 있습니다. 설치는 여러 번 할 수 있으며, 자동 설치 창이 뜨지 않을 때는 아래 방법으로 직접 설치해 주세요. 앱을 지운 뒤 다시 설치하려면 먼저 6. 백업에서 백업해 주세요.</p>
     <div id="pwaInAppBanner" class="notice hidden" role="status">
       <p class="small m-0-0-8" id="pwaInAppText"></p>
       <div class="row flex-wrap-gap-8">
@@ -643,8 +578,81 @@
     </div>
   </div>
 
+<div class="card" id="settingsOverall">
+  <div class="row row-between-base">
+    <h3 class="m-0">5. 전체 누적 기록</h3>
+    <span class="small muted">계획 삭제 후에도 유지 · 백업 포함</span>
+  </div>
+
+  <p class="small muted">모든 프로그램의 누적 읽음과 묵상 기록을 한곳에서 확인합니다. 프로그램 중단·삭제 뒤에도 유지되며, 아래 백업·동기화에서 보관하고 옮길 수 있습니다.</p>
+  <div class="row mt-10-wrap-gap-8">
+    <button type="button" class="alt" data-action="gotoSettingsBackup">백업으로 이동</button>
+    <button type="button" class="alt" data-action="gotoSettingsSync">동기화로 이동</button>
+  </div>
+  <div class="stats-overview mt-14" >
+    <div class="stats-ring-wrap">
+      <div class="stats-ring progress-fill" id="overallRing" aria-hidden="true">
+        <div class="stats-ring-inner">
+          <div class="metric" id="sPct">0%</div>
+          <div class="small muted">전체 장 기준</div>
+        </div>
+      </div>
+      <p class="small muted m-8-0-0 text-center-mb-6" id="overallRingCaption">0 / 0장</p>
+    </div>
+    <div class="grid stats-metrics">
+      <div class="card soft-card">완료 장<div class="metric" id="sDone">0</div><div class="small muted">장 단위 완료</div></div>
+      <div class="card soft-card">읽은 절<div class="metric" id="sVerses">0</div><div class="small muted">절 표시 합계</div></div>
+      <div class="card soft-card">기록한 책<div class="metric" id="sBooks">0</div><div class="small muted">절·장 기록이 있는 책</div></div>
+      <div class="card soft-card">묵상·한 줄<div class="metric" id="sNotes">0</div><div class="small muted">순례 일기 전체</div></div>
+      <div class="card soft-card">누적 계획-장<div class="metric" id="sCumPlanCh">0</div><div class="small muted">계획별 완료 합</div></div>
+      <div class="card soft-card">고유 완료 장<div class="metric" id="sCumUnique">0</div><div class="small muted">중복 제거</div></div>
+    </div>
+  </div>
+
+  <div class="stats-otnt mt-18" >
+    <h3 class="stats-subh">구약 · 신약 진도</h3>
+    <!-- Logos 설계 Step 2: Chart.js 지연 로딩 실패·오프라인 안내.
+         숫자 요약은 위에 그대로 보이고, 이 영역에만 안내와 재시도가 뜬다. -->
+    <div id="chartLoadError" class="notice hidden mt-8" role="alert">
+      <span id="chartLoadErrorText">차트를 불러오지 못했습니다.</span>
+      <button type="button" class="alt" id="chartRetryBtn">차트 다시 불러오기</button>
+    </div>
+    <div id="testamentProgress" class="stats-otnt-bars"></div>
+    <div class="stats-otnt-charts">
+      <div class="stats-otnt-chart">
+        <div class="small muted text-center-mb-6" >구약</div>
+        <div class="chart-box"><canvas id="otChart" aria-label="구약 진도 차트"></canvas></div>
+      </div>
+      <div class="stats-otnt-chart">
+        <div class="small muted text-center-mb-6" >신약</div>
+        <div class="chart-box"><canvas id="ntChart" aria-label="신약 진도 차트"></canvas></div>
+      </div>
+    </div>
+  </div>
+  <div class="hidden"><span id="sChapters">0</span></div>
+
+  <details id="chartDetails" class="mt-16">
+    <summary class="cursor-strong-navy row-between-center">
+      <span>시대 · 책별 차트</span><span class="small muted">접기/펼치기</span>
+    </summary>
+    <div class="mt-14">
+      <h3 class="m-0-0-8">12시대 진도</h3>
+      <div class="chart-box chart-box-260"><canvas id="periodChart" aria-label="12시대 진도 차트"></canvas></div>
+      <div id="periodProgress" class="small mt-8" ></div>
+      <h3 class="mt-18 mb-8">책별 완료 상위</h3>
+      <div class="chart-box-220"><canvas id="bookChart" aria-label="책별 완료율 차트"></canvas></div>
+    </div>
+  </details>
+
+  <details class="mt-14">
+    <summary class="cursor-strong-navy">책별 장·절 상세</summary>
+    <div id="verseHistory" class="small mt-10" ></div>
+  </details>
+</div>
+
+
 <div class="card" id="settingsBackup">
-<h3 class="mt-0">5. 백업</h3>
+<h3 class="mt-0">6. 백업</h3>
 <p class="small muted">기록을 JSON 파일로 보관하고, 필요할 때 그 파일로 복원합니다.</p>
 <div id="settingsBackupStatus" class="small muted"></div>
 <div class="row mt-10-wrap-gap-8">
@@ -655,7 +663,7 @@
 </div>
 
 <div class="card" id="settingsSync">
-<h3 class="mt-0">6. 동기화</h3>
+<h3 class="mt-0">7. 동기화</h3>
 <p class="small muted"><b>계정 자동 동기화</b>는 로그인하면 기록이 바뀔 때마다 자동으로 맞춰집니다. <b>동기화 코드</b>는 계정 없이 코드를 복사해 다른 기기에 붙여넣는 방식입니다.</p>
 <div id="settingsSyncStatus" class="small muted"></div>
 <div class="row mt-10-wrap-gap-8">

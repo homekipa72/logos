@@ -30,7 +30,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const homeSection = html.slice(html.indexOf('<section id="home"'), html.indexOf('<section id="read"'));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v198-direct-navigation'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v199-program-records-weeks'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step7-buttons-guide.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 버튼 역할별 통일: main button 규칙(명시도 0,2,2)에 지던 작은 버튼 규칙을 같은 명시도로 뒤에 둔다 ---
@@ -196,7 +196,7 @@ assert.ok(!html.includes('id="btnBackHome"'), '홈으로 버튼은 삭제했다 
   assert.ok(!guideJs.includes('구약·신약·복음서·시편 또는 원하는 성경 범위'), '만들기 안내에 옛 범위 선택지는 남지 않는다');
   assert.ok(guideJs.includes('화면 하단 중앙에 떠 있는 이전·이 장 완료·다음 장 버튼으로 장을 옮깁니다.'), '읽기 안내: 장 이동 버튼은 하단 중앙 플로팅 막대 (8단계)');
   assert.ok(guideJs.includes('이 장 완료를 누르면 다음 장으로 바로 넘어갑니다.'), '읽기 안내: 완료 시 다음 장 자동 이동');
-  assert.ok(guideJs.includes('나의 증표함과 나의 인증서함에서 범위별 증표와 인증서를 살펴봅니다.'), '인증 안내: 증표함·인증서함');
+  assert.ok(guideJs.includes('앨범 전체 보기에서는 모든 프로그램의 증표와 인증서를 살펴봅니다.'), '인증 안내: 프로그램별·전체 앨범');
   assert.ok(guideJs.includes('범위별 카드에서 진행 막대와 n/m권·다음 책을 확인합니다.'), '지도 안내: 범위별 카드');
   assert.ok(guideJs.includes('12시대 카드에서 시대별 진도를 확인합니다.'), '지도 안내: 연대순 12시대 카드');
   assert.ok(!guideJs.includes('지도에서 점을 눌러 책별 진도를 확인합니다.'), '지도 안내에 옛 뱀 지도 문구는 남지 않는다');

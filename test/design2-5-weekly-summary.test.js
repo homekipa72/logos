@@ -105,11 +105,11 @@ function extractFn(src, name) {
   vm.createContext(ctx);
   vm.runInContext(extractFn(plansUi, 'renderWeeklySummary'), ctx);
   vm.runInContext('renderWeeklySummary()', ctx);
-  assert.equal(el.textContent, '저장된 말씀의 길이 없습니다.', '계획이 없으면 없다고 보인다');
+  assert.equal(el.textContent, '저장된 계획이 없습니다.', '계획이 없으면 없다고 보인다');
 }
 
 // --- 4) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v198-direct-navigation'/, 'CACHE_VERSION은 v198-direct-navigation');
+assert.match(sw, /CACHE_VERSION = 'v199-program-records-weeks'/, 'CACHE_VERSION은 v199-program-records-weeks');
 assert.ok(read('scripts/run-tests.js').includes('test/design2-5-weekly-summary.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('design2-5-weekly-summary tests: OK (stats calls summary, renders 3/5, no-plan message)');

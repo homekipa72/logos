@@ -86,7 +86,7 @@ function saveCertificateRecord(def, award){
     no=issued.certificateNo||issued;
     seqNum=typeof issued==='object'?issued.seq:null;
   }
-  certificateRecords[no]={certificateNo:no,defId:def.id,count:award.count||1,seq:seqNum,issuedAt:award.lastAt||new Date().toISOString(),kind:badgeCertificateKind(def),category:certificateVaultCategory(def)};
+  certificateRecords[no]={certificateNo:no,defId:def.id,count:award.count||1,seq:seqNum,issuedAt:award.lastAt||new Date().toISOString(),kind:badgeCertificateKind(def),category:certificateVaultCategory(def),programs:Array.isArray(award.programs)?award.programs.slice():[],legacyCommon:!!award.legacyCommon};
   saveBadgeState();
 }
 
@@ -312,6 +312,7 @@ function issueCertificateFromBadge(){
   // 추가 발급 없음: 이미 발급된 인증서가 있으면 새로 만들지 않고 기존 인증서를 연다.
   const existing=latestCertificateRecord(def.id);
   if(existing){
+    try{ linkCertificateOrigin(def.id,badgeOriginProgramId(def)); saveBadgeState(); }catch(e){}
     if(typeof toast==='function') toast('이미 발급된 인증서입니다.');
     currentBadgeShare={def:def, count:existing.count||1, award:Object.assign({},award,{certificateNo:existing.certificateNo,lastAt:existing.issuedAt}), fresh:false, mode:'certificate', certificateNo:existing.certificateNo};
     showBadgeModal(def, existing.count||1, {mode:'certificate', certificateNo:existing.certificateNo});
@@ -359,6 +360,8 @@ function issueCertificateFromBadge(){
     versesTotal:stats.versesTotal,
     planName:extra.planName||'',
     periodStart:extra.periodStart||'',
+    programs:Array.isArray(award.programs)&&award.programs.length?award.programs.slice():[badgeOriginProgramId(def)],
+    legacyCommon:!!award.legacyCommon,
     immutable:true
   };
   saveBadgeState();

@@ -68,15 +68,18 @@ function readingProgramTitle(id) {
     program100: '성경통독 100주간'
   }[id] || id;
 }
-function savedReadingPlan() {
+function savedReadingPlan(id) {
   try {
-    if (typeof getSavedPlan === 'function') return getSavedPlan();
+    if (typeof getSavedPlan === 'function') return getSavedPlan(id);
     const plans = (typeof savedPlans !== 'undefined' && Array.isArray(savedPlans)) ? savedPlans : [];
+    if (id) return plans.find(function (p) {
+      return (typeof planProgramId === 'function' ? planProgramId(p) : 'malssumgil') === id;
+    }) || null;
     return plans[0] || null;
   } catch (e) { return null; }
 }
 function planProgressForProgram(id) {
-  const plan = savedReadingPlan();
+  const plan = savedReadingPlan(id);
   const donePlans = (typeof completedPlans !== 'undefined' && Array.isArray(completedPlans))
     ? completedPlans.filter(function (p) {
         return (typeof planProgramId === 'function' ? planProgramId(p) : 'malssumgil') === id;
@@ -236,7 +239,7 @@ function pauseReadingProgram(id) {
     if (typeof Program40 !== 'undefined' && Program40.pauseProgramRun) Program40.pauseProgramRun();
     return true;
   }
-  const plan = savedReadingPlan();
+  const plan = savedReadingPlan(id);
   if (!plan || (typeof planProgramId === 'function' ? planProgramId(plan) : 'malssumgil') !== id) return false;
   const now = new Date().toISOString();
   plan.status = 'paused';
@@ -251,7 +254,7 @@ function resumeReadingProgram(id) {
     if (typeof Program40 !== 'undefined' && Program40.resumeProgramRun) Program40.resumeProgramRun();
     return true;
   }
-  const plan = savedReadingPlan();
+  const plan = savedReadingPlan(id);
   if (!plan || (typeof planProgramId === 'function' ? planProgramId(plan) : 'malssumgil') !== id) return false;
   const now = new Date().toISOString();
   plan.status = 'in_progress';
@@ -266,7 +269,7 @@ function deleteReadingProgram(id) {
     if (typeof Program40 !== 'undefined' && Program40.deleteProgramRun) Program40.deleteProgramRun();
     return true;
   }
-  const plan = savedReadingPlan();
+  const plan = savedReadingPlan(id);
   if (!plan || (typeof planProgramId === 'function' ? planProgramId(plan) : 'malssumgil') !== id) return false;
   const idx = savedPlans.findIndex(function (p) { return p.id === plan.id; });
   if (idx < 0) return false;
@@ -279,7 +282,7 @@ function deleteReadingProgram(id) {
     if (typeof activeReadPlanId !== 'undefined' && activeReadPlanId === plan.id) activeReadPlanId = '';
   } catch (e) {}
   if (typeof persistPlans === 'function') persistPlans();
-  if (typeof setActivePlan === 'function') setActivePlan('');
+  if (typeof setActivePlan === 'function' && typeof activePlanId !== 'undefined' && activePlanId === plan.id) setActivePlan('');
   return true;
 }
 
