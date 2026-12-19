@@ -154,3 +154,8 @@ body.read-mode .read-typebar{bottom:80px}
 
 /* v184: 성경통독 40주간 전용 묶음 대표 카드 (v185: 누르면 프로그램 증표·인증서 항목으로 이동) */
 .program40-vault-puzzle{width:100%;max-width:120px;aspect-ratio:3/2;object-fit:cover;border-radius:9px;border:1px solid var(--line)}
+
+/* v204: 앨범 선택 위계와 증표 개수 배지 대비 */
+.recognition-tabs .chip{font-size:16px;font-weight:800;min-height:48px;padding:12px 20px}
+#badgeFilterTabs .chip,#certEraTabs .chip{font-size:12px;padding:5px 10px;min-height:32px}
+.badge-card .badge-count{background:#172b43;color:#fff}

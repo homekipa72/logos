@@ -40,7 +40,7 @@
     {
       number:'05', title:'짧게라도 묵상을 남기세요',
       summary:'마음에 남은 구절과 하루의 생각을 기록으로 남깁니다.',
-      detail:'본문에서 구절을 선택해 구절 묵상을 남기거나, 하루를 마치고 순례일기를 씁니다. 순례 묵상 노트는 모든 기록을 보관해 돌아보는 곳이며, 그곳에서는 새 기록을 작성하지 않습니다.',
+      detail:'본문에서 구절을 선택해 구절 묵상을 남기고, 순례일기는 주차 목록에서 날마다 순례일기 작성을 눌러 씁니다. 순례 묵상 노트는 모든 기록을 보관해 돌아보는 곳이며, 그곳에서는 새 기록을 작성하지 않습니다.',
       destination:'notes', destinationLabel:'순례 묵상 노트 열기'
     },
     {
@@ -86,6 +86,7 @@
   let mode = null;
   let stepIndex = 0;
   let helpCategory = 'all';
+  let guideTouched = false;
 
   function scrollBehavior(){
     try{ return window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'; }
@@ -131,7 +132,7 @@
       '<button type="button" class="guide-progress-dot'+(index<=stepIndex?' on':'')+'" data-action="setGuideStep" data-arg="'+index+'" aria-label="'+(index+1)+'단계 '+escapeHtml(item.title)+'"></button>'
     ).join('');
     return '<div class="guide-progress" aria-label="처음 시작하기 진행">'+dots+'</div>'+
-      '<p class="guide-step-count">'+(stepIndex+1)+' / '+steps.length+'</p>'+
+      '<p class="guide-step-count">'+(stepIndex+1)+'/'+steps.length+'단계</p>'+
       '<h3 class="guide-current-title">'+escapeHtml(step.title)+'</h3>'+
       '<p class="guide-current-summary">'+escapeHtml(step.summary)+'</p>'+
       (step.bodyHtml || '')+
@@ -162,7 +163,7 @@
     if(nextMode==='start' || nextMode==='help'){
       if(mode!==nextMode && nextMode==='start' && mode===null) stepIndex = defaultStep();
       mode = nextMode;
-    }else{
+    }else if(mode===null || !guideTouched){
       mode = defaultMode();
       if(mode==='start') stepIndex = defaultStep();
     }
@@ -176,17 +177,20 @@
       (mode==='start' ? startHtml() : helpHtml())+
       '</div>';
   }
-  function setMode(nextMode){ render(nextMode); }
+  function setMode(nextMode){ guideTouched = true; render(nextMode); }
   function setStep(index){
     const next = Number(index);
+    guideTouched = true;
     stepIndex = Number.isFinite(next) ? Math.max(0,Math.min(steps.length-1,next)) : 0;
     render('start');
   }
   function setHelpCategory(category){
+    guideTouched = true;
     helpCategory = categories.some((cat)=>cat.id===category) ? category : 'all';
     render('help');
   }
   function openStart(){
+    guideTouched = true;
     if(typeof window.view==='function') window.view('guide');
     render('start');
   }
@@ -216,7 +220,15 @@
     if(!target){ if(typeof window.toast==='function') window.toast('연결할 화면을 찾지 못했습니다. 메뉴에서 해당 기능을 선택해 주세요.'); return; }
     if(typeof window.view==='function') window.view(target);
     const anchors={settingsBackup:'settingsBackup',settingsReading:'settingsReading',settingsAppInstall:'settingsAppInstall'};
-    if(anchors[key]) window.setTimeout(()=>$(anchors[key])?.scrollIntoView({behavior:scrollBehavior(),block:'start'}),40);
+    if(anchors[key]){
+      const scrollToAnchor=(tries)=>{
+        const el=$(anchors[key]);
+        if(el) el.scrollIntoView({behavior:scrollBehavior(),block:'start'});
+        else if(tries>0) window.setTimeout(()=>scrollToAnchor(tries-1),120);
+      };
+      window.setTimeout(()=>scrollToAnchor(5),40);
+      window.setTimeout(()=>scrollToAnchor(0),420);
+    }
   }
   window.renderGuide = render;
   window.setGuideMode = setMode;

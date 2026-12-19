@@ -183,3 +183,14 @@
 /* v203: 처음 온 사람에게 따라 하며 시작하는 안내 입구를 보여준다. */
 main button.library-first-guide{display:block;width:100%;min-height:44px;margin:0 0 16px;padding:10px 14px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:800;cursor:pointer;word-break:keep-all}
 main button.library-first-guide:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px}
+
+/* v204: 처음 안내 입구 가시성, 책등 설명, 진행 중 아닐 때 한 줄 입구 */
+main button.library-first-guide{border:1px solid var(--gold-text);background:var(--card);color:var(--ink)}
+html[data-theme="dark"] main button.library-first-guide{background:var(--card);color:var(--ink);border-color:var(--gold)}
+.library-spine-desc{position:absolute;left:50%;top:238px;transform:translateX(-50%);writing-mode:vertical-rl;text-orientation:upright;font-size:12px;font-weight:700;letter-spacing:1px;white-space:nowrap;z-index:1;opacity:.92}
+.library-quick-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 18px}
+.library-quick-links button{min-height:44px;padding:8px 4px;font-size:13px;font-weight:800;word-break:keep-all}
+.program-scope-label{margin:10px 0 0}
+.settings-toc{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
+.settings-anchor{scroll-margin-top:76px}
+.pilgrim-week-guide{margin:6px 0 0}

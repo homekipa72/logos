@@ -115,7 +115,7 @@ assert.ok(window.lastToast, '잘못된 목적지는 안내 토스트');
 
 // ---------- 이스케이프 ----------
 steps[0].title = '<script>alert(1)</script>';
-window.renderGuide();
+window.setGuideStep(0);
 assert.ok(!host.innerHTML.includes('<script>alert(1)</script>'), '제목 이스케이프');
 assert.ok(host.innerHTML.includes('&lt;script&gt;'), '이스케이프된 제목 표시');
 

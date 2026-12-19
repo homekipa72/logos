@@ -15,7 +15,7 @@
     legacy: '기존 기록'
   };
   const TYPE_LABELS = {
-    'pilgrim-diary': '순례 일기',
+    'pilgrim-diary': '순례일기',
     'meditation-note': '묵상노트',
     'verse-meditation': '구절 묵상'
   };

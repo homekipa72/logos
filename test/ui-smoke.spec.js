@@ -299,11 +299,28 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#guideContent')).toContainText('기간·분량을 바꾸고 싶어요');
   });
 
+  test('v204: 한 줄 입구·책등 설명·설정 목차·노트 작성 안내', async ({ page }) => {
+    await expect(page.locator('.library-quick-links button')).toHaveText(['오늘의 말씀', '순례 묵상 노트', '증표·인증서 앨범']);
+    await expect(page.locator('.library-spine-desc')).toContainText(['시간 순서', '성경통독과 영상 강의']);
+    const guideColor = await page.locator('.library-first-guide').evaluate((el) => getComputedStyle(el).color);
+    expect(guideColor).not.toBe('rgb(255, 255, 255)');
+    await page.locator('.library-quick-links [data-arg="all"]').click();
+    await expect(page.locator('#notes')).toBeVisible();
+    await expect(page.locator('#noteWriteGuide')).toContainText('주차 목록에서 날마다 작성');
+    await page.locator('#notes .nav-back-btn').click();
+    await expect(page.locator('#home')).toBeVisible();
+    await page.locator('.top-settings-btn').click();
+    await expect(page.locator('.settings-toc button')).toHaveCount(7);
+    await page.locator('.settings-toc [data-arg="settingsBackup"]').click();
+    await expect(page.locator('#settingsBackup')).toBeInViewport();
+  });
+
   test('홈 3단계: 순례 지도에 책 점이 없고, 책 목록 행을 누르면 바로 읽기 화면으로 간다', async ({ page }) => {
     await page.evaluate(() => view('stats'));
     await expect(page.locator('#stats')).toBeVisible();
     await expect(page.locator('#stats h1')).toHaveText('말씀의 길 순례 지도');
-    await expect(page.locator('#pilgrimMapMilestone')).toHaveText('다음 이정표 · 창세기에서 탈출기로');
+    await expect(page.locator('#pilgrimMapMilestone')).toHaveText('전체 진도 · 다음 이정표 · 창세기에서 탈출기로');
+    await expect(page.locator('#pilgrimMapNext')).toContainText('다음 읽을 곳');
     await expect(page.locator('#pilgrimMap .pilgrim-dot')).toHaveCount(0);
     await expect(page.locator('#pilgrimMapDetail')).toHaveCount(0);
     // 모세오경 범위 카드에는 범위 이름 옆 이어서 읽기 알약이 있다.
@@ -1207,6 +1224,9 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#program40')).toBeVisible();
     await expect(page.locator('#program40 .nav-back-btn')).toHaveText('‹ 서재');
     await page.locator('#program40Root [data-action="pauseProgram"][data-arg="program40"]').click();
+    await expect(page.locator('#appDialog')).toBeVisible();
+    await expect(page.locator('#appDialogMessage')).toContainText('같은 자리에서 이어서 시작');
+    await page.locator('#appDialogOk').click();
     await expect(page.locator('#home')).toBeVisible();
     await expect(page.locator('#home .library-select-heading')).toHaveText('여정을 다시 골라 보세요');
     await expect(page.locator('#logosProgramList .library-select-books')).toContainText('중단 중');

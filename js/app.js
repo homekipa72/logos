@@ -45,6 +45,19 @@ function applyDataStyles(root){
     setGuideStep: function(el){ if(window.setGuideStep) window.setGuideStep(el.dataset.arg); },
     setGuideHelpCategory: function(el){ if(window.setGuideHelpCategory) window.setGuideHelpCategory(el.dataset.arg); },
     openGuideStart: function(){ if(window.openGuideStart) window.openGuideStart(); else view('guide'); },
+    gotoSettingsSection: function(el){
+      const target=$(el.dataset.arg); if(!target) return;
+      let behavior='smooth';
+      try{ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) behavior='auto'; }catch(e){}
+      target.scrollIntoView({behavior,block:'start'});
+    },
+    openNoteWriteGuide: function(){
+      let active=null;
+      try{ active=(typeof activeReadingPrograms==='function')?activeReadingPrograms()[0]:null; }catch(e){}
+      if(active&&(active.id==='malssumgil'||active.id==='chrono')&&typeof openPilgrimWeeks==='function'){ openPilgrimWeeks(active.id); return; }
+      if(active&&active.id==='program40'&&typeof openProgram40Weeks==='function'){ openProgram40Weeks(); return; }
+      view('home');
+    },
     installApp: function(){ if(window.promptPwaInstall) window.promptPwaInstall(); },
     showInstallHelp: function(){ if(window.togglePwaInstallHelp) window.togglePwaInstallHelp(); },
     markChapter: function(){ markChapter(); },

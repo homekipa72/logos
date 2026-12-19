@@ -124,3 +124,7 @@ main button.pilgrim-book-row-btn{display:block;padding:0;border:0;background:tra
 .cert-placeholder-frame{display:grid;place-content:center;gap:4px;min-height:120px;border:1px dashed var(--gold-bright);border-radius:9px;background:var(--soft);color:var(--muted);text-align:center;padding:12px}
 .cert-placeholder-frame-title{font-weight:700;color:var(--navy);font-size:13px}
 .cert-placeholder-frame-note{font-size:12px}
+
+/* v204: 순례 지도 다음 읽을 곳을 위에 크게, 전체 진도는 아래로 */
+.pilgrim-map-next{font-family:Georgia,"Noto Serif KR",serif;font-size:22px;font-weight:700;color:var(--navy);margin:12px 0 2px;word-break:keep-all}
+.pilgrim-milestone{font-size:14px;margin:2px 0 4px}

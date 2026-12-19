@@ -23,7 +23,7 @@ const cloudAuth = read('js/cloud-auth.js');
 const nav = read('js/navigation.js');
 const theme = read('css/theme.css');
 
-assert.ok(sw.includes("CACHE_VERSION = 'v203-guide-start-help'"), '캐시 버전 v172');
+assert.ok(sw.includes("CACHE_VERSION = 'v204-first-entry-nav-polish'"), '캐시 버전 v172');
 
 /* ---------- 1. 색상 토큰 (CSS만, JS 증표·카드 색상은 그대로) ---------- */
 for (const [token, hex] of [
@@ -109,8 +109,8 @@ assert.ok(planSection.indexOf('id="planSaveBtn"') > detailsEnd, '계획 저장�
 
 /* ---------- 8. 순례 만들기 메뉴 진입점 ---------- */
 const navSection = html.slice(html.indexOf('<nav class="nav"'), html.indexOf('</nav>'));
-assert.ok(navSection.includes('<button type="button" data-v="plan" id="planNavBtn">순례 만들기</button>'),
-  '사이드 메뉴에 순례 만들기 항목이 있다');
+assert.ok(!navSection.includes('id="planNavBtn"'),
+  'v204: 사이드 메뉴 순례 만들기 직접 입구는 없다');
 assert.ok(nav.includes('function enterPlanFromMenu'), '메뉴 진입 함수가 있다');
 assert.ok(nav.includes("typeof getActivePlan==='function'") && nav.includes('editSavedPlan('),
   '계획이 있으면 수정 화면(editSavedPlan)으로 간다');

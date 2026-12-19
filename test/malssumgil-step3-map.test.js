@@ -28,7 +28,7 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
 
 // --- 1) 현황 화면은 "나의 순례 지도"가 되고, 네비 문구도 바뀐다 ---
 assert.match(statsSection, /<h1 class="h1" tabindex="-1" id="statsTitle">말씀의 길 순례 지도<\/h1>/, '통독 현황 화면 제목은 프로그램별 순례 지도');
-assert.ok(html.includes('<button type="button" data-v="stats">순례 지도</button>'), '사이드 네비 문구는 순례 지도');
+assert.ok(!html.includes('data-v="stats"'), 'v204: 사이드 네비 순례 지도 직접 입구는 없다');
 assert.ok(!html.includes('<nav class="bottom-nav"'), '하단 메뉴는 없다 (v197)');
 assert.ok(!html.includes('<span class="nav-label">통계</span>'), '옛 통계 문구가 남지 않는다');
 assert.ok(html.includes('id="stats"'), '섹션 id는 stats 그대로 둔다(라우팅·테스트 유지)');
@@ -88,7 +88,7 @@ assert.ok(spec.includes("['stats', '말씀의 길 순례 지도']"), 'E2E 제목
 assert.ok(spec.includes('순례 지도'), 'E2E에 순례 지도 테스트가 있다');
 
 // --- 5) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v203-guide-start-help'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v204-first-entry-nav-polish'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step3-map.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 6) 동작 테스트: vm으로 함수만 실행 ---
@@ -328,7 +328,7 @@ const mapFns = loadMapFns(baseCtx());
   });
   const f = loadMapFns(ctx);
   f.renderPilgrimMap();
-  assert.equal(milestone.textContent, '다음 이정표 · 탈출기에서 레위기로', '지도 렌더 시 이정표 문구가 들어간다');
+  assert.equal(milestone.textContent, '전체 진도 · 다음 이정표 · 탈출기에서 레위기로', '지도 렌더 시 이정표 문구가 들어간다');
   assert.ok(!box.innerHTML.includes('pilgrim-book-row'), '지도 렌더 시 접힌 범위 카드에는 책 행이 없다');
   assert.ok(box.innerHTML.includes('모세오경'), '지도 렌더 시 범위 카드가 들어간다');
   assert.ok(box.innerHTML.includes('data-action="openPilgrimBook"'), '범위 카드 알약이 읽기 화면 액션을 쓴다');

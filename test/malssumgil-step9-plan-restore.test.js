@@ -104,7 +104,7 @@ assert.ok(!planSection.includes('저장된 말씀의 길'), '저장된 목록은
   // v150: 알약 버튼 삭제. 진입은 대표·보조 버튼이 맡는다.
   assert.ok(!homeSection.includes('home-word-pill'), '홈 오늘의 말씀 알약 버튼은 삭제됐다 (v150)');
   assert.ok(!css.includes('.home-word-pill{'), '오늘의 말씀 알약 버튼 CSS도 삭제됐다 (v150)');
-  assert.ok(html.includes('<button type="button" class="hidden" data-v="missa">오늘의 말씀</button>'), '사이드 네비 오늘의 말씀 항목은 숨긴다');
+  assert.ok(html.includes('<button type="button" data-v="missa">오늘의 말씀</button>'), 'v204: 사이드 네비 오늘의 말씀 항목을 보인다');
   assert.ok(!html.includes('<nav class="bottom-nav"'), '하단 메뉴는 없다 (v197)');
   assert.ok(html.includes('id="missaContent"'), '매일미사 화면 자체는 그대로 둔다');
   assert.ok(guideJs.includes('진행 중 화면 아래쪽의 오늘의 말씀 책을 누르면'), '안내는 오늘의 말씀 책으로 연다고 안내한다');
@@ -141,7 +141,7 @@ assert.ok(!planSection.includes('저장된 말씀의 길'), '저장된 목록은
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v203-guide-start-help'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v204-first-entry-nav-polish'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step9-plan-restore.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---

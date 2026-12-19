@@ -39,7 +39,7 @@ assert.ok(css.includes('.note-sheet-actions{position:sticky'),
   '저장 버튼은 시트 아래에 고정한다');
 assert.ok(notes.includes('PROGRAM_LABELS[pid]') && notes.includes('TYPE_LABELS[type]'), '기록 카드가 출처와 종류를 함께 표시한다');
 
-assert.ok(p40.includes("item('notes', '묵상노트'"), '상단 메뉴에 묵상노트 항목이 있다');
+assert.ok(p40.includes("item('notes', '순례 묵상 노트'"), 'v204: 상단 메뉴에 순례 묵상 노트 항목이 있다');
 assert.ok(p40.includes('function program40NotesHtml'), '묵상노트 섹션 화면이 있다');
 assert.ok(p40.includes("program40View.mode === 'notes'"), '묵상노트 모드를 그린다');
 assert.ok(p40.includes("programScopeMenuHtml('program40', 'openNoteProgramScope')"), '전체 기록은 프로그램 메뉴로 잇는다');

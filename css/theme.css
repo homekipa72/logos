@@ -184,3 +184,7 @@ body[data-text-size] .missa-reading-label{font-size:calc(12px + var(--text-delta
 body[data-text-size] .toolbar label{font-size:calc(13px + var(--text-delta,0px))}
 /* v172: 다크 테마에서 안내 시그니처만 어둡게 표시한다. 메인 히어로 시그니처는 그대로 둔다. */
 html[data-theme="dark"] .guide-signature{filter:brightness(.8) saturate(.85)}
+
+/* v204: 다크 모드 안내 시그니처는 밝은 판 위에 둔다 */
+html[data-theme="dark"] .guide-signature{filter:none;background:#f3ead8;padding:10px 14px;box-sizing:border-box}
+html[data-theme="dark"] .badge-card .badge-count{background:#0f141b;color:#fff}

@@ -188,8 +188,8 @@ function noteStreak(){
   return count;
 }
 /* v163: 구절 묵상 별도 카드는 기록 확인 탭으로 합쳤다. */
-/* v163: 기록 확인은 종류별 탭으로 각각 본다. 기본은 순례 일기.
- * v193: 40주간 묵상 탭을 따로 두어 순례 일기와 섞이지 않게 한다. */
+/* v163: 기록 확인은 종류별 탭으로 각각 본다. 기본은 순례일기.
+ * v193: 40주간 묵상 탭을 따로 두어 순례일기와 섞이지 않게 한다. */
 let noteFilter='all', noteProgramFilter='all', noteTypeFilter='all', noteEditId=null;
 function setNoteFilters(program,type){
   noteProgramFilter=['malssumgil','chrono','program40'].includes(program)?program:'all';

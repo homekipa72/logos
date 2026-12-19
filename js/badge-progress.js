@@ -182,7 +182,9 @@ function programScopeMenuHtml(current,action){
       '" data-action="'+action+'" data-arg="'+scope+'"'+
       (on?' aria-current="page"':'')+'>'+label+'</button>';
   };
-  return '<nav class="program40-top-menu program-scope-menu" aria-label="프로그램 선택">'+
+  const label=(action==='openNoteProgramScope'||action==='openAlbumProgramScope')
+    ? '<p class="small muted program-scope-label">다른 기록 보기</p>' : '';
+  return label+'<nav class="program40-top-menu program-scope-menu" aria-label="프로그램 선택">'+
     item('all','전체')+item('malssumgil','말씀의 길')+
     item('chrono','연대순 통독')+item('program40','성경통독 40주간')+'</nav>';
 }

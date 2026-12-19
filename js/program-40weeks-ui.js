@@ -184,7 +184,7 @@ function program40TopMenuHtml(active) {
   const noteCount = program40NotesList().length;
   return '<nav class="program40-top-menu" aria-label="성경통독 40주간 항목">' +
     item('weeks', '주차 목록') +
-    item('notes', '묵상노트' + (noteCount ? ' (' + noteCount + ')' : '')) +
+    item('notes', '순례 묵상 노트' + (noteCount ? ' (' + noteCount + ')' : '')) +
     item('certs', '증표·인증서' + (issued.length ? ' (' + issued.length + ')' : '')) +
     '</nav>';
 }
@@ -284,7 +284,7 @@ function program40DayHtml(week, day) {
       '<div class="row mt-8 gap-6"><button type="button" data-action="program40" data-arg="read:' + week + ':' + day + '">읽기</button>' +
       '<button type="button" class="alt" data-action="program40" data-arg="verse:' + week + ':' + day + '">오늘의 말씀 선택</button>' +
       '<button type="button" class="alt" data-action="program40" data-arg="diary:' + week + ':' + day + '">묵상 쓰기</button></div>' +
-      '<p class="small muted mt-8">오늘의 말씀은 그날 범위 안에서 마음에 와닿은 구절을 고릅니다. 묵상은 순례 일기와 같은 양식(오늘의 말씀 · 이유와 느낌 · 말씀 살기 · 오늘의 감사)으로 쓰고, 순례 묵상 노트의 성경통독 40주간 기록에 따로 모입니다.</p>' +
+      '<p class="small muted mt-8">오늘의 말씀은 그날 범위 안에서 마음에 와닿은 구절을 고릅니다. 묵상은 순례일기와 같은 양식(오늘의 말씀 · 이유와 느낌 · 말씀 살기 · 오늘의 감사)으로 쓰고, 순례 묵상 노트의 성경통독 40주간 기록에 따로 모입니다.</p>' +
       (!complete && state.status === 'in_progress'
         ? '<div class="row mt-8"><button type="button" class="alt" data-action="program40" data-arg="complete-day:' + week + ':' + day + '">이 분량을 읽었습니다</button></div>' : '');
   }
@@ -427,7 +427,7 @@ function program40NoteCardHtml(n) {
   if (typeof noteIsEditing === 'function' && noteIsEditing(n.id) && typeof noteEditHtml === 'function') return noteEditHtml(n);
   const c = n.context || {};
   const dayName = Program40.dayNameOf ? Program40.dayNameOf(c.day) : '';
-  const typeLabel = (c.recordType === 'verse-meditation' || n.kind === 'verse' || n.kind === 'line') ? '구절 묵상' : '묵상노트';
+  const typeLabel = (c.recordType === 'verse-meditation' || n.kind === 'verse' || n.kind === 'line') ? '구절 묵상' : '순례 묵상 노트';
   const meta = ['성경통독 40주간', typeLabel, '제' + c.week + '주 ' + dayName, c.range, n.date].filter(Boolean).join(' · ');
   return '<div class="card mb-8">' +
     (n.verse ? '<b>' + safe(n.verse) + '</b>' : '<span class="muted small">구절 없음</span>') +
@@ -458,11 +458,11 @@ function program40NotesHtml() {
   }
   return program40TopMenuHtml('notes') +
     (typeof programScopeMenuHtml === 'function' ? programScopeMenuHtml('program40', 'openNoteProgramScope') : '') +
-    '<div class="card"><b>묵상노트</b> <span class="small muted">· ' + list.length + '개</span>' +
-    '<div class="small muted mt-4">현재 여정에서 쓴 묵상노트와 구절 묵상만 주차별로 모입니다. 이곳에서 바로 수정·삭제할 수 있습니다.</div>' +
+    '<div class="card"><b>순례 묵상 노트</b> <span class="small muted">· ' + list.length + '개</span>' +
+    '<div class="small muted mt-4">현재 여정에서 쓴 묵상과 구절 묵상만 주차별로 모입니다. 이곳에서 바로 수정·삭제할 수 있습니다.</div>' +
     '<div class="row mt-8 gap-6">' +
     '<button type="button" class="alt chip' + (program40NoteTypeFilter === 'all' ? ' on' : '') + '" data-action="program40" data-arg="notes-type:all">전체</button>' +
-    '<button type="button" class="alt chip' + (program40NoteTypeFilter === 'meditation-note' ? ' on' : '') + '" data-action="program40" data-arg="notes-type:meditation-note">묵상노트</button>' +
+    '<button type="button" class="alt chip' + (program40NoteTypeFilter === 'meditation-note' ? ' on' : '') + '" data-action="program40" data-arg="notes-type:meditation-note">순례 묵상 노트</button>' +
     '<button type="button" class="alt chip' + (program40NoteTypeFilter === 'verse-meditation' ? ' on' : '') + '" data-action="program40" data-arg="notes-type:verse-meditation">구절 묵상</button></div></div>' +
     '<div class="mt-10">' + body + '</div>';
 }
@@ -547,7 +547,7 @@ function chooseVerseForProgram40Day(week, day) {
   const entry = Program40.programDay(week, day);
   if (!entry || !entry[4].length) { try { toast('이 날은 읽을 분량이 없습니다.'); } catch (e) {} return; }
   const s = entry[4][0];
-  /* v193: 오늘의 말씀을 골라 써도 순례 일기가 아니라 40주간 묵상으로 저장한다. */
+  /* v193: 오늘의 말씀을 골라 써도 순례일기가 아니라 40주간 묵상으로 저장한다. */
   pendingNoteContext = program40NoteContext(week, day, entry);
   if (typeof setNoteReadingContext === 'function') setNoteReadingContext(pendingNoteContext);
   noteVerseTarget = 'today';

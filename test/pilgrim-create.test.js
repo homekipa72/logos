@@ -35,7 +35,7 @@ assert.ok(!read('sw.js').includes('/js/onboarding.js'), '서비스 워커 캐시
 // 실행 중에는 보이는 순례 만들기 버튼이 하나뿐이다.
 // v172: 사이드 메뉴 진입점(#planNavBtn)이 하나 더 생겨 정적 문구는 3개가 된다.
 assert.ok(!html.includes('id="homeHeroPlanBtn"'), 'v195: 진입 화면 아래 이전 메인 대표 버튼은 없다');
-assert.equal((html.match(/>순례 만들기<\/button>/g) || []).length, 1, 'index.html의 순례 만들기 문구는 사이드 메뉴 진입점 하나다');
+assert.equal((html.match(/>순례 만들기<\/button>/g) || []).length, 0, 'v204: index.html에 순례 만들기 버튼 문구는 없다');
 assert.ok(!html.includes('homePlanShortcut'), '② 카드(homePlanShortcut)는 1단계에서 제거된다');
 assert.ok(!html.includes('home-hero-title'), 'v195: 진입 화면 아래 이전 메인 제목은 없다');
 assert.ok(html.includes('brand-home-btn'), '로고로 홈에 돌아간다 (v197)');

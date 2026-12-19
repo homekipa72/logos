@@ -16,12 +16,12 @@ function libraryCount(kind) {
   return 0;
 }
 const LIBRARY_PROGRAMS = {
-  malssumgil: { title: '말씀의 길', num: '01', cls: 'library-book-mal', summary: '성경 73권을 처음부터 끝까지 읽는 순례 통독입니다.', tags: ['순례 지도', '증표·인증서'] },
-  chrono: { title: '연대순 통독', num: '02', cls: 'library-book-chrono', summary: '사건의 시간 순서대로 구원의 역사를 따라 읽습니다.', tags: ['연대순 지도', '증표·인증서'] },
-  program40: { title: '성경통독 40주간', num: '03', cls: 'library-book-p40', summary: '매일 읽고, 이렛날 영상으로 한 주를 마무리합니다.', tags: ['영상 강의', '주간 증표와 퍼즐'] },
+  malssumgil: { title: '말씀의 길', spine: '73권 완독', num: '01', cls: 'library-book-mal', summary: '성경 73권을 처음부터 끝까지 읽는 순례 통독입니다.', tags: ['순례 지도', '증표·인증서'] },
+  chrono: { title: '연대순 통독', spine: '시간 순서', num: '02', cls: 'library-book-chrono', summary: '사건의 시간 순서대로 구원의 역사를 따라 읽습니다.', tags: ['연대순 지도', '증표·인증서'] },
+  program40: { title: '성경통독 40주간', spine: '성경통독과 영상 강의', num: '03', cls: 'library-book-p40', summary: '매일 읽고, 이렛날 영상으로 한 주를 마무리합니다.', tags: ['영상 강의', '주간 증표와 퍼즐'] },
   program100: { title: '성경통독 100주간', num: '04', cls: 'library-book-p100', summary: '성경통독 100주간은 준비 중입니다.', tags: [] },
   today: { title: '오늘의 말씀', num: '05', cls: 'library-book-today', summary: '매일미사 독서와 복음을 읽고 묵상하는 하루의 말씀입니다.', tags: ['매일미사'] },
-  diary: { title: '순례 묵상 노트', num: '06', cls: 'library-book-diary', summary: '모든 순례일기와 묵상노트, 구절 묵상을 한곳에 보관합니다.', tags: [] },
+  diary: { title: '순례 묵상 노트', num: '06', cls: 'library-book-diary', summary: '모든 순례일기와 묵상, 구절 묵상을 한곳에 보관합니다.', tags: [] },
   album: { title: '증표·인증서 앨범', num: '07', cls: 'library-book-album', summary: '모든 프로그램에서 받은 증표와 인증서를 한곳에서 돌아봅니다.', tags: [] },
   guide: { title: '안내', num: '08', cls: 'library-book-guide', summary: 'Logos 사용 안내입니다.', tags: [] }
 };
@@ -83,6 +83,7 @@ function librarySelectionHtml(states, paused, completed) {
       if (!selected) {
         return '<button type="button" class="library-select-book library-select-spine ' + def.cls + '" data-action="selectLibraryBook" data-arg="' + p.id + '" aria-label="' + libraryEsc(def.title) + ' 펼치기">' +
           '<span class="library-spine-title">' + libraryEsc(def.title) + '</span>' +
+          (def.spine ? '<span class="library-spine-desc">' + libraryEsc(def.spine) + '</span>' : '') +
           (p.progress.state === 'paused' ? '<span class="library-spine-state">중단 중</span>' : '') + '</button>';
       }
       const intro = p.progress.state === 'paused' && p.progress.label ? p.progress.label : def.summary;
@@ -94,7 +95,13 @@ function librarySelectionHtml(states, paused, completed) {
         '<button type="button" class="library-select-cta" data-action="programPrimary" data-arg="' + p.id + '">' + librarySelectionCta(p.progress) + '</button>' +
         (p.progress.state === 'paused' ? '<button type="button" class="library-select-delete" data-action="deleteProgram" data-arg="' + p.id + '">진행 기록 삭제</button>' : '') +
         '</div></article>';
-    }).join('') + '</div>';
+    }).join('') + '</div>' + libraryQuickLinksHtml();
+}
+function libraryQuickLinksHtml() {
+  return '<nav class="library-quick-links" aria-label="함께 여는 곳">' +
+    '<button type="button" class="alt" data-action="view" data-arg="missa">오늘의 말씀</button>' +
+    '<button type="button" class="alt" data-action="openNoteRecords" data-arg="all">순례 묵상 노트</button>' +
+    '<button type="button" class="alt" data-action="openAllAlbum" data-arg="badges">증표·인증서 앨범</button></nav>';
 }
 function selectLibraryBook(id) {
   librarySelectedProgram = librarySelectedProgram === id ? null : id;
@@ -260,9 +267,9 @@ function renderProgramRecordsBody(id, type) {
   body.innerHTML =
     pilgrimProgramMenuHtml('records', id) +
     '<h1 class="library-entry-title" tabindex="-1">' + libraryEsc(title) + ' 순례일기</h1>' +
-    '<p class="small muted">이 프로그램의 현재 여정에서 기록한 순례 일기와 구절 묵상만 보여줍니다. 이곳에서 바로 수정·삭제할 수 있습니다.</p>' +
+    '<p class="small muted">이 프로그램의 현재 여정에서 기록한 순례일기와 구절 묵상만 보여줍니다. 이곳에서 바로 수정·삭제할 수 있습니다.</p>' +
     (typeof programScopeMenuHtml === 'function' ? programScopeMenuHtml(id, 'openNoteProgramScope') : '') +
-    '<div class="row mt-8 gap-6">' + chip('all', '전체') + (id === 'today' ? '' : chip('pilgrim-diary', '순례 일기')) + chip('verse-meditation', '구절 묵상') + '</div>' +
+    '<div class="row mt-8 gap-6">' + chip('all', '전체') + (id === 'today' ? '' : chip('pilgrim-diary', '순례일기')) + chip('verse-meditation', '구절 묵상') + '</div>' +
     '<div class="mt-10">' + (list.length ? list.map(function (n) { return (typeof programRecordCardHtml === 'function') ? programRecordCardHtml(n) : ''; }).join('') : '<p class="small muted">아직 이 프로그램에서 기록한 내용이 없습니다.</p>') + '</div>';
 }
 function openProgramRecords(id, type) {
@@ -278,6 +285,11 @@ function openProgramRecords(id, type) {
   if (typeof view === 'function') view('programEntry', undefined, undefined, { sub: sub });
 }
 async function pauseProgram(id) {
+  const title = LIBRARY_PROGRAMS[id] ? LIBRARY_PROGRAMS[id].title : id;
+  const ok = (typeof appConfirm === 'function')
+    ? await appConfirm('「' + title + '」을 중단할까요?\n\n위치와 기록은 그대로 보존되어, 나중에 같은 자리에서 이어서 시작할 수 있습니다.', '프로그램 중단')
+    : true;
+  if (!ok) return;
   if (typeof pauseReadingProgram === 'function') pauseReadingProgram(id);
   try { toast(LIBRARY_PROGRAMS[id].title + '을 중단했습니다. 나중에 같은 자리에서 이어서 시작할 수 있습니다.'); } catch (e) {}
   if (typeof view === 'function') view('home');

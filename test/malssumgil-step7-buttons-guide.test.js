@@ -30,7 +30,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const homeSection = html.slice(html.indexOf('<section id="home"'), html.indexOf('<section id="read"'));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v203-guide-start-help'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v204-first-entry-nav-polish'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step7-buttons-guide.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 버튼 역할별 통일: main button 규칙(명시도 0,2,2)에 지던 작은 버튼 규칙을 같은 명시도로 뒤에 둔다 ---
@@ -174,7 +174,7 @@ assert.ok(!html.includes('id="btnBackHome"'), '홈으로 버튼은 삭제했다 
   // 매일미사 화면 자체는 없애지 않는다. 홈 버튼으로 들어간다.
   assert.ok(html.includes('id="missaContent"'), '매일미사 화면은 그대로 둔다');
   // 사이드 네비의 오늘의 말씀 항목은 숨긴다 (9단계).
-  assert.ok(html.includes('<button type="button" class="hidden" data-v="missa">오늘의 말씀</button>'), '사이드 네비 오늘의 말씀 항목은 숨긴다');
+  assert.ok(html.includes('<button type="button" data-v="missa">오늘의 말씀</button>'), 'v204: 사이드 네비 오늘의 말씀 항목을 보인다');
   assert.ok(!html.includes('<nav class="bottom-nav"'), '하단 메뉴는 없다 (v197)');
   // 시작 팝업(환영 모달)이 없어져 온보딩의 오늘의 말씀 버튼도 함께 없어진다 (9단계 3번).
   assert.ok(!html.includes('data-action="finishOnboard"'), '시작 팝업 버튼은 없어져야 한다');

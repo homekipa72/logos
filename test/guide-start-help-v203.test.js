@@ -13,8 +13,8 @@ const app = read('js/app.js');
 const css = read('css/guide.css') + read('css/logos-home.css');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v203-guide-start-help'/, 'CACHE_VERSION v203');
-assert.ok(read('VSCODE.md').includes('v203-guide-start-help'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v204-first-entry-nav-polish'/, 'CACHE_VERSION v203');
+assert.ok(read('VSCODE.md').includes('v204-first-entry-nav-polish'), 'VSCODE 버전');
 assert.ok(html.includes('id="guidePageTitle">Logos Library 안내</h1>'), '안내 제목');
 assert.ok(html.includes('src="/icons/logos-signature.webp"'), 'Logos 시그니처');
 assert.ok(home.includes('처음 오셨나요? 따라 하며 시작하기'), '서재 처음 안내 입구');

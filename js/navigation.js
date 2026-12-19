@@ -131,7 +131,7 @@ function navRouteLabel(entry){
     if(sub.mode==='weeks') return '주차 목록';
     if(sub.mode==='week'||sub.mode==='day') return '제'+(sub.week||1)+'주';
     if(sub.mode==='video') return '이렛날 영상';
-    if(sub.mode==='notes') return '묵상노트';
+    if(sub.mode==='notes') return '순례 묵상 노트';
     if(sub.mode==='certs') return '증표·인증서';
     return '성경통독 40주간';
   }

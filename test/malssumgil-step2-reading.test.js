@@ -43,7 +43,7 @@ const missaTextRule = css.slice(css.indexOf('.missa-reading .textpage{'), css.in
 assert.ok(missaTextRule.includes('font-family:"Noto Serif KR",Georgia,serif'), '오늘의 말씀 본문은 명조');
 assert.ok(missaTextRule.includes('line-height:2.05'), '오늘의 말씀 본문 줄 간격은 읽기 화면과 같다');
 // 본문 영역(카드)에는 제목과 본문만: 안내 문구는 카드 밖으로 옮긴다.
-assert.ok(readSection.includes('<p class="small read-note" id="readBodyNote">절을 누르면 읽음 표시가 저장됩니다.'), '읽음 안내 문구는 본문 카드 밖에 둔다');
+assert.ok(readSection.includes('id="verseTapHint">절을 누르면 읽음 표시가 저장되고'), 'v204: 읽음 안내 문구는 본문 위에 둔다');
 assert.ok(!readSection.includes('</div><p class="small">절을 누르면'), '안내 문구가 본문 카드 안에 남아 있지 않다');
 
 // --- 2) 글꼴 바: 크기(작게·보통·크게)와 글꼴(명조·고딕) 전환만, 하단 고정 + 가라앉기 ---

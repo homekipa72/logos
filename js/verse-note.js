@@ -66,7 +66,7 @@ function noteContextHintText(ctx){
   if(!ctx) return '';
   if(ctx.programId==='program40'){
     const dayName=(typeof Program40!=='undefined'&&Program40.dayNameOf)?Program40.dayNameOf(ctx.day):(ctx.day+'일차');
-    return '성경통독 40주간 제'+ctx.week+'주 '+dayName+(ctx.range?' · '+ctx.range:'')+' 묵상노트로 저장됩니다.';
+    return '성경통독 40주간 제'+ctx.week+'주 '+dayName+(ctx.range?' · '+ctx.range:'')+' 순례 묵상 노트로 저장됩니다.';
   }
   const program=(typeof notesDomain!=='undefined'&&notesDomain.PROGRAM_LABELS[ctx.programId])||'일반 기록';
   const type=(typeof notesDomain!=='undefined'&&notesDomain.TYPE_LABELS[ctx.recordType])||'묵상노트';
@@ -134,7 +134,7 @@ function saveVerseNote(){
 
 /* v192(1-B): 읽는 자리 기록 — 하단 시트와 임시 저장.
  * 임시 저장은 이 기기에만 둔다(noteDraft_v1). 동기화 키를 만들지
- * 않으므로 동기화·백업 범위는 바뀌지 않는다. 시트와 순례 일기
+ * 않으므로 동기화·백업 범위는 바뀌지 않는다. 시트와 순례일기
  * 양식은 같은 임시 저장을 나눠 쓴다. */
 const NOTE_DRAFT_KEY='noteDraft_v1';
 let noteSheetContext=null, noteSheetVerseText='', noteSheetPreviousOverflow='';

@@ -69,7 +69,9 @@ const { CSS_FILES, readCss } = require('./css-all');
 // 화면 가장 아래쪽으로 옮기고 스크롤 중 가라앉는 규칙을 넣어 v202 기준값으로 고정한다.
 // Logos Library 안내 개편(v203, 2026-12-19): guide.css에 처음 시작하기·
 // 궁금할 때 찾기 규칙을 넣어 v203 기준값으로 고정한다.
-const ORIGINAL_APP_CSS_SHA256 = '1792e30ba315871f9a711fbc0b1cd8c281c8686d5d3008cc0b35e39d29dc14c8';
+// 처음 진입·이동선 다듬기(v204, 2026-12-19): 앨범 위계·다크 대비·구절 선택
+// 막대·순례 지도 다음 읽을 곳 규칙을 넣어 v204 기준값으로 고정한다.
+const ORIGINAL_APP_CSS_SHA256 = '9b4f751ff7bb11e295e5b3422654fd28b830438f487361f5f81f7a5549d55870';
 
 const css = readCss();
 const html = read('index.html');
@@ -98,7 +100,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v203-guide-start-help'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v204-first-entry-nav-polish'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);

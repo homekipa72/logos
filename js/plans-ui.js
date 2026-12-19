@@ -10,7 +10,7 @@ function completedPlanHtml(p){
   const rangeLabel=(typeof planTypeLabel==='function')?planTypeLabel(p.planType):'';
   return '<details class="completed-plan"><summary><b>'+safe(p.name)+'</b> <span class="small muted">완료 '+safe(doneLabel)+'</span></summary>'+
     '<div class="small muted mt-8">'+(rangeLabel?safe(rangeLabel)+' · ':'')+(p.start?safe(p.start)+' 시작 · ':'')+pr.done+'/'+pr.total+' ('+pr.pct+'%)</div>'+
-    '<div class="row mt-8"><button class="alt" data-action="deleteCompletedPlan" data-plan-id="'+safe(p.id)+'">기록 삭제</button></div></details>';
+    '<div class="row mt-8"><button class="alt note-btn-danger" data-action="deleteCompletedPlan" data-plan-id="'+safe(p.id)+'">기록 삭제</button></div></details>';
 }
 function renderCompletedPlans(){
   const el=$('completedPlansList'); if(!el) return;
@@ -264,7 +264,7 @@ function syncPeriodFromAuto(){
     $('autoPlanResult').textContent='배분: 총 '+total+'분량'+detail+' · 하루 평균 '+perAvg+'장'+endLabel;
   }
   const toggle=$('skipSundayBtn');
-  if(toggle){toggle.classList.toggle('on',planSkipSundays);toggle.setAttribute('aria-pressed',String(planSkipSundays))}
+  if(toggle){toggle.classList.toggle('on',planSkipSundays);toggle.setAttribute('aria-pressed',String(planSkipSundays));toggle.textContent=planSkipSundays?'주일 제외 ✓':'주일 제외'}
   syncPlanDurationSelect();
   const notice=$('sundaySkipNotice');
   if(notice){notice.classList.toggle('hidden',!planSkipSundays);if(planSkipSundays){const end=new Date(startStr+'T00:00:00');end.setDate(end.getDate()+calendarDays-1);notice.textContent='주일을 제외해 총 '+calendarDays+'일 중 실제 읽기 '+nDays+'일로 배분합니다. 예상 종료일은 '+end.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'})+'입니다.'}}
@@ -460,7 +460,17 @@ function onAutoModeChange(){
   $('autoDaysWrap').classList.toggle('hidden', m!=='days');
   $('autoPerDayWrap').classList.toggle('hidden', m!=='perDay');
   $('autoEndWrap').classList.toggle('hidden', m!=='endDate');
+  const durationSel=$('planDurationSelect');
+  if(durationSel) durationSel.disabled=m!=='days';
+  const hint=$('planPaceAutoHint');
+  if(hint){
+    hint.classList.toggle('hidden', m==='days');
+    hint.textContent=m==='perDay'
+      ? '기간은 하루 분량으로 자동 계산됩니다. 기간을 직접 고르려면 방식을 총 일수로 바꿔 주세요.'
+      : (m==='endDate' ? '기간은 종료일로 자동 계산됩니다. 기간을 직접 고르려면 방식을 총 일수로 바꿔 주세요.' : '');
+  }
   syncPeriodFromAuto();
+  if(durationSel&&m==='days') durationSel.disabled=false;
 }
 function toggleSundaySkip(){
   if(!$('autoMode')||$('autoMode').value!=='days') return;
@@ -817,6 +827,7 @@ function renderPilgrimWeekBody(id,week){
   body.innerHTML=pilgrimProgramMenuHtml('weeks',id)+
     '<h1 class="library-entry-title" tabindex="-1">'+title+' 제'+week+'주</h1>'+
     '<p class="small muted">'+safe(w.range)+' · '+pilgrimWeekDateLabel(w.start)+' – '+pilgrimWeekDateLabel(w.end)+' · '+w.doneDays+'/'+w.totalDays+'일 완료</p>'+
+    '<p class="small muted pilgrim-week-guide">날을 누르면 성경 본문이 바로 열립니다.</p>'+
     '<div class="program40-day-list mt-10">'+w.days.map(function(d){
       if(d.rest){
         return '<div class="program40-day-row"><span class="program40-day-no"><span>'+pilgrimDayName(d.day)+'</span>'+
@@ -829,8 +840,7 @@ function renderPilgrimWeekBody(id,week){
         '<button type="button" class="program40-day-main" data-action="openPilgrimDayReading" data-arg="'+id+':'+week+':'+d.day+'" aria-label="'+safe(title+' 제'+week+'주 '+pilgrimDayName(d.day)+' '+d.range)+'">'+
         '<span class="program40-day-no"><span>'+pilgrimDayName(d.day)+'</span>'+
         '<span class="small muted">'+pilgrimWeekDateLabel(d.date)+'</span></span>'+
-        '<span class="min-w-0"><span class="program40-day-range">'+safe(d.range)+'</span>'+
-        '<span class="small muted block">날을 누르면 성경 본문이 바로 열립니다.</span></span></button>'+
+        '<span class="min-w-0"><span class="program40-day-range">'+safe(d.range)+'</span></span></button>'+
         '<span class="program40-day-state"><span class="small '+(d.complete?'program40-done':'muted')+'">'+(d.complete?'완료 ✓':'미완료')+'</span>'+
         (written?'<span class="small program40-diary-mark">순례일기 ✓</span>'
           :'<button type="button" class="alt program40-day-write" data-action="writePilgrimDayDiary" data-arg="'+id+':'+week+':'+d.day+'">순례일기 작성</button>')+'</span></div>';
@@ -882,6 +892,6 @@ function writePilgrimDayDiary(id,week,day){
     verse:ctx.range,
     context:noteCtx,
     hint:(id==='chrono'?'연대순 통독':'말씀의 길')+' 제'+week+'주 '+pilgrimDayName(day)+
-      (ctx.range?' · '+ctx.range:'')+' 순례 일기로 저장됩니다.'
+      (ctx.range?' · '+ctx.range:'')+' 순례일기로 저장됩니다.'
   });
 }

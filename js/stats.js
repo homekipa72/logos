@@ -581,7 +581,13 @@ function renderPilgrimMap(){
   const mode=pilgrimMapMode();
   const current=pilgrimCurrentBook();
   const selected=(pilgrimSelectedBook!=null&&pilgrimSelectedBook>=0&&pilgrimSelectedBook<books.length)?pilgrimSelectedBook:(current==null?books.length-1:current);
-  const ms=$('pilgrimMapMilestone'); if(ms) ms.textContent=pilgrimMilestone(current);
+  const ms=$('pilgrimMapMilestone'); if(ms) ms.textContent='전체 진도 · '+pilgrimMilestone(current);
+  const nextEl=$('pilgrimMapNext');
+  if(nextEl){
+    nextEl.textContent=current==null
+      ? '다음 읽을 곳 · 모두 읽었습니다'
+      : '다음 읽을 곳 · '+chLabel(current,pilgrimFirstUnreadChapter(current));
+  }
   const sub=$('pilgrimMapSubtitle');
   if(sub) sub.textContent=mode==='chrono'?'12시대 · 핵심 본문':'73권 · 여덟 범위';
   if(typeof box.setAttribute==='function') box.setAttribute('aria-label', mode==='chrono'?'연대순 순례 지도':'73권 순례 지도');
