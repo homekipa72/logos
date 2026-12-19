@@ -503,8 +503,8 @@ function program40CertsHtml() {
     const date = rec.issuedAt ? new Date(rec.issuedAt).toLocaleDateString('ko-KR') : '';
     return '<div class="program40-cert-row"><b>제' + w + '주 주간 마스터</b> <span class="small muted">' + safe(range) + (date ? ' · ' + date : '') + '</span></div>';
   }).join('');
+  /* v205: 40주간 안 증표·인증서에서는 위쪽 메뉴와 중복되는 프로그램 범위 탭을 두지 않는다. */
   return program40TopMenuHtml('certs') +
-    (typeof programScopeMenuHtml === 'function' ? programScopeMenuHtml('program40', 'openAlbumProgramScope') : '') +
     '<div class="card"><b>말씀이 사람이 되어 우리 가운데 사셨다</b> <span class="small muted">— 요한 1,14</span>' +
     '<div class="small muted mt-4">한 주를 마치면 조각 1개가 열립니다. 1–40주는 조각 1개씩, 41주는 금빛 테두리와 완주 인증서가 마지막 완성 조각입니다.</div>' +
     '<div class="program40-puzzle mt-10' + (pieces.final ? ' final' : '') + '">' +

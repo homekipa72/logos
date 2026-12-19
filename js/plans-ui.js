@@ -791,6 +791,7 @@ function renderPilgrimWeeksBody(id){
     '<h1 class="library-entry-title" tabindex="-1">'+title+' 주차 목록</h1>'+
     '<p class="small muted">'+safe(plan.name||title)+' · 전체 '+weeks.length+'주'+
     ((plan.catchUp==='follow'||plan.paceMode==='flexible')?' · 자동 재배분 중이라 앞으로의 분량은 바뀔 수 있습니다.':'')+'</p>'+
+    (typeof pilgrimProgramManageHtml==='function'?pilgrimProgramManageHtml(id):'')+
     '<div class="program40-day-list mt-10">'+weeks.map(function(w){
       const isCurrent=current&&w.week===current.week;
       return '<button type="button" class="program40-day-row pilgrim-week-row'+(w.doneDays===w.totalDays&&w.totalDays?' done':'')+'" data-action="openPilgrimWeek" data-arg="'+id+':'+w.week+'">'+

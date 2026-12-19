@@ -39,7 +39,7 @@ for (const name of ['readingProgramStates', 'activeReadingPrograms', 'pauseReadi
 }
 const home = read('js/logos-home.js');
 assert.ok(home.includes('library-active'), '진행 책 중심 메인');
-assert.ok(home.includes('증표·인증서 앨범'), '증표·인증서 앨범 작은 책');
+assert.ok(home.includes("album: { title: '증표·인증서'"), '증표·인증서 작은 책');
 assert.ok(home.includes('프로그램 중단') && home.includes('진행 기록 삭제'), '중단과 삭제 구분');
 const sync = read('js/cloud-sync.js');
 assert.ok(sync.includes('deletedRuns') && sync.includes('completedDays'), '동기화가 삭제 기록과 여정 완료를 보존한다');

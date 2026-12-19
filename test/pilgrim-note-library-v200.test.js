@@ -19,8 +19,8 @@ const plans = read('js/plans-ui.js');
 const app = read('js/app.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v204-first-entry-nav-polish'/, 'CACHE_VERSION v200');
-assert.ok(read('VSCODE.md').includes('v204-first-entry-nav-polish'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v205-album-label-menu-trim'/, 'CACHE_VERSION v200');
+assert.ok(read('VSCODE.md').includes('v205-album-label-menu-trim'), 'VSCODE 버전');
 
 // 메인 기록 책은 모든 프로그램에서 같은 이름으로 전체 보관 화면을 연다.
 assert.ok(home.includes("title: '순례 묵상 노트', chips: []"), '기록 책 이름 통일');

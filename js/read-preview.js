@@ -72,8 +72,6 @@ function renderReadPlanPreview(){
   // v151: 수정 버튼은 계획 카드 오른쪽 위(#btnEditPlan)로 옮겼다.
   const editBtn=$('btnEditPlan');
   if(editBtn){ editBtn.dataset.planId=p.id; editBtn.classList.remove('hidden'); }
-  const delBtn=$('btnDeletePlan');
-  if(delBtn){ delBtn.dataset.arg=String(savedPlans.findIndex(x=>x.id===p.id)); }
 
   /* v162 통합 카드: 상태 한 줄 + 대표 버튼 하나 + 작은 버튼 줄 +
    * 분량 목록(접힘) 하나로 오늘·밀린·재배분을 함께 보여준다. */

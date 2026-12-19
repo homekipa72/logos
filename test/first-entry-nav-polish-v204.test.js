@@ -19,8 +19,8 @@ const vaultCss = read('css/vaults.css');
 const themeCss = read('css/theme.css');
 const readCss = read('css/read.css');
 
-assert.match(read('sw.js'), /CACHE_VERSION = 'v204-first-entry-nav-polish'/, 'CACHE_VERSION v204');
-assert.ok(read('VSCODE.md').includes('v204-first-entry-nav-polish'), 'VSCODE 버전');
+assert.match(read('sw.js'), /CACHE_VERSION = 'v205-album-label-menu-trim'/, 'CACHE_VERSION v204');
+assert.ok(read('VSCODE.md').includes('v205-album-label-menu-trim'), 'VSCODE 버전');
 
 // 1·3·10·12 서재
 assert.ok(homeCss.includes('main button.library-first-guide{border:1px solid var(--gold-text);background:var(--card);color:var(--ink)}'), '처음 안내 입구가 밝은 배경에서 보인다');
@@ -30,7 +30,7 @@ for (const spine of ['73권 완독', '시간 순서', '성경통독과 영상 �
 }
 assert.ok(home.includes('library-spine-desc'), '책등 설명 렌더');
 assert.ok(homeCss.includes('writing-mode:vertical-rl'), '책등 세로 방향 유지');
-for (const label of ['오늘의 말씀', '순례 묵상 노트', '증표·인증서 앨범']) {
+for (const label of ['오늘의 말씀', '순례 묵상 노트', '증표·인증서']) {
   assert.ok(home.includes('>' + label + '</button>'), '한 줄 입구: ' + label);
 }
 assert.ok(home.includes('libraryQuickLinksHtml()'), '선택 화면 아래 한 줄 입구');
@@ -63,7 +63,7 @@ assert.ok(p40.includes("item('notes', '순례 묵상 노트'"), '40주간 메뉴
 assert.ok(!p40.includes("item('notes', '묵상노트'"), '40주간 묵상노트 라벨 제거');
 
 // 7 삭제·중단
-assert.ok(html.includes('note-btn-danger" id="btnDeletePlan"'), '계획 삭제 위험 표시');
+assert.ok(!html.includes('id="btnDeletePlan"'), '계획 보기 삭제 버튼 제거(v205)');
 assert.ok(plans.includes('note-btn-danger" data-action="deleteCompletedPlan"'), '완료 기록 삭제 위험 표시');
 assert.ok(home.includes("appConfirm('「' + title + '」을 중단할까요?"), '프로그램 중단 확인 창');
 assert.ok(home.includes('같은 자리에서 이어서 시작할 수 있습니다'), '중단 복구 가능 명시');

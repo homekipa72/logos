@@ -22,8 +22,8 @@ const notes = read('js/notes.js');
 const p40 = read('js/program-40weeks-ui.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v204-first-entry-nav-polish'/, 'CACHE_VERSION v202');
-assert.ok(read('VSCODE.md').includes('v204-first-entry-nav-polish'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v205-album-label-menu-trim'/, 'CACHE_VERSION v202');
+assert.ok(read('VSCODE.md').includes('v205-album-label-menu-trim'), 'VSCODE 버전');
 
 // 서재의 앨범 책은 진행 프로그램별 화면을 거치지 않고 전체 앨범으로 바로 간다.
 const miniBooks = home.slice(home.indexOf('function libraryMiniBooksHtml'), home.indexOf('function librarySelectionCta'));
@@ -118,8 +118,8 @@ assert.ok(badgeProgress.includes("albumOutside?'setAlbumFilter':'openAlbumProgra
 assert.ok(home.includes("programScopeMenuHtml(id, 'openNoteProgramScope')"),
   '말씀·연대순 기록 안에서도 프로그램 메뉴 유지');
 assert.ok(p40.includes("programScopeMenuHtml('program40', 'openNoteProgramScope')") &&
-  p40.includes("programScopeMenuHtml('program40', 'openAlbumProgramScope')"),
-  '40주간 기록·앨범 안에서도 프로그램 메뉴 유지');
+  !p40.includes("programScopeMenuHtml('program40', 'openAlbumProgramScope')"),
+  '40주간 기록 안 프로그램 메뉴 유지, 증표·인증서 안 중복 메뉴 삭제(v205)');
 assert.ok(app.includes('openNoteProgramScope: function') && app.includes('openAlbumProgramScope: function'),
   '프로그램 메뉴 이동 액션 연결');
 

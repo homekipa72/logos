@@ -911,7 +911,6 @@
   "planOn": "writable",
   "planItem": "writable",
   "explicit": "writable",
-  "manage": "writable",
   "programRecordTypeFilter": "writable",
   "currentProgramRecordsId": "writable",
   "chip": "writable",

@@ -15,8 +15,8 @@ const css = read('css/logos-home.css');
 const sw = read('sw.js');
 
 // 버전
-assert.match(sw, /CACHE_VERSION = 'v204-first-entry-nav-polish'/, 'CACHE_VERSION v198');
-assert.ok(read('VSCODE.md').includes('v204-first-entry-nav-polish'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v205-album-label-menu-trim'/, 'CACHE_VERSION v198');
+assert.ok(read('VSCODE.md').includes('v205-album-label-menu-trim'), 'VSCODE 버전');
 
 // 1·2. 직접 진입: 책 클릭은 programPrimary, 오늘은 매일미사로 바로.
 assert.ok(home.includes('data-action="programPrimary"'), '책 클릭은 바로 진행');
@@ -51,7 +51,7 @@ assert.ok(home.includes('aria-current="page"'), '현재 위치 표시');
 for (const host of ['data-menu-current="read"', 'data-menu-current="stats"', 'data-menu-current="badges"']) {
   assert.ok(html.includes(host), '메뉴 자리: ' + host);
 }
-assert.ok(html.includes('id="pilgrimProgramManage"'), '순례 지도 관리 자리');
+assert.ok(!html.includes('id="pilgrimProgramManage"'), '순례 지도 관리 자리 제거(v205)');
 assert.ok(home.includes("pilgrimProgramMenuHtml('records', id)"), '순례일기 기록 화면 메뉴');
 
 // 5. 모든 비홈 화면 돌아가기 버튼.

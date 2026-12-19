@@ -15,7 +15,7 @@ const homeCss = read('css/logos-home.css');
 const appJs = read('js/app.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v204-first-entry-nav-polish'/, 'CACHE_VERSION은 v204-first-entry-nav-polish');
+assert.match(sw, /CACHE_VERSION = 'v205-album-label-menu-trim'/, 'CACHE_VERSION은 v205-album-label-menu-trim');
 assert.ok(html.includes('id="logosProgramList"'), '서재 자리');
 assert.ok(html.includes('<section id="programEntry"'), '순례일기 기록 화면');
 const entrySection = html.slice(html.indexOf('<section id="programEntry"'),
@@ -29,7 +29,7 @@ for (const t of ['말씀의 길', '연대순 통독', '성경통독 40주간', '
   assert.ok(homeJs.includes(t), '책장에 ' + t + ' 책이 있다');
 }
 assert.ok(homeJs.includes('library-active'), '진행 책 중심 화면');
-assert.ok(homeJs.includes('증표·인증서 앨범'), '증표·인증서 앨범 작은 책');
+assert.ok(homeJs.includes("album: { title: '증표·인증서'"), '증표·인증서 작은 책');
 assert.ok(homeJs.includes('library-select-books'), '처음·완료·중단·삭제 뒤 선택 책장');
 assert.ok(homeJs.includes('data-action="programPrimary"'), 'v198: 책 클릭은 바로 진행');
 assert.ok(homeJs.includes('순례 묵상 노트'), '기록 책 이름은 순례 묵상 노트');

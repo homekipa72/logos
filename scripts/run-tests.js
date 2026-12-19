@@ -61,6 +61,7 @@ const TEST_FILES = [
   'test/album-chrono-labels-v202.test.js',
   'test/guide-start-help-v203.test.js',
   'test/first-entry-nav-polish-v204.test.js',
+  'test/album-label-menu-trim-v205.test.js',
   'test/settings-domain.test.js',
   'test/settings-workflow.test.js',
   'test/account-config.test.js',

@@ -62,7 +62,7 @@ function extractFn(src, name) {
 }
 
 // --- 3) 캐시 버전 ---
-assert.match(sw, /CACHE_VERSION = 'v204-first-entry-nav-polish'/, 'CACHE_VERSION은 v204-first-entry-nav-polish');
+assert.match(sw, /CACHE_VERSION = 'v205-album-label-menu-trim'/, 'CACHE_VERSION은 v205-album-label-menu-trim');
 assert.ok(read('scripts/run-tests.js').includes('test/home-button-v186.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('home-button-v186: ok');

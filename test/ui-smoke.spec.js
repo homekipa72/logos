@@ -178,7 +178,11 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#stats .pilgrim-top-menu')).toContainText('계획 보기');
     await expect(page.locator('#stats .pilgrim-top-menu')).not.toContainText('순례일기');
     await expect(page.locator('#stats .pilgrim-top-menu [aria-current="page"]')).toHaveText('순례 지도');
-    await expect(page.locator('#pilgrimProgramManage [data-action="pauseProgram"]')).toHaveCount(1);
+    await expect(page.locator('#stats [data-action="pauseProgram"]')).toHaveCount(0);
+    await expect(page.locator('#stats [data-action="deleteProgram"]')).toHaveCount(0);
+    await page.locator('#stats .pilgrim-top-menu [data-action="openPilgrimWeeks"]').click();
+    await expect(page.locator('#programEntry [data-action="pauseProgram"]')).toHaveCount(1);
+    await expect(page.locator('#programEntry [data-action="deleteProgram"]')).toHaveCount(1);
     await expect(page.locator('#stats .nav-back-btn')).toHaveText('‹ 서재');
   });
 
@@ -300,7 +304,7 @@ test.describe('UI smoke after modularization', () => {
   });
 
   test('v204: 한 줄 입구·책등 설명·설정 목차·노트 작성 안내', async ({ page }) => {
-    await expect(page.locator('.library-quick-links button')).toHaveText(['오늘의 말씀', '순례 묵상 노트', '증표·인증서 앨범']);
+    await expect(page.locator('.library-quick-links button')).toHaveText(['오늘의 말씀', '순례 묵상 노트', '증표·인증서']);
     await expect(page.locator('.library-spine-desc')).toContainText(['시간 순서', '성경통독과 영상 강의']);
     const guideColor = await page.locator('.library-first-guide').evaluate((el) => getComputedStyle(el).color);
     expect(guideColor).not.toBe('rgb(255, 255, 255)');

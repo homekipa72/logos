@@ -22,7 +22,7 @@ const LIBRARY_PROGRAMS = {
   program100: { title: '성경통독 100주간', num: '04', cls: 'library-book-p100', summary: '성경통독 100주간은 준비 중입니다.', tags: [] },
   today: { title: '오늘의 말씀', num: '05', cls: 'library-book-today', summary: '매일미사 독서와 복음을 읽고 묵상하는 하루의 말씀입니다.', tags: ['매일미사'] },
   diary: { title: '순례 묵상 노트', num: '06', cls: 'library-book-diary', summary: '모든 순례일기와 묵상, 구절 묵상을 한곳에 보관합니다.', tags: [] },
-  album: { title: '증표·인증서 앨범', num: '07', cls: 'library-book-album', summary: '모든 프로그램에서 받은 증표와 인증서를 한곳에서 돌아봅니다.', tags: [] },
+  album: { title: '증표·인증서', num: '07', cls: 'library-book-album', summary: '모든 프로그램에서 받은 증표와 인증서를 한곳에서 돌아봅니다.', tags: [] },
   guide: { title: '안내', num: '08', cls: 'library-book-guide', summary: 'Logos 사용 안내입니다.', tags: [] }
 };
 let librarySelectedProgram;
@@ -101,7 +101,7 @@ function libraryQuickLinksHtml() {
   return '<nav class="library-quick-links" aria-label="함께 여는 곳">' +
     '<button type="button" class="alt" data-action="view" data-arg="missa">오늘의 말씀</button>' +
     '<button type="button" class="alt" data-action="openNoteRecords" data-arg="all">순례 묵상 노트</button>' +
-    '<button type="button" class="alt" data-action="openAllAlbum" data-arg="badges">증표·인증서 앨범</button></nav>';
+    '<button type="button" class="alt" data-action="openAllAlbum" data-arg="badges">증표·인증서</button></nav>';
 }
 function selectLibraryBook(id) {
   librarySelectedProgram = librarySelectedProgram === id ? null : id;
@@ -217,8 +217,8 @@ function pilgrimProgramMenuHtml(current, explicitId) {
     item('stats', '순례 지도', 'openPilgrimMap', id) +
     '</nav>';
 }
-function pilgrimProgramManageHtml() {
-  const id = pilgrimCurrentProgramId();
+function pilgrimProgramManageHtml(explicitId) {
+  const id = (explicitId === 'malssumgil' || explicitId === 'chrono') ? explicitId : pilgrimCurrentProgramId();
   if (!id) return '';
   const state = libraryState(id);
   if (!state || state.progress.state !== 'in_progress') return '';
@@ -227,7 +227,7 @@ function pilgrimProgramManageHtml() {
     '<button type="button" class="alt note-btn-danger" data-action="deleteProgram" data-arg="' + id + '">진행 기록 삭제</button>' +
     '<p class="small muted">중단하면 같은 자리에서 이어서 시작할 수 있습니다. 삭제해도 묵상 기록과 증표·인증서, 읽음 표시는 남습니다.</p></div>';
 }
-/* 읽기·순례 지도·증표·인증서 화면의 메뉴 자리와 순례 지도 관리 영역을 채운다. */
+/* 읽기·순례 지도·증표·인증서 화면의 메뉴 자리를 채운다. 중단·삭제는 주차 목록에만 둔다(v205). */
 function renderPilgrimProgramChrome() {
   try {
     document.querySelectorAll('.pilgrim-program-menu-host').forEach(function (host) {
@@ -247,8 +247,6 @@ function renderPilgrimProgramChrome() {
           (readContext.programId === 'malssumgil' || readContext.programId === 'chrono')) explicit = readContext.programId;
       host.innerHTML = pilgrimProgramMenuHtml(current, explicit);
     });
-    const manage = $('pilgrimProgramManage');
-    if (manage) manage.innerHTML = pilgrimProgramManageHtml();
   } catch (e) {}
 }
 let programRecordTypeFilter = 'all';
