@@ -39,3 +39,37 @@
  #startWindow{align-items:flex-end;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
  .start-window-box{max-width:none;max-height:88vh}
 }
+
+/* v203: 처음 시작하기 따라 하기 + 궁금할 때 찾기 */
+.guide-signature{max-width:360px;margin:2px auto 10px}
+.guide-mode-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--soft);margin:0 0 20px}
+main .guide-mode-tabs button.guide-mode-tab{min-height:44px;padding:8px 10px;border:0;border-radius:999px;background:transparent;color:var(--navy);font-size:14px;font-weight:800;cursor:pointer;word-break:keep-all}
+main .guide-mode-tabs button.guide-mode-tab.on{background:#172b43;color:#fff}
+.guide-progress{display:flex;gap:6px;margin:4px 0 12px}
+main button.guide-progress-dot{flex:1 1 0;min-height:12px;height:12px;padding:0;border:0;border-radius:999px;background:var(--line);cursor:pointer}
+main button.guide-progress-dot.on{background:var(--gold)}
+.guide-step-count{margin:0;color:var(--gold-text);font-size:13px;font-weight:800}
+.guide-current-title{margin:6px 0 8px;color:var(--navy);font-size:22px;line-height:1.35;word-break:keep-all}
+.guide-current-summary{margin:0 0 14px;color:var(--navy);font-size:16px;font-weight:700;line-height:1.6;word-break:keep-all}
+.guide-current-detail,.guide-note,.guide-help-intro{line-height:1.7;word-break:keep-all}
+.guide-current-detail{margin:14px 0}
+.guide-note{margin:12px 0;color:var(--muted);font-size:14px}
+.guide-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.guide-mini-card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:14px;min-width:0}
+.guide-mini-card b{display:block;color:var(--navy);font-size:16px;word-break:keep-all}
+.guide-mini-card p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.6;word-break:keep-all}
+.guide-mini-wide{grid-column:1/-1}
+.guide-method-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.guide-step-nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.guide-help-intro{margin:0 0 12px;color:var(--muted)}
+.guide-help-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+main button.guide-help-chip{min-height:40px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--navy);font-size:14px;font-weight:700;cursor:pointer;word-break:keep-all}
+main button.guide-help-chip.on{border-color:#172b43;background:#172b43;color:#fff}
+@media(max-width:760px){
+ .guide-method-grid{grid-template-columns:minmax(0,1fr)}
+ .guide-current-title{font-size:20px}
+}
+@media(max-width:420px){
+ .guide-card-grid{grid-template-columns:minmax(0,1fr)}
+ .guide-mini-wide{grid-column:auto}
+}

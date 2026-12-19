@@ -348,18 +348,18 @@ async function main() {
   assert.ok(html.includes('Logos'), 'Logos 브랜드는 남는다');
 }
 
-// ---------- 7번: 말씀의 길 안내 ----------
+// ---------- 7번: Logos Library 안내 ----------
 {
-  assert.ok(html.includes('<h1 class="h1" tabindex="-1" id="guidePageTitle">말씀의 길 안내</h1>'), '화면 H1은 말씀의 길 안내이다');
-  assert.ok(html.includes('<button type="button" data-v="guide">말씀의 길 안내</button>'), '사이드 네비는 말씀의 길 안내이다');
+  assert.ok(html.includes('<h1 class="h1" tabindex="-1" id="guidePageTitle">Logos Library 안내</h1>'), '화면 H1은 Logos Library 안내이다');
+  assert.ok(html.includes('<button type="button" data-v="guide">Logos Library 안내</button>'), '사이드 네비는 Logos Library 안내이다');
   assert.ok(html.includes('aria-label="안내"'), '안내는 상단 버튼으로 연다 (v197)');
-  assert.ok(html.includes('>말씀의 길 안내</button>'), '홈 버튼도 말씀의 길 안내이다');
+  assert.ok(html.includes('>Logos Library 안내</button>'), '홈 버튼도 Logos Library 안내이다');
   assert.ok(!html.includes('사용방법'), 'index.html에 "사용방법"은 없다');
   assert.ok(!guideJs.includes('사용방법'), 'guide.js에 "사용방법"은 없다');
   assert.ok(!guideJs.includes('Logos 사용 안내'), 'guide.js에 "Logos 사용 안내"는 없다');
 }
 
-// 7번 안내 한 화면 (화면 정리 C): 여정 5단계 + 자주 묻는 것 4개.
+// 7번 안내 (v203): 처음 시작하기 여섯 단계 + 궁금할 때 찾기.
 {
   const host = { innerHTML: '', querySelector: () => null };
   const windowStub = {
@@ -376,17 +376,17 @@ async function main() {
   vm.createContext(ctx);
   vm.runInContext(guideJs, ctx);
   const steps = ctx.window.logosGuideSteps;
-  assert.deepEqual([...steps.map((t) => t.title)], ['순례 만들기', '말씀의 길 걷기', '오늘의 말씀', '순례 지도', '순례 묵상 노트', '증표·인증서 앨범'], '여정 순서는 만들기 → 걷기 → 오늘의 말씀 → 지도 → 일기 → 증표·인증서이다 (v169 이름 통일)');
-  assert.equal(ctx.window.logosGuideFaqs.length, 4, '자주 묻는 것은 네 개이다');
+  assert.deepEqual([...steps.map((t) => t.title)], ['로그인 없이 시작할 수 있습니다', '나에게 맞는 책을 고르세요', '기간과 하루 분량을 정하세요', '오늘 분량을 읽으세요', '짧게라도 묵상을 남기세요', '여정을 돌아보세요'], '처음 시작하기 여섯 단계 순서 (v203)');
+  assert.equal(ctx.window.logosGuideFaqs.length, 14, '궁금할 때 찾기 답은 열네 개이다');
   assert.ok(!host.innerHTML.includes('guide-heading'), '안내 제목 중복은 제거됐다 (v169)');
-  assert.ok(host.innerHTML.includes('여정 여섯 단계'), '단계 섹션 제목이 있다');
-  assert.ok(host.innerHTML.includes('자주 묻는 것'), 'FAQ 섹션 제목이 있다');
+  assert.ok(host.innerHTML.includes('처음 시작하기'), '처음 시작하기 탭이 있다');
+  assert.ok(host.innerHTML.includes('궁금할 때 찾기'), '궁금할 때 찾기 탭이 있다');
   assert.ok(!host.innerHTML.includes('캡처 준비 중'), '캡처 자리 표시는 없다');
   assert.ok(!host.innerHTML.includes('오늘의 성경 읽기'), '옛 화면 이름 오늘의 성경 읽기는 없다');
 }
 
 // ---------- 캐시 버전·테스트 연결 ----------
-assert.match(sw, /CACHE_VERSION = 'v202-album-chrono-labels'/, 'CACHE_VERSION은 v202-album-chrono-labels');
+assert.match(sw, /CACHE_VERSION = 'v203-guide-start-help'/, 'CACHE_VERSION은 v203-guide-start-help');
 assert.ok(read('scripts/run-tests.js').includes('test/design2-all-remaining.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('design2-all-remaining tests: OK (1 plan-create, 2 local date + KST fallback, 3 install, 4 shared backup status, 6 eyebrows, 7 guide order)');

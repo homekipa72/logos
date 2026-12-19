@@ -59,6 +59,7 @@ const TEST_FILES = [
   'test/pilgrim-note-library-v200.test.js',
   'test/library-menu-signature-v201.test.js',
   'test/album-chrono-labels-v202.test.js',
+  'test/guide-start-help-v203.test.js',
   'test/settings-domain.test.js',
   'test/settings-workflow.test.js',
   'test/account-config.test.js',

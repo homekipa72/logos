@@ -41,6 +41,10 @@ function applyDataStyles(root){
   const ACTIONS = {
     view: function(el){ view(el.dataset.arg || el.dataset.v || 'home'); },
     openGuideDestination: function(el){ if(window.openGuideDestination) window.openGuideDestination(el.dataset.arg); },
+    setGuideMode: function(el){ if(window.setGuideMode) window.setGuideMode(el.dataset.arg); },
+    setGuideStep: function(el){ if(window.setGuideStep) window.setGuideStep(el.dataset.arg); },
+    setGuideHelpCategory: function(el){ if(window.setGuideHelpCategory) window.setGuideHelpCategory(el.dataset.arg); },
+    openGuideStart: function(){ if(window.openGuideStart) window.openGuideStart(); else view('guide'); },
     installApp: function(){ if(window.promptPwaInstall) window.promptPwaInstall(); },
     showInstallHelp: function(){ if(window.togglePwaInstallHelp) window.togglePwaInstallHelp(); },
     markChapter: function(){ markChapter(); },

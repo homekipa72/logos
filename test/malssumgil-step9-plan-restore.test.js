@@ -92,8 +92,8 @@ assert.ok(!planSection.includes('저장된 말씀의 길'), '저장된 목록은
   assert.ok(preview.includes("planSummaryHtml(p,'compact')"), '읽기 화면 계획 카드는 축소형 공용 부품을 쓴다 (통합 3단계)');
   assert.ok(plansUi.includes("safe(p.start)+' 시작"), '축소형 공용 부품에 시작일을 보인다');
   assert.ok(!preview.includes('durText'), '읽기 화면 계획 카드에 기간을 직접 적지 않는다 (공용 부품이 그린다)');
-  assert.ok(guideJs.includes("title:'말씀의 길 걷기'"), '사용방법 02번 제목도 말씀의 길 걷기');
-  assert.ok(guideJs.includes("destinationLabel:'말씀의 길 걷기'"), '사용방법 02번 이동 버튼도 말씀의 길 걷기');
+  assert.ok(guideJs.includes("title:'오늘 분량을 읽으세요'"), '안내 읽기 단계 제목');
+  assert.ok(guideJs.includes("destinationLabel:'오늘 분량 읽기'"), '안내 읽기 단계 이동 버튼');
 }
 
 // --- 5) 홈 문구 + 오늘의 말씀 자리 ---
@@ -107,7 +107,7 @@ assert.ok(!planSection.includes('저장된 말씀의 길'), '저장된 목록은
   assert.ok(html.includes('<button type="button" class="hidden" data-v="missa">오늘의 말씀</button>'), '사이드 네비 오늘의 말씀 항목은 숨긴다');
   assert.ok(!html.includes('<nav class="bottom-nav"'), '하단 메뉴는 없다 (v197)');
   assert.ok(html.includes('id="missaContent"'), '매일미사 화면 자체는 그대로 둔다');
-  assert.ok(guideJs.includes('홈 화면 아래쪽의 「오늘의 말씀 보기」 버튼으로 오늘의 말씀을 엽니다.'), '사용방법 03번은 홈 버튼으로 연다고 안내한다');
+  assert.ok(guideJs.includes('진행 중 화면 아래쪽의 오늘의 말씀 책을 누르면'), '안내는 오늘의 말씀 책으로 연다고 안내한다');
 }
 
 // --- 6) 범위 증표·범위 인증서 복원 ---
@@ -141,7 +141,7 @@ assert.ok(!planSection.includes('저장된 말씀의 길'), '저장된 목록은
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v202-album-chrono-labels'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v203-guide-start-help'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step9-plan-restore.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---

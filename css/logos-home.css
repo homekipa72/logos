@@ -179,3 +179,7 @@
 .program-scope-menu{position:static;margin:10px 0 12px}
 .program-scope-menu .program40-top-item{flex:1 1 0;min-width:0;padding:11px 2px;font-size:13px;line-height:1.25;word-break:keep-all}
 .program-scope-menu .program40-top-item:last-child{flex:1.35 1 0}
+
+/* v203: 처음 온 사람에게 따라 하며 시작하는 안내 입구를 보여준다. */
+main button.library-first-guide{display:block;width:100%;min-height:44px;margin:0 0 16px;padding:10px 14px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:800;cursor:pointer;word-break:keep-all}
+main button.library-first-guide:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px}

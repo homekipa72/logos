@@ -1,5 +1,5 @@
 'use strict';
-/* logos-home.js — Logos Library C안 책장 첫 화면 (v197) · 직접 진입과 프로그램 메뉴 (v198) · v201 책 안 이어 읽기·2x2 책·메뉴 정리 · v202 앨범 전체 화면 직접 진입. */
+/* logos-home.js — Logos Library C안 책장 첫 화면 (v197) · 직접 진입과 프로그램 메뉴 (v198) · v201 책 안 이어 읽기·2x2 책·메뉴 정리 · v202 앨범 전체 화면 직접 진입 · v203 처음 시작 안내 입구. */
 function logosProgramStateLabel(state) {
   if (state === 'in_progress') return '진행 중';
   if (state === 'paused') return '중단 중';
@@ -74,7 +74,9 @@ function librarySelectionHtml(states, paused, completed) {
   }
   const heading = paused.length ? '여정을 다시 골라 보세요' : (completed.length ? '다음 여정을 골라 보세요' : '첫 여정을 골라 보세요');
   const guide = paused.length ? '중단한 여정은 같은 자리에서 이어서 시작할 수 있습니다.' : '책을 다시 누르면 접힙니다.';
-  return '<h2 class="library-select-heading">' + heading + '</h2><p class="library-select-guide">' + guide + '</p>' +
+  const firstGuide = (!paused.length && !completed.length)
+    ? '<button type="button" class="library-first-guide" data-action="openGuideStart">처음 오셨나요? 따라 하며 시작하기 →</button>' : '';
+  return '<h2 class="library-select-heading">' + heading + '</h2><p class="library-select-guide">' + guide + '</p>' + firstGuide +
     '<div class="library-select-books' + (librarySelectedProgram ? '' : ' library-select-folded') + '" aria-label="통독 프로그램 선택">' + selectable.map(function (p) {
       const def = LIBRARY_PROGRAMS[p.id];
       const selected = p.id === librarySelectedProgram;

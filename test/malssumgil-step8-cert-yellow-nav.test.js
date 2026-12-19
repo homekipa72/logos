@@ -29,7 +29,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf('</section>', html.indexOf('<section id="plan"')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v202-album-chrono-labels'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v203-guide-start-help'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step8-cert-yellow-nav.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 인증서 발급·인증서 보기 버튼: 통독 완료 배지와 같은 크기·형태, 노란색 테두리 알약 ---
@@ -95,7 +95,7 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step8-cert-yell
   assert.ok(read('js/reader.js').includes('if(nowDone) moveChapter(1);'), '이 장 완료를 누르면 다음 장으로 넘어간다');
   assert.ok(read('js/reader.js').includes('function scrollToChapterTop(){'), '본문 맨 위 이동 함수가 있다');
   // 안내문도 플로팅 막대로 맞춘다.
-  assert.ok(guideJs.includes('화면 하단 중앙에 떠 있는 이전·이 장 완료·다음 장 버튼으로 장을 옮깁니다.'), '읽기 안내: 장 이동 버튼은 하단 중앙 플로팅 막대');
+  assert.ok(guideJs.includes('화면 가장 아래 막대에서 장을 옮기고 완료를 표시'), '읽기 안내: 장 이동 막대는 화면 가장 아래 (v202)');
 }
 
 // --- 3) 만들기 기간 설정: 9단계에서 기간 버튼(드롭다운)은 선택 상자로 바뀐다 ---
