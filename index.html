@@ -40,7 +40,7 @@
 <div class="app"><aside>
 <div class="aside-top">
   <div class="brand-card"><img class="brand-card-img" src="/icons/malssumgil-sidebar.webp" width="564" height="259" alt="말씀의 길 — 금빛 길이 십자가로 이어집니다"></div>
-  <button type="button" class="brand-oneline brand-home-btn" data-action="view" data-arg="home" aria-label="Logos Library 홈으로"><img class="brand-oneline-img" src="/icons/malssumgil-wordmark-thin.webp" width="490" height="218" alt="말씀의 길"><span class="brand-oneline-en">THE WAY OF THE WORD</span></button>
+  <button type="button" class="brand-oneline brand-home-btn" data-action="view" data-arg="home" aria-label="Logos Library 홈으로"><img class="brand-oneline-img" src="/icons/logos-signature.webp" width="720" height="280" alt="Logos"></button>
   <div class="account-entry">
     <div class="account-tools-row">
       <button type="button" id="accountButton" class="alt account-button" data-action="openAccount" aria-label="기록 동기화 및 로그인">
@@ -48,7 +48,7 @@
       </button>
       <div class="top-tools" aria-label="안내와 설정">
         <button type="button" class="top-tool-btn top-guide-btn" data-action="view" data-arg="guide" aria-label="안내">안내</button>
-        <button type="button" class="top-tool-btn" data-action="view" data-arg="settings" aria-label="설정">⚙</button>
+        <button type="button" class="top-tool-btn top-settings-btn" data-action="view" data-arg="settings" aria-label="설정">설정</button>
       </div>
     </div>
     <p class="small muted" id="accountButtonHint">가입 없이 바로 이용할 수 있습니다.</p>
@@ -118,15 +118,6 @@
 <div class="read-header">
   <div>
     <h1 class="h1 mb-6" tabindex="-1" id="readTitle">말씀의 길 걷기</h1>
-  </div>
-  <div class="read-header-actions" id="readHeaderActions">
-    <!-- v151: '책·장 변경'을 '계획 보기'로 바꾸고 홈으로 다음에 둔다.
-         v170: 계획 보기/계획 닫기 토글 버튼. 펼치면 '계획 닫기'가 되고,
-         누르면 계획표 안 닫기와 같은 효과(접힌 요약으로 복귀)다.
-         이어 읽기 진입에서는 본문을 먼저 보여주고, 이 버튼으로 계획 카드와
-         책·장 선택을 연다. -->
-    <button type="button" class="alt" id="btnChangeBook" aria-label="계획 보기 — 계획 카드와 성경 본문 선택 열기">계획 보기</button>
-    <button type="button" class="alt" id="readDiaryBtn" data-action="openNoteRecords" data-arg="all">순례 묵상 노트</button>
   </div>
 </div>
 

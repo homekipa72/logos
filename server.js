@@ -84,7 +84,7 @@ const files = new Map([
 // CSP 강제 적용. 인라인 이벤트 핸들러는 data-action 위임으로 제거되어 script-src에서 'unsafe-inline'을 제거했습니다.
 // style-src에서 'unsafe-inline' 제거 (인라인 style 속성 제거·data-* 적용).
 const CSP = "default-src 'self'; script-src 'self' https://www.youtube.com; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://www.youtube.com; frame-ancestors 'none'";
-const iconTypes = { '.svg': 'image/svg+xml', '.png': 'image/png' };
+const iconTypes = { '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp' };
 
 function apiResponse(res) {
   res.status = function (statusCode) { this.statusCode = statusCode; return this; };
@@ -154,7 +154,7 @@ const server = http.createServer(async (req, res) => {
   }
 
   let entry = files.get(url.pathname);
-  if (!entry && /^\/icons\/[a-zA-Z0-9._-]+\.(?:png|svg)$/.test(url.pathname)) {
+  if (!entry && /^\/icons\/[a-zA-Z0-9._-]+\.(?:png|svg|webp)$/.test(url.pathname)) {
     entry = [url.pathname.slice(1), iconTypes[path.extname(url.pathname)]];
   }
   if (!entry) {

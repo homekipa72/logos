@@ -17,8 +17,8 @@ const nav = read('js/navigation.js');
 const stats = read('js/stats.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v200-pilgrim-note-library'/, 'CACHE_VERSION v199');
-assert.ok(read('VSCODE.md').includes('v200-pilgrim-note-library'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v201-library-menu-signature'/, 'CACHE_VERSION v199');
+assert.ok(read('VSCODE.md').includes('v201-library-menu-signature'), 'VSCODE 버전');
 assert.ok(css.includes('@media(min-width:761px)') && css.includes('.top-tools{display:none}'),
   '웹에서는 안내·설정 중복 버튼을 숨긴다');
 assert.ok(catalog.includes('savedReadingPlan(id)'), '프로그램별 계획을 따로 찾는다');

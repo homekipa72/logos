@@ -62,16 +62,36 @@ function isPlanCardExpanded(){
   return !!(e && !e.classList.contains('hidden'));
 }
 function updatePlanToggleLabel(){
-  let b=null;
-  try{ b=$('btnChangeBook'); }catch(e){ return; }
-  if(!b) return;
-  const expanded=isPlanCardExpanded();
-  b.textContent=expanded?'계획 닫기':'계획 보기';
-  if(typeof b.setAttribute==='function'){
-    b.setAttribute('aria-label', expanded
-      ? '계획 닫기 — 계획 카드를 접힌 요약으로 돌리기'
-      : '계획 보기 — 계획 카드와 성경 본문 선택 열기');
+  let onRead=true; try{ onRead=(typeof currentViewId === 'undefined' || currentViewId === 'read'); }catch(e){}
+  const expanded=isPlanCardExpanded() && onRead;
+  let buttons=[];
+  try{ buttons=document.querySelectorAll('.plan-toggle-btn'); }catch(e){ return; }
+  buttons.forEach(function(b){
+    b.textContent=expanded?'계획 닫기':'계획 보기';
+    b.classList.toggle('on', expanded);
+    if(typeof b.setAttribute==='function'){
+      b.setAttribute('aria-label', expanded
+        ? '계획 닫기 — 계획 카드를 접힌 요약으로 돌리기'
+        : '계획 보기 — 계획 카드와 성경 본문 선택 열기');
+      if(expanded) b.setAttribute('aria-current','page');
+      else if(typeof b.removeAttribute==='function') b.removeAttribute('aria-current');
+    }
+  });
+}
+/* v201: 계획 보기는 상단 메뉴로 옮겼다. 읽기 화면에서는 토글하고,
+ * 주차 목록·순례 지도에서는 읽기 화면으로 이동해 계획을 펼친다. */
+function togglePlanCard(id){
+  if(id==='malssumgil'||id==='chrono'){
+    try{ if(typeof pilgrimMenuProgramId !== 'undefined') pilgrimMenuProgramId=id; }catch(e){}
   }
+  if(typeof currentViewId !== 'undefined' && currentViewId !== 'read'){
+    view('read', undefined, 'direct');
+    expandPlanCard();
+    return;
+  }
+  if(isPlanCardExpanded()){ collapsePlanCard(); return; }
+  applyReadEntry('direct');
+  expandPlanCard();
 }
 /* v169: 기기 뒤로가기를 모든 주요 화면으로 일반화한다.
  * 화면 전환마다 history에 쌓고, popstate에서는 쌓인 화면으로 복원한다.
@@ -162,15 +182,10 @@ function applyReadEntry(entry){
   const showPicker = entry !== 'continue' && !textOnly;
   const planBar = $('readPlanBar');
   const selectCard = $('readSelectCard');
-  const changeBtn = $('btnChangeBook');
-  const headerActions = $('readHeaderActions');
   const title = $('readTitle');
   if(planBar) planBar.classList.toggle('hidden', !showPicker);
   if(selectCard) selectCard.classList.toggle('hidden', !showPicker);
-  if(headerActions) headerActions.classList.toggle('hidden', textOnly);
   if(title) title.textContent = textOnly && readContext && readContext.title ? readContext.title : '말씀의 길 걷기';
-  // v151: '계획 보기'는 항상 보여, 계획 카드를 닫은 뒤에도 다시 열 수 있게 한다.
-  if(changeBtn) changeBtn.classList.toggle('hidden', textOnly);
   updatePlanToggleLabel();
   try{ if(typeof renderPilgrimProgramChrome==='function') renderPilgrimProgramChrome(); }catch(e){}
 }
@@ -319,24 +334,4 @@ document.querySelectorAll('.nav button[data-v]').forEach(function(b){
   });
 });
 
-/* Logos 설계 Step 3: '계획 보기'는 계획 카드와 책·장 선택을 다시 연다.
- * v170: 계획 보기/계획 닫기 토글. 펼치면 '계획 닫기'가 되고, 누르면
- * 카드 안 닫기와 같은 효과로 접힌 요약 상태로 돌아간다.
- * 카드 안 닫기 버튼은 삭제했다. */
-(function(){
-  const b = document.getElementById('btnChangeBook');
-  if(b && typeof b.addEventListener === 'function'){
-    b.addEventListener('click', function(){
-      if(isPlanCardExpanded()){
-        /* v161: 닫기는 카드를 숨기지 않고 접힌 요약 상태로 돌아간다. */
-        collapsePlanCard();
-        return;
-      }
-      applyReadEntry('direct');
-      /* v161: 계획 보기는 접힌 요약을 상세로 펼친다. 책 선택 칸 초점은
-       * 폰에서 책 목록 창을 여므로 주지 않는다(v160). */
-      expandPlanCard();
-    });
-    updatePlanToggleLabel();
-  }
-})();
+/* v201: 계획 보기 토글은 상단 메뉴의 togglePlanCard 액션으로 연결한다. */

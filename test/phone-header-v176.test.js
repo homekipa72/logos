@@ -20,11 +20,10 @@ const sw = read('sw.js');
 
 /* ---------- HTML: 한 줄 워드마크 ---------- */
 assert.ok(html.includes('class="brand-oneline brand-home-btn"'), '폰 한 줄 헤더 요소가 홈 버튼이다');
-assert.ok(html.includes('<img class="brand-oneline-img" src="/icons/malssumgil-wordmark-thin.webp"'),
-  '워드마크는 1px 가늘게 한 캘리그라피 이미지이다');
-assert.ok(html.includes('alt="말씀의 길"'), '워드마크 대체 문구가 있다');
-assert.ok(html.includes('<span class="brand-oneline-en">THE WAY OF THE WORD</span>'),
-  '영어는 한 줄로 들어간다');
+assert.ok(html.includes('<img class="brand-oneline-img" src="/icons/logos-signature.webp"'),
+  'v201: Logos 캘리그라피 시그니처 이미지이다');
+assert.ok(html.includes('alt="Logos"'), '시그니처 대체 문구가 있다');
+assert.ok(!html.includes('THE WAY OF THE WORD'), 'v201: 영어 문구 삭제');
 assert.ok(html.includes('class="brand-card"'), '웹 사이드바 브랜드 카드는 그대로 있다');
 assert.ok(html.includes('<img class="brand-card-img" src="/icons/malssumgil-sidebar.webp"'),
   '웹 사이드바 이미지는 그대로이다');
@@ -50,11 +49,11 @@ assert.ok(css.includes('    padding:6px 12px;\n    font-size:13px;'),
   '폰 동기화 버튼 글자는 13px이다');
 
 /* ---------- 자산·캐시 ---------- */
-const imgPath = path.join(root, 'icons/malssumgil-wordmark-thin.webp');
+const imgPath = path.join(root, 'icons/logos-signature.webp');
 assert.ok(fs.existsSync(imgPath), '워드마크 파일이 있다');
 assert.ok(fs.statSync(imgPath).size > 0, '워드마크 파일이 비어 있지 않다');
-assert.ok(sw.includes("CACHE_VERSION = 'v200-pilgrim-note-library'"), '캐시 버전 v176');
-assert.ok(sw.includes("'/icons/malssumgil-wordmark-thin.webp'"), '워드마크를 서비스 워커 캐시에 넣는다');
+assert.ok(sw.includes("CACHE_VERSION = 'v201-library-menu-signature'"), '캐시 버전 v176');
+assert.ok(sw.includes("'/icons/logos-signature.webp'"), '시그니처를 서비스 워커 캐시에 넣는다');
 
 /* ---------- npm test 체인에 연결 ---------- */
 assert.ok(read('scripts/run-tests.js').includes('test/phone-header-v176.test.js'),

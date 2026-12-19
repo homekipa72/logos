@@ -6,7 +6,7 @@
  * - 매일미사(/api/missa)는 원문에서 실시간 조회하며 저장하지 않습니다.
  * - 앱 파일을 바꿀 때는 CACHE_VERSION 숫자를 올리면 이전 캐시가 정리됩니다.
  */
-const CACHE_VERSION = 'v200-pilgrim-note-library';
+const CACHE_VERSION = 'v201-library-menu-signature';
 const CACHE_NAME = 'logos-shell-' + CACHE_VERSION;
 const CHART_URL = '/js/vendor/chart.umd.min.js';
 const SHELL = [
@@ -83,7 +83,7 @@ const SHELL = [
   '/icons/logos-mark.png',
   '/icons/malssumgil-main-signature.webp',
   '/icons/malssumgil-sidebar.webp',
-  '/icons/malssumgil-wordmark-thin.webp',
+  '/icons/logos-signature.webp',
   '/icons/malssumgil-signature.webp',
   '/icons/og-image.png',
   '/icons/program-40weeks-puzzle.webp',

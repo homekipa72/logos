@@ -15,7 +15,7 @@ const homeCss = read('css/logos-home.css');
 const appJs = read('js/app.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v200-pilgrim-note-library'/, 'CACHE_VERSION은 v200-pilgrim-note-library');
+assert.match(sw, /CACHE_VERSION = 'v201-library-menu-signature'/, 'CACHE_VERSION은 v201-library-menu-signature');
 assert.ok(html.includes('id="logosProgramList"'), '서재 자리');
 assert.ok(html.includes('<section id="programEntry"'), '순례일기 기록 화면');
 const entrySection = html.slice(html.indexOf('<section id="programEntry"'),

@@ -228,6 +228,7 @@ function applyDataStyles(root){
     setAlbumFilter: function(el){ setAlbumFilter(el.dataset.arg || 'all'); },
     openPilgrimMap: function(el){ openPilgrimMap(el.dataset.arg || 'malssumgil'); },
     openPilgrimWeeks: function(el){ openPilgrimWeeks(el.dataset.arg || 'malssumgil'); },
+    togglePlanCard: function(el){ togglePlanCard(el.dataset.arg || 'malssumgil'); },
     openPilgrimWeek: function(el){ const p=(el.dataset.arg||'').split(':'); openPilgrimWeek(p[0]||'malssumgil',Number(p[1]||1)); },
     openPilgrimDayReading: function(el){ const p=(el.dataset.arg||'').split(':'); openPilgrimDayReading(p[0]||'malssumgil',Number(p[1]||1),Number(p[2]||1)); },
     writePilgrimDayDiary: function(el){ const p=(el.dataset.arg||'').split(':'); writePilgrimDayDiary(p[0]||'malssumgil',Number(p[1]||1),Number(p[2]||1)); },

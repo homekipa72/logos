@@ -15,8 +15,8 @@ const css = read('css/logos-home.css');
 const sw = read('sw.js');
 
 // 버전
-assert.match(sw, /CACHE_VERSION = 'v200-pilgrim-note-library'/, 'CACHE_VERSION v198');
-assert.ok(read('VSCODE.md').includes('v200-pilgrim-note-library'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v201-library-menu-signature'/, 'CACHE_VERSION v198');
+assert.ok(read('VSCODE.md').includes('v201-library-menu-signature'), 'VSCODE 버전');
 
 // 1·2. 직접 진입: 책 클릭은 programPrimary, 오늘은 매일미사로 바로.
 assert.ok(home.includes('data-action="programPrimary"'), '책 클릭은 바로 진행');
@@ -24,7 +24,7 @@ assert.ok(!home.includes('data-action="openProgramEntry"'), '책 클릭이 진�
 assert.ok(home.includes("if (id === 'today') { if (typeof view === 'function') view('missa'); return; }"),
   '오늘의 말씀은 매일미사로 바로');
 assert.ok(!home.includes('library-entry-cover'), '표지 진입 화면은 없다');
-assert.ok(home.includes("data-action=\"program40\" data-arg=\"weeks\""), '주차 목록 바로 가기');
+assert.ok(home.includes('goLabel: p.progress.actionLabel'), 'v201: 이어 읽기는 큰 책 안 버튼');
 assert.ok(home.includes('library-select-delete'), '중단 중 펼쳐진 책 안에 삭제 버튼');
 assert.ok(home.includes('pilgrimProgramManageHtml'), '순례 지도 관리 영역');
 assert.ok(home.includes('data-action="pauseProgram"'), '중단 버튼 유지');
@@ -41,9 +41,11 @@ assert.ok(home.includes("setPlanTypeSelectValue(id === 'chrono' ? 'chrono' : 'al
 assert.ok(plansUi.includes('legacyPlanTypeTarget(p.planType)'), '옛 종류 전환 흐름 유지');
 
 // 4. 말씀의 길·연대순 메뉴 3종과 자리.
-for (const label of ['순례 지도', '순례일기', '증표·인증서']) {
-  assert.ok(home.includes("'" + label + "'"), '프로그램 메뉴: ' + label);
+for (const label of ['주차 목록', '계획 보기', '순례 지도']) {
+  assert.ok(home.includes(label), 'v201 프로그램 메뉴: ' + label);
 }
+assert.ok(!home.includes("item('records', '순례일기'"), 'v201: 순례일기 메뉴 삭제');
+assert.ok(!home.includes("item('badges', '증표·인증서'"), 'v201: 증표·인증서 메뉴 삭제');
 assert.ok(home.includes('pilgrimProgramMenuHtml'), '프로그램 메뉴 생성');
 assert.ok(home.includes('aria-current="page"'), '현재 위치 표시');
 for (const host of ['data-menu-current="read"', 'data-menu-current="stats"', 'data-menu-current="badges"']) {

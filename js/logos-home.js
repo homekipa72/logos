@@ -1,5 +1,5 @@
 'use strict';
-/* logos-home.js — Logos Library C안 책장 첫 화면 (v197) · 직접 진입과 프로그램 메뉴 (v198). */
+/* logos-home.js — Logos Library C안 책장 첫 화면 (v197) · 직접 진입과 프로그램 메뉴 (v198) · v201 책 안 이어 읽기·2x2 책·메뉴 정리. */
 function logosProgramStateLabel(state) {
   if (state === 'in_progress') return '진행 중';
   if (state === 'paused') return '중단 중';
@@ -22,7 +22,8 @@ const LIBRARY_PROGRAMS = {
   program100: { title: '성경통독 100주간', num: '04', cls: 'library-book-p100', summary: '성경통독 100주간은 준비 중입니다.', tags: [] },
   today: { title: '오늘의 말씀', num: '05', cls: 'library-book-today', summary: '매일미사 독서와 복음을 읽고 묵상하는 하루의 말씀입니다.', tags: ['매일미사'] },
   diary: { title: '순례 묵상 노트', num: '06', cls: 'library-book-diary', summary: '모든 순례일기와 묵상노트, 구절 묵상을 한곳에 보관합니다.', tags: [] },
-  album: { title: '증표·인증서 앨범', num: '07', cls: 'library-book-album', summary: '말씀의 길에서 받은 증표와 인증서를 한곳에서 돌아봅니다.', tags: [] }
+  album: { title: '증표·인증서 앨범', num: '07', cls: 'library-book-album', summary: '말씀의 길에서 받은 증표와 인증서를 한곳에서 돌아봅니다.', tags: [] },
+  guide: { title: '안내', num: '08', cls: 'library-book-guide', summary: 'Logos 사용 안내입니다.', tags: [] }
 };
 let librarySelectedProgram;
 function libraryProgramStates() {
@@ -40,24 +41,25 @@ function libraryBookHtml(id, size, extra) {
   const chips = extra && extra.chips ? extra.chips : (progress ? [logosProgramStateLabel(progress.state), progress.state === 'in_progress' || progress.state === 'paused' ? progress.percent + '%' : ''] : []);
   const action = extra && extra.action ? extra.action : 'programPrimary';
   const arg = extra && extra.arg ? extra.arg : id;
-  return '<button type="button" class="library-book ' + def.cls + ' library-book-' + size + '" data-action="' + action + '" data-arg="' + arg + '" aria-label="' + libraryEsc(title) + '">' +
-    '<span class="library-book-pages" aria-hidden="true"></span><span class="library-book-cover">' +
+  const go = extra && extra.goLabel
+    ? '<button type="button" class="library-go-btn library-book-go" data-action="' + action + '" data-arg="' + arg + '">' + libraryEsc(extra.goLabel) + '</button>' : '';
+  const inner = '<span class="library-book-pages" aria-hidden="true"></span><span class="library-book-cover">' +
     '<span class="library-book-num">' + def.num + '</span><span class="library-book-title">' + libraryEsc(title) + '</span>' +
     (size === 'large' ? '<span class="library-book-summary">' + libraryEsc(def.summary) + '</span>' : '') +
-    '<span class="library-book-chips">' + chips.filter(Boolean).map(function (c) { return '<span class="library-book-chip">' + libraryEsc(c) + '</span>'; }).join('') + '</span></span></button>';
+    '<span class="library-book-chips">' + chips.filter(Boolean).map(function (c) { return '<span class="library-book-chip">' + libraryEsc(c) + '</span>'; }).join('') + go + '</span></span>';
+  if (go) return '<article class="library-book ' + def.cls + ' library-book-' + size + '" aria-label="' + libraryEsc(title) + '">' + inner + '</article>';
+  return '<button type="button" class="library-book ' + def.cls + ' library-book-' + size + '" data-action="' + action + '" data-arg="' + arg + '" aria-label="' + libraryEsc(title) + '">' + inner + '</button>';
 }
 function libraryRecordBook(activeId) {
-  return { title: '순례 묵상 노트', chips: ['전체 기록 보관'] };
+  return { title: '순례 묵상 노트', chips: [] };
 }
 function libraryMiniBooksHtml(activeId) {
   const record = libraryRecordBook(activeId);
-  const counts = (typeof albumCountsForProgram === 'function')
-    ? albumCountsForProgram(activeId)
-    : { badges: libraryCount('badges'), certificates: libraryCount('certificates') };
   return '<div class="library-mini-books" aria-label="함께 여는 책">' +
-    libraryBookHtml('today', 'mini', { chips: ['매일미사'] }) +
+    libraryBookHtml('today', 'mini', { chips: [] }) +
     libraryBookHtml('diary', 'mini', { title: record.title, chips: record.chips, action: 'openNoteRecords', arg: 'all' }) +
-    libraryBookHtml('album', 'mini', { chips: ['증표 ' + counts.badges + '개', '인증서 ' + counts.certificates + '개'], action: 'openProgramAlbum', arg: activeId }) + '</div>';
+    libraryBookHtml('album', 'mini', { chips: [], action: 'openProgramAlbum', arg: activeId }) +
+    libraryBookHtml('guide', 'mini', { chips: [], action: 'view', arg: 'guide' }) + '</div>';
 }
 function librarySelectionCta(progress) {
   if (!progress) return '이 여정 시작하기';
@@ -107,21 +109,18 @@ function renderLogosPrograms() {
   if (active.length) {
     if (active.length > 1) html += '<p class="library-guide">이전 기록에 진행 중인 프로그램이 여러 개 있습니다. 하나를 중단하거나 삭제하면 한 프로그램만 진행하는 책장으로 정리됩니다.</p>';
     html += active.map(function (p) {
-      const pct = Math.max(0, Math.min(100, Math.round(p.progress.percent || 0)));
-      const secondary = p.id === 'program40'
-        ? '<button type="button" class="library-secondary-btn" data-action="program40" data-arg="weeks">주차 목록</button>'
-        : '<button type="button" class="library-secondary-btn" data-action="openPilgrimMap" data-arg="' + p.id + '">순례 지도</button>';
-      return '<div class="library-active">' + libraryBookHtml(p.id, 'large') +
-        '<p class="library-active-label">' + libraryEsc(p.progress.label) + '</p>' +
-        (p.progress.detail ? '<p class="small muted library-active-detail">' + libraryEsc(p.progress.detail) + '</p>' : '') +
-        (pct > 0 ? '<div class="logos-program-bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="' + libraryEsc(p.title) + ' 진행률 ' + pct + '%"><span data-pct="' + pct + '" class="progress-fill"></span></div>' : '') +
-        '<div class="library-active-actions"><button type="button" class="library-go-btn" data-action="programPrimary" data-arg="' + p.id + '">' + libraryEsc(p.progress.actionLabel) + '</button>' + secondary + '</div></div>';
+      return '<div class="library-active">' +
+        libraryBookHtml(p.id, 'large', { goLabel: p.progress.actionLabel }) + '</div>';
     }).join('');
     html += libraryMiniBooksHtml(active[0].id);
   } else {
     html += librarySelectionHtml(states, paused, completed);
   }
   host.innerHTML = html;
+  try {
+    const guideBtn = document.querySelector('.top-guide-btn');
+    if (guideBtn) guideBtn.classList.toggle('hidden', active.length > 0);
+  } catch (e) {}
   try { if (typeof applyDataStyles === 'function') applyDataStyles(host); } catch (e) {}
   try { if (typeof program40RefreshAndRerender === 'function') program40RefreshAndRerender(); } catch (e) {}
 }
@@ -193,12 +192,15 @@ function pilgrimProgramMenuHtml(current, explicitId) {
       '" data-action="' + action + '" data-arg="' + arg + '"' +
       (on ? ' aria-current="page"' : '') + '>' + label + '</button>';
   };
+  const planOn = current === 'read' && typeof isPlanCardExpanded === 'function' && isPlanCardExpanded();
+  const planItem = '<button type="button" class="program40-top-item plan-toggle-btn' + (planOn ? ' on' : '') +
+    '" data-action="togglePlanCard" data-arg="' + id + '"' +
+    (planOn ? ' aria-current="page"' : '') + '>' + (planOn ? '계획 닫기' : '계획 보기') + '</button>';
   return '<nav class="program40-top-menu pilgrim-top-menu" aria-label="' +
     libraryEsc(LIBRARY_PROGRAMS[id].title) + ' 항목">' +
-    item('stats', '순례 지도', 'openPilgrimMap', id) +
     item('weeks', '주차 목록', 'openPilgrimWeeks', id) +
-    item('records', '순례일기', 'openProgramRecords', id) +
-    item('badges', '증표·인증서', 'openProgramAlbum', id) +
+    planItem +
+    item('stats', '순례 지도', 'openPilgrimMap', id) +
     '</nav>';
 }
 function pilgrimProgramManageHtml() {
@@ -294,6 +296,9 @@ async function resumeProgram(id) {
   openProgram(id);
 }
 function startPlanProgram(id) {
+  /* v201: 계획이 없어 순례 만들기에서 직접 장 탐색으로 들어가도
+     상단 메뉴(주차 목록·계획 보기·순례 지도)가 보이도록 프로그램을 기억한다. */
+  if (id === 'malssumgil' || id === 'chrono') pilgrimMenuProgramId = id;
   const active = (typeof activeReadingPrograms === 'function' ? activeReadingPrograms() : []).filter(function (p) { return p.id !== id; });
   if (active.length) {
     try { toast('현재 「' + active[0].title + '」이 진행 중입니다. 먼저 중단하거나 삭제해 주세요.'); } catch (e) {}

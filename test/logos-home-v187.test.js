@@ -188,7 +188,7 @@ function malssumgilStub(started) {
   assert.ok(at('/js/logos-home.js') > at('/js/program-catalog.js') &&
     at('/js/logos-home.js') < at('/js/app.js'),
     'logos-home은 카탈로그 뒤, app 앞에 읽힌다');
-  assert.match(sw, /CACHE_VERSION = 'v200-pilgrim-note-library'/, 'CACHE_VERSION은 v200-pilgrim-note-library');
+  assert.match(sw, /CACHE_VERSION = 'v201-library-menu-signature'/, 'CACHE_VERSION은 v201-library-menu-signature');
   for (const f of ['/css/logos-home.css', '/js/router.js',
     '/js/program-catalog.js', '/js/logos-home.js']) {
     assert.ok(sw.includes("'" + f + "'"), 'sw.js SHELL에 ' + f + '가 있다');
@@ -197,7 +197,7 @@ function malssumgilStub(started) {
   }
   assert.ok(read('scripts/run-tests.js').includes('test/logos-home-v187.test.js'),
     '신규 테스트를 npm test 실행기 목록에 연결한다');
-  assert.ok(logosHomeJs.includes('data-pct='), '진행 막대는 data-pct 방식을 쓴다');
+  assert.ok(!logosHomeJs.includes('logos-program-bar'), '홈 진행 막대는 v201에서 삭제됐다');
   assert.ok(!logosHomeJs.includes('style='), '카드 HTML에 인라인 style이 없다(CSP)');
   assert.doesNotMatch(logosHomeCss, /(?<![-\w])color:\s*var\(--gold\)/,
     '글자색에는 --gold 대신 --gold-text를 쓴다');

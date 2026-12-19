@@ -47,12 +47,13 @@ function mkEl() {
 
 /* ---------- 정적 구조 ---------- */
 assert.ok(!html.includes('id="btnClosePlanCard"'), '카드 안 닫기 버튼 없음 (v170)');
-assert.ok(html.includes('id="btnChangeBook"'), '계획 보기 토글 버튼 있음');
-assert.ok(html.includes('>계획 보기</button>'), '토글 버튼 기본 문구는 계획 보기');
+assert.ok(!html.includes('id="btnChangeBook"'), 'v201: 읽기 화면 계획 보기 버튼 줄 삭제');
+assert.ok(read('js/logos-home.js').includes('plan-toggle-btn'), 'v201: 계획 보기는 상단 메뉴에 있다');
 assert.ok(!nav.includes('btnClosePlanCard'), '닫기 버튼 리스너 없음 (v170)');
 assert.ok(nav.includes('isPlanCardExpanded'), '펼침 상태 판정 함수');
 assert.ok(nav.includes('updatePlanToggleLabel'), '토글 문구 갱신 함수');
 assert.ok(nav.includes("b.textContent=expanded?'계획 닫기':'계획 보기'"), '펼치면 계획 닫기, 접히면 계획 보기');
+assert.ok(nav.includes('function togglePlanCard('), 'v201: 메뉴 계획 보기 토글');
 
 /* ---------- 1-2. 메뉴 진입은 홈 대표 버튼과 같은 곳부터 ---------- */
 assert.ok(nav.includes('enterReadFromMenu'), '메뉴 걷기 진입은 전용 함수로 간다');
@@ -83,7 +84,9 @@ assert.ok(css.includes('@media (prefers-reduced-motion:reduce)'),
   const bar = mkEl(), compact = mkEl(), expanded = mkEl(), btn = mkEl();
   expanded.classes.add('hidden'); // 초기: 접힌 요약만 보인다
   const ctx = {
-    $: (id) => ({ readPlanBar: bar, readPlanCompact: compact, readPlanExpanded: expanded, btnChangeBook: btn }[id] || null),
+    $: (id) => ({ readPlanBar: bar, readPlanCompact: compact, readPlanExpanded: expanded }[id] || null),
+    document: { querySelectorAll: () => [btn] },
+    currentViewId: 'read',
   };
   loadFns(ctx, nav, ['isPlanCardExpanded', 'updatePlanToggleLabel', 'expandPlanCard', 'collapsePlanCard', 'applyReadEntry']);
   ctx.updatePlanToggleLabel();
@@ -110,6 +113,6 @@ assert.ok(css.includes('@media (prefers-reduced-motion:reduce)'),
   assert.equal(bar.classes.has('hidden'), false, '계획 보기에서는 계획 카드가 보인다');
 }
 
-assert.ok(sw.includes("CACHE_VERSION = 'v200-pilgrim-note-library'"), '캐시 버전 v171');
+assert.ok(sw.includes("CACHE_VERSION = 'v201-library-menu-signature'"), '캐시 버전 v171');
 
 console.log('read-entry-v170 tests: OK (토글·본문 우선 진입·스크롤 헤더 숨김)');

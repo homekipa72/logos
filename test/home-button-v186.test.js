@@ -62,7 +62,7 @@ function extractFn(src, name) {
 }
 
 // --- 3) 캐시 버전 ---
-assert.match(sw, /CACHE_VERSION = 'v200-pilgrim-note-library'/, 'CACHE_VERSION은 v200-pilgrim-note-library');
+assert.match(sw, /CACHE_VERSION = 'v201-library-menu-signature'/, 'CACHE_VERSION은 v201-library-menu-signature');
 assert.ok(read('scripts/run-tests.js').includes('test/home-button-v186.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('home-button-v186: ok');
