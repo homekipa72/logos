@@ -457,13 +457,13 @@ function program40NotesHtml() {
     });
   }
   return program40TopMenuHtml('notes') +
+    (typeof programScopeMenuHtml === 'function' ? programScopeMenuHtml('program40', 'openNoteProgramScope') : '') +
     '<div class="card"><b>묵상노트</b> <span class="small muted">· ' + list.length + '개</span>' +
     '<div class="small muted mt-4">현재 여정에서 쓴 묵상노트와 구절 묵상만 주차별로 모입니다. 이곳에서 바로 수정·삭제할 수 있습니다.</div>' +
     '<div class="row mt-8 gap-6">' +
     '<button type="button" class="alt chip' + (program40NoteTypeFilter === 'all' ? ' on' : '') + '" data-action="program40" data-arg="notes-type:all">전체</button>' +
     '<button type="button" class="alt chip' + (program40NoteTypeFilter === 'meditation-note' ? ' on' : '') + '" data-action="program40" data-arg="notes-type:meditation-note">묵상노트</button>' +
-    '<button type="button" class="alt chip' + (program40NoteTypeFilter === 'verse-meditation' ? ' on' : '') + '" data-action="program40" data-arg="notes-type:verse-meditation">구절 묵상</button></div>' +
-    '<div class="row mt-8"><button type="button" class="alt" data-action="openNoteRecords" data-arg="all">순례 묵상 노트 전체 보기</button></div></div>' +
+    '<button type="button" class="alt chip' + (program40NoteTypeFilter === 'verse-meditation' ? ' on' : '') + '" data-action="program40" data-arg="notes-type:verse-meditation">구절 묵상</button></div></div>' +
     '<div class="mt-10">' + body + '</div>';
 }
 
@@ -504,6 +504,7 @@ function program40CertsHtml() {
     return '<div class="program40-cert-row"><b>제' + w + '주 주간 마스터</b> <span class="small muted">' + safe(range) + (date ? ' · ' + date : '') + '</span></div>';
   }).join('');
   return program40TopMenuHtml('certs') +
+    (typeof programScopeMenuHtml === 'function' ? programScopeMenuHtml('program40', 'openAlbumProgramScope') : '') +
     '<div class="card"><b>말씀이 사람이 되어 우리 가운데 사셨다</b> <span class="small muted">— 요한 1,14</span>' +
     '<div class="small muted mt-4">한 주를 마치면 조각 1개가 열립니다. 1–40주는 조각 1개씩, 41주는 금빛 테두리와 완주 인증서가 마지막 완성 조각입니다.</div>' +
     '<div class="program40-puzzle mt-10' + (pieces.final ? ' final' : '') + '">' +

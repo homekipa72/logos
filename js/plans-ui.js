@@ -1,7 +1,7 @@
 /* plans-ui.js — 말씀의 길 UI (render·폼·버튼). 도메인: plans-domain, 저장: plans-storage */
 'use strict';
 async function deleteCompletedPlan(id){if(!(await appConfirm('완료 기록을 영구 삭제할까요?','완료 기록 삭제')))return;completedPlans=completedPlans.filter(x=>x.id!==id);persistCompletedPlans();renderCompletedPlans()}
-/* 화면 정리 A: 완료한 말씀의 길 기록 — 최신 3개를 먼저 보이고 나머지는
+/* 화면 정리 A: 완료한 통독 기록 — 최신 3개를 먼저 보이고 나머지는
  * 접이식으로 둔다. 각 기록은 한 줄 요약, 펼치면 상세와 기록 삭제. */
 function completedPlanHtml(p){
   const pr=planProgress({...p,id:p.id});
@@ -14,7 +14,7 @@ function completedPlanHtml(p){
 }
 function renderCompletedPlans(){
   const el=$('completedPlansList'); if(!el) return;
-  if(!completedPlans.length){ el.innerHTML='<p class="small muted">완료한 말씀의 길이 여기에 보관됩니다.</p>'; return; }
+  if(!completedPlans.length){ el.innerHTML='<p class="small muted">완료한 통독 기록이 여기에 보관됩니다.</p>'; return; }
   const list=completedPlans.slice().reverse();
   const head=list.slice(0,3).map(completedPlanHtml).join('');
   const rest=list.slice(3);
@@ -199,9 +199,10 @@ function renderPlanCardPreview(){
   }catch(err){}
   const periodText=startStr+(endStr?' ~ '+endStr:'')+' · 총 '+calendarDays+'일'+(planSkipSundays?' (읽기 '+nDays+'일, 주일 제외)':'');
   const status='시작 가능';
-  // 말씀의 길 홈 카드와 동일한 레이아웃
+  // 읽기 화면 계획 카드와 동일한 레이아웃
+  const programTitle=(planType==='chrono'||planType==='custom')?'연대순 통독':'말씀의 길';
   box.innerHTML=
-    '<p class="small muted mb-8">저장 후 말씀의 길에 표시될 카드 미리보기</p>'+
+    '<p class="small muted mb-8">저장 후 '+programTitle+'에 표시될 카드 미리보기</p>'+
     '<div class="card border-gold">'+
       '<div class="row-between-start">'+
         '<div><h2 class="font-title-navy">'+safe(name)+'</h2>'+
@@ -289,6 +290,17 @@ function setPlanTypeSelectValue(v){
   const el=$('planType'); if(el) el.value=value;
   const label=$('planTypeFixedLabel');
   if(label) label.textContent=(value==='chrono')?'연대순 통독':'전체통독';
+  /* v202: 순례 만들기 화면의 프로그램 이름도 고른 책에 맞춘다.
+   * 연대순 통독 계획을 만들거나 수정할 때 말씀의 길로 보이지 않게 한다. */
+  const title=(value==='chrono')?'연대순 통독':'말씀의 길';
+  const setText=function(id,text){ const node=$(id); if(node) node.textContent=text; };
+  setText('planProgramIntro','① '+title+' 이름 설정 → ② 통독 범위 → ③ '+title+' 시작일 → ④ '+title+' 설정 순서로 진행한 뒤 계획을 저장합니다. 말씀의 길과 연대순 통독은 각각 계획 1개씩 저장할 수 있습니다.');
+  setText('planNameHeading','1. '+title+' 이름 설정');
+  setText('planNameLabel',title+' 이름');
+  setText('planStartHeading','3. '+title+' 시작일');
+  setText('planSettingsHeading','4. '+title+' 설정 (자동배분 및 직접 입력 가능)');
+  setText('planPreviewHeading','미리보기 · 저장 ('+title+' 카드 미리보기)');
+  setText('planWalkBtn',title+' 걷기');
   return value;
 }
 async function editSavedPlan(planId){

@@ -29,7 +29,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf('</section>', html.indexOf('<section id="plan"')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v201-library-menu-signature'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v202-album-chrono-labels'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step8-cert-yellow-nav.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 인증서 발급·인증서 보기 버튼: 통독 완료 배지와 같은 크기·형태, 노란색 테두리 알약 ---
@@ -80,10 +80,10 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step8-cert-yell
   assert.ok(navCss.includes('position:fixed'), '장 이동 줄은 고정 위치이다');
   assert.ok(navCss.includes('left:50%'), '장 이동 줄은 화면 중앙에 있다');
   assert.ok(navCss.includes('transform:translateX(-50%)'), '장 이동 줄은 중앙 정렬이다');
-  assert.ok(navCss.includes('bottom:calc(72px'), '장 이동 줄은 하단 네비보다 위에 있다');
+  assert.ok(navCss.includes('bottom:calc(8px'), '장 이동 줄은 화면 가장 아래쪽에 있다');
   assert.ok(navCss.includes('z-index:45'), '장 이동 줄은 본문보다 위에 있다');
   assert.ok(navCss.includes('max-width:calc(100vw - 24px)'), '장 이동 줄은 화면 폭을 넘지 않는다');
-  assert.ok(css.includes('@media(min-width:761px){\n  .read-nav-bottom{bottom:16px}'), '데스크톱에서는 화면 하단 16px에 둔다');
+  assert.ok(css.includes('@media(min-width:761px){\n  .read-nav-bottom{bottom:8px}'), '데스크톱에서는 화면 하단 8px에 둔다');
   // 본문 끝 내용이 플로팅 바에 가려지지 않게 아래 여백을 둔다.
   assert.ok(css.includes('#read{padding-bottom:56px}'), '읽기 화면 아래 여백이 있다');
   // 글자 바는 플로팅 바와 겹치지 않게 위에 둔다.

@@ -173,25 +173,30 @@ function certificateVisibleInScope(record, scope){
 function albumScopeLabel(scope){
   return {malssumgil:'말씀의 길',chrono:'연대순 통독',program40:'성경통독 40주간'}[scope]||'';
 }
+/* v202: 앨범·순례 묵상 노트 프로그램 메뉴는 주차 목록·계획 보기·순례 지도와
+ * 같은 밑줄 탭으로 통일하고, 순서는 전체/말씀의 길/연대순 통독/40주간이다. */
+function programScopeMenuHtml(current,action){
+  const item=function(scope,label){
+    const on=current===scope;
+    return '<button type="button" class="program40-top-item'+(on?' on':'')+
+      '" data-action="'+action+'" data-arg="'+scope+'"'+
+      (on?' aria-current="page"':'')+'>'+label+'</button>';
+  };
+  return '<nav class="program40-top-menu program-scope-menu" aria-label="프로그램 선택">'+
+    item('all','전체')+item('malssumgil','말씀의 길')+
+    item('chrono','연대순 통독')+item('program40','성경통독 40주간')+'</nav>';
+}
 function renderAlbumScopeActions(tab){
   const host=(typeof $==='function')?$('albumScopeActions'):null;
   if(!host) return;
-  if(albumOutside){
-    const chip=function(scope,label){
-      return '<button type="button" class="alt chip'+(albumProgramScope===scope?' on':'')+
-        '" data-action="setAlbumFilter" data-arg="'+scope+'">'+label+'</button>';
-    };
-    host.innerHTML=chip('all','전체')+chip('malssumgil','말씀의 길')+
-      chip('chrono','연대순 통독')+chip('program40','성경통독 40주간');
-    return;
-  }
-  host.innerHTML=albumScopeLabel(albumProgramScope)
-    ? '<button type="button" class="alt" data-action="openAllAlbum" data-arg="'+(tab==='certificates'?'certificates':'badges')+'">증표·인증서 앨범 전체 보기</button>'
-    : '';
+  host.innerHTML=programScopeMenuHtml(
+    albumProgramScope,
+    albumOutside?'setAlbumFilter':'openAlbumProgramScope'
+  );
 }
 function setAlbumFilter(scope){
-  if(!albumOutside) return;
   albumProgramScope=['malssumgil','chrono','program40'].includes(scope)?scope:'all';
+  if(albumProgramScope==='all') albumOutside=true;
   try{ renderPilgrimProgramChrome(); }catch(e){}
   try{ renderBadges(); }catch(e){}
   try{ if(recognitionTab==='certificates') renderCertificateVault(); }catch(e){}

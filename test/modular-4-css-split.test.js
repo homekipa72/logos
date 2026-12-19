@@ -65,7 +65,9 @@ const { CSS_FILES, readCss } = require('./css-all');
 // 상단 항목 메뉴(v185, 2026-12-12): 펼친 목록 CSS를 프로그램 화면으로 옮겨 아래 v185 기준값으로 고정한다.
 // Logos 홈(v187, 2026-12-13): logos-home.css는 새 파일이라 원래 app.css 해시 비교에서는 뺀다(program-40weeks.css와 같은 방식).
 // 읽는 자리 기록 하단 시트(v192, 2026-12-13): note-sheet.css도 새 파일이라 같은 방식으로 뺀다.
-const ORIGINAL_APP_CSS_SHA256 = 'db974a6220808958b04c077dc23ac40b2aed94402201180e8d3977e740e50ad3';
+// 읽기 막대 최하단·스크롤 숨김(v202, 2026-12-19): read.css 장 이동 막대를
+// 화면 가장 아래쪽으로 옮기고 스크롤 중 가라앉는 규칙을 넣어 v202 기준값으로 고정한다.
+const ORIGINAL_APP_CSS_SHA256 = 'a967e991e51c14f07ab8fd4f11b69565e2780009c172befc57afedde3b982867';
 
 const css = readCss();
 const html = read('index.html');
@@ -94,7 +96,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v201-library-menu-signature'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v202-album-chrono-labels'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);

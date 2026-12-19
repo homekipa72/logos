@@ -26,8 +26,11 @@ function renderReadPlanPreview(){
   const p=getActivePlan();
   const compact=$('readPlanCompact');
   if(!p){
-    if(compact) compact.innerHTML='<p class="muted m-0">말씀의 길이 없습니다. 홈에서 「순례 만들기」로 저장해 주세요.</p>';
-    if(meta) meta.textContent='말씀의 길이 없습니다. 홈에서 「순례 만들기」로 저장해 주세요.';
+    let programId=null;
+    try{ if(typeof pilgrimCurrentProgramId==='function') programId=pilgrimCurrentProgramId(); }catch(e){}
+    const programTitle=programId==='chrono'?'연대순 통독':'말씀의 길';
+    if(compact) compact.innerHTML='<p class="muted m-0">'+programTitle+' 계획이 없습니다. 서재에서 「순례 만들기」로 저장해 주세요.</p>';
+    if(meta) meta.textContent=programTitle+' 계획이 없습니다. 서재에서 「순례 만들기」로 저장해 주세요.';
     const editBtn=$('btnEditPlan');
     if(editBtn) editBtn.classList.add('hidden');
     box.innerHTML='';
@@ -56,7 +59,8 @@ function renderReadPlanPreview(){
         if(row) band='<div class="period-card" data-bg="'+row.color+'22" data-border-left="4px solid '+row.line+'"><b data-color="'+row.line+'">'+safe(row.label)+'</b> <span class="small muted">'+safe(books[todayFirst.book][0])+'</span></div>';
       }
     }
-    compact.innerHTML='<div class="row row-between-start"><div><div class="small muted reading-plan-label">말씀의 길 계획</div>'+
+    const programTitle=(typeof planProgramId==='function'&&planProgramId(p)==='chrono')?'연대순 통독':'말씀의 길';
+    compact.innerHTML='<div class="row row-between-start"><div><div class="small muted reading-plan-label">'+programTitle+' 계획</div>'+
       '<b class="color-navy reading-plan-name">'+safe(p.name||rangeLabel)+'</b>'+
       '<div class="small muted mt-3">기한 '+safe(p.start||'')+(pr.endStr?' ~ '+safe(pr.endStr):'')+' · '+(p.days||0)+'일</div>'+
       '<div class="small muted mt-3">상태 · '+safe(pr.status)+' · '+(pr.day||1)+'일차</div></div>'+

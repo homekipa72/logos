@@ -42,7 +42,7 @@ assert.ok(notes.includes('PROGRAM_LABELS[pid]') && notes.includes('TYPE_LABELS[t
 assert.ok(p40.includes("item('notes', '묵상노트'"), '상단 메뉴에 묵상노트 항목이 있다');
 assert.ok(p40.includes('function program40NotesHtml'), '묵상노트 섹션 화면이 있다');
 assert.ok(p40.includes("program40View.mode === 'notes'"), '묵상노트 모드를 그린다');
-assert.ok(p40.includes('순례 묵상 노트 전체 보기'), '전체 기록은 순례 묵상 노트로 잇는다');
+assert.ok(p40.includes("programScopeMenuHtml('program40', 'openNoteProgramScope')"), '전체 기록은 프로그램 메뉴로 잇는다');
 assert.ok(p40.includes('data-action="startEditNote"') && p40.includes('data-action="deleteNote"'), '40주간 안에서 수정·삭제한다');
 const app = read('js/app.js');
 assert.ok(app.includes("kind==='notes') openProgram40Notes()"), '묵상노트 메뉴 동작이 연결된다');

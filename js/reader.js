@@ -44,9 +44,15 @@ function refreshReadBookSelect(keepSelection){
   const hint=$('readScopeHint');
   if(hint){
     const p=getActiveReadPlan();
+    let programId=null;
+    try{
+      if(p && typeof planProgramId==='function') programId=planProgramId(p);
+      else if(typeof pilgrimCurrentProgramId==='function') programId=pilgrimCurrentProgramId();
+    }catch(e){}
+    const programTitle=programId==='chrono'?'연대순 통독':'말씀의 길';
     hint.textContent=p
       ?('「'+p.name+'」 계획 범위의 책·장만 선택할 수 있습니다.')
-      :'말씀의 길에서 성경 읽기를 시작하면 해당 계획 범위만 표시됩니다.';
+      :(programTitle+'에서 성경 읽기를 시작하면 해당 계획 범위만 표시됩니다.');
   }
 }
 function refreshReadChapterSelect(preferCh){
@@ -362,7 +368,10 @@ function openReading(bi, ch, planId, entry){
  * 함께 숨긴다. 아래로 내리면 숨기고, 위로 올리면 다시 보인다.
  * CSS는 모바일(760px 이하)·읽기 화면(body.read-mode)에서만 적용한다. */
 let typebarLastScrollY=0;
-function showReadTypebar(){ document.body.classList.remove('typebar-sunk'); }
+function showReadTypebar(){
+  document.body.classList.remove('typebar-sunk');
+  document.body.classList.remove('read-nav-sunk');
+}
 function hideReadTypebar(){ document.body.classList.add('typebar-sunk'); }
 function showReadHeader(){ document.body.classList.remove('aside-sunk'); }
 function hideReadHeader(){ document.body.classList.add('aside-sunk'); }
@@ -373,8 +382,15 @@ function initReadTypebarSink(){
     if(!read||read.classList.contains('hidden')) return;
     const y=window.scrollY||document.documentElement.scrollTop||0;
     if(y>typebarLastScrollY&&y>140){ hideReadTypebar(); hideReadHeader(); }
+    if(y>typebarLastScrollY&&y>40) document.body.classList.add('read-nav-sunk');
     else if(y<typebarLastScrollY){ showReadTypebar(); showReadHeader(); }
     typebarLastScrollY=y;
+    /* v202: 스크롤이 멈추면 장 이동 막대를 다시 보인다. */
+    if(initReadTypebarSink.navTimer) clearTimeout(initReadTypebarSink.navTimer);
+    initReadTypebarSink.navTimer=setTimeout(function(){
+      const current=$('read');
+      if(current&&!current.classList.contains('hidden')) document.body.classList.remove('read-nav-sunk');
+    },700);
   }, {passive:true});
   document.addEventListener('pointerdown', function(){
     const read=$('read');

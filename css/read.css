@@ -236,18 +236,23 @@ html{
   gap:8px;
   flex-wrap:wrap;
 }
-/* 8단계: 장 이동 줄은 화면 하단 중앙에 떠 있는 막대 — 스크롤해도 계속 보인다.
- * 7단계의 본문 아래 배치를 되돌린다. DOM 순서는 본문 뒤 그대로 두고 CSS만 고정한다.
- * 모바일 하단 네비(높이 ~64px)보다 위, 글자 바보다 아래에 둔다. */
+/* 8단계: 장 이동 줄은 화면 하단 중앙에 떠 있는 막대다.
+ * v202: 화면 가장 아래쪽(안전 영역 바로 위)에 두고, 본문을 스크롤해 읽는
+ * 동안에는 아래로 가라앉혀 숨긴다. 멈추거나 위로 올리면 다시 보인다. */
 .read-nav-bottom{
   position:fixed;left:50%;transform:translateX(-50%);z-index:45;
-  bottom:calc(72px + env(safe-area-inset-bottom,0px));
+  bottom:calc(8px + env(safe-area-inset-bottom,0px));
   margin:0;padding:6px 8px;gap:8px;flex-wrap:nowrap;width:max-content;max-width:calc(100vw - 24px);
   background:color-mix(in srgb, var(--surface) 94%, transparent);
   border:1px solid var(--line);border-radius:999px;box-shadow:0 6px 20px #00000026;
+  transition:opacity .22s ease,transform .22s ease;
 }
+body.read-nav-sunk .read-nav-bottom{opacity:0;transform:translate(-50%,16px);pointer-events:none}
 @media(min-width:761px){
-  .read-nav-bottom{bottom:16px}
+  .read-nav-bottom{bottom:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .read-nav-bottom{transition:none}
 }
 /* 8단계: 하단 플로팅 바가 본문 끝 내용을 가리지 않게 읽기 화면 아래 여백을 둔다. */
 #read{padding-bottom:56px}

@@ -19,8 +19,8 @@ const plans = read('js/plans-ui.js');
 const app = read('js/app.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v201-library-menu-signature'/, 'CACHE_VERSION v200');
-assert.ok(read('VSCODE.md').includes('v201-library-menu-signature'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v202-album-chrono-labels'/, 'CACHE_VERSION v200');
+assert.ok(read('VSCODE.md').includes('v202-album-chrono-labels'), 'VSCODE 버전');
 
 // 메인 기록 책은 모든 프로그램에서 같은 이름으로 전체 보관 화면을 연다.
 assert.ok(home.includes("title: '순례 묵상 노트', chips: []"), '기록 책 이름 통일');
@@ -31,7 +31,7 @@ assert.ok(!home.includes("title: '순례일기'") && !home.includes("title: '묵
 // 보관 화면: 네 가지 메뉴만, 작성 공간 없음, 프로그램 메뉴 없음.
 const notesSection = html.slice(html.indexOf('<section id="notes"'),
   html.indexOf('</section>', html.indexOf('<section id="notes"')));
-const chips = [...notesSection.matchAll(/data-action="setNoteProgramFilter" data-arg="([^"]+)">([^<]+)</g)]
+const chips = [...notesSection.matchAll(/data-action="setNoteProgramFilter" data-arg="([^"]+)"[^>]*>([^<]+)</g)]
   .map((m) => [m[1], m[2]]);
 assert.deepEqual(chips, [
   ['all', '전체'], ['malssumgil', '말씀의 길'],
@@ -81,7 +81,7 @@ assert.ok(home.includes("albumOutside") && home.includes("host.innerHTML = '';")
 assert.ok(home.includes("program40TopMenuHtml('weeks')"), '40주간 본문에도 프로그램 메뉴가 있다');
 
 // 밖의 앨범 필터와 프로그램별 가시성.
-assert.ok(badge.includes("chip('all','전체')") && badge.includes("chip('program40','성경통독 40주간')"),
+assert.ok(badge.includes("item('all','전체')") && badge.includes("item('program40','성경통독 40주간')"),
   '앨범 필터 네 가지');
 assert.ok(app.includes('setAlbumFilter: function'), '앨범 필터 액션 연결');
 assert.ok(vault.includes("renderAlbumScopeActions('badges')") &&

@@ -17,8 +17,8 @@ const nav = read('js/navigation.js');
 const stats = read('js/stats.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v201-library-menu-signature'/, 'CACHE_VERSION v199');
-assert.ok(read('VSCODE.md').includes('v201-library-menu-signature'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v202-album-chrono-labels'/, 'CACHE_VERSION v199');
+assert.ok(read('VSCODE.md').includes('v202-album-chrono-labels'), 'VSCODE 버전');
 assert.ok(css.includes('@media(min-width:761px)') && css.includes('.top-tools{display:none}'),
   '웹에서는 안내·설정 중복 버튼을 숨긴다');
 assert.ok(catalog.includes('savedReadingPlan(id)'), '프로그램별 계획을 따로 찾는다');
@@ -26,7 +26,7 @@ assert.ok(plans.includes("savedPlans.find(x=>planProgramId(x)===targetProgramId"
   '같은 프로그램 계획만 중복을 막는다');
 assert.ok(!plans.includes('말씀의 길은 1개만 저장할 수 있습니다'), '옛 1개 제한 문구는 없다');
 assert.ok(logosHome.includes("item('weeks', '주차 목록'"), '말씀·연대순 메뉴에 주차 목록이 있다');
-assert.ok(logosHome.includes('순례 묵상 노트 전체 보기'), '프로그램 기록에서 전체 보관 화면으로 간다');
+assert.ok(logosHome.includes("programScopeMenuHtml(id, 'openNoteProgramScope')"), '프로그램 기록에서 전체 보관 화면으로 간다');
 assert.ok(notes.includes('function refreshNoteViews()'), '기록 수정·삭제 뒤 현재 화면을 다시 그린다');
 assert.ok(badge.includes('legacyCommon') && badge.includes('originVisibleInScope'),
   '기존 증표·인증서는 공통 기록으로 양쪽에 보인다');

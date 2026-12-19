@@ -40,9 +40,11 @@ function readEntryMode(planId, entry, hasPlan){
   return hasPlan ? 'continue' : 'direct';
 }
 
-/* v161: 계획 카드 접힘(요약)/펼침(상세) 전환. 닫기는 접힌 상태로 돌아간다. */
+/* v161: 계획 카드 접힘(요약)/펼침(상세) 전환. 닫기는 접힌 상태로 돌아간다.
+ * v202: 계획 보기를 펼치면 성경 본문 선택·본문·장 이동을 숨겨 계획만 보인다. */
 function expandPlanCard(){
-  const c=$('readPlanCompact'), e=$('readPlanExpanded');
+  const bar=$('readPlanBar'), c=$('readPlanCompact'), e=$('readPlanExpanded');
+  if(bar) bar.classList.remove('hidden');
   if(c) c.classList.add('hidden');
   if(e) e.classList.remove('hidden');
   updatePlanToggleLabel();
@@ -63,7 +65,20 @@ function isPlanCardExpanded(){
 }
 function updatePlanToggleLabel(){
   let onRead=true; try{ onRead=(typeof currentViewId === 'undefined' || currentViewId === 'read'); }catch(e){}
-  const expanded=isPlanCardExpanded() && onRead;
+  const planExpanded=isPlanCardExpanded();
+  const expanded=planExpanded && onRead;
+  /* 계획 보기에서는 계획 카드만 남긴다. 계획 카드 자체가 숨은 이어 읽기·
+   * 40주간 본문 진입에서는 본문을 보이고 성경 본문 선택만 숨긴다. */
+  try{
+    const bar=$('readPlanBar');
+    const planBarHidden=!bar || bar.classList.contains('hidden');
+    const selectCard=$('readSelectCard');
+    if(selectCard) selectCard.classList.toggle('hidden', planExpanded || planBarHidden);
+    ['readTypeBar','readBodyCard','readNavFloat','readBodyNote','readBodySource'].forEach(function(id){
+      const el=$(id);
+      if(el) el.classList.toggle('hidden', planExpanded);
+    });
+  }catch(e){}
   let buttons=[];
   try{ buttons=document.querySelectorAll('.plan-toggle-btn'); }catch(e){ return; }
   buttons.forEach(function(b){
@@ -71,8 +86,8 @@ function updatePlanToggleLabel(){
     b.classList.toggle('on', expanded);
     if(typeof b.setAttribute==='function'){
       b.setAttribute('aria-label', expanded
-        ? '계획 닫기 — 계획 카드를 접힌 요약으로 돌리기'
-        : '계획 보기 — 계획 카드와 성경 본문 선택 열기');
+        ? '계획 닫기 — 성경 본문으로 돌아가기'
+        : '계획 보기 — 계획 카드 열기');
       if(expanded) b.setAttribute('aria-current','page');
       else if(typeof b.removeAttribute==='function') b.removeAttribute('aria-current');
     }
@@ -126,6 +141,14 @@ function navRouteLabel(entry){
     return '순례일기';
   }
   if(entry.view==='read'&&sub.context&&sub.context.title) return sub.context.title;
+  if(entry.view==='read'){
+    let programId=null;
+    try{
+      if(sub.context&&(sub.context.programId==='malssumgil'||sub.context.programId==='chrono')) programId=sub.context.programId;
+      else if(typeof pilgrimCurrentProgramId==='function') programId=pilgrimCurrentProgramId();
+    }catch(e){}
+    return (programId==='chrono'?'연대순 통독':'말씀의 길')+' 걷기';
+  }
   return {home:'서재',missa:'오늘의 말씀',read:'말씀의 길 걷기',plan:'순례 만들기',
     notes:'순례 묵상 노트',badges:'증표·인증서',stats:'순례 지도',guide:'안내',
     settings:'설정',admin:'관리자 화면',certAdmin:'인증번호 관리'}[entry.view]||'서재';
@@ -185,7 +208,26 @@ function applyReadEntry(entry){
   const title = $('readTitle');
   if(planBar) planBar.classList.toggle('hidden', !showPicker);
   if(selectCard) selectCard.classList.toggle('hidden', !showPicker);
-  if(title) title.textContent = textOnly && readContext && readContext.title ? readContext.title : '말씀의 길 걷기';
+  /* v202: 연대순 통독으로 읽을 때는 제목과 계획 카드도 연대순 통독으로
+   * 표시한다. 실제 읽는 계획이 있으면 그 계획을 먼저 보고, 계획이 없을
+   * 때만 서재에서 고른 프로그램(pilgrimCurrentProgramId)을 따른다. */
+  let programId = null;
+  try{
+    if(readContext && (readContext.programId==='malssumgil'||readContext.programId==='chrono')) programId=readContext.programId;
+    else if(typeof activeReadPlanId!=='undefined' && activeReadPlanId && typeof savedPlans!=='undefined'){
+      const plan=savedPlans.find(function(p){ return p && p.id===activeReadPlanId; });
+      if(plan && typeof planProgramId==='function') programId=planProgramId(plan);
+    }
+    if(!programId && typeof pilgrimCurrentProgramId==='function') programId=pilgrimCurrentProgramId();
+  }catch(e){}
+  const programTitle = programId==='chrono' ? '연대순 통독' : '말씀의 길';
+  if(title) title.textContent = textOnly && readContext && readContext.title ? readContext.title : programTitle+' 걷기';
+  try{
+    const planTitle=document.querySelector('#readPlanBar h3');
+    if(planTitle) planTitle.textContent=programTitle+' 걷기 계획';
+    const navReadBtn=document.getElementById('navReadBtn');
+    if(navReadBtn && !(readContext && readContext.programId==='program40')) navReadBtn.textContent=programTitle+' 걷기';
+  }catch(e){}
   updatePlanToggleLabel();
   try{ if(typeof renderPilgrimProgramChrome==='function') renderPilgrimProgramChrome(); }catch(e){}
 }
@@ -206,7 +248,7 @@ function view(id,planId,entry,opts){
   currentViewId=id;
   if(id!=='read'&&noteVerseTarget==='today') noteVerseTarget='';
   /* v170: 읽기 화면을 벗어나면 스크롤로 숨긴 상단 헤더(aside-sunk)를 되돌린다. */
-  try{ document.body.classList.remove('aside-sunk'); }catch(e){}
+  try{ document.body.classList.remove('aside-sunk'); document.body.classList.remove('read-nav-sunk'); }catch(e){}
   /* v170: planId·entry 없는 진입은 저장된 계획을 활성 계획으로 읽는다. */
   if(id==='read'){
     let resolvedPlanId=planId||'';

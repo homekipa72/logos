@@ -166,3 +166,16 @@
   .brand-oneline-img{height:36px;max-width:118px}
   .account-tools-row .account-button,.top-tool-btn{min-height:44px;padding:0 12px}
 }
+
+/* v202: 진행 책 이어 읽기를 진행 상태·진행률과 같은 알약으로 한 줄에 두고,
+ * 책 높이는 내용만큼만 차지하게 한다. 앨범·순례 묵상 노트 프로그램 메뉴는
+ * 주차 목록·계획 보기·순례 지도와 같은 밑줄 탭으로 통일한다. */
+.library-active .library-book-large{min-height:0}
+.library-active .library-book-title{margin-top:18px}
+.library-active .library-book-chips{flex-wrap:nowrap;align-items:center}
+.library-active .library-book-chip,.library-active .library-book-go{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border:1px solid rgba(255,255,255,.85);border-radius:999px;background:rgba(0,0,0,.14);color:#fff;font-size:13px;line-height:1;box-sizing:border-box;white-space:nowrap}
+.library-active .library-book-go{width:auto;margin:0;background:rgba(255,255,255,.16);font-weight:800;cursor:pointer}
+.library-active .library-book-chips .library-book-go{min-height:36px;padding:0 12px;font-size:13px}
+.program-scope-menu{position:static;margin:10px 0 12px}
+.program-scope-menu .program40-top-item{flex:1 1 0;min-width:0;padding:11px 2px;font-size:13px;line-height:1.25;word-break:keep-all}
+.program-scope-menu .program40-top-item:last-child{flex:1.35 1 0}

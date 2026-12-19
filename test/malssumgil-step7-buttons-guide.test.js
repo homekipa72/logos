@@ -30,7 +30,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const homeSection = html.slice(html.indexOf('<section id="home"'), html.indexOf('<section id="read"'));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v201-library-menu-signature'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v202-album-chrono-labels'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step7-buttons-guide.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 버튼 역할별 통일: main button 규칙(명시도 0,2,2)에 지던 작은 버튼 규칙을 같은 명시도로 뒤에 둔다 ---
@@ -117,8 +117,8 @@ assert.ok(!html.includes('id="btnBackHome"'), '홈으로 버튼은 삭제했다 
   assert.ok(navCss.includes('position:fixed'), '장 이동 줄은 고정 위치이다');
   assert.ok(navCss.includes('left:50%'), '장 이동 줄은 화면 중앙에 있다');
   assert.ok(navCss.includes('transform:translateX(-50%)'), '장 이동 줄은 중앙 정렬이다');
-  assert.ok(navCss.includes('bottom:calc(72px'), '장 이동 줄은 하단 네비보다 위에 있다');
-  assert.ok(css.includes('@media(min-width:761px){\n  .read-nav-bottom{bottom:16px}'), '데스크톱에서는 화면 하단 16px에 둔다');
+  assert.ok(navCss.includes('bottom:calc(8px'), '장 이동 줄은 화면 가장 아래쪽에 있다');
+  assert.ok(css.includes('@media(min-width:761px){\n  .read-nav-bottom{bottom:8px}'), '데스크톱에서는 화면 하단 8px에 둔다');
   assert.ok(css.includes('body.read-mode .read-typebar{bottom:80px}'), '글자 바는 플로팅 바보다 위에 있다');
 
   // 2c) moveChapter는 이동 여부를 돌려주고, 장을 옮긴 뒤 본문 맨 위로 이동한다 (vm).

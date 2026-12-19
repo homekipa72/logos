@@ -64,12 +64,12 @@ assert.ok(html.includes('<h1 class="h1" tabindex="-1" id="albumTitle">증표·�
 assert.ok(!html.includes('>말씀의 길 인증</h1>'), '옛 화면 제목 제거');
 assert.ok(guide.includes("title:'증표·인증서 앨범'"), '안내 단계 이름 통일');
 assert.ok(!preview.includes('READING PLAN'), '영문 라벨 제거');
-assert.ok(preview.includes('말씀의 길 계획'), '계획 카드 한국어 라벨');
+assert.ok(preview.includes("programTitle+' 계획</div>"), 'v202: 계획 카드 라벨은 프로그램 이름으로 표시');
 
 // 9. 중복 class 속성 없음
 const dup = html.split('\n').filter((line) => /class="[^"]*"[^>]*class=/.test(line));
 assert.deepEqual(dup, [], '중복 class 속성 없음');
 
-assert.ok(sw.includes("CACHE_VERSION = 'v201-library-menu-signature'"), '캐시 버전 v171');
+assert.ok(sw.includes("CACHE_VERSION = 'v202-album-chrono-labels'"), '캐시 버전 v171');
 
 console.log('beta-fixes-v169 tests: OK (브랜드·뒤로가기·이름·터치·대화상자)');

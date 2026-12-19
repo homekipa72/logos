@@ -104,6 +104,17 @@ function applyDataStyles(root){
     noteDraftInput: function(el){ noteDraftInput(el); },
     renderNotes: function(){ renderNotes(); },
     openNoteRecords: function(el){ view('notes'); if(typeof setNoteFilters==='function') setNoteFilters(el.dataset.arg||'all','all'); else setNoteFilter(el.dataset.arg||'all'); },
+    openNoteProgramScope: function(el){
+      const scope=el.dataset.arg||'all';
+      if(scope==='all'){
+        view('notes');
+        if(typeof setNoteFilters==='function') setNoteFilters('all','all');
+      }else if(scope==='program40'){
+        if(typeof openProgram40Notes==='function') openProgram40Notes();
+      }else if(typeof openProgramRecords==='function'){
+        openProgramRecords(scope);
+      }
+    },
     /* v177 성경통독 40주간: data-arg "동작:주:일" — weeks(주 목록), week:N, day:N:D,
      * video:N, certs(증표·인증서), read:N:D, verse:N:D, diary:N:D,
      * weekday-display:on|off, start-weekday:N */
@@ -226,6 +237,17 @@ function applyDataStyles(root){
     openProgramAlbum: function(el){ openProgramAlbum(el.dataset.arg || 'malssumgil'); },
     openAllAlbum: function(el){ openAllAlbum(el.dataset.arg || 'badges'); },
     setAlbumFilter: function(el){ setAlbumFilter(el.dataset.arg || 'all'); },
+    openAlbumProgramScope: function(el){
+      const scope=el.dataset.arg||'all';
+      if(scope==='program40'&&typeof currentViewId!=='undefined'&&currentViewId==='program40'){
+        if(typeof openProgram40Certs==='function') openProgram40Certs();
+        return;
+      }
+      if(typeof setAlbumProgramScope==='function') setAlbumProgramScope(scope,scope==='all');
+      view('badges');
+      if(typeof setRecognitionTab==='function') setRecognitionTab('badges');
+      if(typeof renderBadges==='function') renderBadges();
+    },
     openPilgrimMap: function(el){ openPilgrimMap(el.dataset.arg || 'malssumgil'); },
     openPilgrimWeeks: function(el){ openPilgrimWeeks(el.dataset.arg || 'malssumgil'); },
     togglePlanCard: function(el){ togglePlanCard(el.dataset.arg || 'malssumgil'); },
@@ -272,6 +294,8 @@ function applyDataStyles(root){
       selectBook(Number(el.dataset.book));
       selectChapter(Number(el.dataset.chapter));
       renderReadPlanPreview();
+      /* v202: 계획 보기에서 분량을 고르면 계획만 보이던 화면을 닫고 본문으로 간다. */
+      if(typeof applyReadEntry==='function') applyReadEntry('continue');
     },
     // 말씀의 길 순례 지도: 책 행·범위/시대 알약의 "이어서 읽기"로 읽기 화면에 들어간다.
     openPilgrimBook: function(el){ openPilgrimBook(Number(el.dataset.book)); },

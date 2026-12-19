@@ -182,6 +182,92 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#stats .nav-back-btn')).toHaveText('‹ 서재');
   });
 
+  test('v202: 연대순 통독 이름과 앨범 전체 화면 직접 진입', async ({ page }) => {
+    const plan = {
+      id: 'pw-v202-chrono', name: '2026연대순', planType: 'chrono',
+      customBookSet: [], customPeriodSet: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+      start: await page.evaluate(() => {
+        const d = new Date();
+        d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+        return d.toISOString().slice(0, 10);
+      }),
+      days: 365, skipSundays: false, paceMode: 'fixed', catchUp: 'fixed'
+    };
+    await page.evaluate((fixture) => {
+      localStorage.setItem('savedPlans', JSON.stringify([fixture]));
+      localStorage.setItem('activePlanId', fixture.id);
+      localStorage.setItem('planReadingState_v1', JSON.stringify({}));
+      localStorage.setItem('chapterRead_v1', JSON.stringify({ '0:1': true }));
+    }, plan);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#logosProgramList .library-active')).toContainText('연대순 통독');
+    await expect(page.locator('#navReadBtn')).toHaveText('연대순 통독 걷기');
+    // v202: 진행 중·진행률·이어 읽기는 같은 알약 높이로 한 줄에 있고 책 아래 빈 공간이 없다.
+    const activePills = await page.evaluate(() => {
+      const items = [...document.querySelectorAll('#logosProgramList .library-active .library-book-chip, #logosProgramList .library-active .library-book-go')];
+      const book = document.querySelector('#logosProgramList .library-active .library-book-large');
+      return {
+        texts: items.map((el) => el.textContent.trim()),
+        tops: items.map((el) => Math.round(el.getBoundingClientRect().top)),
+        heights: items.map((el) => Math.round(el.getBoundingClientRect().height)),
+        bookHeight: Math.round(book.getBoundingClientRect().height)
+      };
+    });
+    expect(activePills.texts[0]).toBe('진행 중');
+    expect(activePills.texts[1]).toMatch(/^\d+%$/);
+    expect(activePills.texts[2]).toBe('이어 읽기');
+    expect(new Set(activePills.tops).size).toBe(1);
+    expect(new Set(activePills.heights).size).toBe(1);
+    expect(activePills.bookHeight).toBeLessThan(260);
+
+    // 앨범 책은 연대순 통독별 화면이 아니라 전체 앨범으로 바로 간다.
+    await page.locator('.library-book-album[data-action="openAllAlbum"][data-arg="badges"]').click();
+    await expect(page.locator('#badges')).toBeVisible();
+    await expect(page.locator('#albumTitle')).toHaveText('증표·인증서 앨범');
+    await expect(page.locator('#albumDesc')).toContainText('모든 프로그램에서 받은');
+    await expect(page.locator('#albumScopeActions .program40-top-item')).toHaveText(['전체', '말씀의 길', '연대순 통독', '성경통독 40주간']);
+    await expect(page.locator('#albumScopeActions [data-arg="all"]')).toHaveClass(/on/);
+    await expect(page.locator('#badgeGrid')).toContainText('연대순 통독 순례 중');
+    await expect(page.locator('#badgeGrid')).not.toContainText('말씀의 길 순례 중');
+    await page.locator('#badges .nav-back-btn').click();
+    await expect(page.locator('#home')).toBeVisible();
+
+    // 읽기 화면과 계획 카드도 연대순 통독으로 표시한다.
+    await page.locator('#logosProgramList .library-go-btn').click();
+    await expect(page.locator('#read')).toBeVisible();
+    await expect(page.locator('#readTitle')).toHaveText('연대순 통독 걷기');
+    await expect(page.locator('#readPlanCompact')).toContainText('연대순 통독 계획');
+    await expect(page.locator('#readBodyCard')).toBeVisible();
+    await page.locator('#read .plan-toggle-btn').click();
+    await expect(page.locator('#readPlanBar h3')).toHaveText('연대순 통독 걷기 계획');
+    // v202: 계획 보기에서는 성경 본문 선택·본문·장 이동이 보이지 않는다.
+    await expect(page.locator('#readSelectCard')).toBeHidden();
+    await expect(page.locator('#readBodyCard')).toBeHidden();
+    await expect(page.locator('#readTypeBar')).toBeHidden();
+    await expect(page.locator('#readNavFloat')).toBeHidden();
+
+    // 계획에서 분량을 고르면 본문으로 돌아간다.
+    await page.locator('#readPlanPreview details.read-today-details summary').click();
+    await page.locator('#readPlanPreview [data-action="selectBookChapter"]').first().click();
+    await expect(page.locator('#readPlanBar')).toBeHidden();
+    await expect(page.locator('#readBodyCard')).toBeVisible();
+    await expect(page.locator('#chapterHeading')).toHaveText('창세기 1장');
+
+    // 다시 계획 보기를 열어 수정 화면으로 간다.
+    await page.locator('#read .plan-toggle-btn').click();
+    await expect(page.locator('#readPlanExpanded')).toBeVisible();
+    await expect(page.locator('#readBodyCard')).toBeHidden();
+
+    // 계획 수정 화면도 연대순 통독 이름으로 표시한다.
+    await page.locator('#btnEditPlan').click();
+    await expect(page.locator('#plan')).toBeVisible();
+    await expect(page.locator('#planNameHeading')).toHaveText('1. 연대순 통독 이름 설정');
+    await expect(page.locator('#planNameLabel')).toHaveText('연대순 통독 이름');
+    await expect(page.locator('#planStartHeading')).toHaveText('3. 연대순 통독 시작일');
+    await expect(page.locator('#planSettingsHeading')).toContainText('4. 연대순 통독 설정');
+    await expect(page.locator('#planWalkBtn')).toHaveText('연대순 통독 걷기');
+  });
+
   test('홈 3단계: 순례 지도에 책 점이 없고, 책 목록 행을 누르면 바로 읽기 화면으로 간다', async ({ page }) => {
     await page.evaluate(() => view('stats'));
     await expect(page.locator('#stats')).toBeVisible();
@@ -807,6 +893,13 @@ test.describe('UI smoke after modularization', () => {
     await expect(navRow.locator('#btnPrevCh')).toHaveCount(1);
     await expect(navRow.locator('#btnMarkCh')).toHaveCount(1);
     await expect(navRow.locator('#btnNextCh')).toHaveCount(1);
+    // v202: 막대는 화면 가장 아래쪽에 있고, 스크롤해 읽는 동안 숨었다가 멈추면 돌아온다.
+    await expect(navRow).toHaveCSS('bottom', '8px');
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect(navRow).toHaveCSS('opacity', '0');
+    await page.waitForTimeout(800);
+    await expect(navRow).toHaveCSS('opacity', '1');
+    await page.evaluate(() => window.scrollTo(0, 0));
     // 글꼴 바 숨기기 버튼을 누르면 바가 가라앉고, 화면을 손대면 다시 나타난다.
     await typebar.locator('[data-action="hideReadTypebar"]').click();
     await expect(typebar).toHaveCSS('opacity', '0');
@@ -982,14 +1075,18 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#read .plan-toggle-btn')).toHaveText('계획 보기');
     await page.locator('#read .plan-toggle-btn').click();
     await expect(page.locator('#readPlanBar')).toBeVisible();
-    await expect(page.locator('#readSelectCard')).toBeVisible();
+    // v202: 계획 보기에서는 성경 본문 선택과 본문이 보이지 않는다.
+    await expect(page.locator('#readSelectCard')).toBeHidden();
+    await expect(page.locator('#readBodyCard')).toBeHidden();
     await expect(page.locator('#readPlanExpanded')).toBeVisible();
     // v170: 펼치면 토글은 계획 닫기가 된다.
     await expect(page.locator('#read .plan-toggle-btn')).toHaveText('계획 닫기');
     await page.locator('#read .plan-toggle-btn').click();
-    // v161: 닫기는 접힌 요약으로 돌아간다.
+    // v161: 닫기는 접힌 요약으로 돌아가고 본문도 다시 보인다.
     await expect(page.locator('#readPlanCompact')).toBeVisible();
     await expect(page.locator('#readPlanExpanded')).toBeHidden();
+    await expect(page.locator('#readSelectCard')).toBeVisible();
+    await expect(page.locator('#readBodyCard')).toBeVisible();
     await expect(page.locator('#read .plan-toggle-btn')).toHaveText('계획 보기');
     await page.locator('#read .plan-toggle-btn').click();
     await expect(page.locator('#readPlanExpanded')).toBeVisible();
@@ -1040,16 +1137,19 @@ test.describe('UI smoke after modularization', () => {
     await page.locator('.library-book-diary[data-action="openNoteRecords"]').click();
     await expect(page.locator('#notes')).toBeVisible();
     await expect(page.locator('#notes h1')).toHaveText('순례 묵상 노트');
-    await expect(page.locator('#noteProgramChips .chip')).toHaveText(['전체', '말씀의 길', '연대순 통독', '성경통독 40주간']);
+    await expect(page.locator('#noteProgramChips .program40-top-item')).toHaveText(['전체', '말씀의 길', '연대순 통독', '성경통독 40주간']);
     await expect(page.locator('#notes [data-action="saveNote"]')).toHaveCount(0);
     await expect(page.locator('#notes .pilgrim-top-menu')).toHaveCount(0);
     await page.locator('#notes .nav-back-btn').click();
     await expect(page.locator('#home')).toBeVisible();
 
-    // v200: 밖의 앨범도 같은 네 가지 필터를 쓰고 프로그램 메뉴는 없다.
-    await page.evaluate(() => openAllAlbum('badges'));
+    // v202: 앨범 책을 누르면 진행 프로그램별 화면을 거치지 않고 전체 앨범으로 바로 간다.
+    await page.locator('.library-book-album[data-action="openAllAlbum"][data-arg="badges"]').click();
     await expect(page.locator('#badges')).toBeVisible();
-    await expect(page.locator('#albumScopeActions .chip')).toHaveText(['전체', '말씀의 길', '연대순 통독', '성경통독 40주간']);
+    await expect(page.locator('#albumTitle')).toHaveText('증표·인증서 앨범');
+    await expect(page.locator('#albumDesc')).toContainText('모든 프로그램에서 받은');
+    await expect(page.locator('#albumScopeActions .program40-top-item')).toHaveText(['전체', '말씀의 길', '연대순 통독', '성경통독 40주간']);
+    await expect(page.locator('#albumScopeActions [data-arg="all"]')).toHaveClass(/on/);
     await expect(page.locator('#badges .pilgrim-top-menu')).toHaveCount(0);
     await page.locator('#albumScopeActions [data-arg="program40"]').click();
     await expect(page.locator('#albumDesc')).toContainText('성경통독 40주간에서 받은');

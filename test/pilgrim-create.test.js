@@ -42,7 +42,7 @@ assert.ok(html.includes('brand-home-btn'), '로고로 홈에 돌아간다 (v197)
 assert.match(html, /<h1 class="h1" tabindex="-1">순례 만들기<\/h1>/, '계획 화면 H1은 순례 만들기 (9단계)');
 assert.ok(!plansUi.includes('function renderHomeTodayCta()'), 'v195: 이전 메인 오늘의 순례 안내는 없다');
 assert.ok(!/>순례 만들기<\/button>/.test(plansUi), 'plans-ui.js에는 중복 순례 만들기 버튼이 없어야 한다');
-assert.match(preview, /홈에서 「순례 만들기」로 저장해 주세요/, '읽기 미리보기 안내 문구');
+assert.match(preview, /서재에서 「순례 만들기」로 저장해 주세요/, '읽기 미리보기 안내 문구');
 assert.ok(!html.includes('말씀의 길 만들기'), 'index.html에 옛 생성 문구는 남지 않아야 한다');
 assert.ok(!plansUi.includes('말씀의 길 만들기'), 'plans-ui.js에 옛 생성 문구는 남지 않아야 한다');
 

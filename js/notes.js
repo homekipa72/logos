@@ -195,7 +195,12 @@ function setNoteFilters(program,type){
   noteProgramFilter=['malssumgil','chrono','program40'].includes(program)?program:'all';
   noteTypeFilter='all';
   noteFilter='all';
-  document.querySelectorAll('#noteProgramChips .chip').forEach(b=>b.classList.toggle('on',b.dataset.f===noteProgramFilter));
+  document.querySelectorAll('#noteProgramChips .program40-top-item').forEach(b=>{
+    const on=b.dataset.f===noteProgramFilter;
+    b.classList.toggle('on',on);
+    if(on) b.setAttribute('aria-current','page');
+    else b.removeAttribute('aria-current');
+  });
   renderNotes();
 }
 function setNoteFilter(f){ setNoteFilters(f||'all','all'); }
