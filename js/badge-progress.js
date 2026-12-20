@@ -173,7 +173,7 @@ function certificateVisibleInScope(record, scope){
 function albumScopeLabel(scope){
   return {malssumgil:'말씀의 길',chrono:'연대순 통독',program40:'성경통독 40주간'}[scope]||'';
 }
-/* v202: 앨범·순례 묵상 노트 프로그램 메뉴는 주차 목록·계획 보기·순례 지도와
+/* v202: 앨범·순례 묵상 노트 프로그램 메뉴는 주차 목록·순례 계획/통독 계획·순례 지도와
  * 같은 밑줄 탭으로 통일하고, 순서는 전체/말씀의 길/연대순 통독/40주간이다. */
 function programScopeMenuHtml(current,action){
   const item=function(scope,label){

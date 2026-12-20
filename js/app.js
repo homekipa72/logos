@@ -114,6 +114,7 @@ function applyDataStyles(root){
     syncAndPreview: function(){ syncPeriodFromAuto(); preview(); },
     onAutoModeChange: function(){ onAutoModeChange(); },
     savePlan: function(){ savePlan(); },
+    cancelPlanEditReturn: function(){ cancelPlanEditReturn(); },
     exportPlanIcs: function(){ exportPlanIcs(); },
     writeTodayNote: function(){ writeTodayNote(); },
     closeNoteSheet: function(){ closeNoteSheet(); },
@@ -311,7 +312,7 @@ function applyDataStyles(root){
       selectBook(Number(el.dataset.book));
       selectChapter(Number(el.dataset.chapter));
       renderReadPlanPreview();
-      /* v202: 계획 보기에서 분량을 고르면 계획만 보이던 화면을 닫고 본문으로 간다. */
+      /* v202: 순례 계획/통독 계획에서 분량을 고르면 계획만 보이던 화면을 닫고 본문으로 간다. */
       if(typeof applyReadEntry==='function') applyReadEntry('continue');
     },
     // 말씀의 길 순례 지도: 책 행·범위/시대 알약의 "이어서 읽기"로 읽기 화면에 들어간다.

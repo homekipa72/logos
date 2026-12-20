@@ -15,7 +15,7 @@ const homeCss = read('css/logos-home.css');
 const appJs = read('js/app.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v205-album-label-menu-trim'/, 'CACHE_VERSION은 v205-album-label-menu-trim');
+assert.match(sw, /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION은 v206-plan-menu-rename');
 assert.ok(html.includes('id="logosProgramList"'), '서재 자리');
 assert.ok(html.includes('<section id="programEntry"'), '순례일기 기록 화면');
 const entrySection = html.slice(html.indexOf('<section id="programEntry"'),

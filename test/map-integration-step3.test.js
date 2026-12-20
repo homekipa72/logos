@@ -86,7 +86,7 @@ function runSummary(p, mode) {
 // --- 3) 두 카드가 공용 부품을 쓴다 ---
 assert.ok(plansUi.includes('function planSummaryHtml(p, mode)'), '공용 부품 함수가 있다');
 assert.ok(plansUi.includes('planSummaryHtml(p)'), '진행 중 카드는 전체형 공용 부품을 쓴다');
-assert.ok(preview.includes("planSummaryHtml(p,'compact')"), '읽기 화면 카드는 축소형 공용 부품을 쓴다');
+assert.ok(!preview.includes("planSummaryHtml(p,'compact')"), 'v206: 상세 메타는 요약 중복 없이 범위만 보인다');
 assert.ok(preview.includes('btnEditPlan'), '수정 버튼은 계획 카드 오른쪽 위에 있다 (v151)');
 assert.ok(!preview.includes('read-plan-sub'), '읽기 화면 카드에 아랫줄이 없다');
 assert.ok(!preview.includes('durText'), '읽기 화면 카드에 기간을 직접 적지 않는다');
@@ -94,7 +94,7 @@ assert.ok(!preview.includes('endText'), '읽기 화면 카드에 종료일을 �
 assert.ok(!css.includes('.read-plan-sub{'), '아랫줄 CSS는 삭제한다');
 
 // --- 4) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v205-album-label-menu-trim'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/map-integration-step3.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('map-integration-step3 tests: OK (plan summary full/compact, both cards)');

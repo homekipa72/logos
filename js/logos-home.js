@@ -197,6 +197,9 @@ function pilgrimCurrentProgramId() {
   } catch (e) {}
   return null;
 }
+function pilgrimPlanMenuLabel(id) {
+  return id === 'chrono' ? '통독 계획' : '순례 계획';
+}
 function pilgrimProgramMenuHtml(current, explicitId) {
   const id = (explicitId === 'malssumgil' || explicitId === 'chrono') ? explicitId : pilgrimCurrentProgramId();
   if (!id) return '';
@@ -209,7 +212,7 @@ function pilgrimProgramMenuHtml(current, explicitId) {
   const planOn = current === 'read' && typeof isPlanCardExpanded === 'function' && isPlanCardExpanded();
   const planItem = '<button type="button" class="program40-top-item plan-toggle-btn' + (planOn ? ' on' : '') +
     '" data-action="togglePlanCard" data-arg="' + id + '"' +
-    (planOn ? ' aria-current="page"' : '') + '>' + (planOn ? '계획 닫기' : '계획 보기') + '</button>';
+    (planOn ? ' aria-current="page"' : '') + '>' + pilgrimPlanMenuLabel(id) + '</button>';
   return '<nav class="program40-top-menu pilgrim-top-menu" aria-label="' +
     libraryEsc(LIBRARY_PROGRAMS[id].title) + ' 항목">' +
     item('weeks', '주차 목록', 'openPilgrimWeeks', id) +
@@ -227,7 +230,7 @@ function pilgrimProgramManageHtml(explicitId) {
     '<button type="button" class="alt note-btn-danger" data-action="deleteProgram" data-arg="' + id + '">진행 기록 삭제</button>' +
     '<p class="small muted">중단하면 같은 자리에서 이어서 시작할 수 있습니다. 삭제해도 묵상 기록과 증표·인증서, 읽음 표시는 남습니다.</p></div>';
 }
-/* 읽기·순례 지도·증표·인증서 화면의 메뉴 자리를 채운다. 중단·삭제는 주차 목록에만 둔다(v205). */
+/* 읽기·순례 지도·증표·인증서 화면의 메뉴 자리를 채운다. 중단·삭제는 펼쳐진 계획 카드 아래에 둔다(v206). */
 function renderPilgrimProgramChrome() {
   try {
     document.querySelectorAll('.pilgrim-program-menu-host').forEach(function (host) {
@@ -313,7 +316,7 @@ async function resumeProgram(id) {
 }
 function startPlanProgram(id) {
   /* v201: 계획이 없어 순례 만들기에서 직접 장 탐색으로 들어가도
-     상단 메뉴(주차 목록·계획 보기·순례 지도)가 보이도록 프로그램을 기억한다. */
+     상단 메뉴(주차 목록·순례 계획/통독 계획·순례 지도)가 보이도록 프로그램을 기억한다. */
   if (id === 'malssumgil' || id === 'chrono') pilgrimMenuProgramId = id;
   const active = (typeof activeReadingPrograms === 'function' ? activeReadingPrograms() : []).filter(function (p) { return p.id !== id; });
   if (active.length) {

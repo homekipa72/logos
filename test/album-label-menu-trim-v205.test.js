@@ -10,8 +10,8 @@ const p40 = read('js/program-40weeks-ui.js');
 const badge = read('js/badge-progress.js');
 const html = read('index.html');
 
-assert.match(read('sw.js'), /CACHE_VERSION = 'v205-album-label-menu-trim'/, 'CACHE_VERSION v205');
-assert.ok(read('VSCODE.md').includes('v205-album-label-menu-trim'), 'VSCODE 버전');
+assert.match(read('sw.js'), /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION v205');
+assert.ok(read('VSCODE.md').includes('v206-plan-menu-rename'), 'VSCODE 버전');
 
 // 1. 40주간 안 증표·인증서에서만 범위 탭 삭제, 노트·다른 화면은 유지
 const certs = p40.slice(p40.indexOf('function program40CertsHtml()'), p40.indexOf('/* ---------- 읽기·묵상 연결'));
@@ -30,11 +30,11 @@ assert.ok(!home.includes('증표·인증서 앨범'), '서재 입구에 앨범 �
 assert.ok(html.includes('id="albumTitle">증표·인증서 앨범</h1>'), '앨범 화면 제목 유지');
 assert.ok(read('js/guide.js').includes('증표·인증서 앨범 보기'), '안내 표기 유지');
 
-// 3. 중단·삭제는 주차 목록으로 통일
+// 3. 중단·삭제 위치(v206에서 계획 화면으로 이동, 40주간만 주차 목록)
 const plans = read('js/plans-ui.js');
-assert.ok(plans.includes('pilgrimProgramManageHtml(id)'), '말씀·연대순 주차 목록에 중단·삭제');
+assert.ok(!plans.includes('pilgrimProgramManageHtml(id)'), 'v206: 말씀·연대순 주차 목록에서 중단·삭제 제거');
 assert.ok(!html.includes('id="pilgrimProgramManage"'), '순례 지도 중단·삭제 자리 제거');
-assert.ok(!html.includes('id="btnDeletePlan"'), '계획 보기 삭제 버튼 제거');
+assert.ok(!html.includes('id="btnDeletePlan"'), '계획 화면 삭제 버튼 제거');
 assert.ok(html.includes('id="btnEditPlan"'), '계획 수정 버튼 유지');
 assert.ok(home.includes("data-action=\"pauseProgram\"") && home.includes('>프로그램 중단</button>'), '중단 라벨 유지');
 assert.ok(home.includes('>진행 기록 삭제</button>'), '삭제 라벨 유지');

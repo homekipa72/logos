@@ -13,8 +13,8 @@ const css = read('css/logos-home.css');
 const sw = read('sw.js');
 const server = read('server.js');
 
-assert.match(sw, /CACHE_VERSION = 'v205-album-label-menu-trim'/, 'CACHE_VERSION v201');
-assert.ok(read('VSCODE.md').includes('v205-album-label-menu-trim'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION v201');
+assert.ok(read('VSCODE.md').includes('v206-plan-menu-rename'), 'VSCODE 버전');
 
 // 큰 책: 알약 유지 + 이어 읽기 책 안, 아래 상태·버튼 줄 없음.
 assert.ok(home.includes('goLabel: p.progress.actionLabel'), '이어 읽기는 큰 책 안');
@@ -38,15 +38,15 @@ assert.ok(!html.includes('aria-label="설정">⚙</button>'), '설정 톱니 삭
 assert.ok(css.includes('.account-tools-row .account-button,.top-tool-btn{background:#f3ead8'), '동기화·설정 크림색 통일');
 assert.ok(css.includes('@media(min-width:761px)') && css.includes('.top-tools{display:none}'), '웹 상단 도구 숨김 유지');
 
-// 말씀의 길·연대순 메뉴: 주차 목록/계획 보기/순례 지도만.
+// 말씀의 길·연대순 메뉴: 주차 목록/순례 계획·통독 계획/순례 지도만.
 const menu = home.slice(home.indexOf('function pilgrimProgramMenuHtml'), home.indexOf('function pilgrimProgramManageHtml'));
 assert.ok(menu.indexOf("item('weeks'") < menu.indexOf('planItem +'), '메뉴 순서 1-2');
 assert.ok(menu.indexOf('planItem +') < menu.indexOf("item('stats'"), '메뉴 순서 2-3');
 assert.ok(!menu.includes('순례일기') && !menu.includes('증표·인증서'), '순례일기·증표 메뉴 삭제');
 assert.ok(!html.includes('id="btnChangeBook"') && !html.includes('id="readDiaryBtn"'), '읽기 화면 버튼 줄 삭제');
-assert.ok(nav.includes('function togglePlanCard('), '계획 보기 토글');
+assert.ok(nav.includes('function togglePlanCard('), '계획 메뉴 토글');
 assert.ok(nav.includes("view('read', undefined, 'direct')"), '주차·지도에서 읽기 화면으로 이동해 펼침');
-assert.ok(app.includes('togglePlanCard: function'), '계획 보기 액션 연결');
+assert.ok(app.includes('togglePlanCard: function'), '계획 메뉴 액션 연결');
 const startPlan = home.slice(home.indexOf('function startPlanProgram'), home.indexOf('async function restartProgram'));
 assert.ok(startPlan.includes('pilgrimMenuProgramId = id'), '계획 없을 때도 직접 탐색 상단 메뉴 유지');
 

@@ -34,6 +34,8 @@ function renderReadPlanPreview(){
     const editBtn=$('btnEditPlan');
     if(editBtn) editBtn.classList.add('hidden');
     box.innerHTML='';
+    const manageNone=$('readPlanManage');
+    if(manageNone) manageNone.innerHTML='';
     return;
   }
   const pr=planProgress(p);
@@ -41,7 +43,17 @@ function renderReadPlanPreview(){
   // 시작일·진도·상태는 공용 부품(planSummaryHtml, 축소형)으로 그리고,
   // 수정 버튼은 카드 오른쪽 위에 둔다(삭제는 순례 만들기 화면에서만).
   // 10단계: 위쪽 계획 카드를 '성경 본문 선택' 카드처럼 제목이 있는 섹션 카드로 보인다.
-  if(meta) meta.innerHTML=planSummaryHtml(p,'compact');
+  /* v206: 요약 카드(compact)가 이름·기한·상태·진행률·구약/신약·일차·현재 책을
+   * 이미 보여주므로, 상세 메타에는 요약에 없는 범위·주일 제외·여유 모드만 둔다.
+   * 같은 정보를 두 번 표시하지 않는다. */
+  if(meta){
+    const rangeLabel2=(typeof planTypeLabel==='function')?planTypeLabel(p.planType):'';
+    const flexible=(typeof planPaceMode==='function'&&planPaceMode(p)==='flexible');
+    meta.innerHTML='<div class="small muted">범위 '+safe(rangeLabel2)+
+      (p.skipSundays?' · 주일 제외':'')+
+      (flexible?' · 여유 모드 · 기본 '+safe(pr.baseEndStr||'')+' → 예상 '+safe(pr.endStr||'')+(pr.extensionDays?' (+'+pr.extensionDays+'일)':' (일정 정상)'):'')+
+      '</div>';
+  }
   /* v164: 기본 계획 카드 — 말씀의 길 계획(이름·%·기한·상태·일차·진행 막대·
    * 구약/신약) + 미리보기(제 N일차/M일·총 분량) + 시대/범위 색 띠. */
   if(compact){
@@ -117,6 +129,13 @@ function renderReadPlanPreview(){
   html+='</details>';
 
   box.innerHTML=html;
+  /* v206: 중단·삭제는 펼쳐진 계획 카드 아래쪽에 둔다. */
+  const manage=$('readPlanManage');
+  if(manage){
+    const programId=(typeof planProgramId==='function')?planProgramId(p):'malssumgil';
+    manage.innerHTML=(typeof pilgrimProgramManageHtml==='function')
+      ? pilgrimProgramManageHtml(programId) : '';
+  }
 }
 
 function renderPlanSchedulePreview(){

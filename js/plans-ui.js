@@ -337,6 +337,7 @@ async function editSavedPlan(planId){
   planCalendarDays=p.skipSundays?(p.calendarDays||p.days):p.days;
   $('autoDays').value=String(planCalendarDays||p.days||365);
   if($('planSaveBtn'))$('planSaveBtn').textContent='수정 저장';
+  if($('planEditCancelBtn'))$('planEditCancelBtn').classList.remove('hidden');
   setActivePlan(p.id);view('plan');syncPeriodFromAuto();renderPlanCardPreview();
 }
 function cancelPlanEdit(){
@@ -355,7 +356,15 @@ function cancelPlanEdit(){
     setPlanTypeSelectValue(($('planType')&&$('planType').value)||planType);
   }else if($('planName'))$('planName').value='';
   if($('planSaveBtn'))$('planSaveBtn').textContent=editingPlanId?'수정 저장':'계획 저장';
+  if($('planEditCancelBtn'))$('planEditCancelBtn').classList.toggle('hidden',!editingPlanId);
   syncPeriodFromAuto();renderPlanCardPreview();
+}
+/* v206: 수정 취소 — 편집을 버리고 펼쳐진 순례 계획/통독 계획 화면으로 돌아간다. */
+function cancelPlanEditReturn(){
+  const planId=editingPlanId;
+  cancelPlanEdit();
+  if(typeof view==='function') view('read',planId||undefined,'direct');
+  if(typeof expandPlanCard==='function') expandPlanCard();
 }
 async function deleteSavedPlan(idx){
   if(idx<0||idx>=savedPlans.length) return;
@@ -535,6 +544,7 @@ function savePlan(){
   if(existing){Object.assign(existing,plan);delete existing.snap;}else savedPlans.push(plan);
   editingPlanId='';editingPlanSnapshot=null;
   if($('planSaveBtn'))$('planSaveBtn').textContent='계획 저장';
+  if($('planEditCancelBtn'))$('planEditCancelBtn').classList.add('hidden');
   setActivePlan(plan.status==='paused'?'':plan.id);
   persistPlans();
   /* 5단계: 낡은 단일 계획 키(days·start·planType)를 저장하지 않는다.
@@ -547,10 +557,18 @@ function savePlan(){
   renderSavedPlans();
   dashboard();
   preview();
-  /* v169: 저장 후 다음 행동을 연결한다 — 확인하면 걷기 화면으로 이동. */
-  appDialog({title:'계획 저장',message:'「'+name+'」 계획을 저장했습니다.',confirmLabel:'오늘 분량 읽기',cancelLabel:'여기 머물기'}).then(function(go){
-    if(go&&typeof view==='function') view('read',plan.id,'continue');
-  });
+  /* v169: 저장 후 다음 행동을 연결한다 — 확인하면 걷기 화면으로 이동.
+   * v206: 기존 계획 수정이면 확인 시 펼쳐진 순례 계획/통독 계획 화면으로 돌아간다. */
+  if(existing){
+    const menuLabel=targetProgramId==='chrono'?'통독 계획':'순례 계획';
+    appDialog({title:'계획 수정',message:'「'+name+'」 계획을 수정했습니다.',confirmLabel:menuLabel+'으로 돌아가기',cancelLabel:'여기 머물기'}).then(function(go){
+      if(go&&typeof view==='function'){ view('read',plan.id,'direct'); if(typeof expandPlanCard==='function') expandPlanCard(); }
+    });
+  }else{
+    appDialog({title:'계획 저장',message:'「'+name+'」 계획을 저장했습니다.',confirmLabel:'오늘 분량 읽기',cancelLabel:'여기 머물기'}).then(function(go){
+      if(go&&typeof view==='function') view('read',plan.id,'continue');
+    });
+  }
 }
 function completeToday(){
   const p=getActivePlan();
@@ -791,7 +809,6 @@ function renderPilgrimWeeksBody(id){
     '<h1 class="library-entry-title" tabindex="-1">'+title+' 주차 목록</h1>'+
     '<p class="small muted">'+safe(plan.name||title)+' · 전체 '+weeks.length+'주'+
     ((plan.catchUp==='follow'||plan.paceMode==='flexible')?' · 자동 재배분 중이라 앞으로의 분량은 바뀔 수 있습니다.':'')+'</p>'+
-    (typeof pilgrimProgramManageHtml==='function'?pilgrimProgramManageHtml(id):'')+
     '<div class="program40-day-list mt-10">'+weeks.map(function(w){
       const isCurrent=current&&w.week===current.week;
       return '<button type="button" class="program40-day-row pilgrim-week-row'+(w.doneDays===w.totalDays&&w.totalDays?' done':'')+'" data-action="openPilgrimWeek" data-arg="'+id+':'+w.week+'">'+

@@ -19,8 +19,8 @@ const vaultCss = read('css/vaults.css');
 const themeCss = read('css/theme.css');
 const readCss = read('css/read.css');
 
-assert.match(read('sw.js'), /CACHE_VERSION = 'v205-album-label-menu-trim'/, 'CACHE_VERSION v204');
-assert.ok(read('VSCODE.md').includes('v205-album-label-menu-trim'), 'VSCODE 버전');
+assert.match(read('sw.js'), /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION v204');
+assert.ok(read('VSCODE.md').includes('v206-plan-menu-rename'), 'VSCODE 버전');
 
 // 1·3·10·12 서재
 assert.ok(homeCss.includes('main button.library-first-guide{border:1px solid var(--gold-text);background:var(--card);color:var(--ink)}'), '처음 안내 입구가 밝은 배경에서 보인다');
@@ -63,7 +63,7 @@ assert.ok(p40.includes("item('notes', '순례 묵상 노트'"), '40주간 메뉴
 assert.ok(!p40.includes("item('notes', '묵상노트'"), '40주간 묵상노트 라벨 제거');
 
 // 7 삭제·중단
-assert.ok(!html.includes('id="btnDeletePlan"'), '계획 보기 삭제 버튼 제거(v205)');
+assert.ok(!html.includes('id="btnDeletePlan"'), '계획 화면 삭제 버튼 제거(v205)');
 assert.ok(plans.includes('note-btn-danger" data-action="deleteCompletedPlan"'), '완료 기록 삭제 위험 표시');
 assert.ok(home.includes("appConfirm('「' + title + '」을 중단할까요?"), '프로그램 중단 확인 창');
 assert.ok(home.includes('같은 자리에서 이어서 시작할 수 있습니다'), '중단 복구 가능 명시');

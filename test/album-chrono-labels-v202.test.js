@@ -22,8 +22,8 @@ const notes = read('js/notes.js');
 const p40 = read('js/program-40weeks-ui.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v205-album-label-menu-trim'/, 'CACHE_VERSION v202');
-assert.ok(read('VSCODE.md').includes('v205-album-label-menu-trim'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION v202');
+assert.ok(read('VSCODE.md').includes('v206-plan-menu-rename'), 'VSCODE 버전');
 
 // 서재의 앨범 책은 진행 프로그램별 화면을 거치지 않고 전체 앨범으로 바로 간다.
 const miniBooks = home.slice(home.indexOf('function libraryMiniBooksHtml'), home.indexOf('function librarySelectionCta'));
@@ -65,15 +65,15 @@ assert.ok(!vault.includes('말씀의 길 순례 중'), '앨범 상태 문구에 
 assert.ok(vault.includes("pilgrimTitle+' 순례 중'"), '앨범 상태 문구는 현재 프로그램 이름으로 표시');
 assert.ok(vault.includes("albumProgramScope==='chrono'?'연대순 통독'"), '연대순 거르기에서는 연대순 통독으로 표시');
 
-// 계획 보기에서는 성경 본문 선택·본문·장 이동을 숨겨 계획만 보인다.
+// 순례 계획/통독 계획에서는 성경 본문 선택·본문·장 이동을 숨겨 계획만 보인다.
 for (const id of ['readBodyCard', 'readBodyNote', 'readBodySource']) {
   assert.ok(html.includes('id="' + id + '"'), id + ' 식별자');
 }
 assert.ok(nav.includes("['readTypeBar','readBodyCard','readNavFloat','readBodyNote','readBodySource']"),
-  '계획 보기에서 본문 영역 전체 숨김');
+  '계획 펼침에서 본문 영역 전체 숨김');
 assert.ok(nav.includes("selectCard.classList.toggle('hidden', planExpanded || planBarHidden)"),
-  '계획 보기와 이어 읽기에서는 성경 본문 선택 숨김');
-assert.ok(nav.includes("'계획 닫기 — 성경 본문으로 돌아가기'"), '계획 닫기 안내 문구');
+  '계획 펼침과 이어 읽기에서는 성경 본문 선택 숨김');
+assert.ok(nav.includes("label+' 닫기 — 성경 본문으로 돌아가기'"), '계획 닫기 안내 문구');
 assert.ok(app.includes("applyReadEntry('continue')"), '계획에서 분량을 고르면 본문으로 이동');
 
 // 캘린더 알림·진도 카드도 계획의 프로그램 이름을 따른다.

@@ -22,7 +22,7 @@ function hasSavedPlan(){
 
 /* Logos 설계 Step 3 — 읽기 진입 구분.
  *  continue: 홈 이어 읽기·지도에서 책 열기·특정 장 딥링크. 본문·제목을 먼저
- *            보여주고 계획 카드와 책·장 선택은 '계획 보기'로 연다.
+ *            보여주고 계획 카드와 책·장 선택은 '순례 계획/통독 계획'으로 연다.
  *  direct:   직접 장 탐색(계획이 없을 때의 "말씀의 길 걷기" 등).
  *            책·장 선택을 처음부터 열어둔다.
  * 구분은 기존 호출 계약에서 온다. planId가 있으면 특정 책·장으로 들어가는
@@ -41,11 +41,13 @@ function readEntryMode(planId, entry, hasPlan){
 }
 
 /* v161: 계획 카드 접힘(요약)/펼침(상세) 전환. 닫기는 접힌 상태로 돌아간다.
- * v202: 계획 보기를 펼치면 성경 본문 선택·본문·장 이동을 숨겨 계획만 보인다. */
+ * v202: 계획을 펼치면 성경 본문 선택·본문·장 이동을 숨겨 계획만 보인다. */
 function expandPlanCard(){
   const bar=$('readPlanBar'), c=$('readPlanCompact'), e=$('readPlanExpanded');
   if(bar) bar.classList.remove('hidden');
-  if(c) c.classList.add('hidden');
+  /* v206: 계획 화면 한곳에 요약(compact)과 상세(expanded)를 함께 보인다.
+   * 두 화면으로 나뉘어 있던 내용을 한 화면에 담고, 중복 표시는 상세 쪽에서 뺀다. */
+  if(c) c.classList.remove('hidden');
   if(e) e.classList.remove('hidden');
   updatePlanToggleLabel();
 }
@@ -55,9 +57,8 @@ function collapsePlanCard(){
   if(e) e.classList.add('hidden');
   updatePlanToggleLabel();
 }
-/* v170: 계획 보기/계획 닫기 토글 문구. 상세 카드가 펼쳐져 있을 때만
- * '계획 닫기'이고, 그 외(접힌 요약·이어 읽기 진입으로 계획 카드 숨김)에는
- * '계획 보기'이다. */
+/* v206: 가운데 메뉴 라벨은 프로그램별로 고정한다(말씀의 길 순례 계획,
+ * 연대순 통독 통독 계획). 펼침 상태는 선택 표시로만 구분한다. */
 function isPlanCardExpanded(){
   const bar=$('readPlanBar'), e=$('readPlanExpanded');
   if(!bar || bar.classList.contains('hidden')) return false;
@@ -67,7 +68,7 @@ function updatePlanToggleLabel(){
   let onRead=true; try{ onRead=(typeof currentViewId === 'undefined' || currentViewId === 'read'); }catch(e){}
   const planExpanded=isPlanCardExpanded();
   const expanded=planExpanded && onRead;
-  /* 계획 보기에서는 계획 카드만 남긴다. 계획 카드 자체가 숨은 이어 읽기·
+  /* 계획을 펼치면 계획 카드만 남긴다. 계획 카드 자체가 숨은 이어 읽기·
    * 40주간 본문 진입에서는 본문을 보이고 성경 본문 선택만 숨긴다. */
   try{
     const bar=$('readPlanBar');
@@ -82,18 +83,22 @@ function updatePlanToggleLabel(){
   let buttons=[];
   try{ buttons=document.querySelectorAll('.plan-toggle-btn'); }catch(e){ return; }
   buttons.forEach(function(b){
-    b.textContent=expanded?'계획 닫기':'계획 보기';
+    const arg=(b.dataset&&b.dataset.arg)||(typeof b.getAttribute==='function'?b.getAttribute('data-arg'):'');
+    const label=(typeof pilgrimPlanMenuLabel==='function')
+      ? pilgrimPlanMenuLabel(arg)
+      : (arg==='chrono'?'통독 계획':'순례 계획');
+    b.textContent=label;
     b.classList.toggle('on', expanded);
     if(typeof b.setAttribute==='function'){
       b.setAttribute('aria-label', expanded
-        ? '계획 닫기 — 성경 본문으로 돌아가기'
-        : '계획 보기 — 계획 카드 열기');
+        ? label+' 닫기 — 성경 본문으로 돌아가기'
+        : label+' 열기 — 계획 카드 열기');
       if(expanded) b.setAttribute('aria-current','page');
       else if(typeof b.removeAttribute==='function') b.removeAttribute('aria-current');
     }
   });
 }
-/* v201: 계획 보기는 상단 메뉴로 옮겼다. 읽기 화면에서는 토글하고,
+/* v201: 계획 메뉴는 상단에 있다. 읽기 화면에서는 토글하고,
  * 주차 목록·순례 지도에서는 읽기 화면으로 이동해 계획을 펼친다. */
 function togglePlanCard(id){
   if(id==='malssumgil'||id==='chrono'){
@@ -376,4 +381,4 @@ document.querySelectorAll('.nav button[data-v]').forEach(function(b){
   });
 });
 
-/* v201: 계획 보기 토글은 상단 메뉴의 togglePlanCard 액션으로 연결한다. */
+/* v201: 계획 메뉴 토글은 상단 메뉴의 togglePlanCard 액션으로 연결한다. */

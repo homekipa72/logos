@@ -15,8 +15,8 @@ const css = read('css/logos-home.css');
 const sw = read('sw.js');
 
 // 버전
-assert.match(sw, /CACHE_VERSION = 'v205-album-label-menu-trim'/, 'CACHE_VERSION v198');
-assert.ok(read('VSCODE.md').includes('v205-album-label-menu-trim'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION v198');
+assert.ok(read('VSCODE.md').includes('v206-plan-menu-rename'), 'VSCODE 버전');
 
 // 1·2. 직접 진입: 책 클릭은 programPrimary, 오늘은 매일미사로 바로.
 assert.ok(home.includes('data-action="programPrimary"'), '책 클릭은 바로 진행');
@@ -26,7 +26,7 @@ assert.ok(home.includes("if (id === 'today') { if (typeof view === 'function') v
 assert.ok(!home.includes('library-entry-cover'), '표지 진입 화면은 없다');
 assert.ok(home.includes('goLabel: p.progress.actionLabel'), 'v201: 이어 읽기는 큰 책 안 버튼');
 assert.ok(home.includes('library-select-delete'), '중단 중 펼쳐진 책 안에 삭제 버튼');
-assert.ok(home.includes('pilgrimProgramManageHtml'), '순례 지도 관리 영역');
+assert.ok(home.includes('pilgrimProgramManageHtml'), '계획 관리 영역');
 assert.ok(home.includes('data-action="pauseProgram"'), '중단 버튼 유지');
 assert.ok(home.includes('data-action="deleteProgram"'), '삭제 버튼 유지');
 
@@ -41,7 +41,7 @@ assert.ok(home.includes("setPlanTypeSelectValue(id === 'chrono' ? 'chrono' : 'al
 assert.ok(plansUi.includes('legacyPlanTypeTarget(p.planType)'), '옛 종류 전환 흐름 유지');
 
 // 4. 말씀의 길·연대순 메뉴 3종과 자리.
-for (const label of ['주차 목록', '계획 보기', '순례 지도']) {
+for (const label of ['주차 목록', '순례 계획', '통독 계획', '순례 지도']) {
   assert.ok(home.includes(label), 'v201 프로그램 메뉴: ' + label);
 }
 assert.ok(!home.includes("item('records', '순례일기'"), 'v201: 순례일기 메뉴 삭제');

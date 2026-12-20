@@ -107,7 +107,7 @@ const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexO
 }
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v205-album-label-menu-trim'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step10-plan-fixes.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 동작 테스트: vm으로 함수만 실행 ---
@@ -217,17 +217,16 @@ function extractFn(src, name) {
     return metaEl.innerHTML;
   }
   // 이름 없이 저장한 연대순 통독 계획: '연대순 통독'이 한 번만 보인다.
+  // v206: 상세 메타에는 요약 카드에 없는 범위·주일 제외만 둔다(중복 표시 제거).
   let meta = runMeta({ id: 'p1', name: '연대순 통독', planType: 'chrono', start: '2026-12-06', days: 240, skipSundays: true });
-  assert.equal((meta.match(/연대순 통독/g) || []).length, 1, '이름과 범위가 같으면 한 번만 보인다');
-  assert.ok(meta.includes('2026-12-06 시작'), '계획 카드에 시작일이 보인다');
-  assert.ok(meta.includes('/ 240일'), '축소형 큰 제목에 기간이 보인다 (미리보기 형식)');
-  assert.ok(meta.includes('총 379개 분량'), '계획 카드에 총 분량이 보인다');
-  assert.ok(!meta.includes('read-plan-sub'), '축소형에 아랫줄이 없다');
+  assert.equal((meta.match(/연대순 통독/g) || []).length, 1, '범위는 한 번만 보인다');
+  assert.ok(meta.includes('범위 연대순 통독'), '상세 메타에 범위가 보인다');
+  assert.ok(meta.includes('주일 제외'), '상세 메타에 주일 제외가 보인다');
+  assert.ok(!meta.includes('총 379개 분량'), '총 분량은 요약 카드에만 보인다');
   assert.ok(!meta.includes('data-action="editSavedPlan"'), '계획 요약 안에 수정 버튼이 중복되지 않는다 (v151)');
-  // 이름이 따로 있으면 이름과 범위가 둘 다 보인다.
   meta = runMeta({ id: 'p2', name: '나의 첫 통독', planType: 'chrono', start: '2026-12-06', days: 240, skipSundays: true });
-  assert.ok(meta.includes('나의 첫 통독'), '이름이 따로 있으면 이름이 보인다');
-  assert.ok(meta.includes('연대순 통독'), '이름이 따로 있으면 범위도 보인다');
+  assert.ok(!meta.includes('나의 첫 통독'), '이름은 요약 카드에만 보인다');
+  assert.ok(meta.includes('연대순 통독'), '범위는 상세 메타에 보인다');
 }
 
 // 3-1) 통합 1단계: 책별 진도 모델 + 지도 책 행이 통독 현황을 흡수한다.

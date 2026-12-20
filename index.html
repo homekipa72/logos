@@ -123,13 +123,13 @@
      보인다. 통합 1단계: '나의 성경 통독 현황'은 삭제하고 책별 진도는 순례 지도
      상세 카드에서 본다. -->
 <div class="card" id="readPlanBar">
-  <!-- v161: 진입 시 접힌 요약(이름·정보·진행 n%)만 보이고, 계획 보기로 펼친다. -->
+  <!-- v161: 진입 시 접힌 요약(이름·정보·진행 n%)만 보이고, 순례 계획/통독 계획으로 펼친다. -->
   <div id="readPlanCompact"></div>
   <div id="readPlanExpanded" class="hidden">
   <div class="read-select-heading">
     <h3 class="m-0">말씀의 길 걷기 계획</h3>
     <!-- v151: 닫기·수정을 카드 오른쪽 위에 둔다. 수정은 기존 editSavedPlan 진입.
-         v170: 카드 안 닫기는 삭제하고, 상단 계획 보기/계획 닫기 토글이 그 역할을 한다. -->
+         v170: 카드 안 닫기는 삭제하고, 상단 순례 계획/통독 계획 토글이 그 역할을 한다. -->
     <div class="read-plan-actions">
       <button type="button" class="alt btn-compact-sm" id="btnEditPlan" data-action="editSavedPlan">수정</button>
     </div>
@@ -137,6 +137,7 @@
   <div id="readPlanMeta" class="read-plan-meta muted mt-8">말씀의 길을 선택하면 진도 미리보기가 표시됩니다.</div>
   <p class="small muted mt-8" id="readPlanTermHint">분량은 하루에 읽을 몫이고, 자동 재배분은 밀린 분량을 남은 기간에 다시 나누는 것입니다.</p>
   <div id="readPlanPreview" class="mt-12"></div>
+  <div id="readPlanManage"></div>
   </div>
 </div>
 
@@ -276,7 +277,7 @@
 <div id="autoPlanResult" class="small mt-8" ></div>
 <details id="schedulePreviewDetails" class="mt-10"><summary class="cursor-strong">저장 전 7일 일정 미리보기</summary><div id="planSchedulePreview" class="small mt-8" ></div></details>
 <div class="row flex-wrap-gap-8-mt-12" >
-<button type="button" id="planSaveBtn" data-action="savePlan">계획 저장</button><button type="button" class="alt" id="planWalkBtn" data-action="view" data-arg="read">말씀의 길 걷기</button>
+<button type="button" id="planSaveBtn" data-action="savePlan">계획 저장</button><button type="button" class="alt hidden" id="planEditCancelBtn" data-action="cancelPlanEditReturn">취소</button><button type="button" class="alt" id="planWalkBtn" data-action="view" data-arg="read">말씀의 길 걷기</button>
 </div>
 </div>
 </div>

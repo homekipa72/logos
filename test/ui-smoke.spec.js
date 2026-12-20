@@ -175,14 +175,21 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#stats h1')).toHaveText('말씀의 길 순례 지도');
     // v198: 말씀의 길 상단 메뉴와 중단·삭제 관리 영역, 돌아가기 버튼.
     await expect(page.locator('#stats .pilgrim-top-menu')).toContainText('주차 목록');
-    await expect(page.locator('#stats .pilgrim-top-menu')).toContainText('계획 보기');
+    await expect(page.locator('#stats .pilgrim-top-menu')).toContainText('순례 계획');
     await expect(page.locator('#stats .pilgrim-top-menu')).not.toContainText('순례일기');
     await expect(page.locator('#stats .pilgrim-top-menu [aria-current="page"]')).toHaveText('순례 지도');
     await expect(page.locator('#stats [data-action="pauseProgram"]')).toHaveCount(0);
     await expect(page.locator('#stats [data-action="deleteProgram"]')).toHaveCount(0);
     await page.locator('#stats .pilgrim-top-menu [data-action="openPilgrimWeeks"]').click();
-    await expect(page.locator('#programEntry [data-action="pauseProgram"]')).toHaveCount(1);
-    await expect(page.locator('#programEntry [data-action="deleteProgram"]')).toHaveCount(1);
+    await expect(page.locator('#programEntry [data-action="pauseProgram"]')).toHaveCount(0);
+    await expect(page.locator('#programEntry [data-action="deleteProgram"]')).toHaveCount(0);
+    // v206: 주차 목록에서 순례 계획을 누르면 읽기 화면 계획이 펼쳐지고 중단·삭제가 그 아래에 있다.
+    await page.locator('#programEntry .plan-toggle-btn').click();
+    await expect(page.locator('#read')).toBeVisible();
+    await expect(page.locator('#readPlanExpanded')).toBeVisible();
+    await expect(page.locator('#read .plan-toggle-btn')).toHaveText('순례 계획');
+    await expect(page.locator('#readPlanManage [data-action="pauseProgram"]')).toHaveCount(1);
+    await expect(page.locator('#readPlanManage [data-action="deleteProgram"]')).toHaveCount(1);
     await expect(page.locator('#stats .nav-back-btn')).toHaveText('‹ 서재');
   });
 
@@ -242,9 +249,11 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#readTitle')).toHaveText('연대순 통독 걷기');
     await expect(page.locator('#readPlanCompact')).toContainText('연대순 통독 계획');
     await expect(page.locator('#readBodyCard')).toBeVisible();
+    await expect(page.locator('#read .plan-toggle-btn')).toHaveText('통독 계획');
     await page.locator('#read .plan-toggle-btn').click();
+    await expect(page.locator('#read .plan-toggle-btn')).toHaveText('통독 계획');
     await expect(page.locator('#readPlanBar h3')).toHaveText('연대순 통독 걷기 계획');
-    // v202: 계획 보기에서는 성경 본문 선택·본문·장 이동이 보이지 않는다.
+    // v202: 통독 계획을 펼치면 성경 본문 선택·본문·장 이동이 보이지 않는다.
     await expect(page.locator('#readSelectCard')).toBeHidden();
     await expect(page.locator('#readBodyCard')).toBeHidden();
     await expect(page.locator('#readTypeBar')).toBeHidden();
@@ -257,7 +266,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#readBodyCard')).toBeVisible();
     await expect(page.locator('#chapterHeading')).toHaveText('창세기 1장');
 
-    // 다시 계획 보기를 열어 수정 화면으로 간다.
+    // 다시 통독 계획을 열어 수정 화면으로 간다.
     await page.locator('#read .plan-toggle-btn').click();
     await expect(page.locator('#readPlanExpanded')).toBeVisible();
     await expect(page.locator('#readBodyCard')).toBeHidden();
@@ -270,6 +279,32 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#planStartHeading')).toHaveText('3. 연대순 통독 시작일');
     await expect(page.locator('#planSettingsHeading')).toContainText('4. 연대순 통독 설정');
     await expect(page.locator('#planWalkBtn')).toHaveText('연대순 통독 걷기');
+    // v206: 수정 화면에 현재 계획 값이 채워져 있다.
+    await expect(page.locator('#planName')).toHaveValue('2026연대순');
+    await expect(page.locator('#start')).toHaveValue(plan.start);
+    await expect(page.locator('#autoDays')).toHaveValue('365');
+    await expect(page.locator('#planSaveBtn')).toHaveText('수정 저장');
+    await expect(page.locator('#planEditCancelBtn')).toBeVisible();
+    // 취소하면 펼쳐진 통독 계획 한 화면(요약+상세)으로 돌아오고 값은 그대로다.
+    await page.locator('#planEditCancelBtn').click();
+    await expect(page.locator('#read')).toBeVisible();
+    await expect(page.locator('#readPlanCompact')).toBeVisible();
+    await expect(page.locator('#readPlanExpanded')).toBeVisible();
+    await expect(page.locator('#readPlanCompact')).toContainText('2026연대순');
+    await expect(page.locator('#readPlanManage [data-action="pauseProgram"]')).toHaveCount(1);
+    // 다시 수정해 저장하면 반영되고 통독 계획 화면으로 돌아온다.
+    await page.locator('#btnEditPlan').click();
+    await expect(page.locator('#plan')).toBeVisible();
+    await page.locator('#planName').fill('2026연대순 수정');
+    await page.locator('#planSaveBtn').click();
+    await expect(page.locator('#appDialog')).toBeVisible();
+    await expect(page.locator('#appDialogOk')).toHaveText('통독 계획으로 돌아가기');
+    await page.locator('#appDialogOk').click();
+    await expect(page.locator('#read')).toBeVisible();
+    await expect(page.locator('#readPlanExpanded')).toBeVisible();
+    await expect(page.locator('#readPlanCompact')).toContainText('2026연대순 수정');
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('savedPlans') || '[]'));
+    expect(saved[0].name).toBe('2026연대순 수정');
   });
 
   test('v203: 처음 안내 입구와 기간·분량 단계, 진행 중 궁금할 때 찾기', async ({ page }) => {
@@ -793,11 +828,13 @@ test.describe('UI smoke after modularization', () => {
     await page.reload({ waitUntil: 'domcontentloaded' });
     // 읽기 화면: 미리보기 형식 — 큰 제목(일차/기간·총 분량)과 이름·진도, 수정 버튼.
     await page.evaluate(() => view('read'));
-    await expect(page.locator('#readPlanMeta')).toContainText('통합 3단계 검사');
-    await expect(page.locator('#readPlanMeta')).toContainText('0 / 40');
-    await expect(page.locator('#readPlanMeta .read-plan-title')).toContainText('일차 / 1일 · 총 40개 분량');
+    // v206: 요약은 compact 카드에, 상세 메타에는 범위만 중복 없이 보인다.
+    await expect(page.locator('#readPlanCompact')).toContainText('통합 3단계 검사');
+    await expect(page.locator('#readPlanCompact')).toContainText('0/40');
+    await expect(page.locator('#readPlanCompact')).toContainText('일차 / 1일 · 총 40개 분량');
+    await expect(page.locator('#readPlanMeta')).toContainText('범위');
     await expect(page.locator('#btnEditPlan')).toHaveText('수정');
-    await expect(page.locator('#read .plan-toggle-btn')).toHaveText('계획 보기'); // v170: 이어 읽기 진입에서는 토글이 계획 보기다
+    await expect(page.locator('#read .plan-toggle-btn')).toHaveText('순례 계획'); // v206: 라벨 고정
     // 순례 지도: 전체형 — 구약·신약 미니 막대가 보이고, 오늘·밀림 행과
     // 성경 읽기·지도에서 보기 버튼은 감춘다 (v150).
     await page.evaluate(() => view('stats'));
@@ -1129,7 +1166,7 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#chartLoadError')).toContainText('오프라인입니다');
   });
 
-  test('Step 3: 걷기 메뉴 진입은 본문을 바로 보여주고 계획 보기로 토글한다', async ({ page }) => {
+  test('Step 3: 걷기 메뉴 진입은 본문을 바로 보여주고 순례 계획으로 토글한다', async ({ page }) => {
     await seedOneChapterPlan(page);
     await page.locator('.library-book-go[data-action="programPrimary"][data-arg="malssumgil"]').click();
     await expect(page.locator('#read')).toBeVisible();
@@ -1138,22 +1175,29 @@ test.describe('UI smoke after modularization', () => {
     await expect(page.locator('#readPlanBar')).toBeHidden();
     await expect(page.locator('#readSelectCard')).toBeHidden();
 
-    await expect(page.locator('#read .plan-toggle-btn')).toHaveText('계획 보기');
+    await expect(page.locator('#read .plan-toggle-btn')).toHaveText('순례 계획');
     await page.locator('#read .plan-toggle-btn').click();
     await expect(page.locator('#readPlanBar')).toBeVisible();
-    // v202: 계획 보기에서는 성경 본문 선택과 본문이 보이지 않는다.
+    // v202: 순례 계획을 펼치면 성경 본문 선택과 본문이 보이지 않는다.
     await expect(page.locator('#readSelectCard')).toBeHidden();
     await expect(page.locator('#readBodyCard')).toBeHidden();
     await expect(page.locator('#readPlanExpanded')).toBeVisible();
-    // v170: 펼치면 토글은 계획 닫기가 된다.
-    await expect(page.locator('#read .plan-toggle-btn')).toHaveText('계획 닫기');
+    // v206: 펼쳐도 라벨은 순례 계획으로 고정되고 선택 표시만 붙는다.
+    await expect(page.locator('#read .plan-toggle-btn')).toHaveText('순례 계획');
+    await expect(page.locator('#read .plan-toggle-btn')).toHaveClass(/on/);
+    await expect(page.locator('#readPlanManage [data-action="pauseProgram"]')).toHaveCount(1);
+    await expect(page.locator('#readPlanManage [data-action="deleteProgram"]')).toHaveCount(1);
+    // v206: 요약과 상세가 한 화면에 함께 있고 진행 막대는 한 번만 보인다.
+    await expect(page.locator('#readPlanCompact')).toBeVisible();
+    await expect(page.locator('#readPlanBar .progress')).toHaveCount(1);
+    await expect(page.locator('#btnEditPlan')).toBeVisible();
     await page.locator('#read .plan-toggle-btn').click();
     // v161: 닫기는 접힌 요약으로 돌아가고 본문도 다시 보인다.
     await expect(page.locator('#readPlanCompact')).toBeVisible();
     await expect(page.locator('#readPlanExpanded')).toBeHidden();
     await expect(page.locator('#readSelectCard')).toBeVisible();
     await expect(page.locator('#readBodyCard')).toBeVisible();
-    await expect(page.locator('#read .plan-toggle-btn')).toHaveText('계획 보기');
+    await expect(page.locator('#read .plan-toggle-btn')).toHaveText('순례 계획');
     await page.locator('#read .plan-toggle-btn').click();
     await expect(page.locator('#readPlanExpanded')).toBeVisible();
   });
