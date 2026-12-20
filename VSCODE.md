@@ -1,9 +1,10 @@
 # VS Code에서 작업하기 (Logos)
 
 현재 상태: 운영 `main`은 v176(`4ed62ba`), 작업 브랜치 `program-40weeks`는
-v202(`13fc024`)까지 커밋·푸시·배포됐고 폰 확인도 완료됐습니다.
-v203 Logos Library 안내 개편은 맥 적용·검증 전입니다.
-`CACHE_VERSION=v206-plan-menu-rename`. 로컬 작업 폴더는 `~/Projects/bible`,
+v206까지 맥 적용·검증·커밋·푸시됐고, 2026-12-19 22:35 PST 별도 주소
+배포본에서 `CACHE_VERSION=v206-plan-menu-rename` 반영을 확인했습니다.
+v197·v202 폰 확인은 완료됐고, v204·v205·v206 통합 폰 확인이 남아 있습니다.
+공개 `main` 병합은 별도 승인입니다. 로컬 작업 폴더는 `~/Projects/bible`,
 원격은 GitHub `homekipa72/logos`입니다. (폴더명 bible은 로컬 이름일 뿐,
 프로젝트 이름은 말씀의 길입니다.)
 
