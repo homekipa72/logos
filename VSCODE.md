@@ -1,12 +1,10 @@
 # VS Code에서 작업하기 (Logos)
 
 현재 상태: 운영 `main`은 v176(`4ed62ba`), 작업 브랜치 `program-40weeks`는
-v206까지 맥 적용·검증·커밋·푸시·배포됐고 문서 저장 커밋 `fdfbdb8`까지
-푸시됐습니다. v208 묶음(`CACHE_VERSION=v208-today-note-web-simplify`)은
-v207 내용을 흡수해 준비됐으나 맥 적용·검증·커밋·푸시·배포 전입니다.
-v207 묶음은 따로 적용하지 않습니다. v197·v202 폰 확인은 완료됐고,
-v204·v205·v206 통합 폰 확인이 남아 있습니다. 공개 `main` 병합은 별도
-승인입니다. 로컬 작업 폴더는 `~/Projects/bible`, 원격은 GitHub
+v208(`CACHE_VERSION=v208-today-note-web-simplify`, 커밋 `dcfb908`)까지
+맥 적용·검증·커밋·푸시·배포됐고, v204~v208 통합 폰·웹 확인 25개도
+2026-12-20 전부 정상으로 완료됐습니다. v207 묶음은 v208에 흡수됐으므로
+따로 적용하지 않습니다. 공개 `main` 병합은 별도 승인입니다. 로컬 작업 폴더는 `~/Projects/bible`, 원격은 GitHub
 `homekipa72/logos`입니다. (폴더명 bible은 로컬 이름일 뿐, 프로젝트 이름은
 말씀의 길입니다.)
 
@@ -39,8 +37,9 @@ AI 작업자는 먼저 `docs/AI-HANDOFF.md`(현재 상태·다음 작업),
 | `npm start` | 개발 서버 `http://localhost:3000` |
 | `npm run test:e2e` | Playwright e2e — 아래 Mac 실행법 참고. GitHub Actions CI에서도 실행됩니다 |
 
-Mac에서 e2e를 실행할 때는 시스템 Chrome을 지정합니다. macOS 13에서는
-Playwright headless-shell이 지원되지 않기 때문입니다.
+Mac에서 e2e를 실행할 때는 시스템 Chrome을 지정합니다. 이 맥은 macOS 13이라
+`npx playwright install chromium`이 `Playwright does not support chromium on mac13`
+오류로 막히므로, 설치를 다시 시도하지 말고 아래 방식으로 실행합니다.
 
 ```bash
 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" npm run test:e2e
