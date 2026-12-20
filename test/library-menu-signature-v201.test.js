@@ -13,8 +13,8 @@ const css = read('css/logos-home.css');
 const sw = read('sw.js');
 const server = read('server.js');
 
-assert.match(sw, /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION v201');
-assert.ok(read('VSCODE.md').includes('v206-plan-menu-rename'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v208-today-note-web-simplify'/, 'CACHE_VERSION v201');
+assert.ok(read('VSCODE.md').includes('v208-today-note-web-simplify'), 'VSCODE 버전');
 
 // 큰 책: 알약 유지 + 이어 읽기 책 안, 아래 상태·버튼 줄 없음.
 assert.ok(home.includes('goLabel: p.progress.actionLabel'), '이어 읽기는 큰 책 안');
@@ -25,7 +25,7 @@ assert.ok(!home.includes('logos-program-bar'), '진행 막대 삭제');
 
 // 아래 책: 알약 없이 2x2, 네 번째는 안내.
 assert.ok(home.includes("libraryBookHtml('today', 'mini', { chips: [] })"), '오늘의 말씀 알약 없음');
-assert.ok(home.includes("title: '순례 묵상 노트', chips: []"), '순례 묵상 노트 알약 없음');
+assert.ok(home.includes("title: '묵상 노트', chips: []"), '묵상 노트 알약 없음');
 assert.ok(home.includes("libraryBookHtml('album', 'mini', { chips: []"), '앨범 알약 없음');
 assert.ok(home.includes("guide: { title: '안내', num: '08'"), '안내 책');
 assert.ok(home.includes("action: 'view', arg: 'guide'"), '안내 책은 guide 화면으로');
@@ -42,7 +42,7 @@ assert.ok(css.includes('@media(min-width:761px)') && css.includes('.top-tools{di
 const menu = home.slice(home.indexOf('function pilgrimProgramMenuHtml'), home.indexOf('function pilgrimProgramManageHtml'));
 assert.ok(menu.indexOf("item('weeks'") < menu.indexOf('planItem +'), '메뉴 순서 1-2');
 assert.ok(menu.indexOf('planItem +') < menu.indexOf("item('stats'"), '메뉴 순서 2-3');
-assert.ok(!menu.includes('순례일기') && !menu.includes('증표·인증서'), '순례일기·증표 메뉴 삭제');
+assert.ok(!menu.includes('묵상 노트') && !menu.includes('증표·인증서'), '묵상 노트·증표 메뉴 삭제');
 assert.ok(!html.includes('id="btnChangeBook"') && !html.includes('id="readDiaryBtn"'), '읽기 화면 버튼 줄 삭제');
 assert.ok(nav.includes('function togglePlanCard('), '계획 메뉴 토글');
 assert.ok(nav.includes("view('read', undefined, 'direct')"), '주차·지도에서 읽기 화면으로 이동해 펼침');

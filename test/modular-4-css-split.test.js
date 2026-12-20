@@ -71,7 +71,7 @@ const { CSS_FILES, readCss } = require('./css-all');
 // 궁금할 때 찾기 규칙을 넣어 v203 기준값으로 고정한다.
 // 처음 진입·이동선 다듬기(v204, 2026-12-19): 앨범 위계·다크 대비·구절 선택
 // 막대·순례 지도 다음 읽을 곳 규칙을 넣어 v204 기준값으로 고정한다.
-const ORIGINAL_APP_CSS_SHA256 = '9b4f751ff7bb11e295e5b3422654fd28b830438f487361f5f81f7a5549d55870';
+const ORIGINAL_APP_CSS_SHA256 = 'bb5fe3bfed1d67bfd5276ed0cae6f8d65149355c99bebfffefccb57efc02a6ae';
 
 const css = readCss();
 const html = read('index.html');
@@ -100,7 +100,7 @@ assert.deepEqual(links, CSS_FILES, 'index.html <link> 순서가 CSS 파일 순�
 assert.ok(!html.includes('/css/app.css'), 'index.html에 app.css 링크가 남아 있으면 안 된다');
 
 // --- 3) sw.js 캐시 목록·버전 ---
-assert.match(sw, /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v208-today-note-web-simplify'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of CSS_FILES) {
   assert.ok(shell.includes(`'/${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);

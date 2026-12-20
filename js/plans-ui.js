@@ -200,7 +200,7 @@ function renderPlanCardPreview(){
   const periodText=startStr+(endStr?' ~ '+endStr:'')+' · 총 '+calendarDays+'일'+(planSkipSundays?' (읽기 '+nDays+'일, 주일 제외)':'');
   const status='시작 가능';
   // 읽기 화면 계획 카드와 동일한 레이아웃
-  const programTitle=(planType==='chrono'||planType==='custom')?'연대순 통독':'말씀의 길';
+  const programTitle=(planType==='chrono')?'연대순 통독':'말씀의 길';
   box.innerHTML=
     '<p class="small muted mb-8">저장 후 '+programTitle+'에 표시될 카드 미리보기</p>'+
     '<div class="card border-gold">'+
@@ -275,12 +275,6 @@ function renderSavedPlans(){
   /* v164: 저장된 말씀의 길 목록은 중복이라 삭제했다. 수정·삭제는 걷기 카드에서 한다. */
   try{ renderIcsOptions(); }catch(e){}
 }
-/* 설계 2-1번 (ii): 옛 종류 → 편집 시 전환 목표. custom은 같은 12시대
- * 계열인 chrono(12시대 전부)로, 나머지는 all(전체통독)로 바꾼다.
- * all·chrono가 아니면 null을 돌려준다. */
-function legacyPlanTypeTarget(t){
-  return {custom:'chrono',ot:'all',nt:'all',psalms:'all',gospels:'all',customBooks:'all'}[t]||null;
-}
 /* v198: 통독 범위는 고른 책으로 고정한다. 선택 칸 없이 고정 표시만 하고
  * 내부 값은 숨은 입력(#planType)에 둔다. 전체통독(all)·연대순(chrono)
  * 밖의 옛 값은 'all'로 떨어뜨린다. app.js 첫 진입·backup.js 복원 가드와
@@ -307,17 +301,7 @@ async function editSavedPlan(planId){
   const p=savedPlans.find(x=>x.id===planId);if(!p)return;
   if(editingPlanId===planId)return;
   if(editingPlanId){if(!(await appConfirm('현재 편집 중인 변경 사항을 취소하고 다른 계획을 편집할까요?','편집 취소')))return;cancelPlanEdit()}
-  // 설계 2-1번 (ii) 편집 시 전환: 옛 종류 계획은 확인창을 거쳐 전체통독·
-  // 연대순 통독으로 바꾸어 편집한다. 취소하면 편집을 시작하지 않고 계획
-  // 데이터는 그대로 둔다. 전환은 폼에서만 일어나고, 저장할 때 savePlan이
-  // 선택 상자 값을 읽어 계획에 덮어쓴다. custom은 12시대 전부로 넓어진다.
-  const legacyTarget=legacyPlanTypeTarget(p.planType);
-  let editPlanType=p.planType||'all';
-  if(legacyTarget){
-    const ok=await appConfirm('이 계획은 옛 종류('+planTypeLabel(p.planType)+')입니다. '+planTypeLabel(legacyTarget)+'(으)로 바꾸어 편집합니다. 분량이 늘어날 수 있으니 미리보기에서 총 분량을 확인하세요.','옛 종류 계획 편집');
-    if(!ok) return;
-    editPlanType=legacyTarget;
-  }
+  const editPlanType=(p.planType==='chrono')?'chrono':'all';
   const priorEditingId=editingPlanId;
   const formValues={};
   ['planName','planType','planReadOrder','planPaceMode','start','autoMode','autoDays','autoPerDay','autoEnd','days','customDays'].forEach(id=>{const el=$(id);if(el)formValues[id]=el.value});
@@ -327,8 +311,7 @@ async function editSavedPlan(planId){
   setPlanTypeSelectValue(editPlanType);
   if($('planReadOrder'))$('planReadOrder').value=p.readOrder||'backlogFirst';
   if($('planPaceMode'))$('planPaceMode').value=p.paceMode||'fixed';
-  // 옛 custom 계획은 chrono(12시대 전부)로 전환하므로 부분집합 대신 전부로 둔다.
-  customPeriodSet=(p.planType==='custom'?[1,2,3,4,5,6,7,8,9,10,11,12]:(p.customPeriodSet||[1,2,3,4,5,6,7,8,9,10,11,12])).slice();
+  customPeriodSet=[1,2,3,4,5,6,7,8,9,10,11,12];
   customBookSet=Array.isArray(p.customBookSet)?p.customBookSet.slice():[...Array(books.length).keys()];
   onPlanTypeChange();
   $('start').value=p.start||start;
@@ -388,7 +371,7 @@ function onPlanTypeChange(){
    * 고를 때 보인다. 조건은 chrono||custom 그대로 둔다 — 새로 만들기에서는
    * custom이 될 수 없어 실질적으로 chrono일 때만 보이고, 옛 custom 계획을
    * 편집할 때도 안내가 필요하다. 시대·개별 선택 패널은 삭제했다. */
-  if($('chronoInfoCard')) $('chronoInfoCard').classList.toggle('hidden', !(planType==='chrono'||planType==='custom'));
+  if($('chronoInfoCard')) $('chronoInfoCard').classList.toggle('hidden', !(planType==='chrono'));
   rebuildPlanSeq();
   syncPeriodFromAuto();
 }
@@ -510,7 +493,7 @@ function savePlan(){
     return;
   }
   const existing=editingPlanId?savedPlans.find(x=>x.id===editingPlanId):null;
-  const targetProgramId=(planType==='chrono'||planType==='custom')?'chrono':'malssumgil';
+  const targetProgramId=(planType==='chrono')?'chrono':'malssumgil';
   const targetTitle=targetProgramId==='chrono'?'연대순 통독':'말씀의 길';
   const sameProgramPlan=savedPlans.find(x=>planProgramId(x)===targetProgramId&&(!existing||x.id!==existing.id));
   if(sameProgramPlan){
@@ -860,8 +843,8 @@ function renderPilgrimWeekBody(id,week){
         '<span class="small muted">'+pilgrimWeekDateLabel(d.date)+'</span></span>'+
         '<span class="min-w-0"><span class="program40-day-range">'+safe(d.range)+'</span></span></button>'+
         '<span class="program40-day-state"><span class="small '+(d.complete?'program40-done':'muted')+'">'+(d.complete?'완료 ✓':'미완료')+'</span>'+
-        (written?'<span class="small program40-diary-mark">순례일기 ✓</span>'
-          :'<button type="button" class="alt program40-day-write" data-action="writePilgrimDayDiary" data-arg="'+id+':'+week+':'+d.day+'">순례일기 작성</button>')+'</span></div>';
+        (written?'<span class="small program40-diary-mark">묵상 노트 ✓</span>'
+          :'<button type="button" class="alt program40-day-write" data-action="writePilgrimDayDiary" data-arg="'+id+':'+week+':'+d.day+'">묵상 쓰기</button>')+'</span></div>';
     }).join('')+'</div>';
 }
 function openPilgrimWeek(id,week){
@@ -881,7 +864,7 @@ function pilgrimDayContext(id,week,day){
   const w=pilgrimPlanWeeks(plan).find(function(x){ return x.week===week; });
   const d=w?w.days.find(function(x){ return x.day===day; }):null;
   if(!d||d.rest) return null;
-  const base=(typeof planNoteContext==='function')?planNoteContext(plan,'pilgrim-diary'):{programId:id,recordType:'pilgrim-diary',planId:plan.id,runId:plan.id};
+  const base=(typeof planNoteContext==='function')?planNoteContext(plan,'meditation-note'):{programId:id,recordType:'meditation-note',planId:plan.id,runId:plan.id};
   return Object.assign({},base,{
     week:week,day:day,dayName:pilgrimDayName(day),date:d.date,
     range:d.range,passage:pilgrimItemsPassage(d.items),items:d.items,plan:plan
@@ -903,13 +886,13 @@ function openPilgrimDayReading(id,week,day){
 }
 function writePilgrimDayDiary(id,week,day){
   const ctx=pilgrimDayContext(id,week,day);
-  if(!ctx){ try{ toast('이 날은 순례일기를 쓸 분량이 없습니다.'); }catch(e){} return; }
+  if(!ctx){ try{ toast('이 날은 묵상 노트를 쓸 분량이 없습니다.'); }catch(e){} return; }
   const noteCtx=Object.assign({},ctx); delete noteCtx.items; delete noteCtx.plan;
   pendingNoteContext=noteCtx;
   openNoteSheet({
     verse:ctx.range,
     context:noteCtx,
     hint:(id==='chrono'?'연대순 통독':'말씀의 길')+' 제'+week+'주 '+pilgrimDayName(day)+
-      (ctx.range?' · '+ctx.range:'')+' 순례일기로 저장됩니다.'
+      (ctx.range?' · '+ctx.range:'')+' 묵상 노트로 저장됩니다.'
   });
 }

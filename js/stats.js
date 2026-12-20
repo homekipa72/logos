@@ -395,6 +395,25 @@ function pilgrimRangeProgress(era){
  * 책은 1장부터 다시 읽기). 인증서 버튼은 행 버튼 밖에 둔다(버튼 안에
  * 버튼을 넣을 수 없어서) — 통독 완료 칩 바로 옆, n/m장 · %는 그 뒤에
  * 한 줄로 둔다. 인증서 버튼은 누적 기준(cumDone/cumTotal)으로 그린다. */
+
+/* v208: 넓은 화면 읽기 본문 오른쪽 순례 지도 요약. 범위별 진행 데이터는
+ * 기존 pilgrimRangeProgress를 재사용하고, 좁은 화면에서는 CSS로 숨긴다. */
+function renderReadMapSummary(){
+  const host=(typeof $==='function')?$('readMapSummary'):null;
+  if(!host) return;
+  const rows=PILGRIM_MAP_ROWS.map(function(era){
+    const pr=pilgrimRangeProgress(era);
+    const pct=pr.totalBooks?Math.round(pr.doneBooks/pr.totalBooks*100):0;
+    const next=pr.nextBook!=null&&books[pr.nextBook]?'다음 '+books[pr.nextBook][0]:'완독';
+    return '<div class="read-map-row"><div class="read-map-row-head"><b>'+safe(era.label)+'</b>'+
+      '<span class="muted">'+pr.doneBooks+'/'+pr.totalBooks+'권</span></div>'+
+      '<div class="read-map-bar"><div class="read-map-bar-fill" data-pct="'+pct+'" data-bg="'+era.color+'"></div></div>'+
+      '<div class="small muted mt-4">'+safe(next)+'</div></div>';
+  }).join('');
+  host.innerHTML='<b>순례 지도</b>'+rows;
+  try{ if(typeof applyDataStyles==='function') applyDataStyles(host); }catch(e){}
+}
+
 function pilgrimBookRowHtml(m, selected){
   const done=m.state==='done';
   const chip=done?' <span class="badge-cert-chip read-cert-done">통독 완료</span>':'';
@@ -507,7 +526,7 @@ function pilgrimMapMode(){
     if(id==='chrono') return 'chrono';
     if(id==='malssumgil') return 'range';
     const p=(typeof pilgrimCurrentPlan==='function')?pilgrimCurrentPlan():((typeof getActivePlan==='function')?getActivePlan():null);
-    if(p&&(p.planType==='chrono'||p.planType==='custom')) return 'chrono';
+    if(p&&(p.planType==='chrono')) return 'chrono';
   }catch(e){}
   return 'range';
 }

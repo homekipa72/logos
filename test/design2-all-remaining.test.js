@@ -47,12 +47,9 @@ async function main() {
   // 1-2 이름 통일: 연대순 통독.
   assert.ok(planSection.includes('연대순 통독은 아래 <b>12시대 핵심 본문</b>만 포함합니다'), '안내 카드 첫 문장은 "연대순 통독은 아래…"');
   assert.ok(planSection.includes('연대순 통독 성경 목록 (12시대 · 일부 책만)'), '안내 목록 제목도 "연대순 통독"');
-  assert.ok(plansDomain.includes("chrono:'연대순 통독'"), 'planTypeLabel chrono는 연대순 통독');
-  assert.ok(plansDomain.includes("custom:'연대순 통독'"), 'planTypeLabel custom은 연대순 통독(낡은 계획 표시용)');
-  assert.ok(plansStorage.includes("chrono:'연대순 통독'"), '이관 이름 chrono는 연대순 통독');
-  assert.ok(plansStorage.includes("custom:'연대순 통독'"), '이관 이름 custom은 연대순 통독');
-  // 안내 카드 조건은 그대로 chrono||custom (상위 설계도의 chrono 축소안은 정정됨).
-  assert.ok(plansUi.includes("classList.toggle('hidden', !(planType==='chrono'||planType==='custom'))"), '안내 카드 조건은 chrono||custom 그대로');
+  assert.ok(plansDomain.includes("return t==='chrono'?'연대순 통독':'전체통독'"), 'v208: planTypeLabel은 두 종류만');
+  assert.ok(!plansStorage.includes('구버전 단일 계획 마이그레이션'), 'v208: 단일 계획 이관 제거');
+  assert.ok(plansUi.includes("classList.toggle('hidden', !(planType==='chrono'))"), 'v208: 안내 카드 조건은 chrono만');
   // 삭제 가드: 옛 패널 함수가 다시 살아나지 않게 한다.
   for (const name of ['renderRangePreview', 'renderPeriodChecks', 'toggleCustomPeriod', 'renderBookChecks', 'toggleCustomBook', 'selectAllCustomBooks']) {
     assert.ok(!plansUi.includes('function ' + name), name + ' 함수는 삭제한다');
@@ -61,28 +58,15 @@ async function main() {
   assert.ok(!plansUi.includes('periodBookLabels'), 'periodBookLabels는 plans-ui에서 안 쓴다');
   assert.ok(!plansStorage.includes('periodBookLabels'), 'periodBookLabels는 삭제한다');
   assert.ok(!navJs.includes('renderRangePreview'), 'navigation.js에 미리보기 호출은 없다');
-  // (ii) 편집 시 전환: 매핑표와 확인창 연결.
-  assert.ok(plansUi.includes('legacyPlanTypeTarget(p.planType)'), 'editSavedPlan은 전환 목표를 매핑표로 정한다');
-  assert.ok(plansUi.includes("appConfirm('이 계획은 옛 종류("), '옛 종류 편집 시 확인창을 띄운다');
-  assert.ok(plansUi.includes('setPlanTypeSelectValue(editPlanType)'), '편집 폼에는 전환된 종류를 넣는다');
+  // v208: 옛 종류 전환은 제거됐다.
+  assert.ok(!plansUi.includes('legacyPlanTypeTarget'), '전환 매핑표는 없다');
+  assert.ok(plansUi.includes('setPlanTypeSelectValue(editPlanType)'), '편집 폼에는 계획 종류를 넣는다');
   assert.ok(appJs.includes('setPlanTypeSelectValue(planType)'), 'app.js 첫 진입에도 값 가드가 있다');
   assert.ok(backupJs.includes('setPlanTypeSelectValue(planType)'), 'backup.js 복원에도 값 가드가 있다');
 }
 
-// 1번 매핑표·값 가드 동작 (vm).
+// v208: 값 가드 동작 (vm).
 {
-  const ctx = { $: (id) => null, appConfirm: async () => true };
-  vm.createContext(ctx);
-  vm.runInContext(extractFn(plansUi, 'legacyPlanTypeTarget'), ctx);
-  const target = ctx.legacyPlanTypeTarget;
-  assert.equal(target('custom'), 'chrono', 'custom → chrono');
-  assert.equal(target('ot'), 'all', 'ot → all');
-  assert.equal(target('nt'), 'all', 'nt → all');
-  assert.equal(target('psalms'), 'all', 'psalms → all');
-  assert.equal(target('gospels'), 'all', 'gospels → all');
-  assert.equal(target('customBooks'), 'all', 'customBooks → all');
-  assert.equal(target('all'), null, 'all은 전환 대상이 아니다');
-  assert.equal(target('chrono'), null, 'chrono는 전환 대상이 아니다');
   // 값 가드: 없는 값이면 all로 떨어뜨린다.
   const selectEl = { options: [{ value: 'all' }, { value: 'chrono' }], value: '' };
   const ctx2 = { $: (id) => (id === 'planType' ? selectEl : null) };
@@ -94,7 +78,7 @@ async function main() {
   assert.equal(selectEl.value, 'chrono', '있는 값이면 그대로 둔다');
 }
 
-// 1번 낡은 종류 6개가 계속 읽힌다 (vm: buildSeqForPlan).
+// v208: 계획 종류는 전체통독·연대순 두 가지만 읽힌다 (vm: buildSeqForPlan).
 {
   const fixtureBooks = Array.from({ length: 73 }, (_, i) => ['책' + (i + 1), 0, i === 0 ? 50 : i === 1 ? 40 : i === 2 ? 27 : 10, 'X']);
   const fixtureChrono = [[0, 1, 11, 1], [0, 12, 50, 2], [1, 1, 40, 3]];
@@ -109,20 +93,12 @@ async function main() {
   vm.createContext(ctx);
   vm.runInContext(extractFn(plansDomain, 'rebuildPlanSeq') + '\n' + extractFn(plansDomain, 'buildSeqForPlan') + '\n' + extractFn(plansDomain, 'totalChapters'), ctx);
   const seqFor = (p) => vm.runInContext('buildSeqForPlan(' + JSON.stringify(p) + ')', ctx);
-  assert.equal(seqFor({ planType: 'custom', customPeriodSet: [1, 2] }).length, 50, 'custom 부분집합(1·2시대)은 50장만 나온다');
-  assert.equal(seqFor({ planType: 'custom' }).length, 90, 'custom 기본값(12시대 전부)은 90장이다');
-  assert.equal(seqFor({ planType: 'customBooks', customBookSet: [1] }).length, 40, 'customBooks 고른 책만 나온다');
-  assert.equal(seqFor({ planType: 'ot' }).length, 547, 'ot는 구약 46권 전장이다');
-  assert.equal(seqFor({ planType: 'nt' }).length, 270, 'nt는 신약 27권 전장이다');
-  assert.equal(seqFor({ planType: 'psalms' }).length, 10, 'psalms는 시편 1권(픽스처 10장)이다');
-  assert.equal(seqFor({ planType: 'gospels' }).length, 40, 'gospels는 4복음서 픽스처 장수이다');
+  assert.equal(seqFor({ planType: 'chrono' }).length, 90, '연대순은 12시대 핵심 본문이다');
+  assert.equal(seqFor({ planType: 'all' }).length, 817, '전체통독은 73권 전장이다');
   assert.equal(ctx.planType, 'all', 'buildSeqForPlan 뒤 전역 planType은 복원된다');
-  // 라벨: 낡은 종류 이름은 그대로, chrono·custom만 연대순 통독이다.
   vm.runInContext(extractFn(plansDomain, 'planTypeLabel'), ctx);
   assert.equal(ctx.planTypeLabel('chrono'), '연대순 통독');
-  assert.equal(ctx.planTypeLabel('custom'), '연대순 통독');
-  assert.equal(ctx.planTypeLabel('ot'), '구약');
-  assert.equal(ctx.planTypeLabel('customBooks'), '개별 선택');
+  assert.equal(ctx.planTypeLabel('all'), '전체통독');
 }
 
 // ---------- 2번: 날짜 시차 (안 A: 기기 로컬 기준, KST 폴백) ----------
@@ -386,7 +362,7 @@ async function main() {
 }
 
 // ---------- 캐시 버전·테스트 연결 ----------
-assert.match(sw, /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION은 v206-plan-menu-rename');
+assert.match(sw, /CACHE_VERSION = 'v208-today-note-web-simplify'/, 'CACHE_VERSION은 v208-today-note-web-simplify');
 assert.ok(read('scripts/run-tests.js').includes('test/design2-all-remaining.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('design2-all-remaining tests: OK (1 plan-create, 2 local date + KST fallback, 3 install, 4 shared backup status, 6 eyebrows, 7 guide order)');

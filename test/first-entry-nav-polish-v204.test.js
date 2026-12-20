@@ -19,8 +19,8 @@ const vaultCss = read('css/vaults.css');
 const themeCss = read('css/theme.css');
 const readCss = read('css/read.css');
 
-assert.match(read('sw.js'), /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION v204');
-assert.ok(read('VSCODE.md').includes('v206-plan-menu-rename'), 'VSCODE 버전');
+assert.match(read('sw.js'), /CACHE_VERSION = 'v208-today-note-web-simplify'/, 'CACHE_VERSION v204');
+assert.ok(read('VSCODE.md').includes('v208-today-note-web-simplify'), 'VSCODE 버전');
 
 // 1·3·10·12 서재
 assert.ok(homeCss.includes('main button.library-first-guide{border:1px solid var(--gold-text);background:var(--card);color:var(--ink)}'), '처음 안내 입구가 밝은 배경에서 보인다');
@@ -30,7 +30,7 @@ for (const spine of ['73권 완독', '시간 순서', '성경통독과 영상 �
 }
 assert.ok(home.includes('library-spine-desc'), '책등 설명 렌더');
 assert.ok(homeCss.includes('writing-mode:vertical-rl'), '책등 세로 방향 유지');
-for (const label of ['오늘의 말씀', '순례 묵상 노트', '증표·인증서']) {
+for (const label of ['오늘의 말씀', '묵상 노트', '증표·인증서']) {
   assert.ok(home.includes('>' + label + '</button>'), '한 줄 입구: ' + label);
 }
 assert.ok(home.includes('libraryQuickLinksHtml()'), '선택 화면 아래 한 줄 입구');
@@ -45,7 +45,7 @@ assert.ok(plans.includes("toggle.setAttribute('aria-pressed',String(planSkipSund
 
 // 4 안내
 assert.ok(guide.includes("단계</p>"), '단계 번호 숫자 표시');
-assert.ok(guide.includes('주차 목록에서 날마다 순례일기 작성을 눌러'), '순례일기 쓰는 위치');
+assert.ok(guide.includes('주차 목록에서 날마다 묵상 쓰기을 눌러'), '묵상 노트 쓰는 위치');
 assert.ok(guide.includes('!guideTouched'), '안내 상태 유지');
 assert.ok(guide.includes('scrollToAnchor(5)'), '설정 앵커 재시도');
 
@@ -57,10 +57,10 @@ assert.ok(app.includes('openPilgrimWeeks(active.id)'), '진행 중이면 주차 
 
 // 6 라벨
 for (const [name, src] of [['html', html], ['home', home], ['plans', plans], ['p40', p40]]) {
-  assert.ok(!src.includes('순례 일기'), name + ' 순례일기 통일');
+  assert.ok(!src.includes('순례일기') && !src.includes('순례 묵상 노트'), name + ' 묵상 노트 통일');
 }
-assert.ok(p40.includes("item('notes', '순례 묵상 노트'"), '40주간 메뉴 순례 묵상 노트');
-assert.ok(!p40.includes("item('notes', '묵상노트'"), '40주간 묵상노트 라벨 제거');
+assert.ok(p40.includes("item('notes', '묵상 노트'"), '40주간 메뉴 묵상 노트');
+assert.ok(!p40.includes('순례 묵상 노트'), '40주간 옛 라벨 제거');
 
 // 7 삭제·중단
 assert.ok(!html.includes('id="btnDeletePlan"'), '계획 화면 삭제 버튼 제거(v205)');

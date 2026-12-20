@@ -1,6 +1,6 @@
 'use strict';
 // v192(1-B): 읽는 자리 기록 하단 시트와 임시 저장.
-// - 시트 마크업·진입(날짜별 순례일기·묵상 작성, 40주간 묵상 쓰기)
+// - 시트 마크업·진입(날짜별 묵상 노트·묵상 작성, 40주간 묵상 쓰기)
 // - 임시 저장은 기기 로컬 noteDraft_v1만 쓰고 동기화 키를 만들지 않는다
 // - 저장하면 임시 저장이 지워지고 40주간 주차 상세가 다시 그려진다
 const assert = require('node:assert/strict');
@@ -17,7 +17,7 @@ const cloudCore = read('js/cloud-core.js');
 
 assert.ok(html.includes('id="noteSheetBackdrop"'), '하단 시트 배경이 있어야 한다');
 assert.ok(html.includes('id="sheetReflection"'), '시트 묵상 입력이 있어야 한다');
-assert.ok(!html.includes('data-action="openSelectedNoteSheet"'), 'v200: 구절 선택 순례 일기 진입은 없다');
+assert.ok(!html.includes('data-action="openSelectedNoteSheet"'), 'v200: 구절 선택 묵상 노트 진입은 없다');
 assert.ok(html.includes('data-action="saveNoteSheet"'), '시트 저장 버튼이 있어야 한다');
 assert.ok(html.includes('/css/note-sheet.css'), '시트 CSS가 연결되어야 한다');
 assert.ok(css.includes('max-height:min(88dvh,100%)'), '키보드 대응 최대 높이가 있어야 한다 (v193 보이는 화면 높이로 제한)');

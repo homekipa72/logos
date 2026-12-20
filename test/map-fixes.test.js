@@ -33,7 +33,7 @@ const homeCss = read('css/home.css');
 const css = require('./css-all').readCss();
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v208-today-note-web-simplify'/, 'CACHE_VERSION은 v137-map-cert-labels');
 
 function extractBlock(src, startMarker, endMarker) {
   const start = src.indexOf(startMarker);

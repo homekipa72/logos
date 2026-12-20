@@ -264,7 +264,6 @@ function reissueCertificateRecord(no){
     planName:old.planName||extra.planName||'',
     periodStart:old.periodStart||extra.periodStart||'',
     programs:Array.isArray(old.programs)?old.programs.slice():[],
-    legacyCommon:!!old.legacyCommon,
     immutable:true,
     status:'valid',
     reissuedFrom:no
@@ -420,7 +419,7 @@ function renderBadges(){ ensureBadgeState();
   const scopeTitle=albumScopeLabel(albumProgramScope);
   if($('albumTitle')) $('albumTitle').textContent=(!albumOutside&&scopeTitle)?scopeTitle+' 증표·인증서 앨범':'증표·인증서 앨범';
   if($('albumDesc')) $('albumDesc').textContent=scopeTitle
-    ? scopeTitle+'에서 받은 증표와 인증서'+(albumProgramScope==='program40'?'만 보여줍니다.':', 출처가 없는 기존 공통 기록만 보여줍니다.')
+    ? scopeTitle+'에서 받은 증표와 인증서만 보여줍니다.'
     : '모든 프로그램에서 받은 증표와 인증서를 한곳에서 돌아봅니다.';
   renderAlbumScopeActions('badges');
   if($('myBadgesTitle')) $('myBadgesTitle').textContent=scopeTitle?scopeTitle+' 증표함':'나의 증표함';
@@ -576,12 +575,12 @@ function renderCertificateVault(){
   const scopeTitle=albumScopeLabel(albumProgramScope);
   if($('albumTitle')) $('albumTitle').textContent=(!albumOutside&&scopeTitle)?scopeTitle+' 증표·인증서 앨범':'증표·인증서 앨범';
   if($('albumDesc')) $('albumDesc').textContent=scopeTitle
-    ? scopeTitle+'에서 받은 증표와 인증서'+(albumProgramScope==='program40'?'만 보여줍니다.':', 출처가 없는 기존 공통 기록만 보여줍니다.')
+    ? scopeTitle+'에서 받은 증표와 인증서만 보여줍니다.'
     : '모든 프로그램에서 받은 증표와 인증서를 한곳에서 돌아봅니다.';
   renderAlbumScopeActions('certificates');
   if($('certificateVaultTitle')) $('certificateVaultTitle').textContent=(scopeTitle?scopeTitle+' 인증서함':'나의 인증서함')+(certEra==='all'?'':' · '+eraLabel);
   if($('certificateVaultDesc')) $('certificateVaultDesc').textContent=certEra==='all'
-    ? (scopeTitle?scopeTitle+'에서 발급된 인증서'+(albumProgramScope==='program40'?'를':'와 기존 공통 기록을')+' 모아보고 저장·공유할 수 있습니다.':'발급된 인증서를 모아보고 저장·공유할 수 있습니다.')
+    ? (scopeTitle?scopeTitle+'에서 발급된 인증서를 모아보고 저장·공유할 수 있습니다.':'발급된 인증서를 모아보고 저장·공유할 수 있습니다.')
     : eraLabel+' 범위의 인증서를 모아보고 저장·공유할 수 있습니다.';
   // 시대 탭 UI 상태
   document.querySelectorAll('[data-cert-era]').forEach(b=>{

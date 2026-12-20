@@ -360,7 +360,6 @@ function applyDataStyles(root){
       else if(name === 'preview') preview();
       else if(name === 'importData') importData(e);
       else if(name === 'renderNotes') renderNotes();
-      else if(name === 'assignNoteSource') assignNoteSource(el.dataset.arg, el.value);
       else if(name === 'renderVerseShelf') renderVerseShelf();
       else if(name === 'toggleNotes') toggleNotes();
       else if(name === 'weeklyPlan'){ store.weeklyPlanId=el.value; renderWeeklySummary(); }
@@ -377,7 +376,6 @@ function applyDataStyles(root){
       if(name === 'updateVerseNoteCount') updateVerseNoteCount();
       else if(name === 'renderPlanCardPreview') renderPlanCardPreview();
       else if(name === 'renderNotes') renderNotes();
-      else if(name === 'assignNoteSource') assignNoteSource(el.dataset.arg, el.value);
       else if(name === 'renderVerseShelf') renderVerseShelf();
       else if(ACTIONS[name]) ACTIONS[name](el);
     }catch(err){ console.warn('data-input', name, err); }
@@ -393,15 +391,12 @@ try{ window.safe = safe; }catch(e){}
 // (renderNotes / deleteNote 는 [확장 3]에서 정의)
 
 /* init form values & first paint */
-/* 설계 2-1번 §5.3 값 가드: 옛 종류가 들어 있어도 선택 상자가 비지 않게
- * setPlanTypeSelectValue()로 'all'로 떨어뜨린다. 시대·개별 선택 패널은
- * 삭제했으므로 첫 진입 때 패널을 펼치지 않는다. 안내 카드는 chrono일 때
- * 보인다(조건 chrono||custom은 그대로 — 옛 custom은 가드로 all이 된다). */
+/* 계획 종류는 전체통독(all)·연대순(chrono) 두 가지만 둔다(v208). */
 if(typeof setPlanTypeSelectValue==='function') setPlanTypeSelectValue(planType);
 else if($('planType'))$('planType').value=planType;
 if([90,180,365,730].includes(days)){if($('days'))$('days').value=String(days)}
 else if($('days')){$('days').value='customDays';if($('customDays'))$('customDays').value=days;if($('customDaysWrap'))$('customDaysWrap').classList.add('hidden')}
-if(planType==='chrono'||planType==='custom'){if($('chronoInfoCard'))$('chronoInfoCard').classList.remove('hidden')}
+if(planType==='chrono'){if($('chronoInfoCard'))$('chronoInfoCard').classList.remove('hidden')}
 selectBook(0);renderSavedPlans();
 /* v187 딥링크 첫 진입: 주소가 가리키는 화면을 연다. 홈이면 기존처럼
  * dashboard()만 부르고, 다른 화면이면 view()가 그 화면을 그린다

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#172b43"><title>Logos - 말씀의 길</title>
-<meta name="description" content="가톨릭 성경 통독·매일미사·순례일기. 한국천주교주교회의 성경과 함께하는 Logos.">
+<meta name="description" content="가톨릭 성경 통독·매일미사·묵상 노트. 한국천주교주교회의 성경과 함께하는 Logos.">
 <meta property="og:title" content="Logos - 말씀의 길">
-<meta property="og:description" content="말씀의 길, 순례의 증표, 매일미사, 순례일기">
+<meta property="og:description" content="말씀의 길, 순례의 증표, 매일미사, 묵상 노트">
 <meta property="og:type" content="website">
 <meta property="og:image" content="/icons/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -58,7 +58,7 @@
 <button type="button" class="active" data-v="home" aria-current="page">서재</button>
 <button type="button" data-v="missa">오늘의 말씀</button>
 <button type="button" id="navReadBtn" data-v="read">말씀의 길 걷기</button>
-<button type="button" data-v="notes">순례 묵상 노트</button>
+<button type="button" data-v="notes">묵상 노트</button>
 <button type="button" data-v="badges">증표·인증서</button>
 <button type="button" data-v="guide">Logos Library 안내</button>
 <button type="button" data-v="settings">환경 설정</button>
@@ -168,6 +168,7 @@
 <!-- 말씀의 길 2단계 읽기(C) 글꼴 바: 글자 크기(작게·보통·크게)와 글꼴(명조·고딕) 전환만 둔다.
      읽는 동안 가라앉았다가 손대면 나타난다. 7단계에서 본문 집중·구절 선택·다시 불러오기·
      이 책 내려받기·안 읽은 장으로 도구 버튼을 없앴다. -->
+<div class="read-layout"><div class="read-main-col">
 <div class="read-typebar" id="readTypeBar">
   <button type="button" class="alt typebar-btn typebar-font" data-action="nudgeFont" data-arg="-1" aria-label="글자 작게">A−</button>
   <button type="button" class="alt typebar-btn typebar-font" data-action="resetFontSize" aria-label="글자 보통 크기">보통</button>
@@ -178,7 +179,8 @@
   <button type="button" class="alt typebar-btn typebar-action" data-action="hideReadTypebar" aria-label="글꼴 바 숨기기">숨기기</button>
 </div>
 <div class="card" id="readBodyCard"><div class="row row-between-center" ><h3 id="chapterHeading" class="m-0">성경 본문</h3></div><p class="small muted m-10-0" id="verseTapHint">절을 누르면 읽음 표시가 저장되고, 다시 누르면 해제됩니다.</p><div id="selectHint" class="notice hidden m-10-0" >본문의 구절을 눌러 선택한 뒤 전체 선택, 공유 또는 구절 묵상을 할 수 있습니다.</div><div id="selectBar" class="copybar hidden"><span id="selectCount" class="cnt">0절 선택</span><label class="copy-nums small sel-extra"><input type="checkbox" id="copyNums" checked> 절 번호</label><button type="button" class="alt sel-extra" data-action="selectAllVerses">전체</button><button type="button" class="sel-extra" data-action="doCopyVerses">공유</button><button type="button" class="alt sel-extra" data-action="openSelectedVerseNote">구절 묵상</button><button type="button" id="noteVerseDoneBtn" class="hidden" data-action="completeNoteVerseSelection">선택 완료</button><button type="button" class="alt" data-action="clearSelectMode">닫기</button></div><div id="chapterCompleteBar" class="chapter-complete-bar hidden" hidden></div>
-<div id="bibleText" class="bible-text bible-verses"><p class="muted">성경의 책과 장을 선택하면 본문이 표시됩니다.</p></div></div>
+<div id="bibleText" class="bible-text bible-verses"><p class="muted">성경의 책과 장을 선택하면 본문이 표시됩니다.</p></div></div></div>
+<aside class="card read-map-summary" id="readMapSummary" aria-label="순례 지도 요약"></aside></div>
 <!-- 8단계: 장 이동 버튼은 화면 하단 중앙에 떠 있는 막대 — 스크롤해도 계속 보인다.
      7단계의 본문 아래 배치를 되돌린다. DOM 순서는 본문 뒤 그대로 두고 CSS(.read-nav-bottom)만 고정한다.
      이 장 완료를 누르면 다음 장으로 넘어가 넘어간 본문의 맨 위로 이동한다. -->
@@ -214,8 +216,7 @@
 <div class="small label-strong" >2. 통독 범위</div>
 <!-- v198: 범위는 고른 책으로 고정한다. 말씀의 길=전체통독(all),
      연대순 통독=연대순(chrono). 선택 칸 없이 고정 표시만 하고,
-     내부 값은 숨은 입력에 둔다. 옛 종류 계획 편집은 확인창을 거쳐
-     전체통독·연대순으로 전환된 값이 고정 표시된다. -->
+     내부 값은 숨은 입력에 둔다. -->
 <p class="plan-type-fixed">범위 <b id="planTypeFixedLabel">전체통독</b></p>
 <input type="hidden" id="planType" value="all">
 </div>
@@ -322,10 +323,10 @@
 </section>
 <section id="notes" class="hidden">
 <button type="button" class="alt nav-back-btn" data-action="navBack">‹ 서재</button>
-<h1 class="h1" tabindex="-1">순례 묵상 노트</h1>
-<p class="muted">모든 순례일기와 묵상, 구절 묵상을 한곳에 보관합니다. 이곳에서는 새 기록을 작성하지 않습니다.</p>
+<h1 class="h1" tabindex="-1">묵상 노트</h1>
+<p class="muted">묵상 노트와 구절 묵상을 한곳에 보관합니다. 이곳에서는 새 기록을 작성하지 않습니다.</p>
 <div class="notice small" id="noteWriteGuide">
-  <p class="m-0">순례일기는 진행 중인 프로그램의 주차 목록에서 날마다 작성하고, 구절 묵상은 본문에서 구절을 선택해 남깁니다.</p>
+  <p class="m-0">묵상 노트는 진행 중인 프로그램의 주차 목록에서 날마다 작성하고, 구절 묵상은 본문에서 구절을 선택해 남깁니다.</p>
   <div class="row mt-8"><button type="button" class="alt" data-action="openNoteWriteGuide">작성하러 가기</button></div>
 </div>
 
@@ -338,8 +339,8 @@
     <button type="button" class="program40-top-item" data-f="program40" data-action="setNoteProgramFilter" data-arg="program40">성경통독 40주간</button>
   </nav>
   <div class="row mt-10" >
-    <input id="noteSearch" aria-label="순례 묵상 노트 검색" type="search" placeholder="구절·내용 검색" data-input="renderNotes" class="min-w-200">
-    <select id="noteSort" aria-label="순례 묵상 노트 정렬" data-change="renderNotes">
+    <input id="noteSearch" aria-label="묵상 노트 검색" type="search" placeholder="구절·내용 검색" data-input="renderNotes" class="min-w-200">
+    <select id="noteSort" aria-label="묵상 노트 정렬" data-change="renderNotes">
       <option value="new">최신순</option>
       <option value="upd">수정일순</option>
       <option value="old">오래된순</option>
@@ -521,10 +522,11 @@
       <label>글자 크기
         <select id="fontSize" data-change="applyTextStyle">
           <option value="14">14</option><option value="16">16</option>
-          <option value="18" selected>18</option><option value="20">20</option>
-          <option value="22">22</option><option value="24">24</option>
+          <option value="18">18</option><option value="20">20</option>
+          <option value="22" selected>22</option><option value="24">24</option>
           <option value="26">26</option><option value="28">28</option>
           <option value="32">32</option>
+          <option value="36">36</option><option value="40">40</option>
         </select> px
       </label>
       <label class="reading-font-label">글꼴
@@ -555,7 +557,7 @@
     <span class="small muted">계획 삭제 후에도 유지 · 백업 포함</span>
   </div>
 
-  <p class="small muted">모든 프로그램의 누적 읽음과 묵상 기록을 한곳에서 확인합니다. 프로그램 중단·삭제 뒤에도 유지되며, 아래 백업·동기화에서 보관하고 옮길 수 있습니다.</p>
+  <p class="small muted">모든 프로그램의 누적 읽음과 묵상 노트를 한곳에서 확인합니다. 프로그램 중단·삭제 뒤에도 유지되며, 아래 백업·동기화에서 보관하고 옮길 수 있습니다.</p>
   <div class="row mt-10-wrap-gap-8">
     <button type="button" class="alt" data-action="gotoSettingsBackup">백업으로 이동</button>
     <button type="button" class="alt" data-action="gotoSettingsSync">동기화로 이동</button>
@@ -574,7 +576,7 @@
       <div class="card soft-card">완료 장<div class="metric" id="sDone">0</div><div class="small muted">장 단위 완료</div></div>
       <div class="card soft-card">읽은 절<div class="metric" id="sVerses">0</div><div class="small muted">절 표시 합계</div></div>
       <div class="card soft-card">기록한 책<div class="metric" id="sBooks">0</div><div class="small muted">절·장 기록이 있는 책</div></div>
-      <div class="card soft-card">묵상·한 줄<div class="metric" id="sNotes">0</div><div class="small muted">순례일기 전체</div></div>
+      <div class="card soft-card">묵상·한 줄<div class="metric" id="sNotes">0</div><div class="small muted">묵상 노트 전체</div></div>
       <div class="card soft-card">누적 계획-장<div class="metric" id="sCumPlanCh">0</div><div class="small muted">계획별 완료 합</div></div>
       <div class="card soft-card">고유 완료 장<div class="metric" id="sCumUnique">0</div><div class="small muted">중복 제거</div></div>
     </div>
@@ -785,7 +787,7 @@
       <div><h2 id="accountModalTitle" class="m-4-0-navy">기록 동기화</h2></div>
       <button type="button" class="alt" data-action="closeAccount">닫기</button>
     </div>
-    <p class="small muted">회원가입 없이 계속 사용할 수 있습니다. 계정을 연결하면 통독 진도와 묵상 기록을 다른 기기에서도 이어볼 수 있습니다.</p>
+    <p class="small muted">회원가입 없이 계속 사용할 수 있습니다. 계정을 연결하면 통독 진도와 묵상 노트를 다른 기기에서도 이어볼 수 있습니다.</p>
    
 
 <div id="accountSignedOut">
@@ -936,7 +938,7 @@
     <label for="verseNoteInput" class="small block-label-navy">메모 · 구절 묵상</label>
     <textarea id="verseNoteInput" maxlength="200" rows="3" placeholder="선택한 성경 구절을 읽고 떠오른 묵상이나 메모를 적어 보세요." data-input="updateVerseNoteCount"></textarea>
     <div class="row row row-between-mt-6">
-      <span class="small muted">순례일기 · 구절 묵상에서 다시 볼 수 있습니다.</span><span class="small muted" id="verseNoteCount">0/200</span>
+      <span class="small muted">묵상 노트 · 구절 묵상에서 다시 볼 수 있습니다.</span><span class="small muted" id="verseNoteCount">0/200</span>
     </div>
     <div class="row row row-end-mt-12">
       <button type="button" class="alt" data-action="closeVerseNote">취소</button>
@@ -948,7 +950,7 @@
   <section class="note-sheet" role="dialog" aria-modal="true" aria-labelledby="noteSheetTitle">
     <div class="note-sheet-grab" aria-hidden="true"></div>
     <div class="row row-between-center">
-      <h2 id="noteSheetTitle" class="title-24-navy">순례일기</h2>
+      <h2 id="noteSheetTitle" class="title-24-navy">묵상 노트</h2>
       <button type="button" class="alt pad-6-12" data-action="closeNoteSheet">닫기</button>
     </div>
     <p id="noteSheetHint" class="notice small mb-10 hidden"></p>

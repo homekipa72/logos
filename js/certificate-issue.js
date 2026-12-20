@@ -10,25 +10,6 @@ function nextCertificateSeq(){
   return n;
 }
 
-function randomCertToken(len){
-  len=len||4;
-  try{
-    const arr=new Uint8Array(Math.ceil(len/2)+2);
-    crypto.getRandomValues(arr);
-    return Array.from(arr).map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join('').slice(0,len);
-  }catch(e){
-    return Math.random().toString(16).slice(2,2+len).toUpperCase().padEnd(len,'0');
-  }
-}
-/** 체크 문자: 번호 본문 문자 합의 모듈로 위조·오타 간단 검증용 */
-
-function certificateCheckChar(body){
-  const s=String(body||'');
-  let sum=0;
-  for(let i=0;i<s.length;i++) sum+=(s.charCodeAt(i)*(i+1))%97;
-  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 혼동 문자 제외
-  return alphabet[sum%alphabet.length];
-}
 /**
  * 고유 인증번호 (2026-12-04 개정 — 간단한 형식)
 
@@ -36,8 +17,7 @@ function certificateCheckChar(body){
  * 예: LOGOS-2026-0001
  * - YYYY: 발급 연도(로컬)
  * - NNNN: 전역 순번 0 채움 4자리 (certificateSeq_v1, 기기 단조 증가)
- * - 기존 긴 형식(LOG-B-GN-20261203-0007-A3F2-K)은 새로 만들지 않는다.
- *   기존 기록의 번호는 그대로 두고, parseCertificateNo는 두 형식 모두 인정한다.
+ * - v208: 옛 긴 형식 지원은 제거했다. 이 형식만 인정한다.
  * - 기기 내 certificateRecords 키와 충돌 시 재생성
  */
 function makeBadgeCertificateNo(defId, issuedAt, def){
@@ -57,25 +37,9 @@ function makeBadgeCertificateNo(defId, issuedAt, def){
 
 function parseCertificateNo(no){
   const s=String(no||'');
-  // 새 형식: LOGOS-{YYYY}-{NNNN} (2026-12-04~). 접미사는 충돌 폴백용이다.
-  let m=s.match(/^LOGOS-(\d{4})-(\d{4,})(?:-([A-Z0-9]+))?$/i);
-  if(m) return { raw:s, valid:true, format:'new', year:m[1], seq:m[2] };
-  // 구 형식: LOG-{CAT}-{SCOPE}-{YYYYMMDD}-{SEQ4}-{RAND4}-{CHK} (기존 기록용)
-  m=s.match(/^LOG-([BRGPX])-([A-Z0-9]+)-(\d{8})-(\d{4})-([A-F0-9]{4})-([A-Z0-9])$/i);
+  const m=s.match(/^LOGOS-(\d{4})-(\d{4,})(?:-([A-Z0-9]+))?$/i);
   if(!m) return { raw:s, valid:false };
-  const body=[m[1],m[2],m[3],m[4],m[5]].join('-').toUpperCase();
-  const chk=m[6].toUpperCase();
-  return {
-    raw:s,
-    valid:certificateCheckChar(body)===chk,
-    format:'legacy',
-    category:m[1].toUpperCase(),
-    scope:m[2].toUpperCase(),
-    ymd:m[3],
-    seq:m[4],
-    token:m[5].toUpperCase(),
-    check:chk
-  };
+  return { raw:s, valid:true, format:'new', year:m[1], seq:m[2] };
 }
 
 function saveCertificateRecord(def, award){
@@ -86,7 +50,7 @@ function saveCertificateRecord(def, award){
     no=issued.certificateNo||issued;
     seqNum=typeof issued==='object'?issued.seq:null;
   }
-  certificateRecords[no]={certificateNo:no,defId:def.id,count:award.count||1,seq:seqNum,issuedAt:award.lastAt||new Date().toISOString(),kind:badgeCertificateKind(def),category:certificateVaultCategory(def),programs:Array.isArray(award.programs)?award.programs.slice():[],legacyCommon:!!award.legacyCommon};
+  certificateRecords[no]={certificateNo:no,defId:def.id,count:award.count||1,seq:seqNum,issuedAt:award.lastAt||new Date().toISOString(),kind:badgeCertificateKind(def),category:certificateVaultCategory(def),programs:Array.isArray(award.programs)?award.programs.slice():[]};
   saveBadgeState();
 }
 
@@ -361,7 +325,6 @@ function issueCertificateFromBadge(){
     planName:extra.planName||'',
     periodStart:extra.periodStart||'',
     programs:Array.isArray(award.programs)&&award.programs.length?award.programs.slice():[badgeOriginProgramId(def)],
-    legacyCommon:!!award.legacyCommon,
     immutable:true
   };
   saveBadgeState();

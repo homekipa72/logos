@@ -326,7 +326,7 @@ async function deleteAccount() {
   const confirmed = await appConfirm(
     '회원 탈퇴를 진행하시겠습니까?\n\n' +
     '서버에 저장된 계정과 해당 계정의 클라우드 기록이 삭제됩니다.\n' +
-    '이 기기에 저장된 통독 진도와 묵상 기록은 삭제하지 않습니다.\n\n' +
+    '이 기기에 저장된 통독 진도와 묵상 노트는 삭제하지 않습니다.\n\n' +
     '중요한 기록은 먼저 JSON으로 백업해 주세요.',
     '회원 탈퇴'
   );
@@ -384,7 +384,7 @@ async function deleteAccount() {
 
     window.alert(
       '회원 탈퇴가 완료되었습니다.\n' +
-      '이 기기에 저장된 통독 진도와 묵상 기록은 유지됩니다.'
+      '이 기기에 저장된 통독 진도와 묵상 노트는 유지됩니다.'
     );
   } catch (error) {
     setMessage(error.message || '회원 탈퇴를 처리하지 못했습니다.', true);

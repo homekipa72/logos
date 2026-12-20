@@ -1,12 +1,14 @@
 # VS Code에서 작업하기 (Logos)
 
 현재 상태: 운영 `main`은 v176(`4ed62ba`), 작업 브랜치 `program-40weeks`는
-v206까지 맥 적용·검증·커밋·푸시됐고, 2026-12-19 22:35 PST 별도 주소
-배포본에서 `CACHE_VERSION=v206-plan-menu-rename` 반영을 확인했습니다.
-v197·v202 폰 확인은 완료됐고, v204·v205·v206 통합 폰 확인이 남아 있습니다.
-공개 `main` 병합은 별도 승인입니다. 로컬 작업 폴더는 `~/Projects/bible`,
-원격은 GitHub `homekipa72/logos`입니다. (폴더명 bible은 로컬 이름일 뿐,
-프로젝트 이름은 말씀의 길입니다.)
+v206까지 맥 적용·검증·커밋·푸시·배포됐고 문서 저장 커밋 `fdfbdb8`까지
+푸시됐습니다. v208 묶음(`CACHE_VERSION=v208-today-note-web-simplify`)은
+v207 내용을 흡수해 준비됐으나 맥 적용·검증·커밋·푸시·배포 전입니다.
+v207 묶음은 따로 적용하지 않습니다. v197·v202 폰 확인은 완료됐고,
+v204·v205·v206 통합 폰 확인이 남아 있습니다. 공개 `main` 병합은 별도
+승인입니다. 로컬 작업 폴더는 `~/Projects/bible`, 원격은 GitHub
+`homekipa72/logos`입니다. (폴더명 bible은 로컬 이름일 뿐, 프로젝트 이름은
+말씀의 길입니다.)
 
 AI 작업자는 먼저 `docs/AI-HANDOFF.md`(현재 상태·다음 작업),
 `docs/AI-COLLABORATION.md`(협업 기준), `docs/PLATFORM-REDESIGN.md`(재설계안)를

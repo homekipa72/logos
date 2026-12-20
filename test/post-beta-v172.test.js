@@ -23,7 +23,7 @@ const cloudAuth = read('js/cloud-auth.js');
 const nav = read('js/navigation.js');
 const theme = read('css/theme.css');
 
-assert.ok(sw.includes("CACHE_VERSION = 'v206-plan-menu-rename'"), '캐시 버전 v172');
+assert.ok(sw.includes("CACHE_VERSION = 'v208-today-note-web-simplify'"), '캐시 버전 v172');
 
 /* ---------- 1. 색상 토큰 (CSS만, JS 증표·카드 색상은 그대로) ---------- */
 for (const [token, hex] of [
@@ -139,7 +139,7 @@ assert.ok(html.includes('id="appDialogInputWrap"') && html.includes('id="appDial
 
 /* ---------- 11. 홈 히어로 보조 버튼 위계 ---------- */
 assert.ok(css.includes('main .home-hero button.alt.home-guide-btn{min-height:40px;padding:8px 12px;font-size:13px}'),
-  '순례 일기·안내 버튼은 40px·13px로 대표 버튼보다 한 단계 작다');
+  '묵상 노트·안내 버튼은 40px·13px로 대표 버튼보다 한 단계 작다');
 assert.ok(/\.home-word-main\{[^}]*min-height:52px[^}]*font-size:18px/.test(css), '대표 버튼은 52px·18px로 그대로이다');
 assert.ok(css.includes('.home-guide-btn{width:100%;min-height:44px'), '기존 보조 버튼 규칙은 남아 있다');
 

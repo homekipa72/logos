@@ -1,5 +1,5 @@
 'use strict';
-/** v200: 순례 묵상 노트 보관 화면·앨범 필터·서재 고정 이동. */
+/** v200: 묵상 노트 보관 화면·앨범 필터·서재 고정 이동. */
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -19,14 +19,14 @@ const plans = read('js/plans-ui.js');
 const app = read('js/app.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION v200');
-assert.ok(read('VSCODE.md').includes('v206-plan-menu-rename'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v208-today-note-web-simplify'/, 'CACHE_VERSION v200');
+assert.ok(read('VSCODE.md').includes('v208-today-note-web-simplify'), 'VSCODE 버전');
 
 // 메인 기록 책은 모든 프로그램에서 같은 이름으로 전체 보관 화면을 연다.
-assert.ok(home.includes("title: '순례 묵상 노트', chips: []"), '기록 책 이름 통일');
+assert.ok(home.includes("title: '묵상 노트', chips: []"), '기록 책 이름 통일');
 assert.ok(home.includes("action: 'openNoteRecords', arg: 'all'"), '기록 책은 밖의 보관 화면으로');
-assert.ok(!home.includes("title: '순례일기'") && !home.includes("title: '묵상노트'"),
-  '프로그램별 기록 책 이름은 남지 않는다');
+assert.ok(!home.includes('순례일기') && !home.includes('순례 묵상 노트'),
+  'v208: 옛 기록 이름은 남지 않는다');
 
 // 보관 화면: 네 가지 메뉴만, 작성 공간 없음, 프로그램 메뉴 없음.
 const notesSection = html.slice(html.indexOf('<section id="notes"'),
@@ -36,7 +36,7 @@ const chips = [...notesSection.matchAll(/data-action="setNoteProgramFilter" data
 assert.deepEqual(chips, [
   ['all', '전체'], ['malssumgil', '말씀의 길'],
   ['chrono', '연대순 통독'], ['program40', '성경통독 40주간']
-], '순례 묵상 노트 메뉴는 네 가지뿐이다');
+], '묵상 노트 메뉴는 네 가지뿐이다');
 assert.ok(!notesSection.includes('data-action="saveNote"'), '보관 화면에 작성 버튼이 없다');
 assert.ok(!notesSection.includes('notes-meditation-card'), '보관 화면에 작성 카드가 없다');
 assert.ok(!notesSection.includes('pilgrim-program-menu-host'), '보관 화면에 프로그램 메뉴가 없다');
@@ -60,15 +60,15 @@ assert.deepEqual(
 
 // 작성 체크가 있으면 날짜 행 작성 버튼을 숨긴다.
 assert.ok(p40.includes('d.kind === 1 || written ?'), '40주간 작성 완료 날짜는 버튼 숨김');
-assert.ok(plans.includes("(written?'<span class=\"small program40-diary-mark\">순례일기 ✓</span>'"),
+assert.ok(plans.includes("(written?'<span class=\"small program40-diary-mark\">묵상 노트 ✓</span>'"),
   '말씀·연대순 작성 완료 날짜는 체크만 표시');
 assert.ok(notes.includes("navCurrentSub.kind==='week'") && notes.includes("program40View.mode==='week'"),
   '기록 삭제 뒤 주차 화면을 다시 그려 작성 버튼을 되돌린다');
 
-// 구절 선택에는 순례 일기 버튼이 없고 구절 묵상만 남는다.
-assert.ok(!html.includes('id="selectDiaryBtn"'), '순례 일기 선택 버튼 삭제');
+// 구절 선택에는 묵상 노트 버튼이 없고 구절 묵상만 남는다.
+assert.ok(!html.includes('id="selectDiaryBtn"'), '묵상 노트 선택 버튼 삭제');
 assert.ok(html.includes('data-action="openSelectedVerseNote">구절 묵상</button>'), '구절 묵상 유지');
-assert.ok(!app.includes('openSelectedNoteSheet'), '순례 일기 선택 액션 삭제');
+assert.ok(!app.includes('openSelectedNoteSheet'), '묵상 노트 선택 액션 삭제');
 
 // 보이는 이동 버튼은 서재 하나로 고정하고 기기 뒤로가기 기록은 유지한다.
 assert.ok(nav.includes("b.textContent='‹ 서재'"), '서재 라벨 고정');
@@ -94,12 +94,12 @@ const visibilitySource = badge.slice(
 const visibility = vm.runInNewContext(
   'let badgeAwards={};' + visibilitySource +
   ';({originVisibleInScope,badgeAwardVisible,certificateVisibleInScope})');
-assert.equal(visibility.certificateVisibleInScope({ legacyCommon: true }, 'malssumgil'), true,
-  '기존 공통 인증서는 말씀의 길에 보인다');
-assert.equal(visibility.certificateVisibleInScope({ legacyCommon: true }, 'chrono'), true,
-  '기존 공통 인증서는 연대순 통독에도 보인다');
-assert.equal(visibility.certificateVisibleInScope({ legacyCommon: true }, 'program40'), false,
-  '기존 공통 인증서는 40주간 탭에 섞이지 않는다');
+assert.equal(visibility.certificateVisibleInScope({ programs: [] }, 'malssumgil'), false,
+  'v208: 출처 없는 인증서는 말씀의 길에 보이지 않는다');
+assert.equal(visibility.certificateVisibleInScope({ programs: ['chrono'] }, 'chrono'), true,
+  '출처 있는 인증서는 그 프로그램에 보인다');
+assert.equal(visibility.certificateVisibleInScope({ programs: [] }, 'program40'), false,
+  '출처 없는 인증서는 40주간 탭에 섞이지 않는다');
 assert.equal(visibility.certificateVisibleInScope({ program40: true }, 'program40'), true,
   '40주간 인증서는 40주간 탭에 보인다');
 assert.equal(visibility.certificateVisibleInScope({ program40: true }, 'malssumgil'), false,

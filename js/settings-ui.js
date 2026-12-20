@@ -66,9 +66,9 @@ function applyTextStyle() {
   syncReadingFontButtons(values.fontFamily);
   /* v172: 큰 글씨 설정 — 읽기 글자 크기를 메뉴·설명·버튼에도 단계별로 반영한다.
    * body에 data-text-size와 --text-delta를 두면 theme.css의 덮어쓰기 규칙이
-   * .small·메뉴·버튼 글자를 같은 단계만큼 키운다. 기본 18px에서는
-   * --text-delta가 0px이라 화면이 그대로이다. 작게(14px) 고르면 -2px까지만
-   * 줄이고, 크게(32px) 고르면 +6px까지만 키워 메뉴가 깨지지 않게 한다. */
+   * .small·메뉴·버튼 글자를 같은 단계만큼 키운다. UI 기준 18px에서는
+   * --text-delta가 0px이고 보통 기본 22px에서는 +4px이다. 작게(14px) 고르면
+   * -2px까지만 줄이고, 크게(40px) 고르면 +6px까지만 키워 메뉴가 깨지지 않게 한다. */
   try {
     const uiDelta = Math.max(-2, Math.min(6, Number(values.fontSize) - 18));
     if (document.body) {
@@ -107,7 +107,7 @@ function nudgeFont(direction) {
   if (!select) return;
   const options = settingsDomain.FONT_SIZES.map(Number);
   let index = options.indexOf(Number(select.value));
-  if (index < 0) index = options.indexOf(18);
+  if (index < 0) index = options.indexOf(Number(settingsDomain.DEFAULT_READING_SETTINGS.fontSize));
   index = Math.max(0, Math.min(options.length - 1, index + Number(direction || 0)));
   select.value = String(options[index]);
   applyTextStyle();
@@ -153,7 +153,7 @@ function resetFontSize() {
   if (!select) return;
   select.value = settingsDomain.DEFAULT_READING_SETTINGS.fontSize;
   applyTextStyle();
-  if (typeof toast === 'function') toast('글자 보통 크기');
+  if (typeof toast === 'function') toast('글자 보통 크기 22px');
 }
 
 function toggleNotes() {

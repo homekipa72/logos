@@ -17,8 +17,8 @@ async function startWithOneChapterPlan(page) {
   const plan = {
     id: PLAN_ID,
     name: PLAN_NAME,
-    planType: 'customBooks',
-    customBookSet: [JUDE_BOOK_INDEX],
+    planType: 'all',
+    customBookSet: [],
     customPeriodSet: [],
     start: todayLocal(),
     days: 1,
@@ -35,7 +35,11 @@ async function startWithOneChapterPlan(page) {
     localStorage.clear();
     localStorage.setItem('savedPlans', JSON.stringify([plan]));
     localStorage.setItem('activePlanId', planId);
-    localStorage.setItem('planReadingState_v1', JSON.stringify({}));
+    const chapters = {};
+    // 유다 서간 한 장만 남기고 나머지는 완료로 심어, 마지막 장 완료가 계획 완료가 되게 한다.
+    const counts = [50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,14,16,10,16,15,42,150,31,12,8,19,51,66,52,5,6,48,14,14,4,9,1,4,7,3,3,3,2,14,3,28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22];
+    counts.forEach((n, bi) => { for (let c = 1; c <= n; c++) if (!(bi === 71 && c === 1)) chapters[bi + ':' + c] = true; });
+    localStorage.setItem('planReadingState_v1', JSON.stringify({ [planId]: { chapters, verses: {} } }));
     localStorage.setItem('cumulativeReading_v1', JSON.stringify({}));
     localStorage.setItem('completedPlans_v1', JSON.stringify([]));
     localStorage.setItem('verseShelf_v1', JSON.stringify([]));

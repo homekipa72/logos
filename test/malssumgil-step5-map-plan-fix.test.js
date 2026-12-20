@@ -53,7 +53,7 @@ const pkg = read('package.json');
 }
 
 // --- 2) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v208-today-note-web-simplify'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step5-map-plan-fix.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 3) 동작 테스트: 지도 기하 (6단계: 뱀 구조가 없어지고 범위 카드가 된다) ---
@@ -182,14 +182,13 @@ const LEGACY_PLAN = {
 };
 
 {
-  // 4a) 낡은 키만 있고 계획이 없을 때: 이관이 한 번 일어나고 키는 치워진다.
+  // 4a) v208: 낡은 단일 계획 이관은 제거됐다. 키만 치워지고 계획은 만들지 않는다.
   const store = makeStore({ planType: 'all', start: '2026-01-01', days: '365' });
   const ctx = loadPlansStorage(store);
   const plans = vm.runInContext('savedPlans', ctx);
-  assert.equal(plans.length, 1, '이관이 계획을 한 번 만든다');
-  assert.equal(plans[0].planType, 'all', '이관된 계획은 낡은 planType을 쓴다');
-  assert.equal(store.planType, undefined, '이관 뒤 planType 키는 치워진다');
-  assert.equal(store.start, undefined, '이관 뒤 start 키는 치워진다');
+  assert.equal(plans.length, 0, '이관으로 계획을 만들지 않는다');
+  assert.equal(store.planType, undefined, 'planType 키는 치워진다');
+  assert.equal(store.start, undefined, 'start 키는 치워진다');
   // 4b) 사용자가 그 계획을 삭제하고 다시 들어오면 되살아나지 않는다.
   vm.runInContext('savedPlans.length = 0; persistPlans();', ctx);
   assert.equal(store.savedPlans, '[]', '삭제가 저장된다');
@@ -202,7 +201,7 @@ const LEGACY_PLAN = {
     savedPlans: JSON.stringify([LEGACY_PLAN]),
   });
   const ctx3 = loadPlansStorage(store3);
-  assert.equal(vm.runInContext('savedPlans', ctx3).length, 1, '계획이 남아 있으면 이관은 안 한다');
+  assert.equal(vm.runInContext('savedPlans', ctx3).length, 1, '저장된 계획은 그대로 둔다');
   assert.equal(store3.planType, undefined, '계획이 남아 있어도 planType 키는 치워진다');
   assert.equal(store3.start, undefined, '계획이 남아 있어도 start 키는 치워진다');
   vm.runInContext('savedPlans.length = 0; persistPlans();', ctx3);

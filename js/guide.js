@@ -40,13 +40,13 @@
     {
       number:'05', title:'짧게라도 묵상을 남기세요',
       summary:'마음에 남은 구절과 하루의 생각을 기록으로 남깁니다.',
-      detail:'본문에서 구절을 선택해 구절 묵상을 남기고, 순례일기는 주차 목록에서 날마다 순례일기 작성을 눌러 씁니다. 순례 묵상 노트는 모든 기록을 보관해 돌아보는 곳이며, 그곳에서는 새 기록을 작성하지 않습니다.',
-      destination:'notes', destinationLabel:'순례 묵상 노트 열기'
+      detail:'본문에서 구절을 선택해 구절 묵상을 남기고, 묵상 노트는 주차 목록에서 날마다 묵상 쓰기을 눌러 씁니다. 묵상 노트는 모든 기록을 보관해 돌아보는 곳이며, 그곳에서는 새 기록을 작성하지 않습니다.',
+      destination:'notes', destinationLabel:'묵상 노트 열기'
     },
     {
       number:'06', title:'여정을 돌아보세요',
       summary:'순례 지도, 기록, 증표와 인증서를 한곳에서 확인합니다.',
-      detail:'순례 지도에서는 말씀의 길 범위별 카드에서 진행 막대와 n/m권·다음 책을 확인하고, 연대순 통독은 12시대 카드에서 시대별 진도를 확인합니다. 순례 묵상 노트와 증표·인증서 앨범에서는 전체, 말씀의 길, 연대순 통독, 성경통독 40주간으로 나누어 볼 수 있습니다. 오늘의 말씀에서는 매일미사 독서와 복음을 날짜별로 읽습니다. 날짜는 기기 날짜 기준입니다.',
+      detail:'순례 지도에서는 말씀의 길 범위별 카드에서 진행 막대와 n/m권·다음 책을 확인하고, 연대순 통독은 12시대 카드에서 시대별 진도를 확인합니다. 묵상 노트와 증표·인증서 앨범에서는 전체, 말씀의 길, 연대순 통독, 성경통독 40주간으로 나누어 볼 수 있습니다. 오늘의 말씀에서는 매일미사 독서와 복음을 날짜별로 읽습니다. 날짜는 기기 날짜 기준입니다.',
       destination:'badges', destinationLabel:'증표·인증서 앨범 보기'
     }
   ];
@@ -67,18 +67,18 @@
   ];
   const faqs = [
     {category:'program',title:'다른 프로그램으로 바꿀 수 있나요?',body:'현재 여정을 중단하면 위치와 기록을 보존한 채 다른 책을 시작할 수 있습니다. 실제 진행은 한 번에 하나만 하며, 말씀의 길과 연대순 통독은 각각 계획 1개씩 보관할 수 있습니다.',destination:'home',destinationLabel:'서재로 가기'},
-    {category:'program',title:'중단과 삭제는 무엇이 다른가요?',body:'중단하면 같은 자리에서 이어서 시작할 수 있습니다. 삭제하면 현재 여정만 지워지고 묵상 기록, 증표·인증서, 읽음 표시는 남습니다.',destination:'home',destinationLabel:'서재에서 확인하기'},
+    {category:'program',title:'중단과 삭제는 무엇이 다른가요?',body:'중단하면 같은 자리에서 이어서 시작할 수 있습니다. 삭제하면 현재 여정만 지워지고 묵상 노트, 증표·인증서, 읽음 표시는 남습니다.',destination:'home',destinationLabel:'서재에서 확인하기'},
     {category:'program',title:'성경통독 40주간은 어떻게 진행하나요?',body:'실제로는 41주입니다. 첫날부터 엿샛날까지 읽고 이렛날 영상 강의를 시청합니다. 영상은 90% 이상 시청하면 완료되고, 한 주를 모두 마치면 주간 마스터 증서와 퍼즐 조각을 받습니다.',destination:'program40',destinationLabel:'성경통독 40주간 열기'},
     {category:'pace',title:'기간과 하루 분량은 어떻게 정하나요?',body:'말씀의 길이나 연대순 통독을 시작할 때 시작일을 정하고 자세히 설정을 여세요. 기간, 하루 분량, 종료일 중 한 가지 방식으로 정할 수 있으며 나머지 값은 자동으로 계산됩니다. 주일 제외와 읽기 순서도 함께 정할 수 있습니다.',destination:'plan',destinationLabel:'순례 만들기 열기'},
     {category:'pace',title:'기간·분량을 바꾸고 싶어요',body:'순례 계획(연대순 통독은 통독 계획)에서 계획 수정을 열어 기간과 하루 분량 설정을 다시 바꿀 수 있습니다. 밀린 분량이 있으면 밀린 분량 읽기, 남은 기간에 다시 배분, 건너뛰기 중 하나를 고를 수도 있습니다.',destination:'plan',destinationLabel:'계획 수정 열기'},
     {category:'pace',title:'밀린 분량은 어떻게 하나요?',body:'순례 계획(연대순 통독은 통독 계획)에서 밀린 분량을 먼저 읽거나, 남은 분량을 남은 기간에 다시 나누거나, 건너뛸 수 있습니다. 자동 재배분을 켜 두면 남은 분량을 남은 기간에 나누어 담습니다.',destination:'readCurrent',destinationLabel:'순례 계획 열기'},
     {category:'reading',title:'순례 계획·통독 계획에서 본문이 왜 안 보이나요?',body:'계획만 집중해서 볼 수 있도록 성경 본문 선택과 본문을 잠시 숨깁니다. 같은 메뉴를 다시 누르거나 계획에서 분량을 고르면 본문으로 돌아옵니다.',destination:'readCurrent',destinationLabel:'읽기 화면 열기'},
-    {category:'reading',title:'기록은 어디에서 보나요?',body:'순례 묵상 노트에서 전체, 말씀의 길, 연대순 통독, 성경통독 40주간으로 나누어 봅니다. 프로그램 안에서는 해당 프로그램의 현재 여정 기록만 보입니다.',destination:'notes',destinationLabel:'순례 묵상 노트 열기'},
+    {category:'reading',title:'기록은 어디에서 보나요?',body:'묵상 노트에서 전체, 말씀의 길, 연대순 통독, 성경통독 40주간으로 나누어 봅니다. 프로그램 안에서는 해당 프로그램의 현재 여정 기록만 보입니다.',destination:'notes',destinationLabel:'묵상 노트 열기'},
     {category:'reading',title:'오늘의 말씀은 어디에서 읽나요?',body:'진행 중 화면 아래쪽의 오늘의 말씀 책을 누르면 매일미사 독서와 복음을 바로 엽니다. 날짜는 기기 날짜 기준입니다.',destination:'missa',destinationLabel:'오늘의 말씀 열기'},
     {category:'certificate',title:'증표와 인증서는 어디에서 보나요?',body:'증표·인증서 앨범에서 전체 또는 프로그램별로 봅니다. 나의 증표함과 나의 인증서함은 앨범 안에서 바꿀 수 있습니다.',destination:'badges',destinationLabel:'증표·인증서 앨범 보기'},
     {category:'certificate',title:'인증서는 어떻게 발급받나요?',body:'범위를 모두 읽으면 증표가 남고, 환경 설정의 나의 정보에 입력한 성명으로 인증서를 발급해 인증서함에 보관할 수 있습니다. 발급된 인증서는 다시 발급되지 않습니다.',destination:'badges',destinationLabel:'증표·인증서 앨범 보기'},
     {category:'settings',title:'기록 백업과 동기화는 어떻게 하나요?',body:'환경 설정의 ‘6. 백업’에서 JSON 내보내기·가져오기를, ‘7. 동기화’에서 동기화 코드와 계정 동기화를 할 수 있습니다. 백업 파일과 동기화 코드는 공개된 곳에 보관하지 마세요.',destination:'settingsBackup',destinationLabel:'백업·동기화 설정 열기'},
-    {category:'settings',title:'글자 크기와 글꼴을 바꾸고 싶습니다',body:'환경 설정의 ‘4. 성경 읽기 · 텍스트’에서 글자 크기, 글꼴, 줄 간격을 조정합니다. 읽기 화면의 글자 바에서도 글자 크기를 조절할 수 있습니다.',destination:'settingsReading',destinationLabel:'읽기 환경 설정 열기'},
+    {category:'settings',title:'글자 크기와 글꼴을 바꾸고 싶습니다',body:'환경 설정의 ‘4. 성경 읽기 · 텍스트’에서 글자 크기, 글꼴, 줄 간격을 조정합니다. 읽기 화면의 글자 바에서도 글자 크기를 조절할 수 있습니다. 보통은 22px이며 최대 40px까지 키울 수 있습니다.',destination:'settingsReading',destinationLabel:'읽기 환경 설정 열기'},
     {category:'settings',title:'앱을 홈 화면에 설치하려면 어떻게 하나요?',body:'환경 설정의 ‘2. 앱(App) 설치’ 카드에서 설치합니다. 자동 설치 창이 뜨지 않아도 브라우저 메뉴에서 설치할 수 있습니다. 카카오톡 등 앱 안에서 열었다면 Safari나 Chrome으로 열어 주세요.',destination:'settingsAppInstall',destinationLabel:'환경 설정 열기'}
   ];
   const $ = (id) => document.getElementById(id);

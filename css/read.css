@@ -291,3 +291,16 @@ body.read-nav-sunk .read-nav-bottom{opacity:0;transform:translate(-50%,16px);poi
 
 /* v204: 구절 선택 막대가 열리면 장 이동 막대를 숨겨 겹치지 않게 한다 */
 body.verse-select-mode .read-nav-bottom{display:none}
+
+/* v208: 넓은 화면 읽기 본문 오른쪽 순례 지도 요약 */
+.read-map-summary{display:none}
+@media(min-width:1024px){
+  .read-layout{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:start}
+  .read-main-col{min-width:0}
+  .read-map-summary{display:block;position:sticky;top:26px;margin:0;color:var(--ink)}
+  .read-layout .bible-text{padding-inline:20px}
+  .read-map-row{margin-top:10px}
+  .read-map-row-head{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+  .read-map-bar{height:6px;border-radius:999px;background:var(--line,#e3ddd0);overflow:hidden;margin-top:4px}
+  .read-map-bar-fill{height:100%;border-radius:999px}
+}

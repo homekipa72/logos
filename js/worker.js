@@ -95,13 +95,8 @@ self.onmessage = function(e) {
       var customPeriodSet = payload.customPeriodSet || [];
       var customBookSet = payload.customBookSet || [];
       var seq = [];
-      var useChrono = (planType === 'chrono' || planType === 'custom');
-      if (useChrono) {
+      if (planType === 'chrono') {
         var allow = null;
-        if (planType === 'custom') {
-          allow = {};
-          for (var ci = 0; ci < customPeriodSet.length; ci++) allow[customPeriodSet[ci]] = 1;
-        }
         for (r = 0; r < meta.nRanges; r++) {
           base = r * 4;
           b = meta.chrono[base]; from = meta.chrono[base + 1]; to = meta.chrono[base + 2]; pid = meta.chrono[base + 3];
@@ -112,17 +107,7 @@ self.onmessage = function(e) {
         }
       } else {
         var idxs = [];
-        if (planType === 'ot') { for (i = 0; i < 46; i++) idxs.push(i); }
-        else if (planType === 'nt') { for (i = 0; i < 27; i++) idxs.push(i + 46); }
-        else if (planType === 'psalms') idxs = [22];
-        else if (planType === 'gospels') idxs = [46, 47, 48, 49];
-        else if (planType === 'customBooks') {
-          for (i = 0; i < customBookSet.length; i++) {
-            var xb = Number(customBookSet[i]);
-            if (xb >= 0 && xb < meta.nBooks) idxs.push(xb);
-          }
-          idxs.sort(function(a,b){ return a - b; });
-        } else { for (i = 0; i < meta.nBooks; i++) idxs.push(i); }
+        for (i = 0; i < meta.nBooks; i++) idxs.push(i);
         for (var j = 0; j < idxs.length; j++) {
           bi = idxs[j]; n = meta.bookChapters[bi];
           for (c = 1; c <= n; c++) seq.push({ book: bi, chapter: c, period: 0 });
@@ -328,22 +313,15 @@ function buildPlanSeqSync(payload) {
   const planType_ = payload.planType, customPeriodSet_ = payload.customPeriodSet || [];
   const customBookSet_ = payload.customBookSet || customBookSet || [];
   const seq = [];
-  const useChrono = (planType_ === 'chrono' || planType_ === 'custom');
-  if (useChrono) {
-    const allow = planType_ === 'custom' ? new Set(customPeriodSet_.map(Number)) : null;
+  if (planType_ === 'chrono') {
+    const allow = null;
     for (const [bi, from, to, pid] of chronoRanges) {
       if (allow && !allow.has(pid)) continue;
       const maxC = books[bi][2];
       for (let c = from; c <= Math.min(to, maxC); c++) seq.push({ book: bi, chapter: c, period: pid });
     }
   } else {
-    let idxs;
-    if (planType_ === 'ot') idxs = [...Array(46).keys()];
-    else if (planType_ === 'nt') idxs = [...Array(27).keys()].map(i => i + 46);
-    else if (planType_ === 'psalms') idxs = [22];
-    else if (planType_ === 'gospels') idxs = [46, 47, 48, 49];
-    else if (planType_ === 'customBooks') idxs = customBookSet_.map(Number).filter(bi => bi >= 0 && bi < books.length).sort((a,b)=>a-b);
-    else idxs = [...Array(books.length).keys()];
+    const idxs = [...Array(books.length).keys()];
     for (const bi of idxs) {
       for (let c = 1; c <= books[bi][2]; c++) seq.push({ book: bi, chapter: c, period: 0 });
     }

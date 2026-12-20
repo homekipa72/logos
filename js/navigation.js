@@ -119,7 +119,7 @@ function togglePlanCard(id){
 let currentViewId='home';
 let restoringView=false;
 /* v198: 화면 이동 기록. 큰 화면뿐 아니라 40주간 안쪽 화면(주차·날짜·
- * 영상·묵상노트·증표·인증서)과 순례일기 기록 화면까지 한 단계씩 쌓아,
+ * 영상·묵상 노트·증표·인증서)과 묵상 노트 기록 화면까지 한 단계씩 쌓아,
  * 기기 뒤로가기와 화면의 돌아가기 버튼이 같은 곳으로 가게 한다.
  * 각 기록은 떠날 때 스크롤 위치를 저장해 목록으로 돌아올 때 복원한다. */
 let navStack=[{view:'home',sub:null,scroll:0}];
@@ -136,14 +136,14 @@ function navRouteLabel(entry){
     if(sub.mode==='weeks') return '주차 목록';
     if(sub.mode==='week'||sub.mode==='day') return '제'+(sub.week||1)+'주';
     if(sub.mode==='video') return '이렛날 영상';
-    if(sub.mode==='notes') return '순례 묵상 노트';
+    if(sub.mode==='notes') return '묵상 노트';
     if(sub.mode==='certs') return '증표·인증서';
     return '성경통독 40주간';
   }
   if(entry.view==='programEntry'){
     if(sub.kind==='weeks') return '주차 목록';
     if(sub.kind==='week') return '제'+(sub.week||1)+'주';
-    return '순례일기';
+    return '묵상 노트';
   }
   if(entry.view==='read'&&sub.context&&sub.context.title) return sub.context.title;
   if(entry.view==='read'){
@@ -155,7 +155,7 @@ function navRouteLabel(entry){
     return (programId==='chrono'?'연대순 통독':'말씀의 길')+' 걷기';
   }
   return {home:'서재',missa:'오늘의 말씀',read:'말씀의 길 걷기',plan:'순례 만들기',
-    notes:'순례 묵상 노트',badges:'증표·인증서',stats:'순례 지도',guide:'안내',
+    notes:'묵상 노트',badges:'증표·인증서',stats:'순례 지도',guide:'안내',
     settings:'설정',admin:'관리자 화면',certAdmin:'인증번호 관리'}[entry.view]||'서재';
 }
 function updateBackButtons(){
@@ -178,7 +178,7 @@ function navReplaceSub(viewId,sub){
 function navBack(){
   if(currentViewId!=='home') view('home');
 }
-/* 같은 큰 화면 안의 하위 화면 전환을 기록에 쌓는다(40주간·순례일기). */
+/* 같은 큰 화면 안의 하위 화면 전환을 기록에 쌓는다(40주간·묵상 노트). */
 function navPushSub(viewId,sub){
   if(currentViewId===viewId&&navSubKey(navCurrentSub)===navSubKey(sub)) return false;
   navSaveScroll();
@@ -301,7 +301,7 @@ function renderViewHooks(id,planId,entry){
   if(id==='badges'){checkBadgeAwards();renderBadges();}
   if(id==='settings'){ try{ applyTextStyle(); }catch(e){} if(window.syncSettingsIdentity) window.syncSettingsIdentity(); try{ if(typeof renderBackupStatus==='function') renderBackupStatus(); }catch(e){} try{ if(typeof renderOverallRecords==='function') renderOverallRecords(); }catch(e){} }
   if(id==='guide'&&window.renderGuide) window.renderGuide();
-  if(id==='read'){refreshReadBookSelect(true);refreshReadChapterSelect(selectedChapter);loadChapter(false);renderReadPlanPreview();updateMarkButtons();try{ showReadTypebar(); }catch(e){} applyReadEntry(readEntryMode(planId, entry, hasSavedPlan()));}
+  if(id==='read'){refreshReadBookSelect(true);refreshReadChapterSelect(selectedChapter);loadChapter(false);renderReadPlanPreview();updateMarkButtons();try{ showReadTypebar(); }catch(e){} applyReadEntry(readEntryMode(planId, entry, hasSavedPlan()));try{ if(typeof renderReadMapSummary==='function') renderReadMapSummary(); }catch(e){}}
 }
 
 /* 기기 뒤로 가기(v169 일반화): 쌓인 화면 기록으로 복원한다.
@@ -317,7 +317,7 @@ window.addEventListener('popstate', function(e){
     if(idx!==null&&navStack[idx]){ navIndex=idx; entry=navStack[idx]; }
     else { navStack=[{view:target,sub:state.logosSub||null,scroll:0}]; navIndex=0; entry=navStack[0]; }
     const sub=entry.sub||state.logosSub||null;
-    /* 하위 화면 상태 복원: 40주간 모드와 순례일기 기록 화면. */
+    /* 하위 화면 상태 복원: 40주간 모드와 묵상 노트 기록 화면. */
     try{
       if(target==='program40'&&sub&&sub.mode&&typeof program40View!=='undefined'){
         program40View={mode:sub.mode,week:sub.week||0,day:sub.day||0};
@@ -358,7 +358,7 @@ function enterReadFromMenu(){
 
 /* v172: 사이드 메뉴에서 순례 만들기로 들어가면 계획이 있으면 수정 화면으로,
  * 없으면 만들기 화면으로 간다. 수정은 기존 editSavedPlan 진입을 재사용한다
- * (옛 종류 계획은 전환 확인창을 거친다). */
+ */
 function enterPlanFromMenu(){
   try{
     const active=(typeof getActivePlan==='function')?getActivePlan():null;

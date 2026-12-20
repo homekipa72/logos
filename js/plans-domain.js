@@ -161,24 +161,14 @@ function todayItemsForPlan(p){
 }
 function rebuildPlanSeq(){
   planSeq=[];
-  const useChronoRanges = (planType==='chrono'||planType==='custom');
-  if(useChronoRanges){
-    const allow = planType==='custom' ? new Set(customPeriodSet.map(Number)) : null;
+  /* v208: 계획 종류는 전체통독(all)과 연대순 통독(chrono) 두 가지만 둔다. */
+  if(planType==='chrono'){
     for(const [bi,from,to,pid] of chronoRanges){
-      if(allow && !allow.has(pid)) continue;
       const maxC=books[bi][2];
       for(let c=from;c<=Math.min(to,maxC);c++) planSeq.push({book:bi,chapter:c,period:pid});
     }
   } else {
-    let idxs;
-    if(planType==='ot') idxs=[...Array(46).keys()];
-    else if(planType==='nt') idxs=[...Array(27).keys()].map(i=>i+46);
-    else if(planType==='psalms') idxs=[22];
-    else if(planType==='gospels') idxs=[46,47,48,49];
-    else if(planType==='customBooks') idxs=customBookSet.slice().map(Number).filter(bi=>bi>=0&&bi<books.length).sort((a,b)=>a-b);
-    else idxs=[...Array(books.length).keys()];
-    if(planType==='customBooks' && !idxs.length) idxs=[0]; // 최소 1권 방지용 폴백 없음 — 빈 계획 허용하되 preview 대비
-    for(const bi of idxs){
+    for(let bi=0;bi<books.length;bi++){
       const n=books[bi][2];
       for(let c=1;c<=n;c++) planSeq.push({book:bi,chapter:c,period:0});
     }
@@ -194,7 +184,7 @@ function effectiveDays(){
   return Math.max(7, Math.min(2000, +($('autoDays')&&$('autoDays').value)||days||365));
 }
 function planTypeLabel(t){
-  return ({all:'전체통독',ot:'구약',nt:'신약',chrono:'연대순 통독',psalms:'시편',gospels:'복음서',custom:'연대순 통독',customBooks:'개별 선택'})[t]||t||'전체통독';
+  return t==='chrono'?'연대순 통독':'전체통독';
 }
 function ymdLocal(d){ const z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
 function rawDayIndex(p){

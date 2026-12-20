@@ -15,8 +15,8 @@ const css = read('css/logos-home.css');
 const sw = read('sw.js');
 
 // 버전
-assert.match(sw, /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION v198');
-assert.ok(read('VSCODE.md').includes('v206-plan-menu-rename'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v208-today-note-web-simplify'/, 'CACHE_VERSION v198');
+assert.ok(read('VSCODE.md').includes('v208-today-note-web-simplify'), 'VSCODE 버전');
 
 // 1·2. 직접 진입: 책 클릭은 programPrimary, 오늘은 매일미사로 바로.
 assert.ok(home.includes('data-action="programPrimary"'), '책 클릭은 바로 진행');
@@ -38,13 +38,13 @@ assert.ok(plansUi.includes("label.textContent=(value==='chrono')?'연대순 통�
   '고정 표시 문구 전환');
 assert.ok(home.includes("setPlanTypeSelectValue(id === 'chrono' ? 'chrono' : 'all')"),
   '고른 책으로 범위 고정');
-assert.ok(plansUi.includes('legacyPlanTypeTarget(p.planType)'), '옛 종류 전환 흐름 유지');
+assert.ok(!plansUi.includes('legacyPlanTypeTarget'), 'v208: 옛 종류 전환은 제거됐다');
 
 // 4. 말씀의 길·연대순 메뉴 3종과 자리.
 for (const label of ['주차 목록', '순례 계획', '통독 계획', '순례 지도']) {
   assert.ok(home.includes(label), 'v201 프로그램 메뉴: ' + label);
 }
-assert.ok(!home.includes("item('records', '순례일기'"), 'v201: 순례일기 메뉴 삭제');
+assert.ok(!home.includes("item('records', '묵상 노트'"), 'v201: 묵상 노트 메뉴 삭제');
 assert.ok(!home.includes("item('badges', '증표·인증서'"), 'v201: 증표·인증서 메뉴 삭제');
 assert.ok(home.includes('pilgrimProgramMenuHtml'), '프로그램 메뉴 생성');
 assert.ok(home.includes('aria-current="page"'), '현재 위치 표시');
@@ -52,7 +52,7 @@ for (const host of ['data-menu-current="read"', 'data-menu-current="stats"', 'da
   assert.ok(html.includes(host), '메뉴 자리: ' + host);
 }
 assert.ok(!html.includes('id="pilgrimProgramManage"'), '순례 지도 관리 자리 제거(v205)');
-assert.ok(home.includes("pilgrimProgramMenuHtml('records', id)"), '순례일기 기록 화면 메뉴');
+assert.ok(home.includes("pilgrimProgramMenuHtml('records', id)"), '묵상 노트 기록 화면 메뉴');
 
 // 5. 모든 비홈 화면 돌아가기 버튼.
 for (const id of ['missa', 'programEntry', 'read', 'program40', 'plan', 'notes',
@@ -78,7 +78,7 @@ assert.ok(p40.includes('function openProgram40View()'), '40주간 하위 화면 
 for (const mode of ['weeks', 'week', 'day', 'video', 'notes', 'certs']) {
   assert.ok(p40.includes("mode: '" + mode + "'"), '40주간 하위 화면: ' + mode);
 }
-assert.ok(home.includes("kind: 'records'"), '순례일기 기록 화면 한 단계');
+assert.ok(home.includes("kind: 'records'"), '묵상 노트 기록 화면 한 단계');
 assert.ok(nav.includes("sub.kind==='records'"), '기록 화면 복원');
 
 // 8. 안내 문구 버튼과 터치 영역.

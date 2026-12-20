@@ -11,12 +11,11 @@
     program40: '성경통독 40주간',
     program100: '성경통독 100주간',
     today: '오늘의 말씀',
-    general: '일반 기록',
-    legacy: '기존 기록'
+    general: '일반 기록'
   };
+  /* v208: 기록 종류는 묵상 노트와 구절 묵상 두 가지만 둔다. */
   const TYPE_LABELS = {
-    'pilgrim-diary': '순례일기',
-    'meditation-note': '묵상노트',
+    'meditation-note': '묵상 노트',
     'verse-meditation': '구절 묵상'
   };
 
@@ -33,14 +32,12 @@
   }
   function noteProgramId(note) {
     const id = note && note.context && note.context.programId;
-    return PROGRAM_LABELS[id] ? id : 'legacy';
+    return PROGRAM_LABELS[id] ? id : 'general';
   }
   function noteRecordType(note) {
     const type = note && note.context && note.context.recordType;
     if (TYPE_LABELS[type]) return type;
-    if (isVerseMeditation(note)) return 'verse-meditation';
-    return noteProgramId(note) === 'program40' || noteProgramId(note) === 'program100'
-      ? 'meditation-note' : 'pilgrim-diary';
+    return isVerseMeditation(note) ? 'verse-meditation' : 'meditation-note';
   }
   function noteRunId(note) {
     const c = (note && note.context) || {};
@@ -64,7 +61,7 @@
       if (type !== 'all' && rtype !== type) return false;
       if (runId && noteRunId(note) !== runId) return false;
       if (filter === 'verse' && !isVerseMeditation(note)) return false;
-      if (filter === 'note' && (isVerseMeditation(note) || isProgram40Note(note))) return false;
+      if (filter === 'note' && isVerseMeditation(note)) return false;
       if (filter === 'program40' && !isProgram40Note(note)) return false;
       if (!query) return true;
       return [note.verse, note.verseText, note.reflection, note.resolution,

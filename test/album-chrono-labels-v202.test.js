@@ -22,8 +22,8 @@ const notes = read('js/notes.js');
 const p40 = read('js/program-40weeks-ui.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION v202');
-assert.ok(read('VSCODE.md').includes('v206-plan-menu-rename'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v208-today-note-web-simplify'/, 'CACHE_VERSION v202');
+assert.ok(read('VSCODE.md').includes('v208-today-note-web-simplify'), 'VSCODE 버전');
 
 // 서재의 앨범 책은 진행 프로그램별 화면을 거치지 않고 전체 앨범으로 바로 간다.
 const miniBooks = home.slice(home.indexOf('function libraryMiniBooksHtml'), home.indexOf('function librarySelectionCta'));
@@ -100,7 +100,7 @@ assert.ok(reader.includes("document.body.classList.add('read-nav-sunk')"),
 assert.ok(reader.includes('initReadTypebarSink.navTimer=setTimeout'),
   '스크롤이 멈추면 장 이동 막대 다시 보이기');
 
-// 앨범·순례 묵상 노트 프로그램 메뉴는 밑줄 탭, 순서는 전체부터 40주간까지.
+// 앨범·묵상 노트 프로그램 메뉴는 밑줄 탭, 순서는 전체부터 40주간까지.
 const scopeMenu = badgeProgress.slice(
   badgeProgress.indexOf('function programScopeMenuHtml'),
   badgeProgress.indexOf('function renderAlbumScopeActions'));
@@ -110,16 +110,16 @@ assert.ok(scopeMenu.indexOf("item('all','전체')") < scopeMenu.indexOf("item('m
   scopeMenu.indexOf("item('chrono','연대순 통독')") < scopeMenu.indexOf("item('program40','성경통독 40주간')"),
   '프로그램 메뉴 순서');
 assert.ok(html.includes('class="program40-top-menu program-scope-menu" id="noteProgramChips"'),
-  '순례 묵상 노트 메뉴 밑줄 탭');
+  '묵상 노트 메뉴 밑줄 탭');
 assert.ok(notes.includes("querySelectorAll('#noteProgramChips .program40-top-item')"),
-  '순례 묵상 노트 선택 표시 갱신');
+  '묵상 노트 선택 표시 갱신');
 assert.ok(badgeProgress.includes("albumOutside?'setAlbumFilter':'openAlbumProgramScope'"),
   '앨범 안에서도 프로그램 메뉴 유지');
 assert.ok(home.includes("programScopeMenuHtml(id, 'openNoteProgramScope')"),
   '말씀·연대순 기록 안에서도 프로그램 메뉴 유지');
-assert.ok(p40.includes("programScopeMenuHtml('program40', 'openNoteProgramScope')") &&
+assert.ok(!p40.includes("programScopeMenuHtml('program40', 'openNoteProgramScope')") &&
   !p40.includes("programScopeMenuHtml('program40', 'openAlbumProgramScope')"),
-  '40주간 기록 안 프로그램 메뉴 유지, 증표·인증서 안 중복 메뉴 삭제(v205)');
+  '40주간 기록·증표·인증서 안 중복 메뉴 삭제(v205·v207)');
 assert.ok(app.includes('openNoteProgramScope: function') && app.includes('openAlbumProgramScope: function'),
   '프로그램 메뉴 이동 액션 연결');
 

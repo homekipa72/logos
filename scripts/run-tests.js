@@ -63,6 +63,8 @@ const TEST_FILES = [
   'test/first-entry-nav-polish-v204.test.js',
   'test/album-label-menu-trim-v205.test.js',
   'test/plan-menu-rename-v206.test.js',
+  'test/note-menu-font-size-v207.test.js',
+  'test/today-note-web-simplify-v208.test.js',
   'test/settings-domain.test.js',
   'test/settings-workflow.test.js',
   'test/account-config.test.js',

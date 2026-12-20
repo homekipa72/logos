@@ -284,7 +284,7 @@ function elStub() {
   const readSection = html.slice(html.indexOf('<section id="read"'),
     html.indexOf('</section>', html.indexOf('<section id="read"')));
   assert.ok(!readSection.includes('id="btnChangeBook"'), 'v201: 읽기 화면 계획 버튼 줄 삭제');
-  assert.ok(!readSection.includes('id="readDiaryBtn"'), 'v201: 순례 묵상 노트 버튼 삭제');
+  assert.ok(!readSection.includes('id="readDiaryBtn"'), 'v201: 묵상 노트 버튼 삭제');
   assert.ok(!readSection.includes('id="btnClosePlanCard"'), '계획 카드 안 닫기 버튼은 삭제됐다 (v170: 상단 토글이 대신한다)');
   assert.ok(readSection.includes('id="btnEditPlan" data-action="editSavedPlan"'), '계획 카드 오른쪽 위 수정 버튼이 있다 (v151)');
   assert.ok(readSection.includes('id="readPlanBar"'), '계획 카드가 있다');

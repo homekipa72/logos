@@ -118,7 +118,7 @@ function planNoteContext(plan,recordType){
   if(!plan) return generalNoteContext(recordType);
   return {
     programId:(typeof planProgramId==='function'?planProgramId(plan):'malssumgil'),
-    recordType:recordType||'pilgrim-diary',
+    recordType:recordType||'meditation-note',
     planId:plan.id,
     runId:plan.id
   };
@@ -132,26 +132,6 @@ function currentPlanNoteContext(recordType){
     if(!plan&&typeof getActivePlan==='function') plan=getActivePlan();
   }catch(e){}
   return plan?planNoteContext(plan,recordType):null;
-}
-function assignNoteSource(id,programId){
-  const n=notes.find(function(x){return x.id===id;});
-  if(!n||!programId) return;
-  const type=notesDomain.noteRecordType(n);
-  const context={programId:programId,recordType:type};
-  try{
-    if(programId==='malssumgil'||programId==='chrono'){
-      const plan=(typeof getSavedPlan==='function')?getSavedPlan(programId):null;
-      if(plan&&(typeof planProgramId!=='function'||planProgramId(plan)===programId)){
-        context.planId=plan.id; context.runId=plan.id;
-      }
-    }else if(programId==='program40'&&typeof program40State==='function'){
-      context.runId=program40State().runId||'legacy-program40';
-    }
-  }catch(e){}
-  n.context=context;
-  n.updated=new Date().toISOString();
-  persistNotes(); renderNotes();
-  try{ toast('기록 출처를 지정했습니다.'); }catch(e){}
 }
 function addNote(o){
   const nowIso=new Date().toISOString();
@@ -188,8 +168,8 @@ function noteStreak(){
   return count;
 }
 /* v163: 구절 묵상 별도 카드는 기록 확인 탭으로 합쳤다. */
-/* v163: 기록 확인은 종류별 탭으로 각각 본다. 기본은 순례일기.
- * v193: 40주간 묵상 탭을 따로 두어 순례일기와 섞이지 않게 한다. */
+/* v163: 기록 확인은 종류별 탭으로 각각 본다. 기본은 묵상 노트.
+ * v193: 40주간 묵상 탭을 따로 두어 묵상 노트와 섞이지 않게 한다. */
 let noteFilter='all', noteProgramFilter='all', noteTypeFilter='all', noteEditId=null;
 function setNoteFilters(program,type){
   noteProgramFilter=['malssumgil','chrono','program40'].includes(program)?program:'all';
@@ -234,9 +214,6 @@ function noteViewHtml(n,showActions){
     (n.resolution?'<div class="small pre-wrap-muted"><b>말씀 살기</b><div class="mt-3">'+safe(n.resolution)+'</div></div>':'')+
     (n.gratitude?'<div class="small pre-wrap-muted"><b>오늘의 감사</b><div class="mt-3">'+safe(n.gratitude)+'</div></div>':'')+
     '</div>'+(showActions===false?'':'<div class="note-actions stack-gap-6">'+
-    (notesDomain.noteProgramId(n)==='legacy'
-      ? '<label class="small">출처 지정 <select data-change="assignNoteSource" data-arg="'+n.id+'" aria-label="기존 기록 출처 지정"><option value="">선택</option><option value="malssumgil">말씀의 길</option><option value="chrono">연대순 통독</option><option value="program40">성경통독 40주간</option><option value="today">오늘의 말씀</option><option value="general">일반 기록</option></select></label>'
-      : '')+
     '<button type="button" class="alt note-btn" data-action="startEditNote" data-arg="'+n.id+'">수정</button>'+
     '<button type="button" class="alt note-btn" data-action="openCard" data-card-type="note" data-arg="'+n.id+'">카드</button>'+
     '<button type="button" class="alt note-btn note-btn-danger" data-action="deleteNote" data-arg="'+n.id+'">삭제</button></div>')+'</div></div>';

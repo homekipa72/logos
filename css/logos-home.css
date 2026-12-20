@@ -194,3 +194,9 @@ html[data-theme="dark"] main button.library-first-guide{background:var(--card);c
 .settings-toc{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}
 .settings-anchor{scroll-margin-top:76px}
 .pilgrim-week-guide{margin:6px 0 0}
+
+/* v208: 진행 책 오늘 분량 안내 (알약 줄 아래) */
+.library-today-portion{display:block;margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;word-break:keep-all}
+.library-today-label{display:block;font-size:12px;font-weight:800;letter-spacing:.4px;opacity:.9}
+.library-today-main{display:block;margin-top:3px;font-size:19px;font-weight:800;line-height:1.35}
+.library-today-sub{display:block;margin-top:3px;font-size:13px;line-height:1.45;opacity:.92}

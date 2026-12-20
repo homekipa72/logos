@@ -46,24 +46,12 @@ assert.equal(parsedNew.format, 'new');
 assert.equal(parsedNew.year, '2026');
 assert.equal(parsedNew.seq, '0001');
 
-// 4) 구 형식도 계속 유효하다 (체크 문자 포함)
-const chk = run("certificateCheckChar('B-GN-20261203-0007-A3F2')");
-const legacy = 'LOG-B-GN-20261203-0007-A3F2-' + chk;
-const parsedLegacy = run(`parseCertificateNo('${legacy}')`);
-assert.equal(parsedLegacy.valid, true, '구 형식은 기존 기록용으로 계속 유효해야 합니다.');
-assert.equal(parsedLegacy.format, 'legacy');
-assert.equal(parsedLegacy.category, 'B');
-assert.equal(parsedLegacy.scope, 'GN');
-assert.equal(parsedLegacy.ymd, '20261203');
-assert.equal(parsedLegacy.seq, '0007');
-
-// 5) 구 형식 체크 문자 불일치
-const badChk = chk === 'K' ? 'M' : 'K';
-assert.equal(run(`parseCertificateNo('LOG-B-GN-20261203-0007-A3F2-${badChk}').valid`), false);
+// 4) v208: 옛 긴 형식은 인정하지 않는다
+assert.equal(run("parseCertificateNo('LOG-B-GN-20261203-0007-A3F2-K').valid"), false, '옛 긴 형식은 제거됐다');
 
 // 6) 형식 오류
 assert.equal(run("parseCertificateNo('LOG-20261203-ABCDEF').valid"), false);
 assert.equal(run("parseCertificateNo('LOGOS-26-1').valid"), false);
 assert.equal(run("parseCertificateNo('').valid"), false);
 
-console.log('certificate-number tests: OK (새 형식 LOGOS-YYYY-NNNN, 구 형식 호환)');
+console.log('certificate-number tests: OK (LOGOS-YYYY-NNNN 형식만 인정)');

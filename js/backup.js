@@ -68,8 +68,6 @@ function pushRecoveryBackup(snapshot){
   list.unshift({ at:new Date().toISOString(), data:snapshot });
   list=list.slice(0,3);
   store.recoveryBackupList_v1=JSON.stringify(list);
-  // keep legacy single key for old UI
-  store.recoveryBackup_v1=JSON.stringify(snapshot);
   return list.length;
 }
 function listRecoveryBackups(){
@@ -79,9 +77,6 @@ function downloadRecoverySnapshot(){
   const list=listRecoveryBackups();
   let data=null;
   if(list.length) data=list[0].data;
-  else {
-    try{ data=JSON.parse(store.recoveryBackup_v1||'null'); }catch(e){ data=null; }
-  }
   if(!data) return false;
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a');
@@ -110,9 +105,10 @@ function gatherBackup(){
     }
   };
 }
-/** 백업 객체 형태가 복원에 쓸 수 있는지 검사 (v1/v2 모두 허용) */
+/** 백업 객체 형태 검사. v208부터 현재 형식(v:2)만 복원한다. */
 function isValidBackup(data){
   if(!data||typeof data!=='object'||Array.isArray(data)) return false;
+  if(data.v!==2) return false;
   const hasReading=isPlainObj(data.chapterRead)||isPlainObj(data.verseRead)||isPlainObj(data.planReadingState)||isPlainObj(data.cumulativeReading)||Array.isArray(data.verseShelf)||Array.isArray(data.completedPlans);
   const hasPlans=Array.isArray(data.savedPlans);
   const hasNotes=Array.isArray(data.notes);
@@ -133,7 +129,7 @@ function snapshotCurrentForRecovery(){
   try{
     const snap=gatherBackup();
     snap._recoveryAt=new Date().toISOString();
-    store.recoveryBackup_v1=JSON.stringify(snap);
+    pushRecoveryBackup(snap);
     return true;
   }catch(e){
     return false;
@@ -166,7 +162,7 @@ async function importData(ev){
       const planCount=Array.isArray(data.savedPlans)?data.savedPlans.length:0;
       const noteCount=Array.isArray(data.notes)?data.notes.length:0;
       const exported=data.exportedAt?('\n내보낸 시각: '+String(data.exportedAt).slice(0,19).replace('T',' ')):'';
-      if(!(await appConfirm('현재 기기의 진도·순례일기·계획을 이 백업으로 덮어쓸까요?\n\n· 계획 '+planCount+'개 · 순례일기 '+noteCount+'개'+exported+'\n\n가져오기 전에 현재 데이터를 자동으로 백업해 둡니다.','백업 가져오기'))){
+      if(!(await appConfirm('현재 기기의 진도·묵상 노트·계획을 이 백업으로 덮어쓸까요?\n\n· 계획 '+planCount+'개 · 묵상 노트 '+noteCount+'개'+exported+'\n\n가져오기 전에 현재 데이터를 자동으로 백업해 둡니다.','백업 가져오기'))){
         if($('syncStatus')) $('syncStatus').textContent='가져오기를 취소했습니다.';
         return;
       }
@@ -190,7 +186,7 @@ async function applyBackup(data,opts){
   if(!opts.skipConfirm){
     const planCount=Array.isArray(data.savedPlans)?data.savedPlans.length:0;
     const noteCount=Array.isArray(data.notes)?data.notes.length:0;
-    if(!(await appConfirm('현재 기기의 진도·순례일기·계획을 이 데이터로 덮어쓸까요?\n\n· 계획 '+planCount+'개 · 순례일기 '+noteCount+'개\n\n적용 전에 현재 데이터를 자동으로 백업해 둡니다.','데이터 적용'))){
+    if(!(await appConfirm('현재 기기의 진도·묵상 노트·계획을 이 데이터로 덮어쓸까요?\n\n· 계획 '+planCount+'개 · 묵상 노트 '+noteCount+'개\n\n적용 전에 현재 데이터를 자동으로 백업해 둡니다.','데이터 적용'))){
       throw new Error('cancelled');
     }
     snapshotCurrentForRecovery();
@@ -202,8 +198,7 @@ async function applyBackup(data,opts){
   if(data.badgeAwards&&typeof data.badgeAwards==="object") badgeAwards=data.badgeAwards;
   if(data.badgeCompleteSnap&&typeof data.badgeCompleteSnap==="object") badgeCompleteSnap=data.badgeCompleteSnap;
   if(data.badgeAwards||data.badgeCompleteSnap){ try{saveBadgeState()}catch(e){} }
-  // v180: 프로그램 상태가 있는 백업만 복원한다. 옛 백업에는 없으므로
-  // 그때는 현재 기기의 프로그램 기록을 그대로 둔다.
+  // 프로그램 상태가 있는 백업만 복원한다.
   if(data.program40weeks&&typeof data.program40weeks==='object'&&!Array.isArray(data.program40weeks)){
     const p=data.program40weeks;
     let current={};
@@ -239,16 +234,14 @@ async function applyBackup(data,opts){
   if(data.customBooks) customBookSet=data.customBooks;
   if(data.hideNotes!=null) store.hideNotes=data.hideNotes;
   if(typeof data.lastBackupAt==='string'&&data.lastBackupAt)store.lastBackupAt=data.lastBackupAt;
-  // v2 백업: 저장된 말씀의 길 · 활성 계획 · 계획별 마지막 읽은 위치 · 읽기 설정
-  // (v1 백업에는 없으므로, 없을 때는 현재 기기의 값을 그대로 둡니다)
+  // 저장된 말씀의 길 · 활성 계획 · 계획별 마지막 읽은 위치 · 읽기 설정
   if(Array.isArray(data.savedPlans)){ savedPlans=data.savedPlans.slice(0,4); persistPlans(); }
-  // v1 백업에는 없는 키이므로, 없을 때는 현재 기기의 완료 이력·보관함을 지우지 않습니다.
   if(Array.isArray(data.completedPlans)){ completedPlans=data.completedPlans; persistCompletedPlans(); }
   if(Array.isArray(data.verseShelf)){ verseShelf=data.verseShelf; persistVerseShelf(); }
   if(data.activePlanId!=null) setActivePlan(data.activePlanId);
   if(data.lastReadByPlan&&typeof data.lastReadByPlan==='object'){ lastReadByPlan=data.lastReadByPlan; persistLastRead(); }
   if(data.cumulativeReading&&typeof data.cumulativeReading==='object'){cumulativeReading=data.cumulativeReading;persistCumulativeReading()}
-  if(data.planReadingState&&typeof data.planReadingState==='object'){planReadingState=data.planReadingState;savePlanReadingState();backfillCumulative()}else if(data.chapterRead&&savedPlans.length&&Object.keys(data.chapterRead).length){const legacyPlan=savedPlans.find(p=>p.id===activePlanId)||savedPlans[0];planReadingState[legacyPlan.id]={chapters:{...data.chapterRead},verses:{...(data.verseRead||{})}};savePlanReadingState()}
+  if(data.planReadingState&&typeof data.planReadingState==='object'){planReadingState=data.planReadingState;savePlanReadingState();backfillCumulative()}
   store.planReadingMigrated_v1='1';
   if(data.reading&&typeof data.reading==='object'){
     const setSel=(id,v)=>{ const el=$(id); if(!el||!v) return; if([...el.options].some(o=>o.value===String(v))) el.value=String(v); };
@@ -265,8 +258,7 @@ async function applyBackup(data,opts){
   store.notes=JSON.stringify(notes);
   saveVerseData();
   rebuildPlanSeq();
-  // 설계 2-1번 §5.3 값 가드: 복원한 백업의 옛 종류 planType이 들어 있어도
-  // 선택 상자가 비지 않게 'all'로 떨어뜨린다. in-memory planType은 그대로 둔다.
+  // 계획 종류는 all·chrono 두 가지만 인정한다(v208).
   if(typeof setPlanTypeSelectValue==='function') setPlanTypeSelectValue(planType);
   else if($('planType')) $('planType').value=planType;
   if($('days')){
@@ -303,7 +295,7 @@ async function applySyncCode(){
     if(!isValidBackup(data)) throw new Error('invalid backup shape');
     const planCount=Array.isArray(data.savedPlans)?data.savedPlans.length:0;
     const noteCount=Array.isArray(data.notes)?data.notes.length:0;
-    if(!(await appConfirm('현재 기기의 진도·순례일기·계획을 이 동기화 코드로 덮어쓸까요?\n\n· 계획 '+planCount+'개 · 순례일기 '+noteCount+'개\n\n복원 전에 현재 데이터를 자동으로 백업해 둡니다.','동기화 복원'))){
+    if(!(await appConfirm('현재 기기의 진도·묵상 노트·계획을 이 동기화 코드로 덮어쓸까요?\n\n· 계획 '+planCount+'개 · 묵상 노트 '+noteCount+'개\n\n복원 전에 현재 데이터를 자동으로 백업해 둡니다.','동기화 복원'))){
       if($('syncStatus')) $('syncStatus').textContent='복원을 취소했습니다.';
       return;
     }

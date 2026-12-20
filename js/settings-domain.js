@@ -8,7 +8,7 @@
   const DEFAULT_THEME = 'light';
   const DEFAULT_READING_SETTINGS = Object.freeze({
     fontFamily: "'Noto Serif KR',serif",
-    fontSize: '18',
+    fontSize: '22',
     lineHeight: '2.05'
   });
   const THEMES = Object.freeze(['light', 'dark', 'system']);
@@ -18,7 +18,7 @@
     'serif',
     'sans-serif'
   ]);
-  const FONT_SIZES = Object.freeze(['14', '16', '18', '20', '22', '24', '26', '28', '32']);
+  const FONT_SIZES = Object.freeze(['14', '16', '18', '20', '22', '24', '26', '28', '32', '36', '40']);
   const LINE_HEIGHTS = Object.freeze(['1.6', '2.05', '2.4', '2.8']);
 
   function normalizeTheme(value) {

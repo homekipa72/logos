@@ -10,15 +10,15 @@ const p40 = read('js/program-40weeks-ui.js');
 const badge = read('js/badge-progress.js');
 const html = read('index.html');
 
-assert.match(read('sw.js'), /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION v205');
-assert.ok(read('VSCODE.md').includes('v206-plan-menu-rename'), 'VSCODE 버전');
+assert.match(read('sw.js'), /CACHE_VERSION = 'v208-today-note-web-simplify'/, 'CACHE_VERSION v205');
+assert.ok(read('VSCODE.md').includes('v208-today-note-web-simplify'), 'VSCODE 버전');
 
 // 1. 40주간 안 증표·인증서에서만 범위 탭 삭제, 노트·다른 화면은 유지
 const certs = p40.slice(p40.indexOf('function program40CertsHtml()'), p40.indexOf('/* ---------- 읽기·묵상 연결'));
 assert.ok(!certs.includes('programScopeMenuHtml'), '40주간 증표·인증서에 범위 탭 없음');
 assert.ok(certs.includes("program40TopMenuHtml('certs')"), '위쪽 메뉴 유지');
 assert.ok(certs.includes('program40-puzzle'), '퍼즐 유지');
-assert.ok(p40.includes("programScopeMenuHtml('program40', 'openNoteProgramScope')"), '40주간 노트 범위 탭 유지');
+assert.ok(!p40.includes("programScopeMenuHtml('program40', 'openNoteProgramScope')"), 'v207: 40주간 노트 범위 탭 삭제');
 assert.ok(home.includes("programScopeMenuHtml(id, 'openNoteProgramScope')"), '말씀·연대순 기록 범위 탭 유지');
 assert.ok(badge.includes("albumOutside?'setAlbumFilter':'openAlbumProgramScope'"), '밖 앨범·프로그램 안 앨범 범위 탭 유지');
 assert.ok(badge.includes('다른 기록 보기'), '다른 화면 이동 표시 유지');

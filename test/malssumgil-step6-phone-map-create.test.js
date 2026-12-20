@@ -38,7 +38,7 @@ const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf(
 const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexOf('</section>', html.indexOf('<section id="stats"')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v206-plan-menu-rename'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v208-today-note-web-simplify'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map-create.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 읽기 화면 폰 표시: 글자 바는 한 줄, 읽기 도구 버튼은 두 줄로 풀린다 ---
@@ -83,7 +83,7 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map
   const barMatch = readSection.match(/<div id="selectBar"[^>]*>([\s\S]*?)<\/div>/);
   assert.ok(barMatch, '선택 바가 있다');
   const actions = [...barMatch[1].matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map((m) => m[1].trim());
-  assert.deepEqual(actions, ['전체', '공유', '구절 묵상', '선택 완료', '닫기'], '선택 바는 전체·공유·구절 묵상·선택 완료·닫기만 둔다 (v200 순례 일기 버튼 삭제)');
+  assert.deepEqual(actions, ['전체', '공유', '구절 묵상', '선택 완료', '닫기'], '선택 바는 전체·공유·구절 묵상·선택 완료·닫기만 둔다 (v200 묵상 노트 버튼 삭제)');
   assert.ok(!html.includes('data-action="openSelectedVerseCard"'), '카드 버튼은 선택 바에 남지 않는다');
   assert.ok(!html.includes('data-action="saveSelectedShelf"'), '책갈피·밑줄·메모 버튼은 선택 바에 남지 않는다');
   assert.ok(!html.includes('id="verseShelfSection"'), '보관함 섹션은 화면에 남지 않는다');
@@ -137,10 +137,9 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map
   assert.ok(!planSection.includes('<select id="planType"'), '범위 select는 없다');
   assert.ok(planSection.includes('id="planTypeFixedLabel"'), '고정 범위 표시가 있다');
   assert.ok(planSection.includes('<input type="hidden" id="planType"'), '내부 값은 숨은 입력에 있다');
-  assert.ok(domainJs.includes("ot:'구약',nt:'신약',chrono:'연대순 통독',psalms:'시편',gospels:'복음서',custom:'연대순 통독',customBooks:'개별 선택'"), 'plans-domain.js 라벨 맵은 연대순 통독으로 통일한다');
-  assert.ok(workerJs.includes("if (planType === 'ot')"), 'worker.js 분량 생성(구약)은 그대로 둔다');
-  assert.ok(workerJs.includes("else if (planType === 'gospels')"), 'worker.js 분량 생성(복음서)은 그대로 둔다');
-  assert.ok(workerJs.includes("var useChrono = (planType === 'chrono' || planType === 'custom')"), 'worker.js 분량 생성(연대순)은 그대로 둔다');
+  assert.ok(domainJs.includes("return t==='chrono'?'연대순 통독':'전체통독'"), 'v208: 계획 종류는 두 가지만 둔다');
+  assert.ok(!workerJs.includes("planType === 'ot'"), 'v208: worker 옛 계획 종류 제거');
+  assert.ok(workerJs.includes("if (planType === 'chrono')"), 'worker 연대순 분량 생성');
   // 5b) 시대 선택(12시대 체크박스)·개별 선택 패널은 만들기 화면에서 삭제했다.
   assert.ok(!planSection.includes('id="customPeriods"'), '시대 선택 패널은 없다');
   assert.ok(!planSection.includes('id="customBooksPanel"'), '개별 선택 패널은 없다');
@@ -152,7 +151,7 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map
   // 5c) 연대순 안내 문구는 연대순 선택 시에만 보인다.
   assert.ok(planSection.includes('id="chronoInfoCard" class="card hidden"') || planSection.includes('<div class="card hidden" id="chronoInfoCard">'), '연대순 안내 카드는 기본 숨김이다');
   assert.ok(planSection.includes('연대순 통독은 아래 <b>12시대 핵심 본문</b>만 포함합니다'), '연대순 안내 문구는 "연대순 통독은 아래…"이다');
-  assert.ok(plansUi.includes("classList.toggle('hidden', !(planType==='chrono'||planType==='custom'))"), '연대순 안내는 연대순(chrono·custom)일 때만 보인다');
+  assert.ok(plansUi.includes("classList.toggle('hidden', !(planType==='chrono'))"), '연대순 안내는 연대순일 때만 보인다');
   // 5d) 기간 선택 상자: 주일 제외보다 먼저, 읽기 순서처럼 선택 상자에 4개 값만 있다 (9단계).
   assert.ok(planSection.indexOf('id="planDurationSelect"') < planSection.indexOf('id="skipSundayBtn"'), '기간 선택 상자는 주일 제외 버튼보다 먼저 있다');
   assert.ok(!planSection.includes('id="planDurationBtn"'), '기간 버튼은 없어져야 한다 (9단계)');
@@ -257,11 +256,11 @@ function loadMapFns(ctx) {
   const f = loadMapFns(mapCtx({ getActivePlan: () => ({ id: 'p1', planType: 'chrono' }) }));
   assert.equal(f.pilgrimMapMode(), 'chrono', '연대순 통독 계획이면 연대순 지도');
   const fCustom = loadMapFns(mapCtx({ getActivePlan: () => ({ id: 'p2', planType: 'custom' }) }));
-  assert.equal(fCustom.pilgrimMapMode(), 'chrono', '옛 시대 선택 계획도 연대순 지도');
+  assert.equal(fCustom.pilgrimMapMode(), 'range', 'v208: 옛 종류는 전체통독으로 본다');
   const fAll = loadMapFns(mapCtx({ getActivePlan: () => ({ id: 'p3', planType: 'all' }) }));
   assert.equal(fAll.pilgrimMapMode(), 'range', '전체통독 계획이면 범위별 지도');
   const fOt = loadMapFns(mapCtx({ getActivePlan: () => ({ id: 'p4', planType: 'ot' }) }));
-  assert.equal(fOt.pilgrimMapMode(), 'range', '옛 구약 계획이면 범위별 지도가 기본이다');
+  assert.equal(fOt.pilgrimMapMode(), 'range', '전체통독이면 범위별 지도다');
   const fNone = loadMapFns(mapCtx());
   assert.equal(fNone.pilgrimMapMode(), 'range', '계획이 없으면 범위별 지도가 기본이다');
   // 지도 HTML 분기: 연대순이면 시대 카드, 전체통독이면 범위 카드.

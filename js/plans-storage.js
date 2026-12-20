@@ -5,33 +5,13 @@
 /* 정적 데이터: /js/data.js */
 // Remove legacy reading memo widget keys once; shared notes are kept.
 ['quick','quickReflect','quickNotes_v1','readingMemo_v1'].forEach(k=>store.removeItem(k));
-let planType=store.planType||'all';
+let planType=store.planType==='chrono'?'chrono':'all';
 let customPeriodSet=jget('customPeriods',[1,2,3,4,5,6,7,8,9,10,11,12],Array.isArray);
 let customBookSet=jget('customBooks',null);
 if(!Array.isArray(customBookSet)) customBookSet=[...Array(books.length).keys()];
 // 저장된 말씀의 길·연대순 통독 — 프로그램마다 현재 계획 1개씩 보관한다(v199).
 let savedPlans=[];
 try{ savedPlans=JSON.parse(store.savedPlans||'[]'); if(!Array.isArray(savedPlans)) savedPlans=[]; }catch(e){ savedPlans=[]; }
-// 구버전 단일 계획 마이그레이션
-if(!savedPlans.length && store.planType && store.start){
-  savedPlans=[{
-    id:'p'+Date.now(),
-    name:({all:'전체통독',ot:'구약',nt:'신약',chrono:'연대순 통독',psalms:'시편',gospels:'복음서',custom:'연대순 통독',customBooks:'개별 선택'})[store.planType]||'통독',
-    planType:store.planType,
-    days:+store.days||365,
-    start:store.start,
-    customPeriodSet:jget('customPeriods',[1,2,3,4,5,6,7,8,9,10,11,12],Array.isArray),
-    customBookSet:jget('customBooks',null)
-  }];
-  if(!Array.isArray(savedPlans[0].customBookSet)) savedPlans[0].customBookSet=[...Array(books.length).keys()];
-  store.savedPlans=JSON.stringify(savedPlans);
-}
-/* 이관은 한 번만: 원인 키(planType·start)를 매 로드마다 치운다. 이관 조건은
- * savedPlans가 비었을 때만 보므로, 이관을 안 한 로드(계획이 남아 있을 때)에
- * 키가 남아 있으면, 마지막 계획을 삭제한 뒤 다시 들어올 때 이관이 다시
- * 발동해 계획이 되살아난다. 저장 키의 뜻을 바꾸는 것이 아니라, 이관의
- * 입력이 된 낡은 키를 치우는 것이다. planType 폼 기본값은 이 시점에 이미
- * in-memory 변수에 읽혀 있고, reader.js의 days·start 폴백은 365일·오늘이다. */
 try{ store.removeItem('planType'); store.removeItem('start'); }catch(e){}
 if(savedPlans.length>4){ savedPlans=savedPlans.slice(0,4); store.savedPlans=JSON.stringify(savedPlans); }
 let planSkipSundays=false;
@@ -77,7 +57,7 @@ function setActivePlan(id){
   store.activePlanId=activePlanId;
 }
 function planProgramId(plan){
-  return plan&&(plan.planType==='chrono'||plan.planType==='custom')?'chrono':'malssumgil';
+  return plan&&plan.planType==='chrono'?'chrono':'malssumgil';
 }
 function planStatus(plan){
   return plan&&plan.status==='paused'?'paused':'in_progress';

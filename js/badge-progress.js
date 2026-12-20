@@ -154,9 +154,8 @@ function originVisibleInScope(record, scope){
   if(!scope||scope==='all') return true;
   if(scope==='program40') return !!(record&&record.program40);
   if(!record||record.program40) return false;
-  if(record.legacyCommon) return true;
   const programs=Array.isArray(record.programs)?record.programs:[];
-  if(!programs.length) return true; /* v199 이전 기록은 공통 기록(B안) */
+  if(!programs.length) return false; /* v208: 출처 없는 기록은 프로그램 화면에 보이지 않는다 */
   return programs.includes(scope);
 }
 function badgeAwardVisible(def, scope){
@@ -173,7 +172,7 @@ function certificateVisibleInScope(record, scope){
 function albumScopeLabel(scope){
   return {malssumgil:'말씀의 길',chrono:'연대순 통독',program40:'성경통독 40주간'}[scope]||'';
 }
-/* v202: 앨범·순례 묵상 노트 프로그램 메뉴는 주차 목록·순례 계획/통독 계획·순례 지도와
+/* v202: 앨범·묵상 노트 프로그램 메뉴는 주차 목록·순례 계획/통독 계획·순례 지도와
  * 같은 밑줄 탭으로 통일하고, 순서는 전체/말씀의 길/연대순 통독/40주간이다. */
 function programScopeMenuHtml(current,action){
   const item=function(scope,label){
@@ -247,7 +246,6 @@ function linkCertificateOrigin(defId, programId){
   Object.values(certificateRecords).forEach(function(r){
     if(!r||r.defId!==defId||r.program40) return;
     const programs=Array.isArray(r.programs)?r.programs.slice():[];
-    if(!programs.length&&!r.legacyCommon) r.legacyCommon=true;
     if(programId&&!programs.includes(programId)) programs.push(programId);
     r.programs=programs;
   });
@@ -261,8 +259,7 @@ function awardBadge(def, programId){ ensureBadgeState();
   if(origin&&!programs.includes(origin)) programs.push(origin);
   // 완독 시 증표만 자동 발급. 인증서는 사용자가 「인증서 발급」을 누를 때 생성한다.
   badgeAwards[def.id]=Object.assign({},prev,{
-    count:count,lastAt:now,firstAt:prev.firstAt||now,programs:programs,
-    legacyCommon:!!(prev.legacyCommon||((prev.count||0)>0&&!Array.isArray(prev.programs)))
+    count:count,lastAt:now,firstAt:prev.firstAt||now,programs:programs
   });
   linkCertificateOrigin(def.id,origin);
   saveBadgeState();

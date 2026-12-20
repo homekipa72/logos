@@ -49,18 +49,18 @@ assert.deepEqual(
 );
 assert.deepEqual(recentVerseMeditations(notes, 0), []);
 
-// v193: 순례 일기와 40주간 묵상 분리 — 출처 유무로 자동 분리된다.
+// v208: 기록 종류는 묵상 노트·구절 묵상 두 가지, 출처는 프로그램 표시로 남는다.
 const mixed = [
-  { id: 'pilgrim', kind: 'note', date: '2026-03-02', created: '2026-03-02T09:00:00Z', verse: '탈출기 1,1', reflection: '순례 일기', resolution: '실천' },
+  { id: 'pilgrim', kind: 'note', date: '2026-03-02', created: '2026-03-02T09:00:00Z', verse: '탈출기 1,1', reflection: '묵상 노트', resolution: '실천' },
   { id: 'p40', kind: 'note', date: '2026-03-03', created: '2026-03-03T09:00:00Z', verse: '창세기 4,3', reflection: '40주간 묵상', resolution: '실천', context: { programId: 'program40', week: 1, day: 2 } },
   { id: 'p40-verse', kind: 'verse', date: '2026-03-04', created: '2026-03-04T09:00:00Z', verse: '창세기 4,7', reflection: '구절 메모', context: { programId: 'program40', week: 1, day: 2 } }
 ];
 assert.equal(isProgram40Note(mixed[1]), true);
-assert.equal(isProgram40Note(mixed[0]), false, '출처 없는 기록은 순례 일기다');
+assert.equal(isProgram40Note(mixed[0]), false, '출처 없는 기록은 묵상 노트다');
 assert.equal(isProgram40Note(mixed[2]), false, '구절 묵상은 40주간 묵상 탭에 넣지 않는다');
 assert.deepEqual(
   filterAndSortNotes(mixed, { filter: 'note', sort: 'new' }).map(note => note.id),
-  ['pilgrim'], '순례 일기 탭에 40주간 묵상이 섞이지 않는다'
+  ['p40', 'pilgrim'], 'v208: 묵상 노트 종류는 프로그램과 무관하게 한 종류다'
 );
 assert.deepEqual(
   filterAndSortNotes(mixed, { filter: 'program40', sort: 'new' }).map(note => note.id),

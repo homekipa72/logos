@@ -13,7 +13,7 @@ const appSource = app;
 // The notes screen has the requested three-part order.
 // 6단계: 구절 보관함(책갈피·밑줄·메모) 화면을 정리한다. 구절 묵상은 남는다.
 const notesSection = html.slice(html.indexOf('<section id="notes"'), html.indexOf('</section>', html.indexOf('<section id="notes"')));
-const order = ['순례 묵상 노트', '보관 기록', 'noteList'];
+const order = ['묵상 노트', '보관 기록', 'noteList'];
 let previous = -1;
 for (const label of order) {
   const index = notesSection.indexOf(label);
@@ -27,10 +27,10 @@ assert.ok(!notesSection.includes('구절 보관함'), '구절 보관함 섹션�
 const barMatch = html.match(/<div id="selectBar"[^>]*>([\s\S]*?)<\/div>/);
 assert.ok(barMatch, 'verse selection toolbar exists');
 const actions = [...barMatch[1].matchAll(/<button[^>]*>([^<]+)<\/button>/g)].map(m => m[1].trim());
-assert.deepEqual(actions, ['전체', '공유', '구절 묵상', '선택 완료', '닫기']); // v200: 모든 프로그램에서 순례 일기 버튼 삭제
+assert.deepEqual(actions, ['전체', '공유', '구절 묵상', '선택 완료', '닫기']); // v200: 모든 프로그램에서 묵상 노트 버튼 삭제
 assert.ok(!html.includes('id="copyBar"'), 'separate copy toolbar removed');
 assert.ok(!html.includes('id="copyHint"'), 'separate copy mode hint removed');
-assert.ok(!notesSection.includes('묵상 기록하기') && !notesSection.includes('data-action="saveNote"'), 'v200: 순례 묵상 노트에는 작성 공간이 없다');
+assert.ok(!notesSection.includes('묵상 노트하기') && !notesSection.includes('data-action="saveNote"'), 'v200: 묵상 노트에는 작성 공간이 없다');
 assert.ok(html.includes('id="sheetVersePreview"'), '선택 구절은 하단 시트에서 확인한다');
 assert.ok(!html.includes('id="verseMeditationList"'), '구절 묵상 별도 카드는 기록 확인 탭으로 합쳤다 (v163)');
 // 6단계: 보관함 화면은 없애지만, 이미 저장된 보관 기록 데이터는 건드리지 않는다.
@@ -79,6 +79,6 @@ const withContext = noteViewHtml({
   context: { programId: 'program40', week: 6, day: 6, range: '마르코 4,14-20' }
 });
 assert.ok(withContext.includes('성경통독 40주간 제6주'), 'saved note shows program origin');
-assert.ok(rendered.includes('기존 기록'), 'existing notes without context stay in legacy records');
+assert.ok(!rendered.includes('출처 지정'), 'v208: 출처 지정 예외는 없다');
 
 console.log('notes workflow tests: OK (section order, unified verse selection, shelf UI removed but data kept, saved note fields)');

@@ -21,11 +21,8 @@ assert.deepEqual(
   ['mal', 'mal-verse'], '말씀의 길 안에는 현재 계획 기록만 나온다');
 assert.deepEqual(
   notesDomain.filterAndSortNotes(records, { program: 'program40', runId: 'r1', sort: 'old' }).map((n) => n.id),
-  ['p40', 'p40-verse'], '40주간 안에는 현재 여정 묵상노트와 구절 묵상만 나온다');
-assert.deepEqual(
-  notesDomain.filterAndSortNotes(records, { program: 'legacy' }).map((n) => n.id),
-  ['legacy'], '출처 없는 기존 기록은 기존 기록으로 보관한다');
-assert.equal(notesDomain.noteProgramId(records[5]), 'legacy');
+  ['p40', 'p40-verse'], '40주간 안에는 현재 여정 묵상 노트와 구절 묵상만 나온다');
+assert.equal(notesDomain.noteProgramId(records[5]), 'general', 'v208: 출처 없는 기록은 일반 기록으로 본다');
 assert.equal(notesDomain.noteRecordType(records[3]), 'verse-meditation');
 
 const p40 = read('js/program-40weeks.js');
