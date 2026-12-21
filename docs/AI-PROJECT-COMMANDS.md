@@ -1,6 +1,6 @@
 # AI 프로젝트 명령 매뉴얼
 
-최종 갱신: 2026-12-12 22:05 PST
+최종 갱신: 2026-12-20 23:58 PST
 
 이 문서는 Johannes가 짧은 명령 한 문장으로 여러 AI에게 같은 방식으로
 프로젝트를 열고 저장하게 하기 위한 매뉴얼이다. 명령을 받은 AI는 이
@@ -26,7 +26,7 @@
 병합은 따로 승인받으세요.
 
 프로젝트 등록부:
-- 로고스: GitHub homekipa72/logos 저장소, program-40weeks 브랜치.
+- 로고스: GitHub homekipa72/logos 저장소, 공개 main 브랜치.
   VSCODE.md, docs/AI-HANDOFF.md, docs/AI-COLLABORATION.md,
   docs/PLATFORM-REDESIGN.md, docs/AI-PROJECT-COMMANDS.md를 읽으세요.
 - 등록부에 없는 프로젝트는 문서 위치를 나에게 묻고, 확인되면
@@ -66,7 +66,7 @@
 
 | 프로젝트 | 공유 기준 | 먼저 읽을 문서 |
 |---|---|---|
-| 로고스 | GitHub `homekipa72/logos` 저장소, `program-40weeks` 브랜치 (맥 로컬 `~/Projects/bible`) | `VSCODE.md`, `docs/AI-HANDOFF.md`, `docs/AI-COLLABORATION.md`, `docs/PLATFORM-REDESIGN.md`, 이 매뉴얼 |
+| 로고스 | GitHub `homekipa72/logos` 저장소, 공개 `main` 브랜치 (맥 로컬 `~/Projects/bible`) | `VSCODE.md`, `docs/AI-HANDOFF.md`, `docs/AI-COLLABORATION.md`, `docs/PLATFORM-REDESIGN.md`, 이 매뉴얼 |
 
 새 프로젝트를 등록할 때는 저장소·브랜치(또는 공유 폴더), 인수인계
 문서 위치, 협업 기준 문서 위치를 적는다. 인수인계 문서가 없는
