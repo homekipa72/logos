@@ -186,7 +186,7 @@ function renderPlanCardPreview(){
   rebuildPlanSeq();
   const total=totalChapters();
   const nDays=effectiveDays();
-  const startStr=($('start')&&$('start').value)||start||new Date().toISOString().slice(0,10);
+  const startStr=($('start')&&$('start').value)||start||ymdLocal(new Date());
   const enteredName=$('planName')?$('planName').value.trim():'';
   const name=enteredName||planTypeLabel(planType);
   const perAvg=total?Math.round(total/nDays*10)/10:0;
@@ -229,7 +229,7 @@ function syncPeriodFromAuto(){
   const mode=($('autoMode')&&$('autoMode').value)||'days';
   rebuildPlanSeq();
   const total=totalChapters();
-  const startStr=($('start')&&$('start').value)||start||new Date().toISOString().slice(0,10);
+  const startStr=($('start')&&$('start').value)||start||ymdLocal(new Date());
   let nDays;
   let calendarDays;
   if(mode==='perDay'){
@@ -392,7 +392,7 @@ function planComputedReadingDays(){
     return Math.max(7, Math.ceil((total||1)/per));
   }
   if(mode==='endDate'){
-    const startStr=($('start')&&$('start').value)||start||new Date().toISOString().slice(0,10);
+    const startStr=($('start')&&$('start').value)||start||ymdLocal(new Date());
     const endStr=$('autoEnd')&&$('autoEnd').value;
     if(endStr){
       const s=new Date(startStr+'T00:00:00'), e=new Date(endStr+'T00:00:00');
@@ -484,7 +484,7 @@ function setPlanDaysUI(n){
 function savePlan(){
   syncPeriodFromAuto();
   days=effectiveDays();
-  start=($('start')&&$('start').value)||start||new Date().toISOString().slice(0,10);
+  start=($('start')&&$('start').value)||start||ymdLocal(new Date());
   planType=($('planType')&&$('planType').value)||planType;
   rebuildPlanSeq();
   const total=totalChapters();

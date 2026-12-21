@@ -81,7 +81,7 @@ function downloadRecoverySnapshot(){
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download='logos-recovery-'+new Date().toISOString().slice(0,10)+'.json';
+  a.download='logos-recovery-'+ymdLocal(new Date())+'.json';
   a.click();
   URL.revokeObjectURL(a.href);
   return true;
@@ -109,11 +109,16 @@ function gatherBackup(){
 function isValidBackup(data){
   if(!data||typeof data!=='object'||Array.isArray(data)) return false;
   if(data.v!==2) return false;
-  const hasReading=isPlainObj(data.chapterRead)||isPlainObj(data.verseRead)||isPlainObj(data.planReadingState)||isPlainObj(data.cumulativeReading)||Array.isArray(data.verseShelf)||Array.isArray(data.completedPlans);
-  const hasPlans=Array.isArray(data.savedPlans);
-  const hasNotes=Array.isArray(data.notes);
-  const hasMeta=data.days!=null||data.start!=null||data.planType!=null||data.v!=null;
-  if(!(hasReading||hasPlans||hasNotes||hasMeta)) return false;
+  const coreGroups=[
+    Array.isArray(data.savedPlans),
+    Array.isArray(data.notes),
+    isPlainObj(data.chapterRead),
+    isPlainObj(data.verseRead),
+    isPlainObj(data.planReadingState)
+  ].filter(Boolean).length;
+  // {v:2}처럼 형식 번호만 있는 파일이나 한 항목만 흉내 낸 파일은 백업이 아니다.
+  // 실제 내보내기는 빈 상태여도 계획·노트·읽음 기록의 핵심 묶음을 함께 담는다.
+  if(coreGroups<3) return false;
   if(data.savedPlans!=null&&!Array.isArray(data.savedPlans)) return false;
   if(data.notes!=null&&!Array.isArray(data.notes)) return false;
   if(data.verseShelf!=null&&!Array.isArray(data.verseShelf)) return false;
@@ -122,6 +127,17 @@ function isValidBackup(data){
   if(data.verseRead!=null&&!isPlainObj(data.verseRead)) return false;
   if(data.planReadingState!=null&&!isPlainObj(data.planReadingState)) return false;
   if(data.cumulativeReading!=null&&!isPlainObj(data.cumulativeReading)) return false;
+  if(data.lastReadByPlan!=null&&!isPlainObj(data.lastReadByPlan)) return false;
+  if(data.verseTotal!=null&&!isPlainObj(data.verseTotal)) return false;
+  if(data.badgeAwards!=null&&!isPlainObj(data.badgeAwards)) return false;
+  if(data.badgeCompleteSnap!=null&&!isPlainObj(data.badgeCompleteSnap)) return false;
+  if(data.program40weeks!=null&&!isPlainObj(data.program40weeks)) return false;
+  if(data.reading!=null&&!isPlainObj(data.reading)) return false;
+  if(data.customPeriods!=null&&!Array.isArray(data.customPeriods)) return false;
+  if(data.customBooks!=null&&!Array.isArray(data.customBooks)) return false;
+  if(data.days!=null&&!Number.isFinite(Number(data.days))) return false;
+  if(data.start!=null&&!/^\d{4}-\d{2}-\d{2}$/.test(String(data.start))) return false;
+  if(data.planType!=null&&typeof data.planType!=='string') return false;
   return true;
 }
 /** 가져오기 직전 현재 데이터를 복구용으로 저장 (실패해도 복원은 진행) */
@@ -143,7 +159,7 @@ function exportData(){
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download='logos-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  a.download='logos-backup-'+ymdLocal(new Date())+'.json';
   a.click();
   URL.revokeObjectURL(a.href);
   store.lastBackupAt=new Date().toISOString();

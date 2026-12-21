@@ -293,7 +293,7 @@ function renderViewHooks(id,planId,entry){
     // 날짜가 바뀌면 기기 로컬 날짜의 전례로 다시 불러온다 (설계 2-2번 안 A).
     else if(typeof missaDateIsStale==='function'&&missaDateIsStale())loadMissa();
   }
-  if(id==='plan'){onAutoModeChange();if($('autoEnd')&&!$('autoEnd').value){const d=new Date();d.setDate(d.getDate()+364);$('autoEnd').value=d.toISOString().slice(0,10)}renderSavedPlans();renderCompletedPlans();syncPeriodFromAuto();preview();}
+  if(id==='plan'){onAutoModeChange();if($('autoEnd')&&!$('autoEnd').value){const d=new Date();d.setDate(d.getDate()+364);$('autoEnd').value=ymdLocal(d)}renderSavedPlans();renderCompletedPlans();syncPeriodFromAuto();preview();}
   if(id==='notes'){renderNotes();try{renderVerseShelf();}catch(e){}}
   if(id==='stats')stats();
   if(id==='admin'&&window.cloudAccount)window.cloudAccount.renderAdmin(false);

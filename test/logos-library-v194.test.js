@@ -15,7 +15,7 @@ const homeCss = read('css/logos-home.css');
 const appJs = read('js/app.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v209-plan-map-hide'/, 'CACHE_VERSION은 v209-plan-map-hide');
+assert.match(sw, /CACHE_VERSION = 'v210-date-backup-fix'/, 'CACHE_VERSION은 v210-date-backup-fix');
 assert.ok(html.includes('id="logosProgramList"'), '서재 자리');
 assert.ok(html.includes('<section id="programEntry"'), '묵상 노트 기록 화면');
 const entrySection = html.slice(html.indexOf('<section id="programEntry"'),

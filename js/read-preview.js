@@ -140,7 +140,7 @@ function renderReadPlanPreview(){
 
 function renderPlanSchedulePreview(){
   const el=$('planSchedulePreview');if(!el)return;
-  const seq=planSeq.slice(),total=seq.length,duration=Math.max(1,days||effectiveDays()),begin=new Date((start||$('start').value||new Date().toISOString().slice(0,10))+'T00:00:00');
+  const seq=planSeq.slice(),total=seq.length,duration=Math.max(1,days||effectiveDays()),begin=new Date((start||$('start').value||ymdLocal(new Date()))+'T00:00:00');
   if(!total||isNaN(begin.getTime())){el.textContent='범위와 시작일을 선택하면 일정이 여기에 표시됩니다.';return;}
   let date=new Date(begin),readingDay=1,shown=0,guard=0,html='';
   const today=new Date();today.setHours(0,0,0,0);

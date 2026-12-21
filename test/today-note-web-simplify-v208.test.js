@@ -7,7 +7,7 @@ const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const notesDomain = require('../js/notes-domain.js');
 
-assert.match(read('sw.js'), /CACHE_VERSION = 'v209-plan-map-hide'/, 'CACHE_VERSION v208');
+assert.match(read('sw.js'), /CACHE_VERSION = 'v210-date-backup-fix'/, 'CACHE_VERSION v208');
 
 // 1. 오늘 분량 안내: 알약 줄 아래, 기존 판정 재사용
 const home = read('js/logos-home.js');

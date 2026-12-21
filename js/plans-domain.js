@@ -35,11 +35,11 @@ function planProgress(p){
   const flex=planPaceMode(p)==='flexible'?flexibleScheduleState(p,seq):{extension:0};
   const spanDays=p.skipSundays ? (p.calendarDays||365) : (p.days||1);
   const baseEnd=new Date(start); baseEnd.setDate(baseEnd.getDate()+spanDays-1);
-  const baseEndStr=isNaN(baseEnd.getTime())?'':baseEnd.toISOString().slice(0,10);
+  const baseEndStr=isNaN(baseEnd.getTime())?'':ymdLocal(baseEnd);
   const end=new Date(baseEnd);
   let extension=flex.extension||0;
   while(extension>0){end.setDate(end.getDate()+1);if(!p.skipSundays||end.getDay()!==0)extension--;}
-  const endStr=isNaN(end.getTime())?'':end.toISOString().slice(0,10);
+  const endStr=isNaN(end.getTime())?'':ymdLocal(end);
   const today=new Date(); today.setHours(0,0,0,0);
   let status='진행 중';
   const elapsedCalendarDays=calendarDaysInclusive(start,today);
@@ -186,7 +186,7 @@ function effectiveDays(){
 function planTypeLabel(t){
   return t==='chrono'?'연대순 통독':'전체통독';
 }
-function ymdLocal(d){ const z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); }
+function ymdLocal(d){ const t=d instanceof Date?d:new Date(d); if(isNaN(t.getTime()))return ''; const z=n=>String(n).padStart(2,'0'); return t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate()); }
 function rawDayIndex(p){
   const t=new Date(); t.setHours(0,0,0,0);
   const startStr=p.start||start;

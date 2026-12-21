@@ -22,8 +22,8 @@ const notes = read('js/notes.js');
 const p40 = read('js/program-40weeks-ui.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v209-plan-map-hide'/, 'CACHE_VERSION v202');
-assert.ok(read('VSCODE.md').includes('v209-plan-map-hide'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v210-date-backup-fix'/, 'CACHE_VERSION v202');
+assert.ok(read('VSCODE.md').includes('v210-date-backup-fix'), 'VSCODE 버전');
 
 // 서재의 앨범 책은 진행 프로그램별 화면을 거치지 않고 전체 앨범으로 바로 간다.
 const miniBooks = home.slice(home.indexOf('function libraryMiniBooksHtml'), home.indexOf('function librarySelectionCta'));

@@ -33,7 +33,7 @@ const homeCss = read('css/home.css');
 const css = require('./css-all').readCss();
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v209-plan-map-hide'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v210-date-backup-fix'/, 'CACHE_VERSION은 v137-map-cert-labels');
 
 function extractBlock(src, startMarker, endMarker) {
   const start = src.indexOf(startMarker);
