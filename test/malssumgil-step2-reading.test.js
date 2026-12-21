@@ -77,7 +77,7 @@ assert.ok(settingsUi.includes('function setReadingFont(kind)'), '명조·고딕 
 assert.ok(settingsUi.includes('function resetFontSize()'), '글자 보통 크기');
 assert.ok(settingsUi.includes('function syncReadingFontButtons'), '명조·고딕 버튼 상태 표시');
 assert.ok(settingsUi.includes("document.querySelectorAll('#missaReadings .textpage')"), '오늘의 말씀 본문에도 같은 글꼴 설정을 적용한다');
-for (const action of ['setReadingFont:', 'resetFontSize:', 'hideReadTypebar:', 'backFromMissa:']) {
+for (const action of ['setReadingFont:', 'resetFontSize:', 'hideReadTypebar:']) {
   assert.ok(appJs.includes(action), 'app.js ACTIONS에 있어야 한다: ' + action);
 }
 
@@ -105,7 +105,7 @@ assert.ok(navigationJs.includes('missaDateIsStale()'), '날짜가 바뀌면 오�
 // --- 4) 1단계 홈은 건드리지 않는다 ---
 assert.ok(!read('js/home.js').includes('missaReadings'), 'home.js는 오늘의 말씀 보기를 만지지 않는다');
 // v198: 말씀의 길·연대순 상단 메뉴와 돌아가기 라벨에 순례 지도가 들어간다(승인 설계).
-assert.ok(navigationJs.includes("stats:'순례 지도'"), '순례 지도 돌아가기 라벨 (v198)');
+assert.ok(!navigationJs.includes('navRouteLabel'), 'v211: 쓰지 않는 돌아가기 라벨 함수는 없다');
 
 // --- 5) 배포: 캐시 버전은 2단계용으로 올린다 (2단계b v117처럼 뒤 단계에서 또 올려도 된다) ---
 // (모듈화 3차: 버전 이름이 malssumgil-step 형식이 아닐 수도 있어 접미사는 묻지 않는다.)

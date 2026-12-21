@@ -1,7 +1,7 @@
 /* ===== Utility classes (inline style 대체) ===== */
 .m-0{margin:0}
 .mt-4{margin-top:4px}
-.mt-5{margin-top:5px}
+
 .mt-6{margin-top:6px}
 .mt-7{margin-top:7px}
 .mt-8{margin-top:8px}
@@ -9,14 +9,14 @@
 .mt-12{margin-top:12px}
 .mt-14{margin-top:14px}
 .mt-16{margin-top:16px}
-.mb-5{margin-bottom:5px}
+
 .mb-6{margin-bottom:6px}
 .mb-8{margin-bottom:8px}
 .w-full{width:100%}
 .gap-6{gap:6px}
 .gap-8{gap:8px}
 .flex-wrap{flex-wrap:wrap}
-.row-between{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+
 .row-between-base{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .row-between-start{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .label-strong{font-weight:600;color:var(--navy);margin-bottom:6px}
@@ -24,32 +24,29 @@
  * 40px 주 버튼 크기로 커지던 문제를 같은 명시도로 뒤에 두어 고친다. */
 main button.btn-compact{min-height:36px;padding:7px 10px;font-size:13px}
 main button.btn-compact-sm{min-height:36px;padding:7px 11px;font-size:13px}
-main button.btn-compact-xs{min-height:32px;padding:5px 9px;font-size:12px}
+
 .metric-row{display:flex;justify-content:space-between;font-size:13px}
-.pre-wrap{white-space:pre-wrap}
-.plan-card-block{padding:12px;margin:8px 0;border-radius:12px;border:1px solid var(--line);background:var(--soft)}
-.stack-gap-8{display:flex;flex-direction:column;gap:8px}
 
 /* more utilities for remaining inline styles */
 .mt-0{margin-top:0}
 .mt-3{margin-top:3px}
 .mt-18{margin-top:18px}
-.m-4-0-0{margin:4px 0 0}
+
 .m-6-0-0{margin:6px 0 0}
 .m-8-0-0{margin:8px 0 0}
 .m-10-0-0{margin:10px 0 0}
 .m-12-0{margin:12px 0}
 .m-10-0{margin:10px 0}
-.m-16-0-8{margin:16px 0 8px}
+
 .m-10-0-8{margin:10px 0 8px}
 .m-0-0-5{margin:0 0 5px}
-.m-0-0-6{margin:0 0 6px}
+
 .m-0-0-8{margin:0 0 8px}
 .m-0-0-12{margin:0 0 12px}
 .mb-6{margin-bottom:6px}
 .mb-8{margin-bottom:8px}
 .mb-10{margin-bottom:10px}
-.mb-14{margin-bottom:14px}
+
 .pt-14-border{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .w-full-mt-8{width:100%;margin-top:8px}
 .w-max-320{width:100%;max-width:320px}
@@ -61,36 +58,31 @@ main button.btn-compact-xs{min-height:32px;padding:5px 9px;font-size:12px}
 .block{display:block}
 .block-mb-5{display:block;margin:12px 0 5px}
 .color-navy{color:var(--navy)}
-.color-danger{color:#b91c1c}
+
 .cursor-strong{cursor:pointer;font-weight:600}
 .cursor-strong-navy{cursor:pointer;font-weight:600;color:var(--navy)}
-.cursor-strong-amber{cursor:pointer;font-weight:600;color:#9a5b00}
+
 .text-center-mb-6{text-align:center;margin-bottom:6px}
 .text-right{text-align:right}
 .chart-box{position:relative;height:150px}
 .row-between-center{display:flex;justify-content:space-between;align-items:center}
 .row-between-center-wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
-.row-between-gap10{display:flex;justify-content:space-between;gap:10px}
+
 .row-between-start{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .pad-6-12{padding:6px 12px}
-.stack-gap-8-mt-8{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+
 .stack-gap-6{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
 .flex-wrap-gap-10{flex-wrap:wrap;gap:10px}
-.flex-wrap-gap-8-mt-10{flex-wrap:wrap;gap:8px;margin-top:10px}
+
 .flex-wrap-gap-8-mt-12{margin-top:12px;gap:8px;flex-wrap:wrap}
 .flex-wrap-gap-10-mt-8{gap:10px;flex-wrap:wrap;margin-top:8px}
-.flex-wrap-gap-6-mt-8{margin-top:8px;gap:6px;flex-wrap:wrap}
-.mt-8-gap-8-wrap{margin-top:8px;gap:8px;flex-wrap:wrap}
+
 .line-1-55{margin-top:10px;line-height:1.55}
-.line-1-5{margin-top:8px;line-height:1.5}
-.book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:10px;max-height:220px;overflow:auto}
-.chapter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-top:8px}
-.soft-panel{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
-.note-divider{padding:10px 0;border-top:1px solid var(--line)}
+
 .pre-wrap-mt-6{white-space:pre-wrap;margin-top:6px}
 .pre-wrap-m-4-6{white-space:pre-wrap;margin:4px 0 6px}
 .pre-wrap-muted{white-space:pre-wrap;color:#5b6570}
-.pre-wrap-m-6{white-space:pre-wrap;margin:6px 0}
+
 .font-title-navy{margin:4px 0 8px;font:22px Georgia;color:var(--navy)}
 .font-metric{font-size:26px}
 .border-gold{margin:0;border-color:var(--gold)}
@@ -143,7 +135,7 @@ html[data-theme="dark"] .period-12{color:#94a3b8}
  * 40px·14px로 커지던 문제를 같은 명시도로 뒤에 두어 고친다. */
 main button.alt.pad-2-8-sm{min-height:32px;padding:2px 8px;font-size:12px}
 .max-w-440{max-width:440px}
-.max-w-420{max-width:420px}
+
 .max-w-400{max-width:400px}
 .m-4-0-navy{margin:4px 0;color:var(--navy)}
 .w-full-mt-10{width:100%;margin-top:10px}
@@ -156,8 +148,7 @@ main button.alt.danger-border{color:#b42318;border-color:#b42318}
 .block-mb-5-label{display:block;margin-bottom:5px}
 .block-label-navy{display:block;margin-bottom:5px;color:var(--navy);font-weight:600}
 .divider-top{border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
-.m-6-0-10-navy{margin:6px 0 10px;color:var(--navy)}
-.stack-gap-8-mt-14{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+
 .line-1-55-only{line-height:1.55}
 .mt-14-end-gap{margin-top:14px;justify-content:flex-end;gap:8px}
 .m-10-0-center{margin:10px 0 0;text-align:center}
@@ -170,15 +161,10 @@ main button.alt.danger-border{color:#b42318;border-color:#b42318}
 .row-between-mt-6{justify-content:space-between;margin-top:6px}
 .row-end-mt-12{justify-content:flex-end;margin-top:12px}
 .flex-wrap{flex-wrap:wrap}
-.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle}
+
 .swatch-sm{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
 .period-card{margin:10px 0;padding:10px 12px;border-radius:12px}
-.chapter-cell{padding:8px;border-radius:9px}
-.today-item-btn{text-align:left;width:100%;margin:4px 0;padding:10px 12px;border-radius:9px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);background:var(--card)}
-.color-ok{color:var(--ok-text)}
 
-.period-check-label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
-.chapter-cell{font-size:12px}
 .not-italic{font-style:normal}
 
 /* 읽기 진도 요약은 '성경 본문 선택' 제목(H3)과 같은 크기로 표시
@@ -194,7 +180,5 @@ main button.alt.danger-border{color:#b42318;border-color:#b42318}
 .read-progress-label::-webkit-details-marker{display:none}
 .read-progress-label::after{content:'＋';float:right;color:var(--gold-text);font-size:.9em}
 details[open]>.read-progress-label::after{content:'−'}
-.read-today-details,
-.read-backlog-details,
-.read-books-details{padding:2px 0}
+.read-today-details, .read-backlog-details{padding:2px 0}
 

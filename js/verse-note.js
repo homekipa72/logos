@@ -150,7 +150,6 @@ function storeNoteDraft(d){
   }catch(e){}
 }
 function clearNoteDraft(){ try{ localStorage.removeItem(NOTE_DRAFT_KEY); }catch(e){} }
-function saveNoteDraftFromForm(){ saveNoteDraftFromSheet(); }
 function saveNoteDraftFromSheet(){
   storeNoteDraft({verse:$('sheetVerse')?$('sheetVerse').value:'',verseText:noteSheetVerseText||'',
     reflection:$('sheetReflection')?$('sheetReflection').value:'',

@@ -1,44 +1,16 @@
 /* 말씀의 길 안내 — 한 화면(소개·여정 5단계·자주 묻는 것), 화면 정리 C */
-.welcome-guide-steps{list-style:none;padding:10px 0 0;margin:8px 0 4px;display:grid;gap:9px}
-.welcome-guide-steps li{display:grid;gap:3px;border-left:2px solid var(--gold);padding:7px 10px;background:var(--soft)}
-.welcome-guide-steps li b{font-size:13px;color:var(--navy)}
-.welcome-guide-steps li span{font-size:12px;color:var(--muted)}
+
 #guide{max-width:1040px;margin-inline:auto}
 .guide-signature{display:block;width:100%;max-width:880px;height:auto;margin:4px auto 18px;border-radius:16px}
 .guide-page{max-width:800px;margin:0 auto;padding:4px 0 28px}
-.guide-heading{font:clamp(28px,4vw,40px)/1.2 Georgia,"Noto Serif KR",serif;color:var(--navy);margin:7px 0 10px;letter-spacing:-.03em}
+
 .guide-subtitle{font-weight:600;color:var(--navy);margin:0 0 16px}
 .guide-action-row{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
-.guide-section-title{font:22px Georgia,"Noto Serif KR",serif;color:var(--navy);margin:28px 0 12px}
-.guide-steps{list-style:none;padding:0;margin:0;border-left:2px solid var(--line)}
-.guide-step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:14px 0 14px 14px;position:relative}
-.guide-step-number{font:14px Georgia;color:var(--gold-text);padding-top:2px}
-.guide-step-body b{color:var(--navy);font-size:16px}
-.guide-step-body p{margin:5px 0;line-height:1.7}
-.guide-step-body button{margin-top:6px}
+
 .guide-faq{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:13px 16px;margin-bottom:10px}
 .guide-faq summary{cursor:pointer;font-weight:700;color:var(--navy)}
 .guide-faq p{line-height:1.7;margin:10px 0}
 #settingsReading,#settingsBackup{scroll-margin-top:16px}
-@media(max-width:760px){
- .bottom-nav{gap:0;padding-inline:2px}.bottom-nav button{min-width:0;padding-inline:1px}.bottom-nav .nav-label{font-size:11px}
- .guide-step{grid-template-columns:34px minmax(0,1fr);padding-left:10px}
-}
-@media(max-width:360px){.bottom-nav .nav-label{font-size:11px}.bottom-nav .nav-ico{width:19px;height:19px}}
-
-/* 시작하기 창(v168): 계획 없을 때 메인 위에 뜨는 카드형 창. 배경을 눌러도 닫히지 않는다. */
-.start-window-box{max-width:460px}
-.start-window-title{font:22px Georgia,"Noto Serif KR",serif;color:var(--navy);margin:0 40px 12px 0}
-.start-window-close{position:absolute;top:8px;right:8px;width:40px;height:40px;padding:0;border-radius:999px;font-size:20px;line-height:1}
-.start-window-list,.guide-start{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:10px}
-.start-window-list li,.guide-start li{border-left:2px solid var(--gold);padding:7px 10px;background:var(--soft)}
-.start-window-list b,.guide-start b{color:var(--navy)}
-.start-window-list p,.guide-start p{margin:4px 0 0;line-height:1.6}
-.start-window-foot{display:flex;justify-content:flex-end;margin-top:10px}
-@media(max-width:760px){
- #startWindow{align-items:flex-end;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))}
- .start-window-box{max-width:none;max-height:88vh}
-}
 
 /* v203: 처음 시작하기 따라 하기 + 궁금할 때 찾기 */
 .guide-signature{max-width:360px;margin:2px auto 10px}

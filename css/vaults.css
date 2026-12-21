@@ -13,9 +13,7 @@ html:not([data-theme="light"]) .parchment-card{
 }
 .badge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 @media(max-width:520px){.badge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.badge-book-filters{align-items:center}
-.badge-book-filters input[type="search"]{min-width:min(160px,100%);flex:1 1 140px}
-.badge-book-filters select{min-width:0;max-width:100%}
+
 .badge-card{
   position:relative;border:1px solid var(--line);border-radius:16px;padding:16px 10px 14px;
   text-align:center;background:var(--card);cursor:pointer;
@@ -88,7 +86,7 @@ html:not([data-theme="light"]) .parchment-card{
   background:var(--card);color:var(--ink);font:inherit;font-size:16px;
 }
 .recognition-tabs{gap:8px;flex-wrap:wrap;margin:14px 0}
-/* 말씀의 길 4단계: 범위 탭의 시대 색 점 — 순례 지도의 범위 라벨(.pilgrim-range)과
+/* 말씀의 길 4단계: 범위 탭의 시대 색 점 — 순례 지도 범위 라벨과
  * 같은 문법. 색은 8px 점에만 쓰고, 탭 문구와 탭 바탕은 바꾸지 않는다.
  * 색은 설계도 2쪽 시대 색 표와 같고, 은백은 지도 라벨과 같은 선 색(#8f8a7d)이다. */
 .era-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:0}
@@ -150,7 +148,6 @@ body.read-mode .read-typebar{bottom:80px}
 
 /* settings */
 #settings .card h3{margin-top:0}
-
 
 /* v184: 성경통독 40주간 전용 묶음 대표 카드 (v185: 누르면 프로그램 증표·인증서 항목으로 이동) */
 .program40-vault-puzzle{width:100%;max-width:120px;aspect-ratio:3/2;object-fit:cover;border-radius:9px;border:1px solid var(--line)}

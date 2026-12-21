@@ -15,7 +15,7 @@ const homeCss = read('css/logos-home.css');
 const appJs = read('js/app.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v210-date-backup-fix'/, 'CACHE_VERSION은 v210-date-backup-fix');
+assert.match(sw, /CACHE_VERSION = 'v211-unused-safe-cleanup'/, 'CACHE_VERSION은 v211-unused-safe-cleanup');
 assert.ok(html.includes('id="logosProgramList"'), '서재 자리');
 assert.ok(html.includes('<section id="programEntry"'), '묵상 노트 기록 화면');
 const entrySection = html.slice(html.indexOf('<section id="programEntry"'),
@@ -36,7 +36,7 @@ assert.ok(homeJs.includes('묵상 노트'), '기록 책 이름은 묵상 노트'
 assert.ok(html.includes('id="noteProgramChips"'), '프로그램별 기록 칩');
 assert.ok(!html.includes('id="noteTypeChips"'), 'v200: 기록 종류 칩은 없다');
 assert.ok(appJs.includes('programPrimary: function'), '직접 진행 액션 연결');
-assert.ok(appJs.includes('openLibraryCase: function'), '진열장 액션 연결');
+assert.ok(!appJs.includes('openLibraryCase: function'), 'v211: 버튼 없는 진열장 액션 연결은 없다');
 assert.ok(!homeJs.includes('style='), '인라인 style 없음(CSP)');
 assert.ok(homeCss.includes('@media (min-width:720px)'), '태블릿 반응형');
 assert.ok(homeCss.includes('@media (min-width:1024px)'), '데스크톱 반응형');

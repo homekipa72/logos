@@ -115,6 +115,6 @@ assert.ok(css.includes('@media (prefers-reduced-motion:reduce)'),
   assert.equal(bar.classes.has('hidden'), false, '직접 진입에서는 계획 카드가 보인다');
 }
 
-assert.ok(sw.includes("CACHE_VERSION = 'v210-date-backup-fix'"), '캐시 버전 v171');
+assert.ok(sw.includes("CACHE_VERSION = 'v211-unused-safe-cleanup'"), '캐시 버전 v171');
 
 console.log('read-entry-v170 tests: OK (토글·본문 우선 진입·스크롤 헤더 숨김)');

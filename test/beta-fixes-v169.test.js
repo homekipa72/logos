@@ -48,12 +48,12 @@ assert.ok(css.includes('.small{font-size:13px;'), '.small 13px');
 
 // 5. 안내 제목 중복 제거 + guide-start 스타일
 assert.ok(!guide.includes('guide-heading'), '안내 h2 중복 제거');
-assert.ok(css.includes('.guide-start{') || css.includes('.guide-start li{'), 'guide-start 스타일 공유');
+assert.ok(!css.includes('.guide-start'), 'v211: 옛 guide-start 스타일은 없다');
 
 // 6. 터치 높이
 assert.ok(css.includes('main button.btn-compact-sm{min-height:36px'), 'compact-sm 36px');
 assert.match(css, /button\.chip,\s*\.chip\{\s*min-height:36px/, '칩 36px');
-assert.ok(css.includes('.start-window-close{position:absolute;top:8px;right:8px;width:40px;height:40px'), '시작하기 창 × 40px');
+assert.ok(!css.includes('.start-window-close'), 'v211: 옛 시작하기 창 스타일은 없다');
 
 // 7. 대화상자·증표 창 Esc·초점
 assert.ok(dialogs.includes("e.key==='Escape'") && dialogs.includes('returnFocus'), 'appDialog Esc·초점 복원');
@@ -70,6 +70,6 @@ assert.ok(preview.includes("programTitle+' 계획</div>"), 'v202: 계획 카드 
 const dup = html.split('\n').filter((line) => /class="[^"]*"[^>]*class=/.test(line));
 assert.deepEqual(dup, [], '중복 class 속성 없음');
 
-assert.ok(sw.includes("CACHE_VERSION = 'v210-date-backup-fix'"), '캐시 버전 v171');
+assert.ok(sw.includes("CACHE_VERSION = 'v211-unused-safe-cleanup'"), '캐시 버전 v171');
 
 console.log('beta-fixes-v169 tests: OK (브랜드·뒤로가기·이름·터치·대화상자)');

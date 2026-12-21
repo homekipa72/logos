@@ -7,8 +7,8 @@ const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 const settings = require('../js/settings-domain.js');
 
-assert.match(read('sw.js'), /CACHE_VERSION = 'v210-date-backup-fix'/, 'CACHE_VERSION v207');
-assert.ok(read('VSCODE.md').includes('v210-date-backup-fix'), 'VSCODE 버전');
+assert.match(read('sw.js'), /CACHE_VERSION = 'v211-unused-safe-cleanup'/, 'CACHE_VERSION v207');
+assert.ok(read('VSCODE.md').includes('v211-unused-safe-cleanup'), 'VSCODE 버전');
 assert.ok(read('VSCODE.md').includes('웹 확인까지 완료됐습니다'), 'VSCODE 상태');
 
 // 1. 40주간 안 묵상 노트에서만 다른 기록 보기 메뉴 삭제

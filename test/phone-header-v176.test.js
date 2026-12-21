@@ -40,8 +40,7 @@ assert.ok(css.includes('.brand-oneline{display:flex;flex:1;min-width:0;align-ite
   '폰에서는 워드마크·영어를 한 줄로 둔다');
 assert.ok(css.includes('.brand-oneline-img{display:block;height:32px;width:auto;max-width:110px;flex:0 0 auto}'),
   '워드마크 높이는 32px이다');
-assert.ok(css.includes('.brand-oneline-en{font-size:11px;letter-spacing:1px;color:var(--brand-sub);text-transform:uppercase;white-space:nowrap;'),
-  '영어는 11px 한 줄이다');
+assert.ok(!css.includes('.brand-oneline-en'), 'v211: 쓰지 않는 영어 한 줄 스타일은 없다');
 assert.ok(css.includes('aside{\n    padding:6px 12px;'), '폰 헤더 여백은 위·아래 6px이다');
 assert.ok(css.includes('.account-button{\n    width:auto;\n    max-width:100%;\n    min-height:36px;'),
   '폰 동기화 버튼 높이는 36px이다');
@@ -52,7 +51,7 @@ assert.ok(css.includes('    padding:6px 12px;\n    font-size:13px;'),
 const imgPath = path.join(root, 'icons/logos-signature.webp');
 assert.ok(fs.existsSync(imgPath), '워드마크 파일이 있다');
 assert.ok(fs.statSync(imgPath).size > 0, '워드마크 파일이 비어 있지 않다');
-assert.ok(sw.includes("CACHE_VERSION = 'v210-date-backup-fix'"), '캐시 버전 v176');
+assert.ok(sw.includes("CACHE_VERSION = 'v211-unused-safe-cleanup'"), '캐시 버전 v176');
 assert.ok(sw.includes("'/icons/logos-signature.webp'"), '시그니처를 서비스 워커 캐시에 넣는다');
 
 /* ---------- npm test 체인에 연결 ---------- */

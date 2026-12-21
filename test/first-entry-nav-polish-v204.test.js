@@ -19,8 +19,8 @@ const vaultCss = read('css/vaults.css');
 const themeCss = read('css/theme.css');
 const readCss = read('css/read.css');
 
-assert.match(read('sw.js'), /CACHE_VERSION = 'v210-date-backup-fix'/, 'CACHE_VERSION v204');
-assert.ok(read('VSCODE.md').includes('v210-date-backup-fix'), 'VSCODE 버전');
+assert.match(read('sw.js'), /CACHE_VERSION = 'v211-unused-safe-cleanup'/, 'CACHE_VERSION v204');
+assert.ok(read('VSCODE.md').includes('v211-unused-safe-cleanup'), 'VSCODE 버전');
 
 // 1·3·10·12 서재
 assert.ok(homeCss.includes('main button.library-first-guide{border:1px solid var(--gold-text);background:var(--card);color:var(--ink)}'), '처음 안내 입구가 밝은 배경에서 보인다');

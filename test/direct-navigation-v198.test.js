@@ -15,8 +15,8 @@ const css = read('css/logos-home.css');
 const sw = read('sw.js');
 
 // 버전
-assert.match(sw, /CACHE_VERSION = 'v210-date-backup-fix'/, 'CACHE_VERSION v198');
-assert.ok(read('VSCODE.md').includes('v210-date-backup-fix'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v211-unused-safe-cleanup'/, 'CACHE_VERSION v198');
+assert.ok(read('VSCODE.md').includes('v211-unused-safe-cleanup'), 'VSCODE 버전');
 
 // 1·2. 직접 진입: 책 클릭은 programPrimary, 오늘은 매일미사로 바로.
 assert.ok(home.includes('data-action="programPrimary"'), '책 클릭은 바로 진행');
@@ -66,7 +66,7 @@ for (const id of ['missa', 'programEntry', 'read', 'program40', 'plan', 'notes',
 }
 assert.ok(app.includes('navBack: function'), '돌아가기 액션 연결');
 assert.ok(nav.includes('function navBack()'), '돌아가기 동작');
-assert.ok(nav.includes('navRouteLabel'), '목적지 라벨');
+assert.ok(!nav.includes('navRouteLabel'), 'v211: 쓰지 않는 목적지 라벨 함수는 없다');
 assert.ok(nav.includes("b.textContent='‹ 서재'"), 'v200: 서재 라벨 고정');
 
 // 6·7. 하위 화면 history와 스크롤 복원.

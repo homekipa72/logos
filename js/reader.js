@@ -311,13 +311,6 @@ function afterChapterMarked(done){
   const msg='이 '+unit(selectedBook)+'을 완료했습니다.';
   if(typeof toast==='function') toast(msg+(nextLabel?' 다음: '+nextLabel:''));
 }
-function hideChapterCompleteBar(){
-  const bar=$('chapterCompleteBar');
-  if(!bar) return;
-  bar.classList.add('hidden');
-  bar.hidden=true;
-  bar.innerHTML='';
-}
 function markChapter(){
   const key=verseKey(selectedBook,selectedChapter);
   if(activeReadPlanId){

@@ -195,7 +195,7 @@ function loadMapFns(ctx) {
   assert.ok(!boxEl.innerHTML.includes('책별 진도'), '책별 진도 접기는 없다');
   assert.ok(plansUi.includes('function viewPilgrimMapForPlan('), '지도에서 보기 함수가 있다');
   assert.ok(!plansUi.includes('stats-book-row'), '진행 중 카드에 책별 행 렌더링이 없다');
-  assert.ok(appJs.includes('viewPilgrimMapForPlan:'), 'ACTIONS에 지도에서 보기 연결이 있다');
+  assert.ok(!appJs.includes('viewPilgrimMapForPlan:'), 'v211: 버튼 없는 지도에서 보기 액션 연결은 없다');
   assert.ok(appJs.includes('togglePilgrimRange:'), 'ACTIONS에 범위 펼치기 연결이 있다');
   assert.ok(appJs.includes('togglePilgrimPeriod:'), 'ACTIONS에 시대 펼치기 연결이 있다');
 }
@@ -237,7 +237,7 @@ assert.ok(css.includes('.pilgrim-book-list{'), '책 목록 CSS가 있다');
 assert.ok(css.includes('main button.pilgrim-book-row-btn{'), '책 행 버튼 CSS가 있다(다크 버튼 규칙을 이기는 명시도)');
 
 // --- 7) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v210-date-backup-fix'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v211-unused-safe-cleanup'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/map-integration-step2.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 console.log('map-integration-step2 tests: OK (range/period expand, plan card, view map)');

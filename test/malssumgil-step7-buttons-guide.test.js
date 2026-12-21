@@ -30,7 +30,7 @@ const readSection = html.slice(html.indexOf('<section id="read"'), html.indexOf(
 const homeSection = html.slice(html.indexOf('<section id="home"'), html.indexOf('<section id="read"'));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v210-date-backup-fix'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v211-unused-safe-cleanup'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step7-buttons-guide.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 버튼 역할별 통일: main button 규칙(명시도 0,2,2)에 지던 작은 버튼 규칙을 같은 명시도로 뒤에 둔다 ---
@@ -55,7 +55,7 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step7-buttons-g
   // 작은 버튼: btn-compact*도 같은 원인으로 40px이 되던 것을 고친다.
   assert.ok(css.includes('main button.btn-compact{min-height:36px'), '작은 버튼은 36px 높이가 먹힌다 (v169)');
   assert.ok(css.includes('main button.btn-compact-sm{min-height:36px'), '작은 버튼(sm)은 36px 높이가 먹힌다 (v169)');
-  assert.ok(css.includes('main button.btn-compact-xs{min-height:32px'), '작은 버튼(xs)은 32px 높이가 먹힌다 (v169)');
+  assert.ok(!css.includes('btn-compact-xs'), 'v211: 쓰지 않는 작은 버튼(xs) 스타일은 없다');
   // 묵상 노트 버튼: .note-actions 규칙(0,2,0)도 main alt 규칙에 지던 것을 고친다.
   assert.ok(css.includes('main .note-actions button.note-btn{'), '묵상 노트 버튼 규칙은 main alt 규칙과 같은 명시도로 뒤에 둔다');
   // 작은 인라인 버튼: pad-2-8-sm도 같은 원인으로 40px이 되던 것을 고친다.
@@ -186,7 +186,7 @@ assert.ok(!html.includes('id="btnBackHome"'), '홈으로 버튼은 삭제했다 
 {
   assert.ok(!homeSection.includes('home-guide-btn'), 'v195: 진입 화면 아래 이전 메인 안내 버튼은 없다');
   assert.ok(!homeSection.includes('class="home-hero"'), 'v195: 진입 화면 아래 이전 메인 히어로는 없다');
-  assert.ok(css.includes('.home-guide-btn{'), '말씀의 길 안내 버튼 CSS가 있다');
+  assert.ok(!css.includes('.home-guide-btn'), 'v211: 옛 안내 버튼 CSS는 없다');
   assert.ok(html.includes('data-v="guide"'), '네비의 말씀의 길 안내 탭도 그대로 둔다');
   // 안내문 내용은 지금 상황에 맞는다 (js/guide.js topics).
   assert.ok(guideJs.includes('범위는 고른 책으로 고정됩니다.'), '만들기 안내: 범위는 책으로 고정');

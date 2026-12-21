@@ -5,10 +5,6 @@ function planState(id){if(!id)return null;if(!planReadingState[id])planReadingSt
 function planChapterDone(id,key){const st=planReadingState[id];return !!(st&&st.chapters&&st.chapters[key])}
 function planVerseMarks(id,key){const st=planReadingState[id];return st&&st.verses&&Array.isArray(st.verses[key])?st.verses[key]:[]}
 function planPaceMode(p){ return (p && p.paceMode)==='flexible'?'flexible':'fixed'; }
-function adjustFlexiblePlan(p){
-  if(!p || planPaceMode(p)!=='flexible') return null;
-  return flexibleScheduleState(p);
-}
 function planOtNtProgress(p){
   const seq=buildSeqForPlan(p);
   let otT=0,otD=0,ntT=0,ntD=0;
@@ -65,14 +61,6 @@ function buildSeqForPlan(p){
   planType=prev.planType; customPeriodSet=prev.customPeriodSet; customBookSet=prev.customBookSet;
   rebuildPlanSeq();
   return seq;
-}
-function chaptersInSavedPlans(){
-  const set=new Set();
-  for(const p of savedPlans){
-    const seq=buildSeqForPlan(p);
-    for(const it of seq) set.add(verseKey(it.book,it.chapter));
-  }
-  return set;
 }
 function countNonSundays(startStr, calendarDays){
   let count=0;

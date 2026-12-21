@@ -51,6 +51,7 @@ const files = new Map([
   ['/js/certificate-issue.js', ['js/certificate-issue.js', 'application/javascript; charset=utf-8']],
   ['/js/certificate-vault.js', ['js/certificate-vault.js', 'application/javascript; charset=utf-8']],
   ['/js/certificate-share.js', ['js/certificate-share.js', 'application/javascript; charset=utf-8']],
+  ['/js/cert-admin.js', ['js/cert-admin.js', 'application/javascript; charset=utf-8']],
   ['/js/plans-domain.js', ['js/plans-domain.js', 'application/javascript; charset=utf-8']],
   ['/js/plans-storage.js', ['js/plans-storage.js', 'application/javascript; charset=utf-8']],
   ['/js/plans-ui.js', ['js/plans-ui.js', 'application/javascript; charset=utf-8']],
@@ -80,6 +81,7 @@ const files = new Map([
   ['/js/pwa-install.js', ['js/pwa-install.js', 'application/javascript; charset=utf-8']],
   ['/js/app.js', ['js/app.js', 'application/javascript; charset=utf-8']],
   ['/js/vendor/chart.umd.min.js', ['js/vendor/chart.umd.min.js', 'application/javascript; charset=utf-8']],
+  ['/js/vendor/supabase.umd.js', ['js/vendor/supabase.umd.js', 'application/javascript; charset=utf-8']],
 ]);
 // CSP 강제 적용. 인라인 이벤트 핸들러는 data-action 위임으로 제거되어 script-src에서 'unsafe-inline'을 제거했습니다.
 // style-src에서 'unsafe-inline' 제거 (인라인 style 속성 제거·data-* 적용).

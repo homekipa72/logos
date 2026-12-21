@@ -147,19 +147,6 @@ function openTodayPortion(programId){
   if(!getActivePlan(programId)){ view('plan'); return; }
   resumeLastRead(programId);
 }
-function goHomeHeroPlan(){
-  const st=homeHeroState();
-  if(st.state==='noPlan'){ view('missa'); return; }
-  if(st.state==='continue'){ openTodayPortion(); return; }
-  if(st.state==='backlog'){ readBacklog(st.plan.id); return; }
-  view('missa');
-}
-function goHomeHeroSub(){
-  const st=homeHeroState();
-  if(st.state==='noPlan'){ view('plan'); return; }
-  if(st.state==='done'){ view('stats'); return; }
-  view('missa');
-}
 function completePlanToday(planId){
   const p=savedPlans.find(x=>x.id===planId)||getActivePlan();
   if(!p){ appAlert('계획이 없습니다.'); return; }
@@ -179,7 +166,6 @@ if(planType==='chrono'&&first.period){
   periodHtml='<div class="period-card" data-bg="'+p.color+'22" data-border-left="4px solid '+p.color+'"><b data-color="'+(p.id===12?'#334155':p.color)+'">'+p.name+'</b> <span class="small muted">'+p.desc+'</span></div>';
 }
 $('preview').innerHTML='<div class="metric">제 '+r.day+'일차 / '+days+'일 · 총 '+totalChapters()+'개 분량</div>'+periodHtml+'<p>오늘 권장 분량: '+chLabel(first.book,first.chapter)+(r.z-r.a>1?' – '+chLabel(last.book,last.chapter):'')+' ('+(r.z-r.a)+'개)</p><div class="progress"><span data-pct="'+Math.min(100,r.day/days*100)+'" class="progress-fill"></span></div>';renderPlanSchedulePreview()}
-function onDaysChange(){const c=$('days').value==='customDays';$('customDaysWrap').classList.toggle('hidden',!c);preview()}
 function renderPlanCardPreview(){
   const box=$('preview');
   if(!box) return;
@@ -438,12 +424,6 @@ function setPlanDuration(n){
   if($('autoDays')) $('autoDays').value=String(n);
   onAutoModeChange();
   syncPlanDurationSelect();
-}
-async function rebuildPlanSeqAsync(){
-  if (!_workerMetaReady) await initWorkerMeta();
-  const seq = await workerCall('buildPlan', { planType, customPeriodSet, customBookSet });
-  planSeq = seq;
-  return seq;
 }
 function onAutoModeChange(){
   const m=$('autoMode')&&$('autoMode').value;

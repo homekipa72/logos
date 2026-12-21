@@ -62,7 +62,6 @@ function applyDataStyles(root){
     showInstallHelp: function(){ if(window.togglePwaInstallHelp) window.togglePwaInstallHelp(); },
     markChapter: function(){ markChapter(); },
     moveChapter: function(el){ moveChapter(Number(el.dataset.arg || 0)); },
-    exitReading: function(el){ exitReading(el.dataset.arg || 'home'); },
     loadMissa: function(el){ loadMissa(el.dataset.arg || undefined); },
     moveMissaDate: function(el){ moveMissaDate(Number(el.dataset.arg || 0)); },
     closeCard: function(){ closeCard(); },
@@ -80,35 +79,25 @@ function applyDataStyles(root){
     closeAccount: function(){ if(window.cloudAccount) cloudAccount.closeAccount(); },
     saveCard: function(){ saveCard(); },
     editSavedPlan: function(el){ editSavedPlan(el.dataset.planId || el.dataset.arg); },
-    deleteSavedPlan: function(el){ deleteSavedPlan(Number(el.dataset.arg)); },
     selectAllVerses: function(){ selectAllVerses(); },
     nudgeFont: function(el){ nudgeFont(Number(el.dataset.arg || 0)); },
     // 말씀의 길 2단계 읽기(C): 글꼴 바의 크기 보통·명조/고딕·숨기기
     setReadingFont: function(el){ setReadingFont(el.dataset.arg || 'serif'); },
     resetFontSize: function(){ resetFontSize(); },
     hideReadTypebar: function(){ hideReadTypebar(); },
-    // 말씀의 길 2단계 오늘의 말씀 보기: 뒤로 가기와 같은 동작으로 홈으로 돌아간다.
-    backFromMissa: function(){ navBack(); },
     navBack: function(){ navBack(); },
     toggleSundaySkip: function(){ toggleSundaySkip(); },
     onPlanDurationSelect: function(){ onPlanDurationSelect(); },
     setBadgeView: function(el){ setBadgeView(el.dataset.arg || 'all'); },
     resetBadgeFilters: function(){ resetBadgeFilters(); },
-    setNoteFilter: function(el){ setNoteFilter(el.dataset.arg || 'all'); },
     setNoteProgramFilter: function(el){ setNoteProgramFilter(el.dataset.arg || 'all'); },
-    setBadgeTab: function(el){ setBadgeTab(el.dataset.arg || 'range'); },
     setBadgeEra: function(el){ setBadgeEra(el.dataset.arg || 'all'); },
-    // 증표함·인증서함 검색은 삭제됐다 (2026-12-04 직전 패키지의 되돌림). renderCertificateVault는 그대로 둔다.
-    renderCertificateVault: function(){ renderCertificateVault(); },
     doCopyVerses: function(){ doCopyVerses(); },
-    openSelectedVerseCard: function(){ openSelectedVerseCard(); },
     openSelectedVerseNote: function(){ openSelectedVerseNote(); },
     completeNoteVerseSelection: function(){ openSelectedVerseNote(); },
     clearSelectMode: function(){ clearSelectMode(); },
     toggleVerseSelect: function(){ toggleSelectMode(); },
-    expandPlanCard: function(){ expandPlanCard(); },
     renderPlanCardPreview: function(){ renderPlanCardPreview(); },
-    onPlanTypeChange: function(){ onPlanTypeChange(); },
     syncPeriodFromAuto: function(){ syncPeriodFromAuto(); },
     preview: function(){ preview(); },
     syncAndPreview: function(){ syncPeriodFromAuto(); preview(); },
@@ -205,18 +194,14 @@ function applyDataStyles(root){
     saveAccountPassword: function(){ if(window.cloudAccount) cloudAccount.saveAccountPassword(); },
     renderAdmin: function(){ if(window.cloudAccount) cloudAccount.renderAdmin(true); },
     closeAccountAndAdmin: function(){ if(window.cloudAccount) cloudAccount.closeAccount(); view('admin'); },
-    viewAndCloseBadge: function(){ openAllAlbum('badges'); closeBadgeModal(); },
     issueCertificateFromBadge: function(){ issueCertificateFromBadge(); },
     issueCertificateFromRead: function(el){ issueCertificateFromRead(el.dataset.arg || ''); },
     updateVaultCertificateIdentity: function(){ updateVaultCertificateIdentity(); },
-    setCertificateFilter: function(el){ setCertificateFilter(el.dataset.arg || 'all'); },
     setCertEra: function(el){ setCertEra(el.dataset.arg || 'all'); },
-    updateBadgeCertificateIdentity: function(){ updateBadgeCertificateIdentity(); },
     setRecognitionTab: function(el){ setRecognitionTab(el.dataset.arg || 'badges'); },
     openCertificateRecord: function(el){ openCertificateRecord(el.dataset.arg || ''); },
     openProgram40Certs: function(){ openProgram40Certs(); },
     openLatestCertificate: function(el){ openLatestCertificate(el.dataset.arg || ''); },
-    viewBadgeFromCertificate: function(){ viewBadgeFromCertificate(); },
     requestDeleteCertificateRecord: function(){ requestDeleteCertificateRecord(); },
     confirmDeleteCertificateRecord: function(){ confirmDeleteCertificateRecord(); },
     cancelDeleteCertificateRecord: function(){ cancelDeleteCertificateRecord(); },
@@ -235,24 +220,11 @@ function applyDataStyles(root){
     setCertAdminSearch: function(el){ setCertAdminSearch(el.value || ''); },
     setCertAdminStatusFilter: function(el){ setCertAdminStatusFilter(el.value || 'all'); },
     setCertAdminCategoryFilter: function(el){ setCertAdminCategoryFilter(el.value || 'all'); },
-    viewCertificateVault: function(el){ setAlbumProgramScope('all',true); view('badges'); const arg=(el&&el.dataset&&el.dataset.arg)||'certificates'; const era=(el&&el.dataset&&el.dataset.era)||null; if(era) setCertEra(era); else if(arg==='book'||arg==='certificates-book') setCertEra('all'); setRecognitionTab('certificates'); try{closeBadgeModal()}catch(e){} },
-    // dynamic plan/read
-    openPlanReading: function(el){ openPlanReading(el.dataset.planId || el.dataset.arg, el.dataset.mode || 'today'); },
-    // 말씀의 길 2단계b 홈 버튼 단일화 + 설계 3 단계 1 상태별 대표 버튼: 히어로 하단
-    // 대표 버튼 하나(문구·목적지는 homeHeroState()가 정한다). 분기는 goHomeHeroPlan이 하고,
-    // 상태별 보조 버튼(순례 만들기 / 순례 지도 보기)은 goHomeHeroSub이 한다.
-    homeHeroPlan: function(){ goHomeHeroPlan(); },
     // v187 Logos 홈 프로그램 카드 진입 (말씀의 길 · 성경통독 40주간)
-    openProgram: function(el){ openProgram(el.dataset.arg || 'malssumgil'); },
-    openProgramEntry: function(el){ openProgramEntry(el.dataset.arg || 'malssumgil'); },
     selectLibraryBook: function(el){ selectLibraryBook(el.dataset.arg || 'malssumgil'); },
-    openLibraryCase: function(el){ openLibraryCase(el.dataset.arg || 'certificates'); },
     programPrimary: function(el){ programPrimary(el.dataset.arg || 'malssumgil'); },
     pauseProgram: function(el){ pauseProgram(el.dataset.arg || 'malssumgil'); },
     deleteProgram: function(el){ deleteProgram(el.dataset.arg || 'malssumgil'); },
-    restartProgram: function(el){ restartProgram(el.dataset.arg || 'program40'); },
-    openProgramRecords: function(el){ openProgramRecords(el.dataset.arg || 'malssumgil'); },
-    openProgramAlbum: function(el){ openProgramAlbum(el.dataset.arg || 'malssumgil'); },
     openAllAlbum: function(el){ openAllAlbum(el.dataset.arg || 'badges'); },
     setAlbumFilter: function(el){ setAlbumFilter(el.dataset.arg || 'all'); },
     openAlbumProgramScope: function(el){
@@ -273,20 +245,12 @@ function applyDataStyles(root){
     openPilgrimDayReading: function(el){ const p=(el.dataset.arg||'').split(':'); openPilgrimDayReading(p[0]||'malssumgil',Number(p[1]||1),Number(p[2]||1)); },
     writePilgrimDayDiary: function(el){ const p=(el.dataset.arg||'').split(':'); writePilgrimDayDiary(p[0]||'malssumgil',Number(p[1]||1),Number(p[2]||1)); },
     programRecordType: function(el){ const p=(el.dataset.arg||'').split(':'); openProgramRecords(p[0]||'malssumgil',p[1]||'all'); },
-    homeHeroSub: function(){ goHomeHeroSub(); },
     // v150: 순례 지도 스티키 목차에서 해당 섹션으로 이동한다.
     gotoStatsSection: function(el){
       const target=$(el.dataset.arg); if(!target) return;
       let behavior='smooth';
       try{ if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) behavior='auto'; }catch(e){}
       target.scrollIntoView({behavior,block:'start'});
-    },
-    openReading: function(el){
-      const bi = Number(el.dataset.book);
-      const ch = Number(el.dataset.chapter);
-      const pid = el.dataset.planId;
-      if(pid) openReading(bi, ch, pid);
-      else openReading(bi, ch);
     },
     openChapterDetail: function(el){ openChapterDetail(Number(el.dataset.chapter || el.dataset.arg)); },
     readBacklog: function(el){ readBacklog(el.dataset.planId || el.dataset.arg); },
@@ -305,8 +269,6 @@ function applyDataStyles(root){
     deleteNote: function(el){ deleteNote(el.dataset.arg); },
     saveEditNote: function(el){ saveEditNote(el.dataset.arg); },
     cancelEditNote: function(){ cancelEditNote(); },
-    deleteShelfRecord: function(el){ deleteShelfRecord(el.dataset.arg); },
-    saveSelectedShelf: function(el){ saveSelectedShelf(el.dataset.arg); },
     setCardTheme: function(el){ setCardTheme(el.dataset.arg); },
     selectBookChapter: function(el){
       selectBook(Number(el.dataset.book));
@@ -317,8 +279,6 @@ function applyDataStyles(root){
     },
     // 말씀의 길 순례 지도: 책 행·범위/시대 알약의 "이어서 읽기"로 읽기 화면에 들어간다.
     openPilgrimBook: function(el){ openPilgrimBook(Number(el.dataset.book)); },
-    // 순례 지도 통합 2단계: 진행 중 카드의 "지도에서 보기" — 해당 계획의 첫 미완독 책을 선택해 순례 지도로 간다.
-    viewPilgrimMapForPlan: function(el){ viewPilgrimMapForPlan(el.dataset.planId); },
     // 순례 지도 통합 2단계: 범위·시대 카드 펼치기·접기.
     togglePilgrimRange: function(el){ togglePilgrimRange(el.dataset.era); },
     togglePilgrimPeriod: function(el){ togglePilgrimPeriod(Number(el.dataset.period)); }

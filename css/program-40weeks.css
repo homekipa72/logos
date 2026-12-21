@@ -1,6 +1,5 @@
 /* program-40weeks.css — 성경통독 40주간 화면 (v177) */
-.program40-home-card{border:1px solid #e7d4a5}
-.program40-master-count{font-size:13px;font-weight:800;color:#8b6914;white-space:nowrap}
+
 .program40-week-list{display:flex;flex-direction:column;gap:6px}
 .program40-week-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
 .program40-week-row:active{background:var(--soft)}
@@ -47,7 +46,7 @@ html[data-theme="dark"] .program40-day-row.done{background:#151b25}
 /* 다크 카드(#1c2330)에서 홈 카드의 0/41주 금색(#8b6914, 3.10:1)과
  * 완료 문구 초록(#2e7d32, 3.07:1)은 대비가 모자란다(A11Y-04).
  * 다크에서는 밝은 금색·완료색으로 바꾼다. */
-html[data-theme="dark"] .program40-master-count{color:var(--gold-text)}
+
 html[data-theme="dark"] .program40-done{color:var(--ok-text)}
 /* 주간·요일 행은 <button>이라 다크 전역 버튼 규칙(파란 배경)이 단일 클래스
  * 규칙을 이긴다. 그러면 행 안 muted 보조 문구가 파란 배경 위에서 2.57:1로

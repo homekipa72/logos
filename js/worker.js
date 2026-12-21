@@ -88,32 +88,6 @@ self.onmessage = function(e) {
     } else if (type === 'decode') {
       var json = decodeURIComponent(escape(atob(payload)));
       self.postMessage({ id: id, ok: true, result: JSON.parse(json) });
-    } else if (type === 'buildPlan') {
-      var meta = ensureMeta(payload);
-      if (!meta) throw new Error('meta not initialized');
-      var planType = payload.planType;
-      var customPeriodSet = payload.customPeriodSet || [];
-      var customBookSet = payload.customBookSet || [];
-      var seq = [];
-      if (planType === 'chrono') {
-        var allow = null;
-        for (r = 0; r < meta.nRanges; r++) {
-          base = r * 4;
-          b = meta.chrono[base]; from = meta.chrono[base + 1]; to = meta.chrono[base + 2]; pid = meta.chrono[base + 3];
-          if (allow && !allow[pid]) continue;
-          maxC = meta.bookChapters[b];
-          end = to < maxC ? to : maxC;
-          for (c = from; c <= end; c++) seq.push({ book: b, chapter: c, period: pid });
-        }
-      } else {
-        var idxs = [];
-        for (i = 0; i < meta.nBooks; i++) idxs.push(i);
-        for (var j = 0; j < idxs.length; j++) {
-          bi = idxs[j]; n = meta.bookChapters[bi];
-          for (c = 1; c <= n; c++) seq.push({ book: bi, chapter: c, period: 0 });
-        }
-      }
-      self.postMessage({ id: id, ok: true, result: seq });
     } else {
       self.postMessage({ id: id, ok: false, error: 'unknown type' });
     }
@@ -257,9 +231,6 @@ function workerCall(type, payload, opts) {
           else raw = new TextDecoder('utf-8').decode(payload instanceof ArrayBuffer ? new Uint8Array(payload) : payload);
           resolve(btoa(unescape(encodeURIComponent(raw))));
         } else if (type === 'decode') resolve(JSON.parse(decodeURIComponent(escape(atob(payload)))));
-        else if (type === 'buildPlan') resolve(buildPlanSeqSync({
-          books, chronoRanges, planType: payload.planType, customPeriodSet: payload.customPeriodSet, customBookSet: payload.customBookSet
-        }));
         else reject(new Error('unknown'));
       } catch (e) { reject(e); }
       return;
@@ -307,26 +278,6 @@ function computeProgressDataSync() {
     return { name: b[0], bi, done, total: b[2], pct: b[2] ? done / b[2] : 0 };
   }).filter(x => x.done > 0).sort((a, b) => b.pct - a.pct || b.done - a.done).slice(0, 12);
   return { perTotal, perDone, otT, otD, ntT, ntD, bookStats };
-}
-
-function buildPlanSeqSync(payload) {
-  const planType_ = payload.planType, customPeriodSet_ = payload.customPeriodSet || [];
-  const customBookSet_ = payload.customBookSet || customBookSet || [];
-  const seq = [];
-  if (planType_ === 'chrono') {
-    const allow = null;
-    for (const [bi, from, to, pid] of chronoRanges) {
-      if (allow && !allow.has(pid)) continue;
-      const maxC = books[bi][2];
-      for (let c = from; c <= Math.min(to, maxC); c++) seq.push({ book: bi, chapter: c, period: pid });
-    }
-  } else {
-    const idxs = [...Array(books.length).keys()];
-    for (const bi of idxs) {
-      for (let c = 1; c <= books[bi][2]; c++) seq.push({ book: bi, chapter: c, period: 0 });
-    }
-  }
-  return seq;
 }
 
 if (typeof window !== 'undefined') {

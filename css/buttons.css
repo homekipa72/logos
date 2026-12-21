@@ -72,7 +72,7 @@ button.chip,
   flex-wrap:wrap;
   gap:6px;
   align-items:center;
-  z-index:50; /* bottom-nav(40)보다 위 */
+  z-index:50;
 }
 #selectBar .cnt,
 .copybar .cnt{
@@ -135,7 +135,7 @@ main .note-actions button.note-btn{
   .brand-card{display:none}
   .brand-oneline{display:flex;flex:1;min-width:0;align-items:center;gap:6px;overflow:hidden}
   .brand-oneline-img{display:block;height:32px;width:auto;max-width:110px;flex:0 0 auto}
-  .brand-oneline-en{font-size:11px;letter-spacing:1px;color:var(--brand-sub);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+  
   .account-entry{
     flex:0 0 auto;
     padding:0;
@@ -160,7 +160,7 @@ main .note-actions button.note-btn{
   aside{
     padding:6px 12px;
   }
-  /* 구절 선택 바: 하단 탭·독 위에 확실히 표시 */
+  /* 구절 선택 바를 본문 위에 확실히 표시 */
   body.verse-select-mode .copybar,
   body.verse-select-mode #selectBar{
     bottom: calc(56px + env(safe-area-inset-bottom, 0px));
@@ -174,7 +174,7 @@ main .note-actions button.note-btn{
     z-index: 50;
   }
   body.verse-select-mode main{
-    padding-bottom: 160px; /* 선택 바 + 하단 탭 공간 확보 */
+    padding-bottom: 160px; /* 선택 바 공간 확보 */
   }
   #selectBar button,
   .copybar button{
@@ -183,7 +183,6 @@ main .note-actions button.note-btn{
     font-size:14px;
   }
 }
-
 
 .read-typebar{
   display:flex;
@@ -240,7 +239,6 @@ main .note-actions button.note-btn{
   }
   .read-typebar .typebar-sep{flex:0 0 auto}
 }
-
 
 /* 6단계: 홈 계획 카드 액션(성경 읽기·진도 카드·삭제) 규칙은 홈 계획 카드와
  * 함께 지운다. */

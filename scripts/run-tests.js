@@ -68,6 +68,7 @@ const TEST_FILES = [
   'test/plan-map-hide-v209.test.js',
   'test/date-local-v210.test.js',
   'test/backup-restore-v210.test.js',
+  'test/unused-safe-cleanup-v211.test.js',
   'test/settings-domain.test.js',
   'test/settings-workflow.test.js',
   'test/account-config.test.js',

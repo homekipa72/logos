@@ -125,11 +125,6 @@ function openProgram40View() {
     view('program40', undefined, undefined, { sub: sub });
   }
 }
-function openProgram40(week) {
-  if (week && week >= 1 && week <= 41) program40View = { mode: 'week', week: week, day: 0 };
-  else program40View = { mode: 'weeks', week: 0, day: 0 };
-  openProgram40View();
-}
 function openProgram40Weeks() {
   program40View = { mode: 'weeks', week: 0, day: 0 };
   openProgram40View();

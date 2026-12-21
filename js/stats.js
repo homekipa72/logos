@@ -675,7 +675,6 @@ function renderStatsNumbers(){
   if($('sPct')) $('sPct').textContent = pct + '%';
   if($('sNotes')) $('sNotes').textContent = (typeof notes!=='undefined'&&notes)?notes.length:0;
   if($('sVerses')) $('sVerses').textContent = verseCount;
-  if($('sChapters')) $('sChapters').textContent = doneKeys.length;
   if($('sBooks')) $('sBooks').textContent = bookSet.size;
 
   let cumDone = [];

@@ -23,7 +23,7 @@ const cloudAuth = read('js/cloud-auth.js');
 const nav = read('js/navigation.js');
 const theme = read('css/theme.css');
 
-assert.ok(sw.includes("CACHE_VERSION = 'v210-date-backup-fix'"), '캐시 버전 v172');
+assert.ok(sw.includes("CACHE_VERSION = 'v211-unused-safe-cleanup'"), '캐시 버전 v172');
 
 /* ---------- 1. 색상 토큰 (CSS만, JS 증표·카드 색상은 그대로) ---------- */
 for (const [token, hex] of [
@@ -34,9 +34,9 @@ for (const [token, hex] of [
 ]) {
   assert.ok(css.includes(token + ':' + hex), `토큰 ${token}은 ${hex}이다`);
 }
-assert.ok(css.includes('.home-hero-title{color:var(--gold-bright)'), '히어로 제목은 금색 토큰');
+assert.ok(!css.includes('.home-hero-title'), 'v211: 옛 히어로 제목 스타일은 없다');
 assert.ok(css.includes('#missa{background:var(--navy-deep);color:var(--paper-cream)'), '오늘의 말씀은 남색·종이빛 토큰');
-assert.ok(css.includes('.home-today-portion{') && css.includes('color:var(--paper-cream)'), '오늘의 순례 글자는 종이빛 토큰');
+assert.ok(!css.includes('.home-today-portion'), 'v211: 옛 오늘의 순례 글자 스타일은 없다');
 assert.ok(!css.includes('color:#C9A227'), '금색 하드코딩(color:#C9A227)은 남지 않는다');
 assert.ok(!css.includes('background:#16233C'), '남색 하드코딩(background:#16233C)은 남지 않는다');
 assert.ok(!css.includes('color:#FDFBF5'), '종이빛 하드코딩(color:#FDFBF5)은 남지 않는다');
@@ -46,8 +46,7 @@ assert.ok(!/border-radius:(7|8|10)px/.test(css), '반경 7·8·10px은 스케일
 assert.ok(css.includes('.card{background:var(--card);border:1px solid var(--line);border-radius:14px'), '카드 14px');
 assert.ok(css.includes('.paper{background:var(--paper);border:1px solid var(--line);border-radius:12px'), '작은 카드 12px');
 assert.ok(css.includes('input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:9px'), '입력 9px');
-assert.ok(css.includes('.home-hero{background:linear-gradient'), '히어로 규칙은 그대로 있다');
-assert.ok(/\.home-hero\{[^}]*border-radius:16px/.test(css), '히어로 16px');
+assert.ok(!css.includes('.home-hero'), 'v211: 옛 히어로 규칙은 없다');
 assert.ok(css.includes('.chip{padding:6px 12px;font-size:13px;border-radius:999px}') || /\.chip\{[^}]*border-radius:999px/.test(css), '칩·알약 999px');
 
 /* ---------- 3. 글자 크기 스케일 ---------- */
@@ -137,11 +136,9 @@ assert.ok(dialogs.includes("resolve(v===true ? (inputEl?inputEl.value:'') : null
 assert.ok(html.includes('id="appDialogInputWrap"') && html.includes('id="appDialogInput"'),
   '앱 대화상자 안에 입력란이 있다');
 
-/* ---------- 11. 홈 히어로 보조 버튼 위계 ---------- */
-assert.ok(css.includes('main .home-hero button.alt.home-guide-btn{min-height:40px;padding:8px 12px;font-size:13px}'),
-  '묵상 노트·안내 버튼은 40px·13px로 대표 버튼보다 한 단계 작다');
-assert.ok(/\.home-word-main\{[^}]*min-height:52px[^}]*font-size:18px/.test(css), '대표 버튼은 52px·18px로 그대로이다');
-assert.ok(css.includes('.home-guide-btn{width:100%;min-height:44px'), '기존 보조 버튼 규칙은 남아 있다');
+/* ---------- 11. 옛 홈 히어로 보조 버튼 정리 ---------- */
+assert.ok(!css.includes('.home-hero') && !css.includes('.home-guide-btn') && !css.includes('.home-word-main'),
+  'v211: 옛 홈 히어로 버튼 규칙은 없다');
 
 assert.ok(read('scripts/run-tests.js').includes('test/post-beta-v172.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 

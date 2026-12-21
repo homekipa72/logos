@@ -27,10 +27,7 @@ html[data-theme="dark"] .badge-cert-delete{color:#f6b8b8;border-color:#6b3a3a}
 html[data-theme="dark"] .badge-delete-confirm{background:#2a1d1d;border-color:#6b3a3a}
 
 /* 말씀의 길 인증 — 증표↔인증서 디자인 연결 (certificate-assets.js 이미지) */
-.cert-design-thumb,.cert-vault-thumb{display:block;width:100%;aspect-ratio:1600/1100;object-fit:cover;object-position:top;border-radius:12px;background:#0f1a2e}
-.cert-design-thumb{margin:12px auto 0;max-width:340px}
-.cert-design-thumb.hidden,.cert-vault-thumb.hidden{display:none}
-.cert-vault-thumb{margin:0 0 8px}
+
 .cert-vault-full{display:block;width:100%;height:auto;border-radius:12px;background:#0f1a2e;margin:0 0 8px}
 .badge-cert-chip{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;border:1px solid currentColor;font-size:.72rem;line-height:1.5}
 /* 알약 버튼 — 배지(.badge-cert-chip)와 같은 크기·테두리. 통독 현황 행과 증표 모달의 발급/보기 버튼.
@@ -47,9 +44,7 @@ main button.badge-cert-chip.read-cert-done{background:transparent;border-color:c
 .certificate-vault-card.cert-invalid{opacity:.75}
 
 /* 통독 화면 '나의 성경 통독 현황' — 책별 진도 행 + 인증서 상태 */
-.read-book-row{padding:10px 0;border-top:1px solid var(--line)}
-.read-book-row:first-child{border-top:0}
-.read-book-row .progress{margin-top:8px}
+
 .read-book-cert{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .read-book-cert .badge-cert-chip{margin-top:0}
 .read-cert-done{color:var(--ok-text)}

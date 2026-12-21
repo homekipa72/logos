@@ -197,10 +197,6 @@ function defEraId(def){
   return null;
 }
 
-function badgesForTab(tab){
-  if(tab==='book') return BOOK_BADGE_DEFS;
-  return BADGE_DEFS;
-}
 /** 시대 탭에 속한 증표 def 목록. 범위 증표가 먼저, 권별 증표가 그 다음이다. */
 
 function badgesForEra(era){
@@ -221,27 +217,7 @@ function pilgrimageLabel(count){
 
 /** 인증서 번호용 카테고리 코드: B=권별, R=범위, G=전체, P=계획 */
 
-function certificateCategoryCode(def){
-  if(!def) return 'X';
-  if(def.books==='all') return 'G';
-  if(def.bookIndex!=null) return 'B';
-  if(def.planComplete) return 'P';
-  return 'R';
-}
 /** 책/범위 짧은 코드 (인증번호 가독성) */
-
-function certificateScopeCode(def){
-  if(!def) return 'XX';
-  if(def.books==='all') return 'ALL';
-  if(def.planComplete) return 'PLAN';
-  if(def.bookIndex!=null && typeof books!=='undefined' && books[def.bookIndex]){
-    const code=String(books[def.bookIndex][3]||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
-    return code||('B'+String(def.bookIndex).padStart(2,'0'));
-  }
-  const map={ot:'OT',nt:'NT',chrono:'CHR',pentateuch:'PENT',history:'HIST',wisdom:'WIS',prophets:'PROP',gospels:'GOS',acts:'ACTS',epistles:'EPI',revelation:'REV','weekly-master':'WM40','program40-complete':'P40C'};
-  if(def.id&&map[def.id]) return map[def.id];
-  return String(def.id||'RNG').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4)||'RNG';
-}
 
 function badgeCertificateKind(def){
   if(def&&def.books==='all') return '전체 성경 특별 인증서';

@@ -42,18 +42,6 @@ function parseCertificateNo(no){
   return { raw:s, valid:true, format:'new', year:m[1], seq:m[2] };
 }
 
-function saveCertificateRecord(def, award){
-  let no=award.certificateNo;
-  let seqNum=null;
-  if(!no){
-    const issued=makeBadgeCertificateNo(def.id,award.lastAt||Date.now(),def);
-    no=issued.certificateNo||issued;
-    seqNum=typeof issued==='object'?issued.seq:null;
-  }
-  certificateRecords[no]={certificateNo:no,defId:def.id,count:award.count||1,seq:seqNum,issuedAt:award.lastAt||new Date().toISOString(),kind:badgeCertificateKind(def),category:certificateVaultCategory(def),programs:Array.isArray(award.programs)?award.programs.slice():[]};
-  saveBadgeState();
-}
-
 /* v177 성경통독 40주간: 주간 마스터·완주 증서 기록.
  * 주간 마스터는 7일이 모두 완료되면 설계대로 자동 발급한다
  * (일반 인증서의 '사용자가 「인증서 발급」을 누를 때만 생성' 규칙과 달리,

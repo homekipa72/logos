@@ -50,7 +50,6 @@ function elStub() {
 /* ================= Step 1 — 홈 상태별 대표 행동 ================= */
 /* 리베이스 병합 결정 (WORK_LOG 참조): 정식 구현은 원격 v141의
  * js/plans-ui.js homeHeroState()이다. 표시(문구·오늘의 순례 블록)와
- * 이동(goHomeHeroPlan/goHomeHeroSub)이 한곳의 판정을 공유한다.
  * 로컬 v143의 homeNextAction()/applyHomeHeroAction()은 같은 기능의
  * 병렬 구현이어서 제거했다. 이 섹션은 그 병합 결과를 고정한다:
  * - homeHeroState() 하나만 다음 행동을 정한다 (js/home.js에 제2의 구현 없음).
@@ -77,8 +76,6 @@ function elStub() {
     '제거된 로컬 부가 정보 자리(#homeHeroSub)는 없다');
   assert.ok(!homeSection.includes('id="homeSecondaryBtn"'),
     '제거된 로컬 보조 슬롯(#homeSecondaryBtn)은 없다');
-  assert.match(appJs, /homeHeroSub: function\(\)\{ goHomeHeroSub\(\); \}/,
-    'data-action homeHeroSub이 goHomeHeroSub으로 연결된다');
 
   // 단일 계산 경로: 제2의 결정 함수가 없다.
   assert.ok(!/function homeNextAction\(/.test(homeJs),
@@ -89,13 +86,6 @@ function elStub() {
     'v195: 이전 메인 버튼 렌더는 없다');
   assert.match(plansUi, /function homeHeroState\(programId\)\{/,
     '대표 버튼 상태는 homeHeroState() 한곳에서 정한다');
-  assert.match(plansUi,
-    /const st=homeHeroState\(\);\n  if\(st\.state==='noPlan'\)\{ view\('missa'\); return; \}/,
-    'goHomeHeroPlan은 homeHeroState()로 분기한다');
-  assert.ok(plansUi.includes("if(st.state==='backlog'){ readBacklog(st.plan.id); return; }"),
-    '밀린 분량 상태는 readBacklog로 간다(밀린 분량 첫 장)');
-  assert.ok(plansUi.includes("if(st.state==='done'){ view('stats'); return; }"),
-    '오늘 모두 끝남 상태의 보조 버튼은 순례 지도로 간다');
   assert.ok(!plansUi.slice(plansUi.indexOf('function homeHeroState(programId){'),
     plansUi.indexOf('function openPlanReading')).includes('planProgress('),
     '상태 판정은 진도를 다시 계산하지 않는다');
@@ -116,8 +106,7 @@ function elStub() {
     };
   }
   const FNS = ['todayPortionPick', 'homeHeroState', 'todayPortionLabel',
-    'eraLabelForBook',
-    'goHomeHeroPlan', 'goHomeHeroSub'];
+    'eraLabelForBook'];
   function stateCtx(overrides) {
     const heroBtn = fakeEl();
     const subBtn = fakeEl();
@@ -151,10 +140,6 @@ function elStub() {
   {
     const c = stateCtx();
     assert.equal(c.homeHeroState().state, 'noPlan', '계획이 없으면 noPlan 상태다');
-    c.goHomeHeroPlan();
-    assert.deepEqual(c.calls[c.calls.length - 1], ['view', 'missa'], '대표 버튼은 매일미사로 간다');
-    c.goHomeHeroSub();
-    assert.deepEqual(c.calls[c.calls.length - 1], ['view', 'plan'], '보조 버튼은 순례 만들기로 간다');
   }
 
   // 2) 읽을 분량 남음 → "말씀의 길 이어 읽기". 표시되는 첫 장과 열리는 분량이 같다.
@@ -172,9 +157,6 @@ function elStub() {
     assert.equal(st.state, 'continue', '안 읽은 오늘 분량이 있으면 continue 상태다');
     assert.equal(st.items[0].key, '0:1', '첫 분량은 창세기 1장이다');
     // v150: 알약 삭제 후 보조 버튼은 오늘의 말씀 보기다.
-    c.goHomeHeroPlan();
-    assert.deepEqual(c.calls[c.calls.length - 1], ['openTodayPortion'],
-      '대표 버튼은 표시된 오늘 분량(창세기 1장부터)으로 이어 읽는다');
   }
 
   // 3) 오늘 완료 + 밀린 분량 있음 → "남은 분량 이어 읽기"(밀린 첫 장).
@@ -194,9 +176,6 @@ function elStub() {
     });
     const st = c.homeHeroState();
     assert.equal(st.state, 'backlog', '오늘 완료 + 밀림이 있으면 backlog 상태다');
-    c.goHomeHeroPlan();
-    assert.deepEqual(c.calls[c.calls.length - 1], ['readBacklog', 'a'],
-      '대표 버튼은 표시된 밀린 분량 첫 장으로 간다');
   }
 
   // 4) 오늘 모두 완료 → "오늘의 말씀 보기", 보조 "순례 지도 보기".
@@ -211,8 +190,6 @@ function elStub() {
       backlogForPlan: () => [],
     });
     assert.equal(c.homeHeroState().state, 'done', '오늘 분량을 다 읽고 밀림이 없으면 done 상태다');
-    c.goHomeHeroSub();
-    assert.deepEqual(c.calls[c.calls.length - 1], ['view', 'stats'], '보조 버튼은 순례 지도(통계)로 간다');
   }
 }
 

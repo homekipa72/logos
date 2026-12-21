@@ -153,7 +153,7 @@ assert.ok(read('js/program-40weeks-ui.js').includes('youtube.com/iframe_api'), '
 assert.ok(read('js/program-40weeks-ui.js').includes('recordVideoProgress'), '영상 진행률을 저장한다');
 
 /* ---------- 캐시·버전 ---------- */
-assert.ok(sw.includes("CACHE_VERSION = 'v210-date-backup-fix'"), 'CACHE_VERSION v177');
+assert.ok(sw.includes("CACHE_VERSION = 'v211-unused-safe-cleanup'"), 'CACHE_VERSION v177');
 for (const f of ['/js/program-40weeks-data.js', '/js/program-40weeks.js', '/js/program-40weeks-ui.js',
   '/css/program-40weeks.css', '/icons/program-40weeks-puzzle.webp']) {
   assert.ok(sw.includes("'" + f + "'"), 'SHELL에 ' + f + '가 있다');
@@ -169,8 +169,7 @@ for (const f of ['/js/program-40weeks-data.js', '/js/program-40weeks.js', '/js/p
 }
 // 홈 카드가 로컬 e2e에 그려지면서 다크 색 대비 위반이 드러났다(A11Y-04).
 // 0/41주와 완료 문구는 다크에서 밝은 색으로 바꿔야 한다.
-assert.ok(css.includes('html[data-theme="dark"] .program40-master-count{color:var(--gold-text)}'),
-  '다크 홈 카드 주간 마스터 수는 밝은 금색이다');
+assert.ok(!css.includes('.program40-master-count'), 'v211: 옛 홈 카드 주간 마스터 수 스타일은 없다');
 assert.ok(css.includes('html[data-theme="dark"] .program40-done{color:var(--ok-text)}'),
   '다크 완료 문구는 밝은 완료색이다');
 // 행이 <button>이라 다크 전역 버튼 규칙이 파란 배경으로 칠하면 muted 문구

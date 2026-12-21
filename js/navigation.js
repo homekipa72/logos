@@ -129,35 +129,6 @@ function navSubKey(sub){ try{ return JSON.stringify(sub||null); }catch(e){ retur
 function navSaveScroll(){
   try{ if(navStack[navIndex]) navStack[navIndex].scroll=window.scrollY||0; }catch(e){}
 }
-function navRouteLabel(entry){
-  if(!entry) return '서재';
-  const sub=entry.sub||{};
-  if(entry.view==='program40'){
-    if(sub.mode==='weeks') return '주차 목록';
-    if(sub.mode==='week'||sub.mode==='day') return '제'+(sub.week||1)+'주';
-    if(sub.mode==='video') return '이렛날 영상';
-    if(sub.mode==='notes') return '묵상 노트';
-    if(sub.mode==='certs') return '증표·인증서';
-    return '성경통독 40주간';
-  }
-  if(entry.view==='programEntry'){
-    if(sub.kind==='weeks') return '주차 목록';
-    if(sub.kind==='week') return '제'+(sub.week||1)+'주';
-    return '묵상 노트';
-  }
-  if(entry.view==='read'&&sub.context&&sub.context.title) return sub.context.title;
-  if(entry.view==='read'){
-    let programId=null;
-    try{
-      if(sub.context&&(sub.context.programId==='malssumgil'||sub.context.programId==='chrono')) programId=sub.context.programId;
-      else if(typeof pilgrimCurrentProgramId==='function') programId=pilgrimCurrentProgramId();
-    }catch(e){}
-    return (programId==='chrono'?'연대순 통독':'말씀의 길')+' 걷기';
-  }
-  return {home:'서재',missa:'오늘의 말씀',read:'말씀의 길 걷기',plan:'순례 만들기',
-    notes:'묵상 노트',badges:'증표·인증서',stats:'순례 지도',guide:'안내',
-    settings:'설정',admin:'관리자 화면',certAdmin:'인증번호 관리'}[entry.view]||'서재';
-}
 function updateBackButtons(){
   try{
     document.querySelectorAll('.nav-back-btn').forEach(function(b){ b.textContent='‹ 서재'; });

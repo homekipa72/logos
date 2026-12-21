@@ -154,11 +154,6 @@ function fmtDay(ds){
   if(isNaN(d.getTime())) return '날짜 없음';
   return d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+' ('+'일월화수목금토'[d.getDay()]+')';
 }
-function lastReadLabel(){
-  const p=getActivePlan();
-  const lr=p&&lastReadByPlan[p.id];
-  return lr?chLabel(lr.book,lr.chapter):'';
-}
 function noteStreak(){
   const days=new Set(notes.map(n=>n.date).filter(Boolean));
   const d=new Date(); d.setHours(0,0,0,0);

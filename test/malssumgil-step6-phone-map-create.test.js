@@ -38,7 +38,7 @@ const planSection = html.slice(html.indexOf('<section id="plan"'), html.indexOf(
 const statsSection = html.slice(html.indexOf('<section id="stats"'), html.indexOf('</section>', html.indexOf('<section id="stats"')));
 
 // --- 0) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v210-date-backup-fix'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v211-unused-safe-cleanup'/, 'CACHE_VERSION은 v137-map-cert-labels');
 assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map-create.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 1) 읽기 화면 폰 표시: 글자 바는 한 줄, 읽기 도구 버튼은 두 줄로 풀린다 ---
@@ -139,7 +139,7 @@ assert.ok(read('scripts/run-tests.js').includes('test/malssumgil-step6-phone-map
   assert.ok(planSection.includes('<input type="hidden" id="planType"'), '내부 값은 숨은 입력에 있다');
   assert.ok(domainJs.includes("return t==='chrono'?'연대순 통독':'전체통독'"), 'v208: 계획 종류는 두 가지만 둔다');
   assert.ok(!workerJs.includes("planType === 'ot'"), 'v208: worker 옛 계획 종류 제거');
-  assert.ok(workerJs.includes("if (planType === 'chrono')"), 'worker 연대순 분량 생성');
+  assert.ok(!workerJs.includes("type === 'buildPlan'"), 'v211: 쓰지 않는 worker 분량 생성 경로는 없다');
   // 5b) 시대 선택(12시대 체크박스)·개별 선택 패널은 만들기 화면에서 삭제했다.
   assert.ok(!planSection.includes('id="customPeriods"'), '시대 선택 패널은 없다');
   assert.ok(!planSection.includes('id="customBooksPanel"'), '개별 선택 패널은 없다');

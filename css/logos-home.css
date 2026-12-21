@@ -31,28 +31,16 @@
 .library-book-diary{background:linear-gradient(155deg,#7a5fb0,#33254f)}
 .library-book-p100{background:linear-gradient(155deg,#8a94a6,#454e5e)}
 .library-book-album{background:linear-gradient(155deg,#9a6a35,#4a2e1f)}
-.library-book-dim{opacity:.82}
-.library-active-label{font-size:18px;font-weight:700;color:var(--ink);margin:14px 0 4px}
-.library-active-detail{margin:0 0 8px}
+
 .library-go-btn{width:100%;margin-top:14px;min-height:56px;border-radius:999px;font-size:18px;font-weight:800;background:#1c1c1e;color:#fff;border:0;cursor:pointer}
 .library-book:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px}
 .library-back-btn{min-height:44px;margin-bottom:12px}
-.library-entry-cover{position:relative;overflow:hidden;border-radius:6px 18px 18px 6px;color:#fff;padding:24px 34px 24px 38px;margin-bottom:14px;box-shadow:0 12px 24px rgba(0,0,0,.22)}
-.library-entry-cover::before{content:"";position:absolute;inset:0 auto 0 14px;width:2px;background:rgba(0,0,0,.32);z-index:2}
-.library-entry-cover::after{content:"";position:absolute;inset:12px 12px 12px 24px;border:1px solid rgba(255,255,255,.42);border-radius:5px 12px 12px 5px;pointer-events:none;z-index:2}
+
 .library-entry-title{position:relative;z-index:3;font-size:24px;margin:0;color:var(--ink)}
-.library-entry-cover .library-entry-title{color:#fff}
-.library-entry-summary{position:relative;z-index:3;font-size:14px;line-height:1.6;margin:8px 0 0}
-.library-entry-label{font-size:18px;font-weight:700;color:var(--ink);margin:0 0 4px}
-.library-entry-detail{margin:0 0 8px}
-.library-entry-btn{width:100%;min-height:52px;font-size:18px;font-weight:800;border-radius:999px;margin-top:12px}
-.library-entry-secondary{width:100%;min-height:48px;margin-top:8px}
-.library-entry-menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
-.library-entry-menu button{min-height:44px;font-weight:700}
+
 .library-entry-manage{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .library-entry-manage p{flex-basis:100%}
-.logos-program-bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:10px}
-.logos-program-bar .progress-fill{background:var(--gold-text)}
+
 @media (max-width:420px){
   .library-select-books{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .library-book-select{min-height:190px}
@@ -92,16 +80,14 @@
 .library-select-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:15px}
 .library-select-tags span{border:1px solid rgba(255,255,255,.78);border-radius:999px;padding:7px 12px;font-size:13px;background:rgba(0,0,0,.10);word-break:keep-all}
 .library-select-cta{width:100%;min-height:56px;margin-top:16px;border:0;border-radius:999px;background:#fff;color:#20201d;font-size:16px;font-weight:800;cursor:pointer}
-.library-book-title,.library-book-summary,.library-book-chip,.library-active-label,.library-active-detail{word-break:keep-all}
-.library-active-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.library-active-actions .library-go-btn{flex:1 1 180px;width:auto;margin-top:0}
-.library-secondary-btn{flex:0 1 auto;min-height:56px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);padding:0 20px;font-size:16px;font-weight:800;cursor:pointer}
+.library-book-title, .library-book-summary, .library-book-chip{word-break:keep-all}
+
 .top-tools{display:flex;gap:6px;align-items:center}
 .top-tool-btn{min-width:44px;min-height:44px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:transparent;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
 .account-entry{display:flex;flex-direction:column;gap:8px}
 .account-tools-row{display:flex;gap:6px;align-items:center}
 .account-tools-row .account-button{flex:1;min-height:44px}
-.library-select-book:focus-visible,.library-select-cta:focus-visible,.library-secondary-btn:focus-visible,.top-tool-btn:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px}
+.library-select-book:focus-visible, .library-select-cta:focus-visible, .top-tool-btn:focus-visible{outline:2px solid var(--gold-text);outline-offset:3px}
 @media(max-width:420px){
   .library-select-books{gap:6px;min-height:440px}
   .library-select-content{left:20px;right:20px;bottom:20px}
@@ -126,9 +112,6 @@
   .account-tools-row .account-button{min-height:40px;padding:6px 10px}
   .top-tools{gap:4px}
   .top-tool-btn{min-width:40px;min-height:40px;padding:0}
-}
-@media(max-width:420px){
-  .brand-oneline-en{display:none}
 }
 
 /* v198: 직접 진입·돌아가기·안내 문구 버튼·범위 고정 표시 */

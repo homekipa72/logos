@@ -7,8 +7,8 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 
-assert.match(read('sw.js'), /CACHE_VERSION = 'v210-date-backup-fix'/, 'CACHE_VERSION v209');
-assert.ok(read('VSCODE.md').includes('v210-date-backup-fix'), 'VSCODE 버전');
+assert.match(read('sw.js'), /CACHE_VERSION = 'v211-unused-safe-cleanup'/, 'CACHE_VERSION v209');
+assert.ok(read('VSCODE.md').includes('v211-unused-safe-cleanup'), 'VSCODE 버전');
 
 // 계획 펼침 숨김 목록에 readMapSummary 포함 (말씀의 길·연대순 통독 공용 읽기 화면)
 const nav = read('js/navigation.js');

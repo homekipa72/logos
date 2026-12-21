@@ -58,10 +58,6 @@ function renderBackupStatus(){
   const syncEl = $('settingsSyncStatus');
   if (syncEl) syncEl.innerHTML = syncStatusHtml();
 }
-function renderBackupReminder(){
-  renderBackupStatus();
-}
-
 function pushRecoveryBackup(snapshot){
   let list=[];
   try{ list=JSON.parse(store.recoveryBackupList_v1||'[]'); if(!Array.isArray(list)) list=[]; }catch(e){ list=[]; }

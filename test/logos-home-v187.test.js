@@ -188,7 +188,7 @@ function malssumgilStub(started) {
   assert.ok(at('/js/logos-home.js') > at('/js/program-catalog.js') &&
     at('/js/logos-home.js') < at('/js/app.js'),
     'logos-home은 카탈로그 뒤, app 앞에 읽힌다');
-  assert.match(sw, /CACHE_VERSION = 'v210-date-backup-fix'/, 'CACHE_VERSION은 v210-date-backup-fix');
+  assert.match(sw, /CACHE_VERSION = 'v211-unused-safe-cleanup'/, 'CACHE_VERSION은 v211-unused-safe-cleanup');
   for (const f of ['/css/logos-home.css', '/js/router.js',
     '/js/program-catalog.js', '/js/logos-home.js']) {
     assert.ok(sw.includes("'" + f + "'"), 'sw.js SHELL에 ' + f + '가 있다');
@@ -203,8 +203,8 @@ function malssumgilStub(started) {
     '글자색에는 --gold 대신 --gold-text를 쓴다');
   assert.ok(read('js/home.js').includes('renderLogosPrograms()'),
     'dashboard()가 프로그램 목록을 그린다');
-  assert.ok(read('js/app.js').includes('openProgram: function'),
-    '카드 버튼 data-action이 연결되어 있다');
+  assert.ok(!read('js/app.js').includes('openProgram: function'),
+    'v211: 버튼 없는 카드 액션 연결은 없다');
 }
 
 console.log('logos-home-v187: ok');
