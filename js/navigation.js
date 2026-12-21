@@ -41,7 +41,7 @@ function readEntryMode(planId, entry, hasPlan){
 }
 
 /* v161: 계획 카드 접힘(요약)/펼침(상세) 전환. 닫기는 접힌 상태로 돌아간다.
- * v202: 계획을 펼치면 성경 본문 선택·본문·장 이동을 숨겨 계획만 보인다. */
+ * v202: 계획을 펼치면 성경 본문 선택·본문·장 이동·웹 지도 요약을 숨겨 계획만 보인다(v209). */
 function expandPlanCard(){
   const bar=$('readPlanBar'), c=$('readPlanCompact'), e=$('readPlanExpanded');
   if(bar) bar.classList.remove('hidden');
@@ -75,7 +75,7 @@ function updatePlanToggleLabel(){
     const planBarHidden=!bar || bar.classList.contains('hidden');
     const selectCard=$('readSelectCard');
     if(selectCard) selectCard.classList.toggle('hidden', planExpanded || planBarHidden);
-    ['readTypeBar','readBodyCard','readNavFloat','readBodyNote','readBodySource'].forEach(function(id){
+    ['readTypeBar','readBodyCard','readNavFloat','readBodyNote','readBodySource','readMapSummary'].forEach(function(id){
       const el=$(id);
       if(el) el.classList.toggle('hidden', planExpanded);
     });

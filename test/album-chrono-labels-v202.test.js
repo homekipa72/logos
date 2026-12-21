@@ -22,8 +22,8 @@ const notes = read('js/notes.js');
 const p40 = read('js/program-40weeks-ui.js');
 const sw = read('sw.js');
 
-assert.match(sw, /CACHE_VERSION = 'v208-today-note-web-simplify'/, 'CACHE_VERSION v202');
-assert.ok(read('VSCODE.md').includes('v208-today-note-web-simplify'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v209-plan-map-hide'/, 'CACHE_VERSION v202');
+assert.ok(read('VSCODE.md').includes('v209-plan-map-hide'), 'VSCODE 버전');
 
 // 서재의 앨범 책은 진행 프로그램별 화면을 거치지 않고 전체 앨범으로 바로 간다.
 const miniBooks = home.slice(home.indexOf('function libraryMiniBooksHtml'), home.indexOf('function librarySelectionCta'));
@@ -69,8 +69,8 @@ assert.ok(vault.includes("albumProgramScope==='chrono'?'연대순 통독'"), '�
 for (const id of ['readBodyCard', 'readBodyNote', 'readBodySource']) {
   assert.ok(html.includes('id="' + id + '"'), id + ' 식별자');
 }
-assert.ok(nav.includes("['readTypeBar','readBodyCard','readNavFloat','readBodyNote','readBodySource']"),
-  '계획 펼침에서 본문 영역 전체 숨김');
+assert.ok(nav.includes("['readTypeBar','readBodyCard','readNavFloat','readBodyNote','readBodySource','readMapSummary']"),
+  '계획 펼침에서 본문 영역과 웹 지도 요약 숨김(v209)');
 assert.ok(nav.includes("selectCard.classList.toggle('hidden', planExpanded || planBarHidden)"),
   '계획 펼침과 이어 읽기에서는 성경 본문 선택 숨김');
 assert.ok(nav.includes("label+' 닫기 — 성경 본문으로 돌아가기'"), '계획 닫기 안내 문구');

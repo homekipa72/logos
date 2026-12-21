@@ -15,8 +15,8 @@ const css = read('css/logos-home.css');
 const sw = read('sw.js');
 
 // 버전
-assert.match(sw, /CACHE_VERSION = 'v208-today-note-web-simplify'/, 'CACHE_VERSION v198');
-assert.ok(read('VSCODE.md').includes('v208-today-note-web-simplify'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v209-plan-map-hide'/, 'CACHE_VERSION v198');
+assert.ok(read('VSCODE.md').includes('v209-plan-map-hide'), 'VSCODE 버전');
 
 // 1·2. 직접 진입: 책 클릭은 programPrimary, 오늘은 매일미사로 바로.
 assert.ok(home.includes('data-action="programPrimary"'), '책 클릭은 바로 진행');

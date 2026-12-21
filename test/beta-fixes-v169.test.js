@@ -70,6 +70,6 @@ assert.ok(preview.includes("programTitle+' 계획</div>"), 'v202: 계획 카드 
 const dup = html.split('\n').filter((line) => /class="[^"]*"[^>]*class=/.test(line));
 assert.deepEqual(dup, [], '중복 class 속성 없음');
 
-assert.ok(sw.includes("CACHE_VERSION = 'v208-today-note-web-simplify'"), '캐시 버전 v171');
+assert.ok(sw.includes("CACHE_VERSION = 'v209-plan-map-hide'"), '캐시 버전 v171');
 
 console.log('beta-fixes-v169 tests: OK (브랜드·뒤로가기·이름·터치·대화상자)');

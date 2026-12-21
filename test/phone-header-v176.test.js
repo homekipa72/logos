@@ -52,7 +52,7 @@ assert.ok(css.includes('    padding:6px 12px;\n    font-size:13px;'),
 const imgPath = path.join(root, 'icons/logos-signature.webp');
 assert.ok(fs.existsSync(imgPath), '워드마크 파일이 있다');
 assert.ok(fs.statSync(imgPath).size > 0, '워드마크 파일이 비어 있지 않다');
-assert.ok(sw.includes("CACHE_VERSION = 'v208-today-note-web-simplify'"), '캐시 버전 v176');
+assert.ok(sw.includes("CACHE_VERSION = 'v209-plan-map-hide'"), '캐시 버전 v176');
 assert.ok(sw.includes("'/icons/logos-signature.webp'"), '시그니처를 서비스 워커 캐시에 넣는다');
 
 /* ---------- npm test 체인에 연결 ---------- */

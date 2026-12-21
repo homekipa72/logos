@@ -10,8 +10,8 @@ const p40 = read('js/program-40weeks-ui.js');
 const badge = read('js/badge-progress.js');
 const html = read('index.html');
 
-assert.match(read('sw.js'), /CACHE_VERSION = 'v208-today-note-web-simplify'/, 'CACHE_VERSION v205');
-assert.ok(read('VSCODE.md').includes('v208-today-note-web-simplify'), 'VSCODE 버전');
+assert.match(read('sw.js'), /CACHE_VERSION = 'v209-plan-map-hide'/, 'CACHE_VERSION v205');
+assert.ok(read('VSCODE.md').includes('v209-plan-map-hide'), 'VSCODE 버전');
 
 // 1. 40주간 안 증표·인증서에서만 범위 탭 삭제, 노트·다른 화면은 유지
 const certs = p40.slice(p40.indexOf('function program40CertsHtml()'), p40.indexOf('/* ---------- 읽기·묵상 연결'));
