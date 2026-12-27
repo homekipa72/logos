@@ -94,7 +94,7 @@ assert.ok(read('js/cloud-auth.js').includes('/js/vendor/supabase.umd.js'),
 assert.ok(server.includes("['/js/vendor/supabase.umd.js'"),
   '로컬 서버가 Supabase 파일을 서빙해야 한다');
 
-assert.match(sw, /CACHE_VERSION = 'v211-unused-safe-cleanup'/, '캐시 버전 v211');
+assert.match(sw, /CACHE_VERSION = 'v212-icon-v1-logo'/, '캐시 버전 v211');
 assert.ok(read('scripts/run-tests.js').includes('test/unused-safe-cleanup-v211.test.js'),
   '신규 테스트를 npm test 실행기 목록에 연결한다');
 

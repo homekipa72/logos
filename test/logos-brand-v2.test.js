@@ -41,7 +41,7 @@ assert.ok(svg.includes('#172b43'), 'icon.svg 배경은 남색 #172b43');
 assert.ok(!svg.includes('#FDFBF5'), 'icon.svg에 v173 크림색 배경이 남아 있으면 안 된다');
 assert.ok(!svg.includes('#E9A90B'), 'icon.svg에 v173 금색이 남아 있으면 안 된다');
 assert.ok(!svg.includes('M96 392'), 'icon.svg에 옛 물결선 경로가 남아 있으면 안 된다');
-assert.ok(svg.includes('M256 64'), 'icon.svg에 십자가 세로선이 있어야 한다');
+assert.ok(svg.includes('data:image/png;base64,'), 'icon.svg는 v1 로고 미리보기를 담아야 한다 (v212)');
 
 // --- 3) manifest 아이콘 목록은 그대로 (파일 교체만) ---
 assert.deepEqual(
@@ -71,7 +71,7 @@ assert.ok(!css.includes('.home-hero-banner'), '히어로 배너 규칙은 삭제
 assert.ok(css.includes('.guide-signature{display:block;width:100%;max-width:880px'), '가이드 시그니처 규칙이 있어야 한다 (v150)');
 
 // --- 6) 캐시 버전과 SHELL ---
-assert.match(sw, /CACHE_VERSION = 'v211-unused-safe-cleanup'/, 'CACHE_VERSION은 v137-map-cert-labels');
+assert.match(sw, /CACHE_VERSION = 'v212-icon-v1-logo'/, 'CACHE_VERSION은 v137-map-cert-labels');
 const shell = sw.slice(sw.indexOf('const SHELL = ['), sw.indexOf('];', sw.indexOf('const SHELL = [')));
 for (const f of ['/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png', '/icons/logos-mark.png', '/icons/malssumgil-sidebar.webp', '/icons/malssumgil-main-signature.webp', '/icons/malssumgil-signature.webp', '/icons/og-image.png']) {
   assert.ok(shell.includes(`'${f}'`), 'sw.js SHELL에 없어야 한다: ' + f);
