@@ -8,7 +8,7 @@ drop policy if exists certificates_select_own_or_admin on public.certificates;
 create table if not exists public.user_roles(user_id uuid not null references auth.users(id) on delete cascade,role text not null check(role in('admin')),created_at timestamptz not null default now(),primary key(user_id,role));
 create or replace function public.is_logos_admin() returns boolean language sql stable security definer set search_path=public as $$ select exists(select 1 from public.user_roles where user_id=auth.uid() and role='admin') $$;
 drop policy if exists certificates_select_own_or_admin on public.certificates;
-create policy certificates_select_own_or_admin on public.certificates for select to authenticated using(user_id=auth.uid() or public.is_logos_admin());
+create policy certificates_select_own_or_admin on public.certificates for select to authenticated using(user_id=auth.uid());
 create or replace function public.issue_certificate(p_def_id text,p_member_name text,p_baptism_name text default '',p_completed_at timestamptz default now(),p_reissued_from text default null) returns public.certificates language plpgsql security definer set search_path=public as $$
 declare y int:=extract(year from now())::int; n int; rec public.certificates;
 begin
