@@ -224,6 +224,7 @@ alter table public.certificates enable row level security;
 alter table public.certificate_sequences enable row level security;
 grant select on public.certificates to authenticated;
 drop policy if exists certificates_select_own_or_admin on public.certificates;
+drop policy if exists certificates_select_own_or_admin on public.certificates;
 create policy certificates_select_own_or_admin on public.certificates for select to authenticated using(user_id=auth.uid() or public.is_logos_admin());
 create or replace function public.issue_certificate(p_def_id text,p_member_name text,p_baptism_name text default '',p_completed_at timestamptz default now(),p_reissued_from text default null) returns public.certificates language plpgsql security definer set search_path=public as $$
 declare y int:=extract(year from now())::int; n int; rec public.certificates;
