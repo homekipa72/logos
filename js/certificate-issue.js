@@ -2,7 +2,9 @@
 
 'use strict';
 
+const CERTIFICATE_SEQ_RESET_AT='2026-12-27T11:44:33-08:00';
 function nextCertificateSeq(){
+  try{ if(store.certificateSeqResetAt_v1!==CERTIFICATE_SEQ_RESET_AT){ store.certificateSeq_v1='0'; store.certificateSeqResetAt_v1=CERTIFICATE_SEQ_RESET_AT; } }catch(e){}
   let n=0;
   try{ n=parseInt(store.certificateSeq_v1||'0',10)||0; }catch(e){ n=0; }
   n+=1;

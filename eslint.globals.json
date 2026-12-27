@@ -439,6 +439,7 @@
   "wrapBadgeText": "writable",
   "renderBadgeShareCanvas": "writable",
   "roundRect": "writable",
+  "CERTIFICATE_SEQ_RESET_AT": "writable",
   "date": "writable",
   "year": "writable",
   "attempt": "writable",

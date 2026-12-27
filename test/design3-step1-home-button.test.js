@@ -44,7 +44,7 @@ assert.ok(!plansUi.slice(plansUi.indexOf('function homeHeroState(programId){'), 
 assert.ok(!plansUi.includes('function renderHomeTodayCta()'), '이전 메인 오늘의 순례 렌더는 없다');
 
 // --- 4) 캐시 버전과 테스트 연결 ---
-assert.match(sw, /CACHE_VERSION = 'v212-icon-v1-logo'/, 'CACHE_VERSION은 v212-icon-v1-logo');
+assert.match(sw, /CACHE_VERSION = 'v213-badge-cert-reset'/, 'CACHE_VERSION은 v213-badge-cert-reset');
 assert.ok(read('scripts/run-tests.js').includes('test/design3-step1-home-button.test.js'), '신규 테스트를 npm test 실행기 목록에 연결한다');
 
 // --- 5) 동작 테스트: 네 상태 (vm으로 함수만 실행) ---

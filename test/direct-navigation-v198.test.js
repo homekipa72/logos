@@ -15,8 +15,8 @@ const css = read('css/logos-home.css');
 const sw = read('sw.js');
 
 // 버전
-assert.match(sw, /CACHE_VERSION = 'v212-icon-v1-logo'/, 'CACHE_VERSION v198');
-assert.ok(read('VSCODE.md').includes('v212-icon-v1-logo'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v213-badge-cert-reset'/, 'CACHE_VERSION v198');
+assert.ok(read('VSCODE.md').includes('v213-badge-cert-reset'), 'VSCODE 버전');
 
 // 1·2. 직접 진입: 책 클릭은 programPrimary, 오늘은 매일미사로 바로.
 assert.ok(home.includes('data-action="programPrimary"'), '책 클릭은 바로 진행');

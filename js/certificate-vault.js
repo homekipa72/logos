@@ -398,16 +398,17 @@ function renderBadges(){ ensureBadgeState();
     let line;
     if(has && complete) line=pilgrimageLabel(award.count)+' · 유지';
     else if(has && !complete) line='이전 완주 · 다시 걷는 중';
+    else if(complete) line='완료 · 증표 발급 가능';
     else if(inProgress) line=isNear?'곧 받을 수 있습니다 · '+pilgrimTitle+' 순례 중':pilgrimTitle+' 순례 중';
     else line='아직 걸어보지 않은 길';
-    const cls='badge-card '+(has?'unlocked':'locked')+(inProgress&&!has?' pilgrim':'')+(isNear?' near':'')+(def.bookIndex!=null?' badge-book':'');
+    const cls='badge-card '+((has||complete)?'unlocked':'locked')+((inProgress||complete)&&!has?' pilgrim':'')+(isNear?' near':'')+(def.bookIndex!=null?' badge-book':'');
     // 인증서와 동일한 sentence를 카드에도 노출(권별·범위 공통)
     const verseSnippet=def.sentence
       ? ('<span class="badge-verse small muted">「'+safe(def.sentence.length>28?def.sentence.slice(0,28)+'…':def.sentence)+'」</span>')
       : '';
     return '<button type="button" class="'+cls+'" data-badge="'+def.id+'" data-action="openBadgeDetail" data-arg="'+def.id+'" aria-label="'+safe(def.name)+' · '+safe(line)+' · '+prog.pct+'%">'+
       (has?'<span class="badge-count">'+countLabel+'</span>':'')+
-      '<span class="badge-ico" aria-hidden="true">'+(has||inProgress?badgeIconHtml(def,true):badgeIconHtml(def,false))+'</span>'+
+      '<span class="badge-ico" aria-hidden="true">'+(has||complete||inProgress?badgeIconHtml(def,true):badgeIconHtml(def,false))+'</span>'+
       '<span class="badge-name">'+safe(def.name)+'</span>'+
       verseSnippet+
       '<span class="badge-line">'+line+'</span>'+

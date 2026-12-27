@@ -292,7 +292,7 @@ function checkBadgeAwards(){
     if(def.program40) continue; // v177: 성경통독 40주간은 프로그램 코드가 수여한다
     const complete=isBadgeComplete(def);
     const was=!!badgeCompleteSnap[def.id];
-    if(complete && !was){
+    if(complete && (!was || !(badgeAwards[def.id]&&badgeAwards[def.id].count>0))){
       awardBadge(def);
       newly.push(def.id);
     }
