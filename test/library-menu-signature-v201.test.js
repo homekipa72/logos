@@ -13,8 +13,8 @@ const css = read('css/logos-home.css');
 const sw = read('sw.js');
 const server = read('server.js');
 
-assert.match(sw, /CACHE_VERSION = 'v213-badge-cert-reset'/, 'CACHE_VERSION v201');
-assert.ok(read('VSCODE.md').includes('v213-badge-cert-reset'), 'VSCODE 버전');
+assert.match(sw, /CACHE_VERSION = 'v214-cert-server'/, 'CACHE_VERSION v201');
+assert.ok(read('VSCODE.md').includes('v214-cert-server'), 'VSCODE 버전');
 
 // 큰 책: 알약 유지 + 이어 읽기 책 안, 아래 상태·버튼 줄 없음.
 assert.ok(home.includes('goLabel: p.progress.actionLabel'), '이어 읽기는 큰 책 안');

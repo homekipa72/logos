@@ -243,7 +243,7 @@ function issueCertificateFromRead(defId){
   issueCertificateFromBadge();
 }
 
-function issueCertificateFromBadge(){
+async function issueCertificateFromBadge(){
   ensureBadgeState();
   if(!currentBadgeShare||!currentBadgeShare.def) return;
   const def=currentBadgeShare.def;
@@ -284,7 +284,11 @@ function issueCertificateFromBadge(){
   try{
   issueIndex=certificateIssueCount(def.id)+1;
   now=new Date().toISOString();
-  const issued=makeBadgeCertificateNo(def.id,now,def);
+  let issued=null;
+  if(window.cloudAccount&&window.cloudAccount.user){
+    try{ const rec=await window.cloudAccount.issueCertificate({p_def_id:def.id,p_member_name:id.memberName,p_baptism_name:id.baptismName||'',p_completed_at:award.lastAt||now}); issued={certificateNo:rec.certificate_no,seq:parseInt(String(rec.certificate_no).split('-')[2],10)}; }
+    catch(e){ issuingCertificate=false; if(typeof toast==='function') toast('서버 인증번호 발급에 실패했습니다. 온라인에서 다시 시도해 주세요.'); return; }
+  } else issued=makeBadgeCertificateNo(def.id,now,def);
   no=issued.certificateNo||issued;
   seqNum=typeof issued==='object'&&issued.seq!=null?issued.seq:null;
   const stats=badgeReadStats(def);

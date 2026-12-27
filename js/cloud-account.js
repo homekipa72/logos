@@ -224,6 +224,7 @@ window.cloudAccount = {
   syncNow,
   renderAdmin,
   trackEvent,
+  async issueCertificate(payload){ if(!cloudState.client||!cloudState.currentUser) return null; const {data,error}=await cloudState.client.rpc('issue_certificate',payload); if(error) throw error; return data; },
   get user() {
     return cloudState.currentUser;
   },

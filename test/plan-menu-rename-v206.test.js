@@ -14,8 +14,8 @@ const guide = read('js/guide.js');
 const html = read('index.html');
 const p40 = read('js/program-40weeks-ui.js');
 
-assert.match(read('sw.js'), /CACHE_VERSION = 'v213-badge-cert-reset'/, 'CACHE_VERSION v206');
-assert.ok(read('VSCODE.md').includes('v213-badge-cert-reset'), 'VSCODE 버전');
+assert.match(read('sw.js'), /CACHE_VERSION = 'v214-cert-server'/, 'CACHE_VERSION v206');
+assert.ok(read('VSCODE.md').includes('v214-cert-server'), 'VSCODE 버전');
 
 // 1. 라벨 고정: 말씀의 길 순례 계획, 연대순 통독 통독 계획
 function extractFn(src, name) {
